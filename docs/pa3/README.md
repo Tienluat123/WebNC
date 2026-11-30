@@ -40,5 +40,5 @@ Nguồn: [rubric gốc](<../reference/PA3 Rubric LLM Prototype.pdf>),
 - ZIP gồm repo và **.git**, tên **23127221-23127281-23127446\_<điểm tự chấm>.zip**;
   tổng khớp self-assessment. Một người nộp bằng Google sinh viên.
 
-**Nhận việc:** xem [TASKS.md](TASKS.md) — Văn: data/search/groups; Ninh: tools/cost/agent/eval;
+**Nhận việc:** xem [TASKS.md](TASKS.md) — Nghi Văn: data/search/groups; Ninh: tools/cost/agent/eval;
 Luật: validator/confirmations/Save/CI. Mốc nội bộ và cách chia task là đề xuất của nhóm.

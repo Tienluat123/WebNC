@@ -452,7 +452,7 @@ Changed: added the unchanged PA3 reference PDF, a planning document on local bra
 `setup/pa3`, and a README link. The plan separates rubric requirements, proposed
 team choices and missing class-data inputs. Added a concrete task breakdown for the
 three members with owners, dates, acceptance tests, dependencies and rubric pages;
-clarified that Ninh owns cost, Luật owns validation/Save, and Văn owns data/session
+clarified that Ninh owns cost, Luật owns validation/Save, and Nghi Văn owns data/session
 services. At the user's request, shortened the PA3 README to the rubric and
 submission essentials. Then simplified TASKS.md into three ownership areas,
 completion checks and a shared setup checklist, as requested by the user.
@@ -463,6 +463,9 @@ accepts the pa3 tag. Application API behavior is unchanged; no database was sele
 Clarified each member's tasks by what can start without class data, what uses
 mock fixtures, and what needs the official data/eval formats; real model smoke
 tests on mock data are distinguished from the submitted eval run.
+Clarified that the shared architecture scaffold (frontend/backend connection,
+module interfaces, data adapter and storage/auth/host decisions) precedes parallel
+feature work; only the test/CI preparation exists so far.
 No PA3 feature or deployment is claimed.
 
 Rejected: no team rejection was recorded. The assistant did not invent the missing
