@@ -7,6 +7,8 @@ Repository: <https://github.com/Tienluat123/WebNC>.
 [Kế hoạch PA3](docs/pa3/README.md): đối chiếu rubric, thứ tự triển khai,
 acceptance tests, lịch đến hạn 10/12 và phân công đề xuất. Code hiện vẫn là baseline
 PA2; kế hoạch không phải bằng chứng tính năng PA3 đã hoàn thành.
+[Bảng task cho Văn, Ninh và Luật](docs/pa3/TASKS.md) có owner, hạn, acceptance tests
+và mapping từng phần vào rubric.
 
 ## PA2 status - 2026-11-26
 

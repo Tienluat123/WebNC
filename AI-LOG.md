@@ -450,7 +450,10 @@ and original project brief into an implementation plan.
 
 Changed: added the unchanged PA3 reference PDF, a planning document on local branch
 `setup/pa3`, and a README link. The plan separates rubric requirements, proposed
-team choices and missing class-data inputs. No PA3 feature or deployment is claimed.
+team choices and missing class-data inputs. Added a concrete task breakdown for the
+three members with owners, dates, acceptance tests, dependencies and rubric pages;
+clarified that Ninh owns cost, Luật owns validation/Save, and Văn owns data/session
+services. No PA3 feature or deployment is claimed.
 
 Rejected: no team rejection was recorded. The assistant did not invent the missing
 travel-eval formats, treat six synthetic fixtures as the shared dataset, choose an
@@ -461,4 +464,5 @@ Verification: after fetching origin, branch/tag `pa2` matched `ee94d10`.
 npm 10.9.8. No model call, deployment, remote push or submission-tag change occurred.
 
 Evidence: [PA3 plan](docs/pa3/README.md),
+[task assignments](docs/pa3/TASKS.md),
 [supplied rubric](<docs/reference/PA3 Rubric LLM Prototype.pdf>).

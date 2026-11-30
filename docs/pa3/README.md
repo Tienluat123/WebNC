@@ -210,21 +210,23 @@ Các mốc 18:00, đóng băng feature và cách chia P0–P14 là đề xuất 
 hạn phụ của thầy. Nếu thiếu thời gian, dùng fallback đã được phép; không bỏ
 confirmations, validator hoặc limits để làm demo cho kịp.
 
-## 7. Phân công đề xuất, chờ nhóm xác nhận
+## 7. Phân công và task cụ thể
 
-Chưa coi đây là phân công đã được các thành viên đồng ý. Ưu tiên mỗi người sở hữu
-một luồng chạy được, có cả tests và phần UI/backend liên quan; review chéo tại interface.
+Bảng chi tiết để cả ba nhận việc: **[TASKS.md](TASKS.md)**. Mỗi task có owner,
+hạn đề xuất, đầu ra, acceptance test, phụ thuộc và mục/trang rubric.
 
-| Người    | Phần chính đề xuất                                                               | Phối hợp                                                                     |
-| -------- | -------------------------------------------------------------------------------- | ---------------------------------------------------------------------------- |
-| Nghi Văn | Shared data/search/detail; auth, group/invite/self-cap                           | Chốt data contract và session context cho tools/Save; acceptance mục 1.      |
-| Ninh     | Bảy tools, agent adapter/loop/limits/log; CLI và real eval run                   | Dùng cost/validator chung; acceptance mục 2 và 5.                            |
-| Luật     | Cost/validator; hai confirmation, manual edit/Save; CI và deployment integration | API authorization tests với Văn, run budget với Ninh; acceptance mục 3 và 4. |
-| Cả ba    | Tests-first theo commit, AI-LOG thật, review/recording và tự chấm                | Không gom việc tests, evidence và deploy vào ngày cuối.                      |
+| Người    | Sở hữu chính                                                                                               | Rubric chính             |
+| -------- | ---------------------------------------------------------------------------------------------------------- | ------------------------ |
+| Nghi Văn | Data/search/detail; auth/session, groups/invite/self-cap; UI shell/search/groups                           | #1; nền context cho #2–4 |
+| Ninh     | Bảy tools, compute_cost, agent/model/limits/log; CLI và real eval                                          | #2, #5                   |
+| Luật     | Plan schema/validator; hai confirmation, private draft/manual edit/Save; CI/deployment integration/release | #3, #4                   |
+| Cả ba    | Tests-first, commit từng phần, AI-LOG thật và nghiệm thu chéo                                              | #6, #7                   |
 
-Nếu tải công việc Luật quá lớn, Ninh nhận cost khi làm `compute_cost`; Văn nhận
-state/transaction Save cùng persistence. Việc ai làm phải được chốt sớm, không để
-hai implementation tính tiền hoặc hai validator cùng tồn tại.
+Chốt một owner cho phép tính tiền: Ninh viết cost service, Luật gọi service đó
+trong validator và Save. Luật viết validator, Ninh chỉ bọc nó thành tool
+`validate_plan`. Session/data services do Văn cung cấp. Các mốc và ma trận
+bàn giao trong TASKS.md thay cho phần phân công sơ bộ trước đó; không coi đó là
+biên bản các thành viên đã nhận hoặc hoàn thành task.
 
 ## 8. CLI, eval và cách kiểm chứng đúng
 
