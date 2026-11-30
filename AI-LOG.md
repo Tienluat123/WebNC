@@ -453,7 +453,9 @@ Changed: added the unchanged PA3 reference PDF, a planning document on local bra
 team choices and missing class-data inputs. Added a concrete task breakdown for the
 three members with owners, dates, acceptance tests, dependencies and rubric pages;
 clarified that Ninh owns cost, Luật owns validation/Save, and Văn owns data/session
-services. No PA3 feature or deployment is claimed.
+services. At the user's request, shortened the PA3 README to the rubric and
+submission essentials; detailed assignments remain in TASKS.md.
+No PA3 feature or deployment is claimed.
 
 Rejected: no team rejection was recorded. The assistant did not invent the missing
 travel-eval formats, treat six synthetic fixtures as the shared dataset, choose an

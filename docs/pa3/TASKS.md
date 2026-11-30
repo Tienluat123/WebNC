@@ -3,7 +3,7 @@
 Ngày lập: **30/11/2026**. Hạn thầy: **22:00 ngày 10/12/2026**.
 Nguồn chấm: [rubric PA3](<../reference/PA3 Rubric LLM Prototype.pdf>),
 đối chiếu [project brief](<../reference/AI Travel Planner Project Brief.pdf>), mục 3–7.
-Điểm xuất phát và kiến trúc đề xuất: [kế hoạch chung](README.md).
+Tóm tắt yêu cầu của thầy: [README](README.md).
 
 Đây là phân công công việc, chưa phải biên bản các thành viên đã nhận việc hoặc
 bằng chứng hoàn thành. Mã task, ngày trung gian, tên module và người review là
