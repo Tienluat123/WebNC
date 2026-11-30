@@ -1,36 +1,44 @@
-# PA3 — chia việc cho 3 người
+# PA3 — chia việc và chuẩn bị
 
-**Hạn thầy: 22:00 ngày 10/12/2026.** Yêu cầu chi tiết: [README](README.md).
-Đây là phân công dự kiến, chưa phải báo cáo hoàn thành.
+**Hạn: 22:00 ngày 10/12/2026.** [Tóm tắt rubric](README.md).
+Đây là phân công, chưa phải báo cáo hoàn thành. Điểm là của toàn nhóm.
 
-## Mỗi người một phần
+## Mỗi người một phần — đọc đúng mục của thầy
 
-| Người    | Việc cần làm                                                                           | Xong khi                                                                                                     | Rubric       |
-| -------- | -------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------ | ------------ |
-| **Văn**  | Dữ liệu lớp; search/detail/menu; đăng nhập, nhóm/invite và cap từng người; UI phần này | Web chạy với 4 accounts; search đúng giờ/ngày; API từ chối sửa cap người khác                                | #1 — 20đ     |
-| **Ninh** | 7 tools, compute_cost, model thật, 3 limits; CLI và real eval run                      | Tests 2 repairs/12 calls/90s đạt; command sinh plans.jsonl/tool-log.jsonl, có eval report và cost arithmetic | #2, #5 — 35đ |
-| **Luật** | Schema và 5 rule validator; hai confirmation, sửa tay/Save; CI, deploy và đóng gói     | Không lộ draft trước Save; pin/remove đúng; Save hai lần chỉ một lịch; API từ chối lịch sai và nêu rule      | #3, #4 — 35đ |
+| Người    | Việc làm trước bằng mock, sau đó ráp data thật                                                                                                                                 | Đọc rubric                                                                                                                                     |
+| -------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Văn**  | Bộ đọc dữ liệu chung + mock; search/detail/menu; đăng nhập, nhóm/invite/self-cap; UI phần này. Search phải đúng weekday/nghỉ trưa, API chặn sửa cap người khác; đủ credits     | [#1 — 20đ, tr. 1–2](<../reference/PA3 Rubric LLM Prototype.pdf#page=2>)                                                                        |
+| **Ninh** | 7 tools, compute_cost, agent/model và limits; CLI/eval. Làm fake-model tests trước: 2 repairs/12 calls/90s. Sau đó run model thật, sinh JSONL/report và ghi cost arithmetic    | [#2 — 25đ, tr. 2](<../reference/PA3 Rubric LLM Prototype.pdf#page=2>); [#5 — 10đ, tr. 3–4](<../reference/PA3 Rubric LLM Prototype.pdf#page=4>) |
+| **Luật** | Schema + 5 rule validator; hai confirmation, pin/remove, sửa tay/Save; CI/deploy/ZIP. Draft không lộ cho B qua API; Save hai lần chỉ một lịch; lịch sai bị từ chối và nêu rule | [#3 — 15đ, tr. 3](<../reference/PA3 Rubric LLM Prototype.pdf#page=3>); [#4 — 20đ, tr. 3](<../reference/PA3 Rubric LLM Prototype.pdf#page=3>)   |
 
-**Cả ba:** tests trước/cùng code, commit từng phần và AI-LOG thật (#6, #7 — 10đ).
-Ninh viết cost, Luật gọi lại; Luật viết validator, Ninh bọc thành tool. Văn cung cấp
-session/data chung. Thống nhất input/output ba phần trước khi ghép.
+**Cả ba:** [#6 — tests/commit, 5đ](<../reference/PA3 Rubric LLM Prototype.pdf#page=4>)
+và [#7 — AI-LOG, 5đ](<../reference/PA3 Rubric LLM Prototype.pdf#page=4>).
+Tests trước/cùng code, commit từng phần, không nới rule/test để xanh; log việc có thật.
+Bảy tools và luồng chi tiết nằm ở [brief mục 3](<../reference/AI Travel Planner Project Brief.pdf#page=2>).
 
-## Chuẩn bị chung trước khi làm
+## Chưa có data lớp: vẫn làm được
 
-1. **Luật:** đưa nhánh nền `setup/pa3` lên GitHub sau khi được duyệt; mọi người tách
-   nhánh riêng từ cùng bản. Dùng **Node 22.23.2 / npm 10.9.8**, `npm ci`, `npm run check`.
-2. **Văn:** lấy đủ `travel-eval` của lớp, ghi version; giữ nguyên dataset/eval.mjs.
-   Chưa có format thì chưa đoán schema hoặc dùng fixtures PA2 làm dữ liệu nộp.
-3. **Cả nhóm:** chốt một DB/auth/host chung. Văn setup storage/auth; Luật setup deploy.
-   Hiện repo chưa chốt các lựa chọn này; không cần một người dựng hết trước khi giao việc.
-4. **Người giữ Gemini project + Ninh:** chuẩn bị quyền/quota và backend secret.
-   Key để trong môi trường riêng, không Git/browser. Ninh làm fake-model tests trước;
-   real call/deploy/billing thực hiện khi đã được duyệt.
+- Bộ lớp là dataset/menu/matrix/weather/eval; **không phải DB tài khoản/nhóm/lịch của app**.
+- Văn chuẩn bị mock riêng, khoảng 12 places hợp lệ để thử luồng 8–12 candidates,
+  kèm menu/giờ/giá/matrix/weather và các ca sai để test. Ghi rõ synthetic, không coi là shared data.
+- Search/tools/cost/validator đọc qua **một bộ hàm dữ liệu chung**, không đọc cứng file mock.
+  Khi nhận bộ lớp, Văn viết adapter/map vào dữ liệu nội bộ, giữ nguyên file lớp.
+- Chưa có travel-eval/README.md thì format nội bộ chỉ là tạm. Khi nhận file thật,
+  đối chiếu lại request/plan/JSONL và spending semantics trước khi chốt CLI/eval.
+- Dùng mock để phát triển không thay yêu cầu nộp: nếu shared data đã công bố phải
+  dùng nó. Fallback dữ liệu riêng chỉ khi lớp phát hành muộn, cùng format và khai rõ.
 
-## Ba mốc nội bộ
+## Luật chuẩn bị gì trước khi bàn giao?
 
-- **01–04/12:** data/search/groups, cost/validator và fake-model limits chạy được.
-- **05–07/12:** ghép luồng request → candidates → confirm → schedule → Save; CLI/eval thật.
-- **08–10/12:** thử bằng 4 accounts/direct requests, quay ≤5 phút, chốt tag/CI/ZIP.
+1. **Nhánh nền và môi trường:** cùng base `setup/pa3`, Node 22.23.2/npm 10.9.8;
+   `npm ci`, `npm run check`. Đã chuẩn bị discovery cho tests `*.test.js` và trigger tag `pa3`;
+   nhánh hiện chưa push, cần publish sau khi được duyệt để nhóm cùng lấy về.
+2. **Chốt cách ráp ba phần:** Văn cung cấp data/session; Ninh viết cost; Luật viết
+   validator và Save. Thống nhất input/output trước khi làm song song; không viết trùng.
+3. **Chốt một DB/auth/host chung:** hiện chưa chọn. Giao Văn setup storage/auth,
+   Luật lo host khi deploy; không cần tự dựng hết trước khi giao việc.
+4. **Gemini:** người giữ project phối hợp Ninh cấu hình backend secret/quota khi
+   tích hợp thật. Chưa có key vẫn làm fake tests; không đưa key vào Git/browser.
 
-Chỉ tự chấm khi có bằng chứng. PA3 không có ngưỡng pass eval; các mốc trên là nhóm đề xuất.
+Bắt đầu ngay: Văn làm mock/data reader và auth/groups; Ninh làm tools/cost/fake agent;
+Luật làm validator/confirmations. Sau khi có data mới ghép adapter và chạy eval thật.

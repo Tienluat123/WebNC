@@ -5,9 +5,9 @@ Repository: <https://github.com/Tienluat123/WebNC>.
 ## PA3 planning — 2026-11-30
 
 [Tóm tắt rubric PA3](docs/pa3/README.md): bảy tiêu chí, điểm cần lưu ý và hồ sơ nộp.
-Code hiện vẫn là baseline PA2; tài liệu không phải bằng chứng PA3 đã hoàn thành.
-[Phân công Văn, Ninh và Luật](docs/pa3/TASKS.md): mỗi người một phần, đầu ra cần có
-và chuẩn bị chung trước khi làm.
+Tính năng hiện vẫn là baseline PA2; đã chuẩn bị test discovery và CI tag `pa3`, chưa hoàn thành tính năng PA3.
+[Phân công Văn, Ninh và Luật](docs/pa3/TASKS.md): task gắn trang rubric, cách làm bằng mock
+trước khi có data lớp và checklist Luật chuẩn bị trước khi bàn giao.
 
 ## PA2 status - 2026-11-26
 
@@ -117,7 +117,7 @@ ESLint dùng recommended rules cho JS/TS; warning làm check thất bại. Typec
 
 ## CI và bằng chứng — Luật, rubric #4
 
-[Workflow CI](.github/workflows/ci.yml) có job `checks`: checkout source, chọn Node theo `.nvmrc`, chạy `npm ci` rồi chạy cùng bốn lệnh trong bảng trên. Workflow nhận mọi PR, push vào `main`, push tag `pa2`; có thể chạy thủ công khi workflow đã có trên default branch.
+[Workflow CI](.github/workflows/ci.yml) có job `checks`: checkout source, chọn Node theo `.nvmrc`, chạy `npm ci` rồi chạy cùng bốn lệnh trong bảng trên. Workflow nhận mọi PR, push vào `main`, push tag `pa2` hoặc `pa3`; có thể chạy thủ công khi workflow đã có trên default branch.
 
 Đã kiểm chứng ngày 21/11/2026 trên [PR #1](https://github.com/Tienluat123/WebNC/pull/1):
 

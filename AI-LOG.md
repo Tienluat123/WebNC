@@ -456,6 +456,10 @@ clarified that Ninh owns cost, Luật owns validation/Save, and Văn owns data/s
 services. At the user's request, shortened the PA3 README to the rubric and
 submission essentials. Then simplified TASKS.md into three ownership areas,
 completion checks and a shared setup checklist, as requested by the user.
+Added direct rubric-page links to each assignment and clarified development with
+synthetic fixtures behind a shared data adapter while class files are unavailable.
+Prepared shared setup: npm test now discovers test files automatically, and CI
+accepts the pa3 tag. Application API behavior is unchanged; no database was selected.
 No PA3 feature or deployment is claimed.
 
 Rejected: no team rejection was recorded. The assistant did not invent the missing
@@ -464,7 +468,9 @@ unapproved database or count PA2's single-call benchmark as PA3 agent cost.
 
 Verification: after fetching origin, branch/tag `pa2` matched `ee94d10`.
 `npm run check` passed all four checks and 35/35 existing tests on Node 22.23.2 /
-npm 10.9.8. No model call, deployment, remote push or submission-tag change occurred.
+npm 10.9.8. The same checks were rerun after the test-discovery/CI preparation:
+35/35 tests passed without changing existing assertions. No model call,
+deployment, remote push or submission-tag change occurred.
 
 Evidence: [PA3 plan](docs/pa3/README.md),
 [task assignments](docs/pa3/TASKS.md),

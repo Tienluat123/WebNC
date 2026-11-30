@@ -26,6 +26,7 @@ Nguồn: [rubric gốc](<../reference/PA3 Rubric LLM Prototype.pdf>),
   cả nhóm không vượt total. Validator và tính tiền nằm ở backend.
 - Dùng shared data, ghi version; giữ nguyên byte data và eval.mjs của lớp.
   Chỉ khi bộ lớp phát hành muộn mới dùng dữ liệu riêng cùng format và khai rõ.
+  Trong lúc chờ có thể phát triển bằng mock riêng qua data adapter; mock không phải bằng chứng shared data.
 - Dùng dev set nếu đã công bố; nếu chưa, ≥5 requests trên shared data, có nhóm khác caps,
   ngày đóng cửa và outdoor. **PA3 chưa yêu cầu đạt một ngưỡng điểm eval.**
 - Thầy cài dependencies rồi cắt mạng; checks phải chạy offline trong **15 phút**.
