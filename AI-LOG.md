@@ -481,3 +481,18 @@ deployment, remote push or submission-tag change occurred.
 Evidence: [PA3 plan](docs/pa3/README.md),
 [task assignments](docs/pa3/TASKS.md),
 [supplied rubric](<docs/reference/PA3 Rubric LLM Prototype.pdf>).
+
+## 2026-11-30 — Supabase setup, first step
+
+Tool: ChatGPT / Codex, using repository review and official Supabase documentation.
+
+Changed: recorded the user's selection of Supabase PostgreSQL and Supabase Auth
+in the repository rules and PA3 setup notes. Prepared instructions for creating
+one Free project in Singapore; project provisioning is still a user step.
+
+Rejected: no team rejection was recorded. No uncreated project, successful
+connection, table, migration or deployed service is claimed. No credentials were
+requested in chat, and no unused environment variable was added.
+
+Evidence: [setup notes](docs/pa3/TASKS.md). Only documentation changed; no database
+connection, model call, billing change or remote write was performed.

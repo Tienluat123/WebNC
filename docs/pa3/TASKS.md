@@ -2,7 +2,8 @@
 
 **Hạn: 22:00 ngày 10/12/2026.** [Tóm tắt rubric](README.md).
 Các việc dưới đây là kế hoạch, chưa phải báo cáo hoàn thành.
-**Làm ngay** nghĩa là không phải chờ bộ lớp; DB/auth/host và quyền gọi model vẫn cần nhóm chốt.
+**Làm ngay** nghĩa là không phải chờ bộ lớp. Đã chọn **Supabase PostgreSQL + Auth**;
+project/kết nối còn cần setup, nơi host Express và quyền gọi model chưa chốt.
 
 ## Bước 0 — Luật setup kiến trúc chung trước
 
@@ -14,13 +15,13 @@ PA3 hoàn chỉnh.** Trước khi ba người code song song, chuẩn bị một
   của Ninh; validator/plans/Save của Luật. CLI gọi cùng services với web.
 - **Một bộ đọc dữ liệu chung:** mock và data lớp đi qua adapter; UI/tools/validator
   không phụ thuộc trực tiếp vào cấu trúc file lớp chưa nhận được.
-- **DB app:** lưu accounts, groups, caps và plans; chốt DB/auth/host trước khi Nghi Văn
-  triển khai storage. Đây là lựa chọn còn thiếu, không phải đang có sẵn.
+- **DB app:** đã chọn Supabase PostgreSQL + Auth để lưu accounts, groups, caps và plans.
+  Chưa tạo project/kết nối hoặc tables; host Express vẫn chưa chọn.
 - Thống nhất input/output giữa modules, rồi đưa base chung cho cả ba tách nhánh.
   **Sau bước này Luật mới bắt đầu schema/tests validator.**
 
 Đầu ra bước 0: frontend gọi được backend trên máy, mock được ghi rõ, build/checks
-chạy được và có quyết định DB/auth/host. Luật không cần làm xong auth hay agent
+chạy được và kết nối DB/Auth đã chọn; hosting backend được thống nhất. Luật không cần làm xong auth hay agent
 trước khi giao hai bạn. Đây là kiến trúc đề xuất; chưa khẳng định đã dựng xong.
 
 ## Nghi Văn — dữ liệu, search và groups

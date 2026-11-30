@@ -10,9 +10,10 @@ incidents in [AI-LOG.md](AI-LOG.md).
 - Runtime: Node.js 22.23.2 and npm 10.9.8. Use `.nvmrc`, `package.json` and
   `package-lock.json` as the setup source of truth; use the same runtime locally and in CI.
 - Checks: ESLint, Prettier, TypeScript (`tsc`) and Node's `node:test`.
-- No database is selected. The model provider/model for the project is Google Gemini
-  `gemini-3.5-flash-lite`, but no model key or real model call belongs
-  in browser code or unit/contract tests.
+- PA3 database/auth: PostgreSQL hosted on Supabase, with Supabase Auth, selected by
+  the user. Express remains responsible for application authorization and Save validation.
+- The model provider/model is Google Gemini `gemini-3.5-flash-lite`; no model key
+  or real model call belongs in browser code or unit/contract tests.
 - The current PA2 endpoint is `GET /places`. It uses synthetic public catalogue data;
   it is not evidence that real places are checked or owned. Contract behavior is
   defined in `docs/contract/endpoint.md`.
