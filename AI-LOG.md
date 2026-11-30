@@ -454,7 +454,8 @@ team choices and missing class-data inputs. Added a concrete task breakdown for 
 three members with owners, dates, acceptance tests, dependencies and rubric pages;
 clarified that Ninh owns cost, Luật owns validation/Save, and Văn owns data/session
 services. At the user's request, shortened the PA3 README to the rubric and
-submission essentials; detailed assignments remain in TASKS.md.
+submission essentials. Then simplified TASKS.md into three ownership areas,
+completion checks and a shared setup checklist, as requested by the user.
 No PA3 feature or deployment is claimed.
 
 Rejected: no team rejection was recorded. The assistant did not invent the missing
