@@ -17,7 +17,9 @@
     "backend/**/*.js",
     "backend/**/*.ts",
     "frontend/**/*.ts",
-    "frontend/**/*.tsx"
+    "frontend/**/*.tsx",
+    "vite.config.ts",
+    "scripts/**/*.mjs"
   ],
   "exclude": ["node_modules", "dist", "coverage"]
 }

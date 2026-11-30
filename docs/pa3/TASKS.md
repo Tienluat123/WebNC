@@ -7,10 +7,12 @@ project/kết nối còn cần setup, nơi host Express và quyền gọi model 
 
 ## Bước 0 — Luật setup kiến trúc chung trước
 
-Repo hiện có backend PA2 và checks; frontend mới là placeholder. **Chưa có khung
-PA3 hoàn chỉnh.** Trước khi ba người code song song, chuẩn bị một base chạy được:
+**Đã xong bước nhỏ 0.1:** `npm run dev` chạy React + TypeScript/Vite và Express;
+frontend gọi `/places` và hiển thị 6 địa điểm synthetic. `npm run build` tạo `dist/`.
+Đây là khung local, chưa kết nối Supabase hoặc có auth/groups/agent.
+Các phần còn lại của bước 0 cần tiếp tục chuẩn bị:
 
-- **Frontend React + TypeScript:** khởi chạy/build được, gọi được API Express dùng mock.
+- **Frontend React + TypeScript:** đã khởi chạy/build và nối API mock được; tiếp tục dựng các màn hình theo phân công.
 - **Backend Express chia module:** auth/groups/data của Nghi Văn; tools/agent/cost/CLI
   của Ninh; validator/plans/Save của Luật. CLI gọi cùng services với web.
 - **Một bộ đọc dữ liệu chung:** mock và data lớp đi qua adapter; UI/tools/validator
@@ -22,7 +24,7 @@ PA3 hoàn chỉnh.** Trước khi ba người code song song, chuẩn bị một
 
 Đầu ra bước 0: frontend gọi được backend trên máy, mock được ghi rõ, build/checks
 chạy được và kết nối DB/Auth đã chọn; hosting backend được thống nhất. Luật không cần làm xong auth hay agent
-trước khi giao hai bạn. Đây là kiến trúc đề xuất; chưa khẳng định đã dựng xong.
+trước khi giao hai bạn. Mới hoàn thành bước 0.1, chưa khẳng định toàn bộ kiến trúc đã xong.
 
 ## Nghi Văn — dữ liệu, search và groups
 
@@ -70,8 +72,8 @@ Tên bảy tools nằm trong [brief mục 3](<../reference/AI Travel Planner Pro
 1. **Làm bước 0 ở trên:** khung frontend/backend, module boundaries, data adapter,
    input/output và lựa chọn DB/auth/host trước khi chia feature.
 2. **Kiểm tra bản nền:** Node 22.23.2/npm 10.9.8, `npm ci`, `npm run check`.
-   Test discovery `*.test.js` và CI tag `pa3` đã chuẩn bị; frontend build và kiến trúc
-   chung vẫn cần dựng. Nhánh `setup/pa3` còn local, cần publish sau khi được duyệt.
+   Test discovery `*.test.js`, frontend dev/build và CI tag `pa3` đã chuẩn bị; module
+   interfaces, DB/Auth và hosting vẫn cần làm tiếp. Nhánh `setup/pa3` còn local, cần publish sau khi được duyệt.
 3. **Bàn giao:** Nghi Văn làm data/auth/groups; Ninh làm tools/cost/agent/CLI;
    Luật làm validator/confirmations/Save. Nghi Văn triển khai storage theo lựa chọn chung,
    Luật lo deployment; không chờ “DB của lớp”.

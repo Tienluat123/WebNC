@@ -5,7 +5,7 @@ incidents in [AI-LOG.md](AI-LOG.md).
 
 ## Stack
 
-- Frontend: React with TypeScript.
+- Frontend: React with TypeScript, built with Vite.
 - Backend: Express on Node.js.
 - Runtime: Node.js 22.23.2 and npm 10.9.8. Use `.nvmrc`, `package.json` and
   `package-lock.json` as the setup source of truth; use the same runtime locally and in CI.
@@ -21,6 +21,8 @@ incidents in [AI-LOG.md](AI-LOG.md).
 ## Commands
 
 - Setup: `npm ci`
+- Local frontend + API: `npm run dev`
+- Frontend build: `npm run build`
 - Lint: `npm run lint`
 - Format check: `npm run format:check`
 - Type check: `npm run typecheck`
@@ -30,7 +32,7 @@ incidents in [AI-LOG.md](AI-LOG.md).
 
 Keep these commands identical in `package.json`, the root README and CI. Run
 `npm run check` (it includes `npm run format:check`) before every commit you push;
-CI runs the same four checks and a format failure blocks the merge. Do not change
+CI runs the same checks and frontend build; a format failure blocks the merge. Do not change
 tests, fixtures or validators solely to make a failing check pass.
 
 ## Conventions

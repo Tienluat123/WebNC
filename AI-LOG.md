@@ -496,3 +496,30 @@ requested in chat, and no unused environment variable was added.
 
 Evidence: [setup notes](docs/pa3/TASKS.md). Only documentation changed; no database
 connection, model call, billing change or remote write was performed.
+
+## 2026-11-30 — Step 0.1: local frontend and backend scaffold
+
+Tool: ChatGPT / Codex, using official Vite documentation, npm, Node.js and a
+headless Chrome with a temporary profile.
+
+Changed: installed React/ReactDOM 19.3.1, Vite 8.4.0 and the React plugin 6.3.0;
+added a TypeScript frontend and typed places reader. One dev command runs Vite
+and the existing Express factory using the six synthetic PA2 fixtures. The dev
+proxy forwards /places without changing the API contract. Added a frontend build
+to the local check command and CI, and included dev/config code in lint/typecheck.
+Production npm start still requires its configured cursor key; local dev uses an
+explicitly reported ephemeral key if one is not configured, never logging its value.
+
+Rejected: the first Node watch wrapper repeatedly restarted when Vite generated
+files; the browser smoke test correctly failed to render six places. Removed
+that wrapper, kept Vite frontend reload and documented manual backend restart.
+The same browser assertion then passed; no existing test assertion was changed.
+
+Verification: npm run check passed lint, format, typecheck, 35 existing tests and
+frontend build. Chrome rendered all six places through the frontend API proxy;
+manual proxy checks returned 200 for success and the unchanged 400 problem body
+for a private selector. No Supabase connection, schema, model call, deployment
+or remote push is claimed.
+
+Evidence: [dev entry](scripts/dev.mjs), [frontend](frontend/src/App.tsx),
+[Vite config](vite.config.ts), [setup guide](README.md#setup-and-verification).

@@ -14,7 +14,12 @@ export default tseslint.config(
     },
   },
   {
-    files: ['eslint.config.js', 'backend/**/*.{js,mjs,cjs,ts}'],
+    files: [
+      'eslint.config.js',
+      'vite.config.ts',
+      'scripts/**/*.{js,mjs,cjs}',
+      'backend/**/*.{js,mjs,cjs,ts}',
+    ],
     languageOptions: { globals: globals.node },
   },
   {

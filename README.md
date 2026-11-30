@@ -5,7 +5,7 @@ Repository: <https://github.com/Tienluat123/WebNC>.
 ## PA3 planning — 2026-11-30
 
 [Tóm tắt rubric PA3](docs/pa3/README.md): bảy tiêu chí, điểm cần lưu ý và hồ sơ nộp.
-Tính năng hiện vẫn là baseline PA2; đã chuẩn bị test discovery và CI tag `pa3`, chưa hoàn thành tính năng PA3.
+Bước 0.1 đã có React + TypeScript/Vite gọi Express và hiển thị 6 địa điểm synthetic; chưa có chức năng agent/auth/groups PA3.
 DB/Auth PA3 đã chọn: **Supabase PostgreSQL + Supabase Auth**; project và kết nối đang chuẩn bị.
 [Phân công Nghi Văn, Ninh và Luật](docs/pa3/TASKS.md): từng việc gắn rubric, phần làm ngay
 bằng mock, phần chờ data và checklist Luật chuẩn bị trước khi bàn giao.
@@ -29,6 +29,20 @@ Repo đã có checks, CI chạy thật trên PR và protection cho `main`. Phầ
 
 ## Setup and verification
 
+Chọn Node 22.23.2 / npm 10.9.8 rồi chạy ở gốc repo:
+
+```sh
+npm ci
+npm run dev
+```
+
+Mở **http://127.0.0.1:5173**. Một lệnh chạy cả frontend và API mock; chưa cần Supabase
+hoặc model key. Frontend tự reload; sửa backend thì dừng và chạy lại lệnh. Dev tạo
+cursor key tạm nếu chưa có CURSOR_SECRET, không ghi key ra file hoặc log.
+Mac dùng Homebrew node@22 có thể chạy `PATH=/opt/homebrew/opt/node@22/bin:$PATH npm run dev`.
+
+`npm run build` xuất frontend vào `dist/`; `npm start` vẫn là API server cần cấu hình bên dưới.
+
 Use Node.js 22.23.2 and npm 10.9.8, as documented in
 [backend/README.md](backend/README.md). For server setup, copy .env.example to .env, set PORT and a private CURSOR_SECRET
 of at least 32 bytes, then run npm start. Follow the backend instructions to
@@ -44,9 +58,10 @@ npm run lint
 npm run format:check
 npm run typecheck
 npm test
+npm run build
 ```
 
-Run `npm run check` to execute all four checks in one command.
+Run `npm run check` to execute lint, format, typecheck, tests and the frontend build.
 
 ```text
 WebNC/
@@ -110,7 +125,7 @@ Nếu không dùng nvm, cài đúng Node/npm ở trên trước khi chạy `npm 
 | Kiểm tra kiểu JS/TS và JSX React | `npm run typecheck`    |
 | Tests bằng Node test runner      | `npm test`             |
 
-Chạy toàn bộ: `npm run check`. Tự sửa format: `npm run format`.
+Chạy toàn bộ: `npm run check`. Tự sửa format: `npm run format`. Trên nhánh PA3, `check` và CI còn chạy `npm run build` sau tests.
 
 ESLint dùng recommended rules cho JS/TS; warning làm check thất bại. Typecheck bật `allowJs`, `checkJs`, `noEmit` và kiểm tra syntax/types khi JSDoc/type inference cung cấp thông tin; strictness không được bật để tránh biến JavaScript được nối nối sang TypeScript thành yêu cầu migration không cần thiết. Formatter bỏ qua dependencies, file sinh tự động, file môi trường, tài liệu gốc của thầy và hồ sơ PA1.
 
