@@ -440,3 +440,25 @@ options during review and both would have misrepresented the product.
 
 Evidence: [PA2.md](PA2.md), [secrets audit](docs/pa2/evidence/secrets-audit.md),
 [self-assessment](SELF_ASSESSMENT_REPORT.md).
+
+## 2026-11-30 — PA3 planning
+
+Tool: ChatGPT / Codex, using Git, local PDF extraction and the existing Node checks.
+
+Used for: verifying the latest PA2 baseline and mapping the supplied PA3 rubric
+and original project brief into an implementation plan.
+
+Changed: added the unchanged PA3 reference PDF, a planning document on local branch
+`setup/pa3`, and a README link. The plan separates rubric requirements, proposed
+team choices and missing class-data inputs. No PA3 feature or deployment is claimed.
+
+Rejected: no team rejection was recorded. The assistant did not invent the missing
+travel-eval formats, treat six synthetic fixtures as the shared dataset, choose an
+unapproved database or count PA2's single-call benchmark as PA3 agent cost.
+
+Verification: after fetching origin, branch/tag `pa2` matched `ee94d10`.
+`npm run check` passed all four checks and 35/35 existing tests on Node 22.23.2 /
+npm 10.9.8. No model call, deployment, remote push or submission-tag change occurred.
+
+Evidence: [PA3 plan](docs/pa3/README.md),
+[supplied rubric](<docs/reference/PA3 Rubric LLM Prototype.pdf>).
