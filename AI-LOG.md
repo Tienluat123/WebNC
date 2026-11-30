@@ -460,6 +460,9 @@ Added direct rubric-page links to each assignment and clarified development with
 synthetic fixtures behind a shared data adapter while class files are unavailable.
 Prepared shared setup: npm test now discovers test files automatically, and CI
 accepts the pa3 tag. Application API behavior is unchanged; no database was selected.
+Clarified each member's tasks by what can start without class data, what uses
+mock fixtures, and what needs the official data/eval formats; real model smoke
+tests on mock data are distinguished from the submitted eval run.
 No PA3 feature or deployment is claimed.
 
 Rejected: no team rejection was recorded. The assistant did not invent the missing

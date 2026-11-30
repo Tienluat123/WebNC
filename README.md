@@ -6,8 +6,8 @@ Repository: <https://github.com/Tienluat123/WebNC>.
 
 [Tóm tắt rubric PA3](docs/pa3/README.md): bảy tiêu chí, điểm cần lưu ý và hồ sơ nộp.
 Tính năng hiện vẫn là baseline PA2; đã chuẩn bị test discovery và CI tag `pa3`, chưa hoàn thành tính năng PA3.
-[Phân công Văn, Ninh và Luật](docs/pa3/TASKS.md): task gắn trang rubric, cách làm bằng mock
-trước khi có data lớp và checklist Luật chuẩn bị trước khi bàn giao.
+[Phân công Văn, Ninh và Luật](docs/pa3/TASKS.md): từng việc gắn rubric, phần làm ngay
+bằng mock, phần chờ data và checklist Luật chuẩn bị trước khi bàn giao.
 
 ## PA2 status - 2026-11-26
 
