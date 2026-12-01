@@ -1,18 +1,13 @@
 import { createHash, createHmac, timingSafeEqual } from 'node:crypto';
+import { Problem } from './errors.js';
+
+export { Problem };
 
 const DAY_MS = 24 * 60 * 60 * 1000;
 const slug = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 const compare = (a, b) => (a < b ? -1 : a > b ? 1 : 0);
 const isSlug = (value) =>
   typeof value === 'string' && value.length <= 64 && slug.test(value);
-
-export class Problem extends Error {
-  constructor(status, type, title, detail, errors) {
-    super(detail);
-    this.body = { type: `/problems/${type}`, title, status, detail };
-    if (errors) this.body.errors = errors;
-  }
-}
 
 function invalid(errors) {
   return new Problem(

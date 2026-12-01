@@ -1,9 +1,13 @@
 import express from 'express';
 import { createPlacesService, createGetPlace, Problem } from './places.js';
+import { createAuthMiddleware } from './auth/middleware.js';
 
 export function createApp(options) {
   const listPlaces = createPlacesService(options);
   const getPlace = createGetPlace(options);
+  const requireAuth = options.verifyToken
+    ? createAuthMiddleware(options.verifyToken)
+    : null;
   const app = express();
   app.disable('x-powered-by');
   app.enable('case sensitive routing');
