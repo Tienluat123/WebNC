@@ -7,8 +7,8 @@ Repository: <https://github.com/Tienluat123/WebNC>.
 [Tóm tắt rubric PA3](docs/pa3/README.md): bảy tiêu chí, điểm cần lưu ý và hồ sơ nộp.
 Bước 0.1 đã có React + TypeScript/Vite gọi Express và hiển thị 6 địa điểm synthetic; chưa có chức năng agent/auth/groups PA3.
 DB/Auth PA3 đã chọn: **Supabase PostgreSQL + Supabase Auth**; project và kết nối đang chuẩn bị.
-[Phân công Nghi Văn, Ninh và Luật](docs/pa3/TASKS.md): từng việc gắn rubric, phần làm ngay
-bằng mock, phần chờ data và checklist Luật chuẩn bị trước khi bàn giao.
+[Phân công Nghi Văn, Ninh và Luật](docs/pa3/TASKS.md): việc ngắn gọn, liên kết từng mục
+rubric trong README PA3 và phần làm trước bằng mock.
 
 ## PA2 status - 2026-11-26
 

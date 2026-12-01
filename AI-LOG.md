@@ -523,3 +523,11 @@ or remote push is claimed.
 
 Evidence: [dev entry](scripts/dev.mjs), [frontend](frontend/src/App.tsx),
 [Vite config](vite.config.ts), [setup guide](README.md#setup-and-verification).
+
+## 2026-12-01 — Short task list linked to README
+
+Tool: ChatGPT / Codex.
+Changed: reduced TASKS.md to 27 lines and linked all seven criteria to explicit
+anchors in the PA3 README. Rejected: removed lengthy task descriptions and direct
+PDF targets at the user's request. Verified all seven mapping links and formatting;
+no application code or submission artifact changed.

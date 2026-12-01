@@ -7,15 +7,15 @@ Nguồn: [rubric gốc](<../reference/PA3 Rubric LLM Prototype.pdf>),
 
 ## Thầy chấm gì?
 
-| Mục                  | Điểm | Cần làm được                                                                                                                                                                                                |
-| -------------------- | ---: | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| 1. Search và groups  |   20 | Chạy trên deployment: lọc type/district/thời điểm/price, đúng weekday và các ca mở cửa; detail/menu; nhóm có invite link, total và self-cap. API chặn sửa cap người khác. Credits OSM/Wikimedia/Open-Meteo. |
-| 2. Agent             |   25 | Model thật qua đúng 7 tools; args có schema, user/group từ session; tiền do code tính. Key ở backend, prompt/log không có tên/email. README và AI-LOG ghi model, chi phí một plan và phép tính.             |
-| 3. Hai confirmation  |   15 | Review 8–12 candidates, pin/remove rồi confirm; review lịch/chi phí, sửa tay rồi Save. Người khác không đọc được draft qua API. Save hai lần chỉ một lịch.                                                  |
-| 4. Validator backend |   20 | Kiểm tra schema trước; đủ 5 rule: place/item tồn tại, giờ mở cửa, travel gap, amount/lowest cap/group total, rain >60% trong 7 ngày. Save kiểm tra lại cả lịch sửa tay; request sai bị từ chối và nêu rule. |
-| 5. CLI và eval       |   10 | Một command nhận data folder/requests, sinh plans.jsonl và tool-log.jsonl; weather đọc từ file. Commit run model thật và report evaluator gốc; re-score ra cùng kết quả.                                    |
-| 6. Tests và commits  |    5 | Tests từng rule/limit trước hoặc cùng code; commit từng phần. Không nới test/validator hoặc dựng lại lịch sử để có bằng chứng.                                                                              |
-| 7. AI-LOG            |    5 | Ghi tool, phần việc và Changed/Rejected có thật.                                                                                                                                                            |
+| Mục                                       | Điểm | Cần làm được                                                                                                                                                                                                |
+| ----------------------------------------- | ---: | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| <a id="rubric-1"></a>1. Search và groups  |   20 | Chạy trên deployment: lọc type/district/thời điểm/price, đúng weekday và các ca mở cửa; detail/menu; nhóm có invite link, total và self-cap. API chặn sửa cap người khác. Credits OSM/Wikimedia/Open-Meteo. |
+| <a id="rubric-2"></a>2. Agent             |   25 | Model thật qua đúng 7 tools; args có schema, user/group từ session; tiền do code tính. Key ở backend, prompt/log không có tên/email. README và AI-LOG ghi model, chi phí một plan và phép tính.             |
+| <a id="rubric-3"></a>3. Hai confirmation  |   15 | Review 8–12 candidates, pin/remove rồi confirm; review lịch/chi phí, sửa tay rồi Save. Người khác không đọc được draft qua API. Save hai lần chỉ một lịch.                                                  |
+| <a id="rubric-4"></a>4. Validator backend |   20 | Kiểm tra schema trước; đủ 5 rule: place/item tồn tại, giờ mở cửa, travel gap, amount/lowest cap/group total, rain >60% trong 7 ngày. Save kiểm tra lại cả lịch sửa tay; request sai bị từ chối và nêu rule. |
+| <a id="rubric-5"></a>5. CLI và eval       |   10 | Một command nhận data folder/requests, sinh plans.jsonl và tool-log.jsonl; weather đọc từ file. Commit run model thật và report evaluator gốc; re-score ra cùng kết quả.                                    |
+| <a id="rubric-6"></a>6. Tests và commits  |    5 | Tests từng rule/limit trước hoặc cùng code; commit từng phần. Không nới test/validator hoặc dựng lại lịch sử để có bằng chứng.                                                                              |
+| <a id="rubric-7"></a>7. AI-LOG            |    5 | Ghi tool, phần việc và Changed/Rejected có thật.                                                                                                                                                            |
 
 ## Những điểm không được bỏ sót
 
