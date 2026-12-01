@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { createPlacesService } from '../src/places.js';
-import { createFixtureCatalogue } from '../src/fixtures.js';
+import { createFixtureCatalogue } from './fixtures/places.js';
 
 const initialTime = Date.parse('2026-11-19T03:00:00.000Z'); // Thursday, 10:00 local.
 const secret = 'synthetic-test-secret-never-a-real-key';

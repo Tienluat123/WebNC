@@ -48,9 +48,12 @@ Mac dùng Homebrew node@22: `PATH=/opt/homebrew/opt/node@22/bin:$PATH npm run de
 `npm run check` và [CI](.github/workflows/ci.yml) cùng chạy lint, format, types,
 tests và build. `npm run format` dùng để sửa format.
 
-`npm start` chỉ chạy API. Copy `.env.example` thành `.env`, đặt `PORT` và
-`CURSOR_SECRET` riêng theo [hướng dẫn backend](backend/README.md).
-Hiện runtime đọc đúng hai biến đó; thêm biến Supabase/Gemini khi triển khai kết nối.
+`npm start` và `npm run dev` dùng chung bootstrap/data reader với 12 địa điểm mock.
+`npm start` chỉ chạy API. Copy `.env.example` thành `.env`, đặt `PORT`, `HOST` và
+`CURSOR_SECRET` theo [hướng dẫn backend](backend/README.md). Mặc định `HOST=127.0.0.1`;
+trên hosting đặt `HOST=0.0.0.0` và dùng `PORT` do nền tảng cấp. Frontend build cần
+được host riêng, proxy `/places` về API.
+Runtime hiện đọc ba biến này; biến Supabase/Gemini sẽ được dùng khi triển khai kết nối.
 
 ## Cấu trúc
 
@@ -62,6 +65,7 @@ frontend/src/
   api/          # Gọi backend
   features/     # places, groups, planner
 scripts/        # Dev runner và công cụ audit dùng chung
+supabase/       # Cấu hình local và migrations SQL của Nghi Văn
 docs/
   pa3/          # Rubric, task và mốc hiện tại
   pa2/          # Hồ sơ, tự chấm, nhật ký, bằng chứng và ZIP PA2

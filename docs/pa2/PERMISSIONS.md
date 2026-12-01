@@ -16,7 +16,7 @@ Travel Planner agent or the roles allowed to call the API.
 ## Environment and secret handling
 
 - `.env.example` lists the variables currently read by the server, with empty values:
-  `PORT` and `CURSOR_SECRET`. Add new names only when runtime configuration uses them.
+  `PORT`, `HOST` and `CURSOR_SECRET`. Add new names only when runtime configuration uses them.
 - `.gitignore` excludes `.env` and `.env.*`, with an exception for `.env.example`.
   Ignoring files does not remove secrets already committed in older versions.
 - `CURSOR_SECRET` is a private random signing value of at least 32 bytes, generated

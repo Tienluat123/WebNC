@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { once } from 'node:events';
 import { createApp } from '../../src/app.js';
-import { createFixtureCatalogue } from '../../src/fixtures.js';
+import { createFixtureCatalogue } from '../fixtures/places.js';
 
 async function serve(t, overrides = {}) {
   const app = createApp({

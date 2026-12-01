@@ -26,3 +26,20 @@ Evidence: [schemas](backend/src/contracts/schemas.js), [reader](backend/src/data
 [tests](backend/test/pa3/), [HTTP test](backend/test/contract/pa3-base.test.js).
 
 DB/Auth integration, agent, cost and the five business-rule validators remain pending.
+
+## 2026-12-01 — Credential exposure in IDE selection
+
+Tool: ChatGPT / Codex.
+Detected: the IDE selection sent a DB password and cursor secret into chat context.
+Response: rotated the local cursor secret without displaying it; confirmed `.env`
+is ignored and untracked. Supabase DB password rotation remains a user action.
+
+## 2026-12-01 — Unify startup and organize feature code
+
+Tool: ChatGPT / Codex.
+Changed: shared dev/server bootstrap and HOST config; moved legacy fixtures to
+tests and Places UI to its feature folder. Added Supabase local migration config;
+test discovery targets `.test.js` files so fixture helpers are not counted as tests.
+Verified: full checks, 59/59 tests and build passed; both launchers returned the
+same 12 places, Chrome rendered the page, and CLI generated a migration locally.
+No cloud schema changes were applied.
