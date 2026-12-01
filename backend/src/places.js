@@ -186,6 +186,58 @@ function isOpen(place, instant) {
   );
 }
 
+function notFound(id) {
+  return new Problem(
+    404,
+    'not-found',
+    'Not found',
+    `No place with id '${id}' exists in the catalogue.`,
+  );
+}
+
+const idPattern = /^[A-Za-z0-9_-]{1,64}$/;
+
+export function createGetPlace({ loadCatalogue }) {
+  if (typeof loadCatalogue !== 'function')
+    throw new Error('A loader is required');
+  return async function getPlace(id) {
+    if (!idPattern.test(id))
+      throw new Problem(400, 'validation', 'Invalid request', '1 path parameter is invalid.', [
+        { parameter: 'id', detail: 'must be 1–64 ASCII letters, digits, underscores or hyphens' },
+      ]);
+    const records = await loadCatalogue();
+    const record = Array.isArray(records) ? records.find((r) => r && r.id === id) : null;
+    if (
+      !record ||
+      record.checked !== true ||
+      record.city !== 'ho-chi-minh-city' ||
+      !Array.isArray(record.openingHours) ||
+      record.openingHours.length !== 7 ||
+      !Array.isArray(record.menu) ||
+      record.menu.length < 3 ||
+      record.menu.length > 8
+    )
+      throw notFound(id);
+    return {
+      id: record.id,
+      name: record.name,
+      type: record.type,
+      district: record.district,
+      priceLevel: record.priceLevel,
+      indoor: record.indoor,
+      ticketPriceVnd: record.ticketPriceVnd,
+      openingHours: record.openingHours.map((day) => ({
+        weekday: day.weekday,
+        intervals: day.intervals.map(({ startMinute, endMinute }) => ({
+          startMinute,
+          endMinute,
+        })),
+      })),
+      menu: record.menu.map(({ id, name, priceVnd }) => ({ id, name, priceVnd })),
+    };
+  };
+}
+
 export function createPlacesService({
   loadCatalogue,
   cursorSecret,
