@@ -1,7 +1,8 @@
 # Repository rules — AI Travel Planner
 
-Rules for every assistant working in this repository. Record assistant usage and
-incidents in [AI-LOG.md](AI-LOG.md).
+Rules for every assistant working in this repository. Record significant technical
+changes, real incidents and verification results in [AI-LOG.md](AI-LOG.md). Keep
+entries short; omit routine documentation, task-assignment and scheduling edits.
 
 ## Stack
 
@@ -83,7 +84,7 @@ Rules that trace to something that actually went wrong:
   Commit [`297d44d`](https://github.com/Tienluat123/WebNC/commit/297d44d) changed the
   success status from 200 to 201 without touching the contract, and the contract
   tests failed; [`531967f`](https://github.com/Tienluat123/WebNC/commit/531967f)
-  restored the contracted status. Full record in [AI-LOG.md](AI-LOG.md).
+  restored the contracted status. Full PA2 record in [docs/pa2/AI-LOG.md](docs/pa2/AI-LOG.md).
 
 ## Never
 

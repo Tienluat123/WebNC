@@ -6,14 +6,14 @@ contains the implementation previously prepared on 2026-11-19.
 
 ## Criterion 2 - permissions and secrets
 
-| Requirement                                        | Evidence                                                                                              | State                                                                               |
-| -------------------------------------------------- | ----------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------- |
-| Allowed / Ask first / Never                        | [PERMISSIONS.md](../PERMISSIONS.md), referenced from root AGENTS.md                                   | Written                                                                             |
-| Environment variable names without values          | [.env.example](../../../.env.example): PORT, CURSOR_SECRET                                            | Matches current server configuration                                                |
-| Ignore local secrets                               | [.gitignore](../../../.gitignore)                                                                     | Audit confirmed .env is ignored                                                     |
-| No detected credentials in available history       | [Audit](secrets-audit.md), [script](../../../scripts/audit-secrets.py)                                | Rechecked; see scope limitations                                                    |
-| Model API key spending status documented in README | [README](../../../README.md), [redacted account evidence](gemini-free-tier-no-billing-2026-11-21.png) | Free tier with no billing account: no paid billing or spending cap currently exists |
-| Cost per synthetic itinerary                       | [Benchmark](model-cost-benchmark.md)                                                                  | Actual Free-tier USD 0; paid-tier equivalent USD 0.00162885 for one measured call   |
+| Requirement                                        | Evidence                                                                                        | State                                                                               |
+| -------------------------------------------------- | ----------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------- |
+| Allowed / Ask first / Never                        | [PERMISSIONS.md](../PERMISSIONS.md), referenced from root AGENTS.md                             | Written                                                                             |
+| Environment variable names without values          | [.env.example](../../../.env.example): PORT, CURSOR_SECRET                                      | Matches current server configuration                                                |
+| Ignore local secrets                               | [.gitignore](../../../.gitignore)                                                               | Audit confirmed .env is ignored                                                     |
+| No detected credentials in available history       | [Audit](secrets-audit.md), [script](../../../scripts/audit-secrets.py)                          | Rechecked; see scope limitations                                                    |
+| Model API key spending status documented in README | [README](../README.md), [redacted account evidence](gemini-free-tier-no-billing-2026-11-21.png) | Free tier with no billing account: no paid billing or spending cap currently exists |
+| Cost per synthetic itinerary                       | [Benchmark](model-cost-benchmark.md)                                                            | Actual Free-tier USD 0; paid-tier equivalent USD 0.00162885 for one measured call   |
 
 The endpoint does not use a model. PA2 introduces the harness before the PA3 LLM
 feature; a model integration is not needed to implement GET /places. Criterion 2
@@ -76,4 +76,4 @@ items were not implemented or marked complete by this P1 review.
 
 Update 2026-11-25: the repository is <https://github.com/Tienluat123/WebNC>
 (public). This review was written on 2026-11-21 against an earlier local remote
-name; current PR/CI evidence is linked from [PA2.md](../../../PA2.md).
+name; current PR/CI evidence is linked from [PA2.md](../PA2.md).

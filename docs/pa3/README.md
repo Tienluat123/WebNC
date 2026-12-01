@@ -41,4 +41,6 @@ Nguồn: [rubric gốc](<../reference/PA3 Rubric LLM Prototype.pdf>),
   tổng khớp self-assessment. Một người nộp bằng Google sinh viên.
 
 **Nhận việc:** xem [TASKS.md](TASKS.md) — Nghi Văn: data/search/groups; Ninh: tools/cost/agent/eval;
-Luật: validator/confirmations/Save/CI. Mốc nội bộ và cách chia task là đề xuất của nhóm.
+Luật: validator/confirmations/Save/CI. [Mốc nội bộ](TASKS.md#mốc-nội-bộ) và cách chia task là đề xuất của nhóm.
+
+**DB/Auth:** host trên Supabase; người chuẩn bị nền quản lý project chung, Nghi Văn làm bảng/migrations và nối app. Hiện bản nền dùng mock.

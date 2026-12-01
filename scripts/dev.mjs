@@ -2,14 +2,15 @@ import { randomBytes } from 'node:crypto';
 import { once } from 'node:events';
 import { createServer } from 'vite';
 import { createApp } from '../backend/src/app.js';
-import { createFixtureCatalogue } from '../backend/src/fixtures.js';
+import { createMockDataReader } from '../backend/src/data/mock.js';
 
 const port = Number(process.env.PORT || 3000);
 if (!Number.isInteger(port) || port < 1 || port > 65535)
   throw new Error('PORT must be 1-65535');
 
+const dataReader = createMockDataReader();
 const app = createApp({
-  loadCatalogue: createFixtureCatalogue,
+  loadCatalogue: () => dataReader.listPlaces(),
   cursorSecret: process.env.CURSOR_SECRET || randomBytes(32).toString('hex'),
 });
 const api = app.listen(port, '127.0.0.1');

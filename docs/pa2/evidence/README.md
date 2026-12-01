@@ -77,4 +77,4 @@ final submission SHA.
 
 Recorded audit on 2026-11-25, with its scope and limitations: [secrets-audit.md](secrets-audit.md).
 
-The root [PA2.md](../../../PA2.md) is the submission link hub.
+The archived [PA2.md](../PA2.md) is the submission link hub.

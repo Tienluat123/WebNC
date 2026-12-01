@@ -9,3 +9,6 @@ package-lock.json
 # Supplied references and archived PA1 submission.
 docs/reference/
 docs/pa1/
+
+# Local Supabase CLI state.
+/supabase/.temp/

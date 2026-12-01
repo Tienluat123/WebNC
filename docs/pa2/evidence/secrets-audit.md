@@ -29,7 +29,7 @@ Spending control, stated as two separate facts:
 - Billing: the Gemini API project is on the Free tier with no billing account, so it
   cannot incur charges in its current state.
 - Spending cap: none is configured. The rubric's capped-key requirement is not met;
-  see [SELF_ASSESSMENT_REPORT.md](../../../SELF_ASSESSMENT_REPORT.md).
+  see [SELF_ASSESSMENT_REPORT.md](../SELF_ASSESSMENT_REPORT.md).
 
 ## Earlier audit — 2026-11-21 (superseded)
 

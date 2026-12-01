@@ -1,5 +1,7 @@
 # AI Travel Planner — phân tích yêu cầu
 
+Ghi chú phân tích tại thời điểm 12/11/2026; hiện trạng xem [README gốc](../README.md), hồ sơ PA2 xem [pa2/](pa2/README.md).
+
 **Nhóm:** Nguyễn Tiến Luật — 23127221; Đặng Nghi Văn — 23127281; Phạm Chí Bảo Ninh — 23127446.
 
 **Repository triển khai đã chốt:** <https://github.com/Tienluat123/WebNC>
