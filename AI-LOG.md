@@ -43,3 +43,21 @@ test discovery targets `.test.js` files so fixture helpers are not counted as te
 Verified: full checks, 59/59 tests and build passed; both launchers returned the
 same 12 places, Chrome rendered the page, and CLI generated a migration locally.
 No cloud schema changes were applied.
+
+## 2026-12-02 — PA3 A2–A4, B1–B4
+
+Tool: Claude Sonnet 4.6 (Claude Code).
+Changed:
+
+- A2: `GET /places/:id` + 7 contract tests (commit `1e27d80`).
+- A3/A4: UI filter controls + place detail view with opening hours, menu, ticket
+  price (commit `3c4a0d4`).
+- B1: SQL migrations for groups, group_members, plans with RLS (commit `66fb42a`).
+- B2: `createAuthMiddleware(verifyToken)` + `createSupabaseVerifier` (commit `ea4c53f`).
+- B3/B4: Groups API — POST /groups, GET /groups/:groupId, POST /groups/:groupId/join,
+  PATCH /groups/:groupId/members/:userId/cap (403 for cross-user cap edit);
+  `createInMemoryGroupsStore`, `createGroupsService`; 15 contract tests; contract
+  doc in `docs/contract/groups.md` written before wiring (commit `9832e79`).
+  Verified: `npm run check` passed (88 → 103 tests); `npm run build` clean; frontend
+  renders 12 places with filters and detail view on mock data.
+  Pending: B5 (UI groups), B6 (Supabase wire-up), A5 (class dataset).
