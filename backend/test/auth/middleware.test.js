@@ -12,12 +12,17 @@ function makeApp(verifyToken) {
   app.get('/protected', requireAuth, (req, res) => {
     res.json({ userId: req.auth.userId });
   });
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars
   app.use((err, _req, res, _next) => {
     const problem =
       err instanceof Problem
         ? err.body
-        : { type: '/problems/internal', title: 'Internal error', status: 500,
-            detail: 'The request could not be completed.' };
+        : {
+            type: '/problems/internal',
+            title: 'Internal error',
+            status: 500,
+            detail: 'The request could not be completed.',
+          };
     res.status(problem.status).type('application/problem+json').json(problem);
   });
   return app;
@@ -27,9 +32,12 @@ async function serve(t, verifyToken) {
   const app = makeApp(verifyToken);
   const server = app.listen(0, '127.0.0.1');
   await once(server, 'listening');
-  t.after(() => new Promise((resolve, reject) =>
-    server.close((err) => (err ? reject(err) : resolve()))
-  ));
+  t.after(
+    () =>
+      new Promise((resolve, reject) =>
+        server.close((err) => (err ? reject(err) : resolve())),
+      ),
+  );
   return (headers = {}) =>
     fetch(`http://127.0.0.1:${server.address().port}/protected`, { headers });
 }
@@ -70,7 +78,9 @@ test('verifyToken returning null returns 401', async (t) => {
 });
 
 test('verifyToken throwing returns 401, not 500', async (t) => {
-  const request = await serve(t, async () => { throw new Error('network error'); });
+  const request = await serve(t, async () => {
+    throw new Error('network error');
+  });
   const res = await request({ Authorization: 'Bearer any-token' });
   assert.equal(res.status, 401);
   const body = await res.json();
@@ -79,5 +89,6 @@ test('verifyToken throwing returns 401, not 500', async (t) => {
 
 test('createAuthMiddleware rejects non-function verifyToken', () => {
   assert.throws(() => createAuthMiddleware(null), /function/);
+  // @ts-expect-error intentional bad arg
   assert.throws(() => createAuthMiddleware('string'), /function/);
 });

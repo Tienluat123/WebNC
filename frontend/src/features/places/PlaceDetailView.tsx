@@ -26,8 +26,9 @@ export default function PlaceDetailView({ place, onBack }: Props) {
         <span className="place-type">{place.type}</span>
         <h2>{place.name}</h2>
         <p className="detail-meta">
-          {place.district} · {place.indoor ? 'Trong nhà' : 'Ngoài trời'} · Mức giá{' '}
-          {'★'.repeat(place.priceLevel)}{'☆'.repeat(4 - place.priceLevel)}
+          {place.district} · {place.indoor ? 'Trong nhà' : 'Ngoài trời'} · Mức
+          giá {'★'.repeat(place.priceLevel)}
+          {'☆'.repeat(4 - place.priceLevel)}
         </p>
         {place.ticketPriceVnd > 0 && (
           <p className="ticket-price">
@@ -47,7 +48,10 @@ export default function PlaceDetailView({ place, onBack }: Props) {
                   {day.intervals.length === 0
                     ? 'Đóng cửa'
                     : day.intervals
-                        .map((iv) => `${toTime(iv.startMinute)} – ${toTime(iv.endMinute)}`)
+                        .map(
+                          (iv) =>
+                            `${toTime(iv.startMinute)} – ${toTime(iv.endMinute)}`,
+                        )
                         .join(', ')}
                 </td>
               </tr>
@@ -62,7 +66,9 @@ export default function PlaceDetailView({ place, onBack }: Props) {
           {place.menu.map((item) => (
             <li key={item.id}>
               <span className="menu-item-name">{item.name}</span>
-              <span className="menu-item-price">{formatVnd(item.priceVnd)}</span>
+              <span className="menu-item-price">
+                {formatVnd(item.priceVnd)}
+              </span>
             </li>
           ))}
         </ul>

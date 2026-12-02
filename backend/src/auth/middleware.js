@@ -46,7 +46,7 @@ export function createAuthMiddleware(verifyToken) {
  * Creates a verifyToken function backed by a Supabase client.
  * Used in production (B6); requires @supabase/supabase-js to be installed.
  *
- * @param {import('@supabase/supabase-js').SupabaseClient} supabaseClient
+ * @param {{ auth: { getUser(token: string): Promise<{ data: { user: { id: string } | null }, error: unknown }> } }} supabaseClient
  */
 export function createSupabaseVerifier(supabaseClient) {
   return async function verifyToken(token) {

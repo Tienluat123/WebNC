@@ -1,6 +1,7 @@
 import express from 'express';
 import { createPlacesService, createGetPlace, Problem } from './places.js';
 import { createAuthMiddleware } from './auth/middleware.js';
+import { createGroupsService } from './groups.js';
 
 export function createApp(options) {
   const listPlaces = createPlacesService(options);
@@ -8,10 +9,14 @@ export function createApp(options) {
   const requireAuth = options.verifyToken
     ? createAuthMiddleware(options.verifyToken)
     : null;
+  const groups = options.groupsStore
+    ? createGroupsService({ store: options.groupsStore })
+    : null;
   const app = express();
   app.disable('x-powered-by');
   app.enable('case sensitive routing');
   app.enable('strict routing');
+  app.use(express.json());
   app.get('/places', async (req, res) => {
     // URLSearchParams preserves duplicate names and does not interpret bracket notation.
     const params = new URL(req.originalUrl, 'http://localhost').searchParams;
@@ -26,10 +31,55 @@ export function createApp(options) {
         'validation',
         'Invalid request',
         `${unknownParams.length} query parameter${unknownParams.length === 1 ? ' is' : 's are'} invalid.`,
-        unknownParams.map((parameter) => ({ parameter, detail: 'is not a supported query parameter' })),
+        unknownParams.map((parameter) => ({
+          parameter,
+          detail: 'is not a supported query parameter',
+        })),
       );
     res.set('Cache-Control', 'no-store').json(await getPlace(req.params.id));
   });
+  if (groups && requireAuth) {
+    app.post('/groups', requireAuth, async (req, res) => {
+      const view = groups.createGroup({
+        userId: req.auth.userId,
+        totalBudgetVnd: req.body?.totalBudgetVnd,
+        capVnd: req.body?.capVnd,
+      });
+      res.status(201).set('Cache-Control', 'no-store').json(view);
+    });
+
+    app.get('/groups/:groupId', requireAuth, async (req, res) => {
+      const view = groups.getGroup({
+        userId: req.auth.userId,
+        groupId: req.params.groupId,
+      });
+      res.set('Cache-Control', 'no-store').json(view);
+    });
+
+    app.post('/groups/:groupId/join', requireAuth, async (req, res) => {
+      const view = groups.joinGroup({
+        userId: req.auth.userId,
+        groupId: req.params.groupId,
+        inviteToken: req.body?.inviteToken,
+      });
+      res.set('Cache-Control', 'no-store').json(view);
+    });
+
+    app.patch(
+      '/groups/:groupId/members/:userId/cap',
+      requireAuth,
+      async (req, res) => {
+        const result = groups.updateCap({
+          requesterId: req.auth.userId,
+          groupId: req.params.groupId,
+          targetUserId: req.params.userId,
+          capVnd: req.body?.capVnd,
+        });
+        res.set('Cache-Control', 'no-store').json(result);
+      },
+    );
+  }
+
   app.use((err, req, res, next) => {
     if (res.headersSent) return next(err);
     const problem =

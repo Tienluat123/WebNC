@@ -197,11 +197,23 @@ export function createGetPlace({ loadCatalogue }) {
     throw new Error('A loader is required');
   return async function getPlace(id) {
     if (!idPattern.test(id))
-      throw new Problem(400, 'validation', 'Invalid request', '1 path parameter is invalid.', [
-        { parameter: 'id', detail: 'must be 1–64 ASCII letters, digits, underscores or hyphens' },
-      ]);
+      throw new Problem(
+        400,
+        'validation',
+        'Invalid request',
+        '1 path parameter is invalid.',
+        [
+          {
+            parameter: 'id',
+            detail:
+              'must be 1–64 ASCII letters, digits, underscores or hyphens',
+          },
+        ],
+      );
     const records = await loadCatalogue();
-    const record = Array.isArray(records) ? records.find((r) => r && r.id === id) : null;
+    const record = Array.isArray(records)
+      ? records.find((r) => r && r.id === id)
+      : null;
     if (
       !record ||
       record.checked !== true ||
@@ -228,7 +240,11 @@ export function createGetPlace({ loadCatalogue }) {
           endMinute,
         })),
       })),
-      menu: record.menu.map(({ id, name, priceVnd }) => ({ id, name, priceVnd })),
+      menu: record.menu.map(({ id, name, priceVnd }) => ({
+        id,
+        name,
+        priceVnd,
+      })),
     };
   };
 }

@@ -74,7 +74,8 @@ function FilterForm({
             <option value="">Tất cả</option>
             {PRICE_LEVELS.map((n) => (
               <option key={n} value={n}>
-                {'★'.repeat(n)}{'☆'.repeat(4 - n)}
+                {'★'.repeat(n)}
+                {'☆'.repeat(4 - n)}
               </option>
             ))}
           </select>
@@ -116,10 +117,12 @@ function PlaceCard({
           {place.district} · {place.indoor ? 'Trong nhà' : 'Ngoài trời'}
         </p>
         <p>
-          {'★'.repeat(place.priceLevel)}{'☆'.repeat(4 - place.priceLevel)}
+          {'★'.repeat(place.priceLevel)}
+          {'☆'.repeat(4 - place.priceLevel)}
           {place.ticketPriceVnd > 0 && (
             <span className="ticket-badge">
-              {' '}· {place.ticketPriceVnd.toLocaleString('vi-VN')} ₫
+              {' '}
+              · {place.ticketPriceVnd.toLocaleString('vi-VN')} ₫
             </span>
           )}
         </p>
@@ -147,10 +150,17 @@ export default function PlacesPage() {
     setListLoading(true);
     setListError('');
     listPlaces(filters, controller.signal).then(
-      (items) => { if (!controller.signal.aborted) { setPlaces(items); setListLoading(false); } },
+      (items) => {
+        if (!controller.signal.aborted) {
+          setPlaces(items);
+          setListLoading(false);
+        }
+      },
       (err: unknown) => {
         if (!controller.signal.aborted) {
-          setListError(err instanceof Error ? err.message : 'Lỗi không xác định.');
+          setListError(
+            err instanceof Error ? err.message : 'Lỗi không xác định.',
+          );
           setListLoading(false);
         }
       },
@@ -159,15 +169,25 @@ export default function PlacesPage() {
   }, [filters]);
 
   useEffect(() => {
-    if (!selectedId) { setDetail(null); return; }
+    if (!selectedId) {
+      setDetail(null);
+      return;
+    }
     const controller = new AbortController();
     setDetailLoading(true);
     setDetailError('');
     getPlace(selectedId, controller.signal).then(
-      (d) => { if (!controller.signal.aborted) { setDetail(d); setDetailLoading(false); } },
+      (d) => {
+        if (!controller.signal.aborted) {
+          setDetail(d);
+          setDetailLoading(false);
+        }
+      },
       (err: unknown) => {
         if (!controller.signal.aborted) {
-          setDetailError(err instanceof Error ? err.message : 'Lỗi không xác định.');
+          setDetailError(
+            err instanceof Error ? err.message : 'Lỗi không xác định.',
+          );
           setDetailLoading(false);
         }
       },
@@ -191,11 +211,16 @@ export default function PlacesPage() {
             <p role="status">Đang tải…</p>
           ) : detailError ? (
             <>
-              <p className="error" role="alert">{detailError}</p>
+              <p className="error" role="alert">
+                {detailError}
+              </p>
               <button onClick={() => setSelectedId(null)}>← Quay lại</button>
             </>
           ) : detail ? (
-            <PlaceDetailView place={detail} onBack={() => setSelectedId(null)} />
+            <PlaceDetailView
+              place={detail}
+              onBack={() => setSelectedId(null)}
+            />
           ) : null}
         </section>
       ) : (
@@ -209,7 +234,9 @@ export default function PlacesPage() {
           {listLoading ? (
             <p role="status">Đang tải địa điểm…</p>
           ) : listError ? (
-            <p className="error" role="alert">{listError}</p>
+            <p className="error" role="alert">
+              {listError}
+            </p>
           ) : places.length === 0 ? (
             <p>Không tìm thấy địa điểm phù hợp.</p>
           ) : (
@@ -227,9 +254,26 @@ export default function PlacesPage() {
       )}
 
       <footer className="credits">
-        Dữ liệu địa điểm: <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noreferrer">OpenStreetMap</a> ·{' '}
-        <a href="https://commons.wikimedia.org" target="_blank" rel="noreferrer">Wikimedia Commons</a> ·{' '}
-        Thời tiết: <a href="https://open-meteo.com" target="_blank" rel="noreferrer">Open-Meteo</a>
+        Dữ liệu địa điểm:{' '}
+        <a
+          href="https://www.openstreetmap.org/copyright"
+          target="_blank"
+          rel="noreferrer"
+        >
+          OpenStreetMap
+        </a>{' '}
+        ·{' '}
+        <a
+          href="https://commons.wikimedia.org"
+          target="_blank"
+          rel="noreferrer"
+        >
+          Wikimedia Commons
+        </a>{' '}
+        · Thời tiết:{' '}
+        <a href="https://open-meteo.com" target="_blank" rel="noreferrer">
+          Open-Meteo
+        </a>
       </footer>
     </main>
   );
