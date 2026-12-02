@@ -1,7 +1,10 @@
 import { randomBytes } from 'node:crypto';
 import { isIP } from 'node:net';
+import { createClient } from '@supabase/supabase-js';
 import { createApp } from './app.js';
 import { createMockDataReader } from './data/mock.js';
+import { createSupabaseVerifier } from './auth/middleware.js';
+import { createInMemoryGroupsStore } from './groups.js';
 
 /**
  * Shared composition for dev and server; replace/inject the adapter here when ready.
@@ -36,15 +39,30 @@ export function createBackend({
   ) {
     throw new Error('CURSOR_SECRET must contain at least 32 bytes');
   }
+
+  // Wire Supabase auth when env vars are present; groups API is always available.
+  const supabaseUrl = env.SUPABASE_URL;
+  const supabaseKey =
+    env.SUPABASE_ANON_KEY ?? env.SUPABASE_PUBLISHABLE_KEY ?? null;
+  const verifyToken =
+    supabaseUrl && supabaseKey
+      ? createSupabaseVerifier(createClient(supabaseUrl, supabaseKey))
+      : null;
+
+  const groupsStore = createInMemoryGroupsStore();
+
   const app = createApp({
     loadCatalogue: () => dataReader.listPlaces(),
     cursorSecret,
     now,
+    verifyToken,
+    groupsStore,
   });
   return {
     app,
     dataReader,
     // Startup metadata intentionally excludes the key.
     config: { port, host, temporaryCursorSecret },
+    supabaseConfigured: !!(supabaseUrl && supabaseKey),
   };
 }
