@@ -7,6 +7,7 @@ import {
   type PlacePreview,
 } from '../../api/places';
 import PlaceDetailView from './PlaceDetailView';
+import { districtLabel, typeLabel } from '../../utils/labels';
 
 const PRICE_LEVELS = [1, 2, 3, 4] as const;
 
@@ -111,10 +112,10 @@ function PlaceCard({
   return (
     <li>
       <button className="place-card" onClick={onClick}>
-        <span className="place-type">{place.type}</span>
+        <span className="place-type">{typeLabel(place.type)}</span>
         <h3>{place.name}</h3>
         <p>
-          {place.district} · {place.indoor ? 'Trong nhà' : 'Ngoài trời'}
+          {districtLabel(place.district)} · {place.indoor ? 'Trong nhà' : 'Ngoài trời'}
         </p>
         <p>
           {'★'.repeat(place.priceLevel)}

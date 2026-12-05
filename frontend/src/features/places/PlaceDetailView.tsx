@@ -1,4 +1,5 @@
 import type { PlaceDetail } from '../../api/places';
+import { districtLabel, typeLabel } from '../../utils/labels';
 
 const DAY_NAMES = ['Thứ 2', 'Thứ 3', 'Thứ 4', 'Thứ 5', 'Thứ 6', 'Thứ 7', 'CN'];
 
@@ -23,10 +24,10 @@ export default function PlaceDetailView({ place, onBack }: Props) {
       </button>
 
       <div className="detail-header">
-        <span className="place-type">{place.type}</span>
+        <span className="place-type">{typeLabel(place.type)}</span>
         <h2>{place.name}</h2>
         <p className="detail-meta">
-          {place.district} · {place.indoor ? 'Trong nhà' : 'Ngoài trời'} · Mức
+          {districtLabel(place.district)} · {place.indoor ? 'Trong nhà' : 'Ngoài trời'} · Mức
           giá {'★'.repeat(place.priceLevel)}
           {'☆'.repeat(4 - place.priceLevel)}
         </p>

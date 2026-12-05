@@ -1,0 +1,45 @@
+const DISTRICT_LABEL: Record<string, string> = {
+  "quan-1": "Quận 1",
+  "quan-3": "Quận 3",
+  "quan-4": "Quận 4",
+  "quan-5": "Quận 5",
+  "quan-6": "Quận 6",
+  "quan-7": "Quận 7",
+  "quan-8": "Quận 8",
+  "quan-10": "Quận 10",
+  "quan-11": "Quận 11",
+  "binh-thanh": "Bình Thạnh",
+  "binh-tan": "Bình Tân",
+  "can-gio": "Cần Giờ",
+  "cu-chi": "Củ Chi",
+  "go-vap": "Gò Vấp",
+  "phu-nhuan": "Phú Nhuận",
+  "thu-duc": "Thủ Đức",
+  "thu-duc-quan-2": "Thủ Đức (Quận 2)",
+  "thu-duc-quan-9": "Thủ Đức (Quận 9)",
+  "tan-binh": "Tân Bình",
+  "tan-phu": "Tân Phú",
+};
+
+const TYPE_LABEL: Record<string, string> = {
+  museum: "Bảo tàng",
+  landmark: "Địa danh & công trình",
+  "religious-site": "Chùa, nhà thờ, đền",
+  "park-nature": "Công viên & thiên nhiên",
+  entertainment: "Vui chơi giải trí",
+  "art-culture": "Nghệ thuật & show",
+  "shopping-mall": "Trung tâm thương mại",
+  market: "Chợ",
+  "street-food": "Ăn vặt & quán bình dân",
+  restaurant: "Nhà hàng",
+  cafe: "Cà phê & trà",
+  nightlife: "Bar & về đêm",
+};
+
+export function districtLabel(slug: string): string {
+  return DISTRICT_LABEL[slug] ?? slug;
+}
+
+export function typeLabel(slug: string): string {
+  return TYPE_LABEL[slug] ?? slug;
+}
