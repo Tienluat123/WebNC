@@ -60,4 +60,17 @@ Changed:
   doc in `docs/contract/groups.md` written before wiring (commit `9832e79`).
   Verified: `npm run check` passed (88 → 103 tests); `npm run build` clean; frontend
   renders 12 places with filters and detail view on mock data.
-  Pending: B5 (UI groups), B6 (Supabase wire-up), A5 (class dataset).
+  Pending: B5 (UI groups), B6 (Supabase wire-up).
+
+## 2026-12-05 — PA3 B5, B6
+
+Tool: Claude Sonnet 4.6 (Claude Code).
+Changed:
+
+- B5: Groups UI — login page, group view with invite link and member cap update;
+  Supabase client wired in frontend (commit `008c489`).
+- B6: Supabase auth middleware wired into bootstrap; `createSupabaseVerifier` used
+  to verify JWTs on group endpoints (commit `7fecb58`).
+Verified: `npm run check` passed (88/88 tests), build clean; B5/B6 tested end-to-end
+in browser (login → create group → update cap → invite link).
+Pending: Group C tasks (agent/model integration, plan validation, confirmations, validator, CLI/eval).
