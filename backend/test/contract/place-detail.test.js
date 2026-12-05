@@ -48,7 +48,17 @@ function assertProblemShape(problem, status, type, title) {
 function assertDetailShape(place) {
   assert.deepEqual(
     Object.keys(place).sort(),
-    ['id', 'name', 'type', 'district', 'priceLevel', 'indoor', 'ticketPriceVnd', 'openingHours', 'menu'].sort(),
+    [
+      'id',
+      'name',
+      'type',
+      'district',
+      'priceLevel',
+      'indoor',
+      'ticketPriceVnd',
+      'openingHours',
+      'menu',
+    ].sort(),
   );
   assert.equal(typeof place.id, 'string');
   assert.equal(typeof place.name, 'string');
@@ -56,7 +66,9 @@ function assertDetailShape(place) {
   assert.equal(typeof place.district, 'string');
   assert.ok(place.priceLevel >= 1 && place.priceLevel <= 4);
   assert.equal(typeof place.indoor, 'boolean');
-  assert.ok(Number.isInteger(place.ticketPriceVnd) && place.ticketPriceVnd >= 0);
+  assert.ok(
+    Number.isInteger(place.ticketPriceVnd) && place.ticketPriceVnd >= 0,
+  );
   assert.equal(place.openingHours.length, 7);
   assert.deepEqual(
     place.openingHours.map((day) => day.weekday),
@@ -64,7 +76,10 @@ function assertDetailShape(place) {
   );
   assert.ok(place.menu.length >= 3 && place.menu.length <= 8);
   for (const item of place.menu) {
-    assert.deepEqual(Object.keys(item).sort(), ['id', 'name', 'priceVnd'].sort());
+    assert.deepEqual(
+      Object.keys(item).sort(),
+      ['id', 'name', 'priceVnd'].sort(),
+    );
     assert.equal(typeof item.id, 'string');
     assert.equal(typeof item.name, 'string');
     assert.ok(Number.isInteger(item.priceVnd) && item.priceVnd >= 0);
@@ -134,7 +149,9 @@ test('GET /places/:id returns 400 for unexpected query parameters', async (t) =>
 
 test('GET /places/:id returns 500 on loader failure', async (t) => {
   const request = await serve(t, {
-    loadCatalogue: () => { throw new Error('private-db-password'); },
+    loadCatalogue: () => {
+      throw new Error('private-db-password');
+    },
   });
   const response = await request('/places/fixture-cafe-001');
   assert.equal(response.status, 500);

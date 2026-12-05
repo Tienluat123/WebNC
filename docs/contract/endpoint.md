@@ -52,10 +52,10 @@ Every application error from this operation has the following members:
 
 | Type                       | Status | Title           | Condition                                                                                                                                                   |
 | -------------------------- | -----: | --------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `/problems/validation`     |    400 | Invalid request  | Unknown or repeated query parameter; invalid query value; unreadable, tampered or structurally invalid cursor; cursor used with different filters or limit. |
-| `/problems/not-found`      |    404 | Not found        | The requested place ID does not exist in the catalogue.                                                                                                     |
-| `/problems/cursor-expired` |    410 | Cursor expired   | An otherwise valid cursor is older than 24 hours, or its catalogue revision is no longer available. Restart from the first page.                            |
-| `/problems/internal`       |    500 | Internal error   | An unexpected application or data-source failure. `detail` is always `The request could not be completed.`                                                  |
+| `/problems/validation`     |    400 | Invalid request | Unknown or repeated query parameter; invalid query value; unreadable, tampered or structurally invalid cursor; cursor used with different filters or limit. |
+| `/problems/not-found`      |    404 | Not found       | The requested place ID does not exist in the catalogue.                                                                                                     |
+| `/problems/cursor-expired` |    410 | Cursor expired  | An otherwise valid cursor is older than 24 hours, or its catalogue revision is no longer available. Restart from the first page.                            |
+| `/problems/internal`       |    500 | Internal error  | An unexpected application or data-source failure. `detail` is always `The request could not be completed.`                                                  |
 
 Validation returns one entry per invalid parameter name, sorted by ASCII parameter name.
 For an unknown name, `parameter` contains that name. Repeated parameters are invalid
@@ -90,17 +90,17 @@ carry no meaning for API clients.
 
 All fields below are required and non-null.
 
-| Field            | Type and rule                                                                           |
-| ---------------- | --------------------------------------------------------------------------------------- |
-| `id`             | ID as defined in section 1.                                                             |
-| `name`           | Non-empty Unicode string, at most 200 characters.                                       |
-| `type`           | Type slug.                                                                              |
-| `district`       | District slug.                                                                          |
-| `priceLevel`     | Integer 1-4.                                                                            |
-| `indoor`         | Boolean.                                                                                |
-| `ticketPriceVnd` | Non-negative integer admission price; 0 for free admission.                             |
+| Field            | Type and rule                                                                                     |
+| ---------------- | ------------------------------------------------------------------------------------------------- |
+| `id`             | ID as defined in section 1.                                                                       |
+| `name`           | Non-empty Unicode string, at most 200 characters.                                                 |
+| `type`           | Type slug.                                                                                        |
+| `district`       | District slug.                                                                                    |
+| `priceLevel`     | Integer 1-4.                                                                                      |
+| `indoor`         | Boolean.                                                                                          |
+| `ticketPriceVnd` | Non-negative integer admission price; 0 for free admission.                                       |
 | `openingHours`   | Seven `DayHours` objects, ordered Monday (1) through Sunday (7). Same shape as in `PlaceSummary`. |
-| `menu`           | Array of 3-8 `MenuItem` objects, each with `id`, `name`, `priceVnd` (non-negative integer VND). |
+| `menu`           | Array of 3-8 `MenuItem` objects, each with `id`, `name`, `priceVnd` (non-negative integer VND).   |
 
 `MenuItem` does not expose the internal `checked` field.
 

@@ -143,7 +143,9 @@ button:focus-visible {
   border: 1px solid #dfe5dc;
   border-radius: 12px;
   cursor: pointer;
-  transition: border-color 0.15s, box-shadow 0.15s;
+  transition:
+    border-color 0.15s,
+    box-shadow 0.15s;
 }
 .place-card:hover {
   border-color: #54876c;

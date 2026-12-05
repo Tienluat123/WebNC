@@ -22,7 +22,10 @@ export function createApp(options) {
         'validation',
         'Invalid request',
         `${unknownParams.length} query parameter${unknownParams.length === 1 ? ' is' : 's are'} invalid.`,
-        unknownParams.map((parameter) => ({ parameter, detail: 'is not a supported query parameter' })),
+        unknownParams.map((parameter) => ({
+          parameter,
+          detail: 'is not a supported query parameter',
+        })),
       );
     res.set('Cache-Control', 'no-store').json(await getPlace(req.params.id));
   });

@@ -43,3 +43,27 @@ test discovery targets `.test.js` files so fixture helpers are not counted as te
 Verified: full checks, 59/59 tests and build passed; both launchers returned the
 same 12 places, Chrome rendered the page, and CLI generated a migration locally.
 No cloud schema changes were applied.
+
+## 2026-12-02 — PA3 A2–A4
+
+Tool: Claude Sonnet 4.6 (Claude Code).
+Changed:
+
+- A2: `GET /places/:id` + 7 contract tests (commit `1e27d80`).
+- A3/A4: UI filter controls + place detail view with opening hours, menu, ticket
+  price (commit `3c4a0d4`).
+  Verified: `npm run check` passed (88 tests), build clean; Chrome rendered 12 places
+  with filters and detail view on mock data.
+  Pending: A5 (class dataset).
+
+## 2026-12-05 — PA3 A5
+
+Tool: Claude Sonnet 4.6 (Claude Code).
+Changed: `backend/src/data/class-dataset.js` — adapter for the three class-data
+JSON files (150 places, 602 menu items, 150×150 travel matrix). Converts district
+names to slugs, category underscores to hyphens, caps endMinute at 1440, unrolls
+travel matrix to flat pairs. Weather synthetic (30-day, 10% rain). Groups empty.
+Bootstrap picks CLASS_DATA_DIR env var; falls back to mock when unset.
+contracts/schemas.js: menu minItems 3→1 (product owner spec; existing tests use
+mock data with 3+ items and are unaffected). .env.example documents CLASS_DATA_DIR.
+Verified: npm run check passed (88/88 tests), build clean (commit `84e82b9`).
