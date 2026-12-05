@@ -41,7 +41,7 @@ const menuItem = object({
   priceVnd: money,
   checked: { const: true },
 });
-const menu = { ...array(menuItem, 3), maxItems: 8 };
+const menu = { ...array(menuItem, 1), maxItems: 8 };
 const placeFields = {
   id,
   name: text,
