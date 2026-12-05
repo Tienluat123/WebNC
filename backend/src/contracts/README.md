@@ -15,7 +15,7 @@ Dùng [types.ts](types.ts), [schemas.js](schemas.js) và [validate.js](validate.
 - Ngày `YYYY-MM-DD`; giờ `Asia/Ho_Chi_Minh`. `startMinute`/`endMinute` tính từ
   00:00: 480 = 08:00, 1440 chỉ làm giờ kết thúc. Weekday: thứ Hai=1, Chủ nhật=7.
 - `openingHours` đủ 7 ngày đúng thứ tự; `intervals: []` là đóng cửa, nhiều intervals
-  là nhiều ca mở cửa. Mỗi menu có 3–8 items được kiểm tra.
+  là nhiều ca mở cửa. Mỗi menu có 1–8 items (product owner: ≥1 món là đủ để đưa vào lịch).
 - Plan chỉ có ngày, điểm xuất phát, địa điểm, giờ và item/số lượng theo `memberRef`.
   Giá/caps lấy lại từ backend; model không cung cấp tổng tiền, user/group hay trạng thái Save.
 - `memberRef` là alias từ profile của nhóm hiện tại, dùng phân bổ món; không dùng alias

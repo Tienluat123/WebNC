@@ -2,6 +2,7 @@ import { randomBytes } from 'node:crypto';
 import { isIP } from 'node:net';
 import { createApp } from './app.js';
 import { createMockDataReader } from './data/mock.js';
+import { createClassDataReader } from './data/class-dataset.js';
 
 /**
  * Shared composition for dev and server; replace/inject the adapter here when ready.
@@ -15,7 +16,9 @@ import { createMockDataReader } from './data/mock.js';
 export function createBackend({
   env = process.env,
   development = false,
-  dataReader = createMockDataReader(),
+  dataReader = env.CLASS_DATA_DIR
+    ? createClassDataReader(env.CLASS_DATA_DIR)
+    : createMockDataReader(),
   now = Date.now,
 } = {}) {
   const port = Number(env.PORT || 3000);
