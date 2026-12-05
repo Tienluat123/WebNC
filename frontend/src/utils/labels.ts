@@ -43,3 +43,10 @@ export function districtLabel(slug: string): string {
 export function typeLabel(slug: string): string {
   return TYPE_LABEL[slug] ?? slug;
 }
+
+export const PRICE_LEVEL_LABEL: Record<number, string> = {
+  1: '< 50k',
+  2: '50 – 150k',
+  3: '150 – 400k',
+  4: '> 400k',
+};

@@ -7,7 +7,7 @@ import {
   type PlacePreview,
 } from '../../api/places';
 import PlaceDetailView from './PlaceDetailView';
-import { districtLabel, typeLabel } from '../../utils/labels';
+import { districtLabel, typeLabel, PRICE_LEVEL_LABEL } from '../../utils/labels';
 
 const PRICE_LEVELS = [1, 2, 3, 4] as const;
 
@@ -118,8 +118,7 @@ function PlaceCard({
           {districtLabel(place.district)} · {place.indoor ? 'Trong nhà' : 'Ngoài trời'}
         </p>
         <p>
-          {'★'.repeat(place.priceLevel)}
-          {'☆'.repeat(4 - place.priceLevel)}
+          {PRICE_LEVEL_LABEL[place.priceLevel]}
           {place.ticketPriceVnd > 0 && (
             <span className="ticket-badge">
               {' '}
