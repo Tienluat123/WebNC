@@ -67,3 +67,18 @@ Bootstrap picks CLASS_DATA_DIR env var; falls back to mock when unset.
 contracts/schemas.js: menu minItems 3→1 (product owner spec; existing tests use
 mock data with 3+ items and are unaffected). .env.example documents CLASS_DATA_DIR.
 Verified: npm run check passed (88/88 tests), build clean (commit `84e82b9`).
+
+## 2026-12-05 — PA3 A5: class dataset in repo
+
+Tool: Claude Sonnet 4.6 (Claude Code).
+Changed:
+
+- Moved class dataset (places.json, menu_items.json, travel_time_matrix.json) into
+  backend/data/class/ (886 KB total; safe without LFS).
+- class-dataset.js: exports CLASS_DATA_DIR constant computed relative to the module
+  via import.meta.url so the default path resolves without env vars.
+- bootstrap.js: switched default dataReader from mock to createClassDataReader with
+  the in-repo path; CLASS_DATA_DIR env var still accepted as override.
+- eslint.config.js: added .claude/** to ignores so worktree copies are not linted.
+Verified: 66/66 tests pass, npm run check clean, build succeeds.
+

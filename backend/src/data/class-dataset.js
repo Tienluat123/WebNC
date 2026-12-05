@@ -1,6 +1,12 @@
 import { readFileSync } from 'node:fs';
-import { join } from 'node:path';
+import { join, dirname } from 'node:path';
+import { fileURLToPath } from 'node:url';
 import { createDataReader } from './reader.js';
+
+export const CLASS_DATA_DIR = join(
+  dirname(fileURLToPath(import.meta.url)),
+  '../../data/class',
+);
 
 // Map Vietnamese district names to slug format required by the internal schema.
 const DISTRICT_SLUG = {
