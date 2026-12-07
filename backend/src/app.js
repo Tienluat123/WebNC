@@ -1,9 +1,10 @@
 import express from 'express';
-import { createPlacesService, Problem } from './places.js';
+import { createPlacesService, createGetPlace, Problem } from './places.js';
 import { createPlansRouter } from './plans/routes.js';
 
 export function createApp(options) {
   const listPlaces = createPlacesService(options);
+  const getPlace = createGetPlace(options);
   const app = express();
   app.disable('x-powered-by');
   app.enable('case sensitive routing');
@@ -12,6 +13,22 @@ export function createApp(options) {
     // URLSearchParams preserves duplicate names and does not interpret bracket notation.
     const params = new URL(req.originalUrl, 'http://localhost').searchParams;
     res.set('Cache-Control', 'no-store').json(await listPlaces(params));
+  });
+  app.get('/places/:id', async (req, res) => {
+    const params = new URL(req.originalUrl, 'http://localhost').searchParams;
+    const unknownParams = [...new Set(params.keys())].sort();
+    if (unknownParams.length > 0)
+      throw new Problem(
+        400,
+        'validation',
+        'Invalid request',
+        `${unknownParams.length} query parameter${unknownParams.length === 1 ? ' is' : 's are'} invalid.`,
+        unknownParams.map((parameter) => ({
+          parameter,
+          detail: 'is not a supported query parameter',
+        })),
+      );
+    res.set('Cache-Control', 'no-store').json(await getPlace(req.params.id));
   });
   app.use('/groups/:groupId/plans', createPlansRouter(options.planner));
   app.use((err, req, res, next) => {

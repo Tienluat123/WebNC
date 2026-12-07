@@ -53,6 +53,7 @@ Every application error from this operation has the following members:
 | Type                       | Status | Title           | Condition                                                                                                                                                   |
 | -------------------------- | -----: | --------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `/problems/validation`     |    400 | Invalid request | Unknown or repeated query parameter; invalid query value; unreadable, tampered or structurally invalid cursor; cursor used with different filters or limit. |
+| `/problems/not-found`      |    404 | Not found       | The requested place ID does not exist in the catalogue.                                                                                                     |
 | `/problems/cursor-expired` |    410 | Cursor expired  | An otherwise valid cursor is older than 24 hours, or its catalogue revision is no longer available. Restart from the first page.                            |
 | `/problems/internal`       |    500 | Internal error  | An unexpected application or data-source failure. `detail` is always `The request could not be completed.`                                                  |
 
@@ -80,6 +81,28 @@ Content-Type: application/problem+json
 ```
 
 ## 3. Resources
+
+### PlaceDetail
+
+`PlaceDetail` extends `PlaceSummary` with the place's checked menu. It omits the
+internal `city` and `checked` fields; those are dataset implementation details and
+carry no meaning for API clients.
+
+All fields below are required and non-null.
+
+| Field            | Type and rule                                                                                     |
+| ---------------- | ------------------------------------------------------------------------------------------------- |
+| `id`             | ID as defined in section 1.                                                                       |
+| `name`           | Non-empty Unicode string, at most 200 characters.                                                 |
+| `type`           | Type slug.                                                                                        |
+| `district`       | District slug.                                                                                    |
+| `priceLevel`     | Integer 1-4.                                                                                      |
+| `indoor`         | Boolean.                                                                                          |
+| `ticketPriceVnd` | Non-negative integer admission price; 0 for free admission.                                       |
+| `openingHours`   | Seven `DayHours` objects, ordered Monday (1) through Sunday (7). Same shape as in `PlaceSummary`. |
+| `menu`           | Array of 3-8 `MenuItem` objects, each with `id`, `name`, `priceVnd` (non-negative integer VND).   |
+
+`MenuItem` does not expose the internal `checked` field.
 
 ### PlaceSummary
 
@@ -240,6 +263,58 @@ Accept: application/json, application/problem+json
 
 For a continuation request, keep those filters and `limit=2`, then append
 `&cursor=` followed by the URL-encoded returned cursor.
+
+### GET /places/:id - fetch a single place with its menu
+
+**Role and ownership policy:** same as `GET /places`. The catalogue is public;
+authentication is not required and an Authorization header does not change the
+result. There are no 401 or 403 responses.
+
+There is no request body and no query parameters. Unknown query parameters return
+400 validation.
+
+**Path parameter:**
+
+| Parameter | Rule                                                                      |
+| --------- | ------------------------------------------------------------------------- |
+| `id`      | An ID string matching `[A-Za-z0-9_-]{1,64}`. Any other value returns 400. |
+
+**Processing order:**
+
+1. Validate the `:id` path parameter format.
+2. Look up the place in the current catalogue. If absent, return 404.
+3. Unexpected failures return 500 internal.
+
+**Successful response:** HTTP 200 with `Content-Type: application/json` and a
+`PlaceDetail` body.
+
+**Error responses:**
+
+- 400 if `:id` does not match the ID pattern. `errors` contains one entry with
+  `parameter: "id"`.
+- 404 if the ID is well-formed but no matching place exists.
+- 500 on unexpected data-source failure.
+
+Example request:
+
+```http
+GET /places/fixture-cafe-001
+Accept: application/json, application/problem+json
+```
+
+Example 404:
+
+```http
+HTTP/1.1 404 Not Found
+Content-Type: application/problem+json
+
+{
+  "type": "/problems/not-found",
+  "title": "Not found",
+  "status": 404,
+  "detail": "No place with id 'fixture-cafe-001' exists in the catalogue."
+}
+```
 
 ## 5. Versions and the legacy API
 

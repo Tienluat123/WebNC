@@ -1,8 +1,11 @@
 import { randomBytes } from 'node:crypto';
 import { isIP } from 'node:net';
 import { createApp } from './app.js';
-import { createMockDataReader } from './data/mock.js';
 import { createPlansService } from './plans/service.js';
+import {
+  createClassDataReader,
+  CLASS_DATA_DIR as DEFAULT_CLASS_DATA_DIR,
+} from './data/class-dataset.js';
 
 /**
  * Shared composition for dev and server; replace/inject the adapter here when ready.
@@ -21,8 +24,10 @@ import { createPlansService } from './plans/service.js';
 export function createBackend({
   env = process.env,
   development = false,
-  dataReader = createMockDataReader(),
   planner,
+  dataReader = createClassDataReader(
+    env.CLASS_DATA_DIR ?? DEFAULT_CLASS_DATA_DIR,
+  ),
   now = Date.now,
 } = {}) {
   const port = Number(env.PORT || 3000);

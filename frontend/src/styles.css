@@ -81,3 +81,141 @@ button:focus-visible {
 .error {
   color: #a32d2d;
 }
+
+/* Filter form */
+.filter-form {
+  margin-bottom: 24px;
+  padding: 20px;
+  background: white;
+  border: 1px solid #dfe5dc;
+  border-radius: 12px;
+}
+.filter-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16px;
+  align-items: flex-end;
+  margin-bottom: 16px;
+}
+.filter-group {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 140px;
+}
+.filter-group label {
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: #416b53;
+}
+.filter-group input,
+.filter-group select {
+  font: inherit;
+  color: inherit;
+  border: 1px solid #cbd5cc;
+  border-radius: 8px;
+  padding: 7px 10px;
+  background: #f7f8f4;
+}
+.filter-check {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 0.9rem;
+  cursor: pointer;
+  padding-bottom: 2px;
+}
+.filter-actions {
+  display: flex;
+  gap: 10px;
+}
+
+/* Place cards as buttons */
+.places li {
+  padding: 0;
+}
+.place-card {
+  display: block;
+  width: 100%;
+  text-align: left;
+  padding: 24px;
+  background: white;
+  border: 1px solid #dfe5dc;
+  border-radius: 12px;
+  cursor: pointer;
+  transition:
+    border-color 0.15s,
+    box-shadow 0.15s;
+}
+.place-card:hover {
+  border-color: #54876c;
+  box-shadow: 0 2px 8px rgba(84, 135, 108, 0.12);
+}
+.ticket-badge {
+  color: #5b6b62;
+}
+
+/* Detail view */
+.place-detail {
+  max-width: 640px;
+}
+.back-btn {
+  margin-bottom: 24px;
+}
+.detail-header {
+  margin-bottom: 32px;
+}
+.detail-meta {
+  color: #5b6b62;
+  margin: 4px 0;
+}
+.ticket-price {
+  margin: 8px 0 0;
+}
+.hours-table {
+  border-collapse: collapse;
+  width: 100%;
+  max-width: 400px;
+  margin-bottom: 32px;
+}
+.hours-table th,
+.hours-table td {
+  text-align: left;
+  padding: 6px 12px 6px 0;
+  font-size: 0.9rem;
+  border-bottom: 1px solid #dfe5dc;
+}
+.hours-table th {
+  font-weight: 600;
+  color: #416b53;
+  width: 72px;
+}
+.menu-list {
+  list-style: none;
+  padding: 0;
+  max-width: 400px;
+}
+.menu-list li {
+  display: flex;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 10px 0;
+  border-bottom: 1px solid #dfe5dc;
+  font-size: 0.95rem;
+}
+.menu-item-price {
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+/* Credits */
+.credits {
+  margin-top: 56px;
+  padding-top: 24px;
+  border-top: 1px solid #dfe5dc;
+  font-size: 0.8rem;
+  color: #5b6b62;
+}
+.credits a {
+  color: #416b53;
+}
