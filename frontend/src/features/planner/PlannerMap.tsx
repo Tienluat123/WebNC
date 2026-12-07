@@ -3,6 +3,12 @@ import * as L from 'leaflet';
 import 'leaflet/dist/leaflet.css';
 import type { PlacePreview } from '../../api/places';
 
+// Regional viewport around the class HCMC catalogue, including Cu Chi/Can Gio.
+// This is a map navigation limit, not an administrative-boundary polygon.
+const CITY_BOUNDS = L.latLngBounds([10.32, 106.35], [11.16, 107.06]);
+const CITY_CENTER: L.LatLngTuple = [10.777, 106.697];
+const CITY_ZOOM = 13;
+
 interface Props {
   places: PlacePreview[];
   selectedIds?: string[];
@@ -40,7 +46,11 @@ export default function PlannerMap({
           zoomAnimation: false,
           fadeAnimation: false,
           markerZoomAnimation: false,
-        }).setView([10.777, 106.697], 13);
+          minZoom: 9,
+          maxZoom: 19,
+          maxBounds: CITY_BOUNDS,
+          maxBoundsViscosity: 1,
+        }).setView(CITY_CENTER, CITY_ZOOM);
         liveMap.current = instance;
         instance.attributionControl.setPrefix(false);
         L.control
@@ -50,6 +60,7 @@ export default function PlannerMap({
           'https://tile.openstreetmap.org/{z}/{x}/{y}.png',
           {
             maxZoom: 19,
+            noWrap: true,
             attribution:
               '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors',
           },
@@ -151,17 +162,20 @@ export default function PlannerMap({
   }, [map, focused?.latitude, focused?.longitude]);
 
   function fitPlaces() {
+    if (!map || liveMap.current !== map) return;
+    const ids = routeIds.length ? routeIds : selectedIds;
     const points = places.flatMap((place) =>
-      place.location
+      place.location && ids.includes(place.id)
         ? [L.latLng(place.location.latitude, place.location.longitude)]
         : [],
     );
-    if (map && liveMap.current === map && points.length)
+    if (points.length)
       map.fitBounds(L.latLngBounds(points), {
         padding: [40, 40],
         maxZoom: 16,
         animate: false,
       });
+    else map.setView(CITY_CENTER, CITY_ZOOM, { animate: false });
   }
 
   return (
@@ -177,7 +191,11 @@ export default function PlannerMap({
         onClick={fitPlaces}
         disabled={!map}
       >
-        Xem tất cả điểm
+        {routeIds.length
+          ? 'Xem lịch ngày này'
+          : selectedIds.length
+            ? 'Xem điểm đã chọn'
+            : 'Về TP.HCM'}
       </button>
       {tileError && (
         <div className="map-offline" role="status">

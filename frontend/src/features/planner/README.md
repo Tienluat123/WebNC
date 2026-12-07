@@ -80,6 +80,12 @@ times and marks spending stale; the user must check timing and request another
 review. Lines show stop order, not road routing. Mobile switches between
 **Bản đồ** and **Lịch trình**; the saved plan keeps the same read-only map view.
 
+Map navigation stays around the class HCMC catalogue (including Cu Chi and
+Can Gio), with zoom limited to 9–19 and no repeated world copies. The reset button
+frames the active day first, then selected places, or returns to central HCMC;
+unselected catalogue outliers do not widen that view. Selected places remain on
+the map when the search filter changes.
+
 ## Review and Save
 
 Editing a reviewed plan hides stale spending and disables Save. **Xem lại lịch
