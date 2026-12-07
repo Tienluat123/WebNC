@@ -51,3 +51,8 @@ Schema chỉ kiểm tra cấu trúc; [5 rule validator](../validator/README.md) 
 [API draft/confirm/Save](../plans/README.md) dùng reader, auth, store và hàm cost
 được inject. Cần ghép implementations thật theo từng task và UI. API mới phải ghi contract trong
 `docs/contract/` trước khi nối UI. Giữ data/eval lớp nguyên byte, map qua adapter.
+
+Data lớp có thêm metadata công khai tùy chọn: `location` (latitude/longitude và
+precision `poi`/`street`), `address`, `typicalDurationMinutes`. Tool search có thể
+trả các trường này; tool args và plan schema không đổi. UI dùng Places API để
+lấy tọa độ và travel time, không import trực tiếp data JSON vào bundle.

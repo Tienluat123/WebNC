@@ -1,6 +1,7 @@
 import Ajv from 'ajv';
 import {
   planSchema,
+  placeLocationSchema,
   toolSchemas,
 } from '../../../backend/src/contracts/schemas.js';
 import type {
@@ -101,6 +102,9 @@ const validatePlace = ajv.compile({
     district: text,
     priceLevel: { type: 'integer', minimum: 1, maximum: 4 },
     ticketPriceVnd: money,
+    location: placeLocationSchema,
+    address: text,
+    typicalDurationMinutes: { type: 'integer', minimum: 1, maximum: 1440 },
     menu: {
       type: 'array',
       minItems: 1,

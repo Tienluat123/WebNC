@@ -23,6 +23,13 @@ export interface Place {
   checked: true;
   openingHours: OpeningDay[];
   menu: MenuItem[];
+  location?: {
+    latitude: number;
+    longitude: number;
+    precision: 'poi' | 'street';
+  };
+  address?: string;
+  typicalDurationMinutes?: number;
 }
 
 export type PlaceSummary = Omit<Place, 'menu'>;

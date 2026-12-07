@@ -55,7 +55,20 @@ const placeFields = {
   checked: { const: true },
   openingHours,
 };
-export const placeSchema = object({ ...placeFields, menu });
+export const placeLocationSchema = object({
+  latitude: { type: 'number', minimum: -90, maximum: 90 },
+  longitude: { type: 'number', minimum: -180, maximum: 180 },
+  precision: { enum: ['poi', 'street'] },
+});
+const placeMetadata = {
+  location: placeLocationSchema,
+  address: { type: 'string', minLength: 1, maxLength: 1000 },
+  typicalDurationMinutes: integer(1, 1440),
+};
+export const placeSchema = object({ ...placeFields, ...placeMetadata, menu }, [
+  ...Object.keys(placeFields),
+  'menu',
+]);
 export const sessionSchema = object({ userId: id, groupId: id });
 const member = object({
   userId: id,
@@ -163,7 +176,9 @@ export const toolSchemas = {
     },
     result: object({
       datasetVersion: text,
-      places: array(object(placeFields)),
+      places: array(
+        object({ ...placeFields, ...placeMetadata }, Object.keys(placeFields)),
+      ),
     }),
   },
   get_menu: {

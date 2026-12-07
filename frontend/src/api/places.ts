@@ -1,3 +1,13 @@
+import Ajv from 'ajv';
+import {
+  placeLocationSchema,
+  toolSchemas,
+} from '../../../backend/src/contracts/schemas.js';
+
+const ajv = new Ajv();
+const validLocation = ajv.compile(placeLocationSchema);
+const validTravelTime = ajv.compile(toolSchemas.get_travel_time.result);
+
 export interface OpeningInterval {
   startMinute: number;
   endMinute: number;
@@ -20,6 +30,13 @@ export interface PlacePreview {
   indoor: boolean;
   ticketPriceVnd: number;
   openingHours: OpeningDay[];
+  location?: {
+    latitude: number;
+    longitude: number;
+    precision: 'poi' | 'street';
+  };
+  address?: string;
+  typicalDurationMinutes?: number;
 }
 export interface PlaceDetail extends PlacePreview {
   menu: MenuItem[];
@@ -47,6 +64,12 @@ function isPlacePreview(v: unknown): v is PlacePreview {
     typeof p.ticketPriceVnd === 'number' &&
     Number.isInteger(p.ticketPriceVnd) &&
     p.ticketPriceVnd >= 0 &&
+    (p.location === undefined || validLocation(p.location)) &&
+    (p.address === undefined || typeof p.address === 'string') &&
+    (p.typicalDurationMinutes === undefined ||
+      (Number.isInteger(p.typicalDurationMinutes) &&
+        Number(p.typicalDurationMinutes) > 0 &&
+        Number(p.typicalDurationMinutes) <= 1440)) &&
     Array.isArray(p.openingHours) &&
     p.openingHours.length === 7
   );
@@ -125,4 +148,21 @@ export async function getPlace(
   if (!isPlaceDetail(body))
     throw new Error('Dữ liệu địa điểm chưa đúng định dạng.');
   return body;
+}
+
+export async function getTravelMinutes(
+  from: string,
+  to: string,
+  signal?: AbortSignal,
+): Promise<number> {
+  const response = await fetch(
+    `/places/${encodeURIComponent(from)}/travel-time/${encodeURIComponent(to)}`,
+    { signal },
+  );
+  if (!response.ok)
+    throw new Error('Chưa có thời gian di chuyển cho chặng này.');
+  const body: unknown = await response.json();
+  if (!validTravelTime(body))
+    throw new Error('Thời gian di chuyển chưa đúng định dạng.');
+  return (body as { minutes: number }).minutes;
 }

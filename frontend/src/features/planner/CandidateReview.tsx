@@ -14,6 +14,9 @@ interface Props {
   onSelect: (id: string) => void;
   onPin: (id: string) => void;
   onConfirm: () => void;
+  focusedId?: string | null;
+  onFocus: (id: string) => void;
+  onRemoveProposal?: (id: string) => void;
 }
 
 export default function CandidateReview({
@@ -25,21 +28,37 @@ export default function CandidateReview({
   onSelect,
   onPin,
   onConfirm,
+  focusedId,
+  onFocus,
+  onRemoveProposal,
 }: Props) {
   return (
     <section aria-labelledby="candidate-review-heading" aria-busy={busy}>
       <div className="section-heading">
         <div>
-          <h2 id="candidate-review-heading">Chọn những điểm bạn muốn đến</h2>
+          <h2 id="candidate-review-heading">
+            Đề xuất của bạn{' '}
+            <span className="proposal-count">{places.length}/12</span>
+          </h2>
           <p className="section-description">
             Giữ lại nơi muốn đi. Pin những nơi lịch bắt buộc phải có.
           </p>
         </div>
       </div>
+      {!places.length && (
+        <div className="empty-state">
+          <h3>Bạn muốn bắt đầu từ đâu?</h3>
+          <p>
+            Chọn một điểm trên bản đồ, xem thông tin rồi thêm vào đề xuất. Cần
+            8–12 địa điểm trước khi xác nhận.
+          </p>
+        </div>
+      )}
       <ul className="candidate-grid">
         {places.map((place, index) => (
           <li
             key={place.id}
+            data-focused={focusedId === place.id}
             className={
               !selected.includes(place.id)
                 ? 'candidate-removed'
@@ -53,6 +72,14 @@ export default function CandidateReview({
                 {String(index + 1).padStart(2, '0')}
               </span>
               <span className="place-type">{typeLabel(place.type)}</span>
+              <button
+                type="button"
+                className="map-link"
+                onClick={() => onFocus(place.id)}
+                aria-label={`Xem ${place.name} trên bản đồ`}
+              >
+                ↗
+              </button>
             </div>
             <h3>{place.name}</h3>
             <p>
@@ -77,6 +104,16 @@ export default function CandidateReview({
               >
                 {pinned.includes(place.id) ? 'Đã pin' : 'Pin'}
               </button>
+              {onRemoveProposal && (
+                <button
+                  type="button"
+                  className="button-text"
+                  disabled={busy}
+                  onClick={() => onRemoveProposal(place.id)}
+                >
+                  Bỏ đề xuất
+                </button>
+              )}
             </div>
           </li>
         ))}

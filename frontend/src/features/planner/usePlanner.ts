@@ -24,6 +24,7 @@ export function usePlanner(
   const active = useRef(true);
   const pending = useRef(false);
   const proposalKey = candidateIds.join('|');
+  const previousProposal = useRef<string[]>([]);
 
   useEffect(() => {
     active.current = true;
@@ -33,8 +34,14 @@ export function usePlanner(
   }, []);
   useEffect(() => {
     if (!draft) {
-      setSelected(proposalKey ? proposalKey.split('|') : []);
-      setPinned([]);
+      const ids = proposalKey ? proposalKey.split('|') : [];
+      const previous = previousProposal.current;
+      setSelected((current) => [
+        ...current.filter((id) => ids.includes(id)),
+        ...ids.filter((id) => !previous.includes(id)),
+      ]);
+      setPinned((current) => current.filter((id) => ids.includes(id)));
+      previousProposal.current = ids;
     }
   }, [proposalKey, draft]);
 

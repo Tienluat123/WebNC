@@ -124,7 +124,7 @@ All fields below are required and non-null. Extra fields may be added compatibly
 Each interval has `startMinute` (integer 0-1439) and `endMinute` (integer 1-2880),
 with `startMinute < endMinute`. Closing minutes past 1440 belong to the opening
 weekday (1560 = 26:00); `openNow` also checks carryover from the previous weekday. Intervals are ordered, disjoint and half-open:
-start is included, end is excluded. Overnight hours are split across the two days.
+start is included, end is excluded. Overnight intervals remain on their opening weekday.
 Hours describe the published weekly schedule; they do not guarantee that an
 unreported exceptional closure has been discovered.
 
@@ -330,3 +330,35 @@ Content-Type: application/problem+json
 - Adding an optional query parameter must preserve existing valid requests and
   cursor compatibility; old unknown-parameter tests must change only with an
   intentional documented contract change.
+
+## Map metadata and directed travel times
+
+`PlaceSummary` and `PlaceDetail` may include these optional public fields. Synthetic
+or incomplete sources can omit them; clients must not invent coordinates.
+
+| Field                    | Shape                                                                                                                                           |
+| ------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------- |
+| `location`               | `{ latitude, longitude, precision }`; finite latitude -90..90, longitude -180..180; precision `poi` or `street`. No additional location fields. |
+| `address`                | Nonempty public address, at most 1000 characters.                                                                                               |
+| `typicalDurationMinutes` | Suggested visit duration from the catalogue, integer 1..1440.                                                                                   |
+
+The class adapter preserves all three fields. `street` denotes an approximate
+position on a street, not a verified building entrance. Invalid supplied metadata
+causes a redacted 500; absence alone does not exclude an otherwise valid place.
+These fields participate in the catalogue revision used to bind cursors.
+
+`GET /places/:from/travel-time/:to` returns `200 application/json` with exactly
+`{ "minutes": <non-negative safe integer> }`. The value is the directed matrix
+entry supplied by the data reader, including a genuine zero when present. Both
+IDs must refer to public checked catalogue entries. Anonymous and signed-in
+requests receive the same result. This operation performs no writes.
+
+There are no query parameters; unknown/repeated parameters, including private
+selectors, return 400 validation. IDs follow the existing 1–64 character ID rule;
+invalid IDs also return 400. A missing place/pair returns 404 not-found. An
+unconfigured travel reader returns 503 unavailable. Unexpected/invalid source
+values return the existing redacted 500 internal problem. Errors use
+`application/problem+json`; responses have `Cache-Control: no-store`.
+
+Map lines illustrate stop order; they are not road routing. The UI uses these
+backend matrix minutes for leg labels and keeps final validation in Express.

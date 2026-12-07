@@ -9,6 +9,7 @@ import {
 } from '../../api/plans';
 import { listPlaces, type PlacePreview } from '../../api/places';
 import CandidateReview from './CandidateReview';
+import PlannerBoard from './PlannerBoard';
 import ScheduleEditor from './ScheduleEditor';
 import SavedSchedule from './SavedSchedule';
 import { ruleLabels } from './SpendingReview';
@@ -34,6 +35,10 @@ function PlannerWorkspace({
     proposedPlaces ?? [],
   );
   const [loading, setLoading] = useState(!proposedPlaces);
+  const [proposalIds, setProposalIds] = useState<string[]>(
+    proposedPlaces?.map((place) => place.id) ?? [],
+  );
+  const [focusedId, setFocusedId] = useState<string | null>(null);
   const [loadError, setLoadError] = useState('');
   const [attempt, setAttempt] = useState(0);
   const [details, setDetails] = useState<Record<string, PlannerPlace>>({});
@@ -41,7 +46,7 @@ function PlannerWorkspace({
   const [detailsError, setDetailsError] = useState('');
   const workflow = usePlanner(
     session,
-    catalogue.map((place) => place.id),
+    proposalIds,
     initialDraftId,
     requestSchedule,
   );
@@ -50,6 +55,7 @@ function PlannerWorkspace({
   useEffect(() => {
     if (proposedPlaces) {
       setCatalogue(proposedPlaces);
+      setProposalIds(proposedPlaces.map((place) => place.id));
       setLoading(false);
       return;
     }
@@ -59,7 +65,7 @@ function PlannerWorkspace({
     listPlaces({}, controller.signal).then(
       (places) => {
         if (!controller.signal.aborted) {
-          setCatalogue(places.slice(0, 12));
+          setCatalogue(places);
           setLoading(false);
         }
       },
@@ -85,7 +91,7 @@ function PlannerWorkspace({
       : draft.status === 'candidates'
         ? draft.candidatePlaceIds
         : draft.selectedPlaceIds
-    : [];
+    : proposalIds;
   const detailKey = detailIds.join('|');
   useEffect(() => {
     if (!detailKey) return;
@@ -125,7 +131,9 @@ function PlannerWorkspace({
           const place = allPlaces.find((entry) => entry.id === id);
           return place ? [place] : [];
         })
-      : catalogue;
+      : proposalIds.flatMap(
+          (id) => catalogue.find((place) => place.id === id) ?? [],
+        );
   const sessionReady = !!session?.accessToken && !!session.memberRefs.length;
   const metadataReady =
     !detailsBusy &&
@@ -137,7 +145,7 @@ function PlannerWorkspace({
     [401, 404, 409, 422].includes(error.status);
 
   return (
-    <main className="planner-page">
+    <main className="planner-page map-planner-page">
       <header className="page-header">
         <p className="eyebrow">Từ ý tưởng đến hành trình</p>
         <h1>Lập lịch cùng nhóm</h1>
@@ -250,17 +258,61 @@ function PlannerWorkspace({
           onReview={workflow.review}
           onSave={workflow.save}
         />
-      ) : candidatePlaces.length ? (
-        <CandidateReview
-          places={candidatePlaces}
-          selected={workflow.selected}
-          pinned={workflow.pinned}
-          busy={busy}
-          ready={sessionReady}
-          onSelect={workflow.toggleSelected}
-          onPin={workflow.togglePinned}
-          onConfirm={workflow.confirm}
-        />
+      ) : catalogue.length ? (
+        <PlannerBoard
+          places={allPlaces}
+          details={details}
+          selectedIds={workflow.selected}
+          pinnedIds={workflow.pinned}
+          focusedId={focusedId}
+          onFocus={setFocusedId}
+          hint="Chọn 8–12 địa điểm trên bản đồ để tạo đề xuất của bạn."
+          action={(place) => (
+            <button
+              type="button"
+              className="button-primary"
+              disabled={
+                busy ||
+                !!draft ||
+                (!proposalIds.includes(place.id) && proposalIds.length >= 12)
+              }
+              onClick={() =>
+                setProposalIds((current) =>
+                  current.includes(place.id)
+                    ? current.filter((id) => id !== place.id)
+                    : [...current, place.id],
+                )
+              }
+            >
+              {proposalIds.includes(place.id)
+                ? 'Bỏ khỏi đề xuất'
+                : proposalIds.length >= 12
+                  ? 'Đề xuất đã đủ 12 địa điểm'
+                  : 'Thêm vào đề xuất'}
+            </button>
+          )}
+        >
+          <CandidateReview
+            places={candidatePlaces}
+            selected={workflow.selected}
+            pinned={workflow.pinned}
+            busy={busy}
+            ready={sessionReady}
+            onSelect={workflow.toggleSelected}
+            onPin={workflow.togglePinned}
+            onConfirm={workflow.confirm}
+            focusedId={focusedId}
+            onFocus={setFocusedId}
+            onRemoveProposal={
+              !draft
+                ? (id) =>
+                    setProposalIds((current) =>
+                      current.filter((placeId) => placeId !== id),
+                    )
+                : undefined
+            }
+          />
+        </PlannerBoard>
       ) : (
         <p>Chưa có địa điểm để lập lịch.</p>
       )}
@@ -268,10 +320,18 @@ function PlannerWorkspace({
   );
 }
 
-// Changing the signed-in user or selected group discards private UI state.
+// Keep a public proposal on first sign-in; leaving an authenticated identity
+// discards private state before another user/group can see it.
 export default function PlannerPage(props: PlannerPageProps) {
   const identity = props.session
     ? `${props.session.userId}:${props.session.groupId}`
-    : 'anonymous';
-  return <PlannerWorkspace key={identity} {...props} />;
+    : null;
+  const [workspace, setWorkspace] = useState({ identity, version: 0 });
+  if (workspace.identity !== identity) {
+    setWorkspace({
+      identity,
+      version: workspace.version + (workspace.identity === null ? 0 : 1),
+    });
+  }
+  return <PlannerWorkspace key={workspace.version} {...props} />;
 }

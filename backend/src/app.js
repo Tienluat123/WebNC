@@ -3,6 +3,7 @@ import { createPlansRouter } from './plans/routes.js';
 import { createPlacesService, createGetPlace, Problem } from './places.js';
 import { createAuthMiddleware } from './auth/middleware.js';
 import { createGroupsService } from './groups.js';
+import { parseToolArgs, SchemaValidationError } from './contracts/validate.js';
 
 export function createApp(options) {
   const listPlaces = createPlacesService(options);
@@ -39,6 +40,66 @@ export function createApp(options) {
         })),
       );
     res.set('Cache-Control', 'no-store').json(await getPlace(req.params.id));
+  });
+  app.get('/places/:from/travel-time/:to', async (req, res) => {
+    const query = new URL(req.originalUrl, 'http://localhost').searchParams;
+    if ([...query.keys()].length)
+      throw new Problem(
+        400,
+        'validation',
+        'Invalid request',
+        'Query parameters are not supported.',
+        [...new Set(query.keys())].map((parameter) => ({
+          parameter,
+          detail: 'is not supported',
+        })),
+      );
+    try {
+      parseToolArgs('get_travel_time', {
+        fromPlaceId: req.params.from,
+        toPlaceId: req.params.to,
+      });
+    } catch (error) {
+      if (!(error instanceof SchemaValidationError)) throw error;
+      throw new Problem(
+        400,
+        'validation',
+        'Invalid request',
+        'Place IDs are invalid.',
+        [
+          {
+            parameter: 'placeId',
+            detail:
+              'must be 1–64 ASCII letters, digits, underscores or hyphens',
+          },
+        ],
+      );
+    }
+    if (!options.getTravelTime)
+      throw new Problem(
+        503,
+        'unavailable',
+        'Unavailable',
+        'Travel times are unavailable.',
+      );
+    let minutes;
+    try {
+      await getPlace(req.params.from);
+      await getPlace(req.params.to);
+      minutes = await options.getTravelTime(req.params.from, req.params.to);
+    } catch (error) {
+      if (error?.code === 'TRAVEL_TIME_NOT_FOUND')
+        throw new Problem(
+          404,
+          'not-found',
+          'Not found',
+          'The travel-time pair is unavailable.',
+        );
+      throw error;
+    }
+    if (!Number.isSafeInteger(minutes) || minutes < 0)
+      throw new Error('Invalid travel time');
+    res.set('Cache-Control', 'no-store').json({ minutes });
   });
   if (groups && requireAuth) {
     app.post('/groups', requireAuth, async (req, res) => {
