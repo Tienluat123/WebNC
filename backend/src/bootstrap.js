@@ -1,6 +1,7 @@
 import { randomBytes } from 'node:crypto';
 import { isIP } from 'node:net';
 import { createApp } from './app.js';
+import { createSupabaseAuth } from './auth/index.js';
 import {
   createClassDataReader,
   CLASS_DATA_DIR as DEFAULT_CLASS_DATA_DIR,
@@ -12,6 +13,7 @@ import {
  *   env?: NodeJS.ProcessEnv,
  *   development?: boolean,
  *   dataReader?: import('./contracts/types.ts').DataReader,
+ *   auth?: object|null,
  *   now?: () => number
  * }} options
  */
@@ -21,6 +23,12 @@ export function createBackend({
   dataReader = createClassDataReader(
     env.CLASS_DATA_DIR ?? DEFAULT_CLASS_DATA_DIR,
   ),
+  auth = env.SUPABASE_URL && env.SUPABASE_ANON_KEY
+    ? createSupabaseAuth({
+        url: env.SUPABASE_URL,
+        anonKey: env.SUPABASE_ANON_KEY,
+      })
+    : null,
   now = Date.now,
 } = {}) {
   const port = Number(env.PORT || 3000);
@@ -44,6 +52,8 @@ export function createBackend({
   const app = createApp({
     loadCatalogue: () => dataReader.listPlaces(),
     cursorSecret,
+    auth,
+    dataReader,
     now,
   });
   return {

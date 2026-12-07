@@ -15,6 +15,7 @@
     "typecheck": "tsc --noEmit",
     "test": "node --test \"backend/test/**/*.test.js\"",
     "test:service": "node --test backend/test/places.test.js",
+    "eval:pa3": "node backend/src/agent/cli.js",
     "check": "npm run lint && npm run format:check && npm run typecheck && npm test && npm run build",
     "dev": "node --env-file-if-exists=.env scripts/dev.mjs",
     "build": "vite build"

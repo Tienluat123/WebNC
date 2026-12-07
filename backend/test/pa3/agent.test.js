@@ -1,0 +1,236 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { createMockDataReader } from '../../src/data/mock.js';
+import { createMockPlan, mockSession } from '../../src/data/mock/dataset.js';
+import { createTools } from '../../src/tools/index.js';
+import { runAgent } from '../../src/agent/index.js';
+
+function candidateCall() {
+  return {
+    candidates: [
+      {
+        content: {
+          parts: [
+            {
+              functionCall: {
+                name: 'search_places',
+                args: { date: '2026-12-01', atMinute: 510 },
+              },
+            },
+          ],
+        },
+      },
+    ],
+  };
+}
+
+function candidateReviewResponse() {
+  return textResponse(
+    JSON.stringify({
+      candidates: Array.from({ length: 12 }, (_, index) => ({
+        placeId: `mock-place-${index + 1}`,
+        score: 5,
+        reason: 'Matches the request using checked catalogue data.',
+      })),
+    }),
+  );
+}
+
+function textResponse(text) {
+  return {
+    candidates: [{ content: { parts: [{ text }] } }],
+  };
+}
+
+test('agent stops for candidate confirmation before building a schedule', async () => {
+  const tools = createTools({
+    reader: createMockDataReader(),
+    session: mockSession,
+  });
+  let calls = 0;
+  const model = {
+    async generate() {
+      calls += 1;
+      return calls === 1 ? candidateCall() : candidateReviewResponse();
+    },
+  };
+
+  const result = await runAgent({
+    tools,
+    model,
+    request: { date: '2026-12-01', budgetVnd: 300000 },
+  });
+
+  assert.equal(result.status, 'candidate-review-required');
+  assert.equal(result.phase, 'candidate-review');
+  assert.equal(result.plan, null);
+  assert.equal(result.toolCalls, 1);
+  assert.ok(result.candidates.length > 0);
+  assert.equal(calls, 2);
+});
+
+test('confirmed agent run validates and prices the plan before returning ready-to-save', async () => {
+  const tools = createTools({
+    reader: createMockDataReader(),
+    session: mockSession,
+  });
+  const plan = createMockPlan();
+  let calls = 0;
+  const model = {
+    async generate() {
+      calls += 1;
+      if (calls === 1) return candidateCall();
+      if (calls === 2) return candidateReviewResponse();
+      if (calls === 3) return textResponse(JSON.stringify({ plan }));
+      throw new Error('The backend should validate the final plan itself.');
+    },
+  };
+
+  const result = await runAgent({
+    tools,
+    model,
+    request: { date: '2026-12-01', budgetVnd: 300000 },
+    candidateConfirmation: true,
+  });
+
+  assert.equal(result.status, 'ready-to-save');
+  assert.deepEqual(result.plan, plan);
+  assert.equal(result.cost.totalVnd, 40000);
+  assert.equal(result.validation.valid, true);
+  assert.deepEqual(
+    result.toolLog.map(({ name }) => name),
+    ['search_places', 'validate_plan', 'compute_cost'],
+  );
+});
+
+test('agent rejects private identity fields before invoking a model', async () => {
+  let called = false;
+  await assert.rejects(
+    runAgent({
+      tools: {},
+      model: {
+        async generate() {
+          called = true;
+          return textResponse('{}');
+        },
+      },
+      request: { userId: 'private-value' },
+    }),
+    /** @param {any} error */
+    (error) => error.code === 'PRIVATE_INPUT_REJECTED',
+  );
+  assert.equal(called, false);
+});
+
+test('agent stops when the tool-call limit is reached', async () => {
+  const tools = createTools({
+    reader: createMockDataReader(),
+    session: mockSession,
+  });
+  const model = { generate: async () => candidateCall() };
+  const result = await runAgent({
+    tools,
+    model,
+    request: { date: '2026-12-01' },
+    limits: { maxToolCalls: 1 },
+  });
+
+  assert.equal(result.status, 'limited');
+  assert.equal(result.toolCalls, 1);
+  assert.match(result.warning, /tool-call/);
+});
+
+test('agent repairs a validation violation within the two-round limit', async () => {
+  const tools = createTools({
+    reader: createMockDataReader(),
+    session: mockSession,
+  });
+  const validPlan = createMockPlan();
+  const invalidPlan = structuredClone(validPlan);
+  invalidPlan.days[0].date = '2026-12-02';
+  invalidPlan.days[0].stops[0].placeId = 'mock-place-3';
+  invalidPlan.days[0].stops[0].startMinute = 900;
+  invalidPlan.days[0].stops[0].endMinute = 960;
+  invalidPlan.days[0].stops[0].items[0].itemId = 'mock-place-3-item-1';
+  let calls = 0;
+  const model = {
+    async generate() {
+      calls += 1;
+      if (calls === 1) return candidateCall();
+      if (calls === 2) return candidateReviewResponse();
+      if (calls === 3)
+        return textResponse(JSON.stringify({ plan: invalidPlan }));
+      return textResponse(JSON.stringify({ plan: validPlan }));
+    },
+  };
+
+  const result = await runAgent({
+    tools,
+    model,
+    request: { date: '2026-12-02', budgetVnd: 300000 },
+    candidateConfirmation: true,
+  });
+
+  assert.equal(result.status, 'ready-to-save');
+  assert.equal(result.repairRounds, 1);
+  assert.equal(result.validation.valid, true);
+});
+
+test('agent stops after exactly two repair rounds', async () => {
+  const tools = createTools({
+    reader: createMockDataReader(),
+    session: mockSession,
+  });
+  const invalidPlan = createMockPlan();
+  invalidPlan.days[0].date = '2026-12-02';
+  invalidPlan.days[0].stops[0].placeId = 'mock-place-3';
+  invalidPlan.days[0].stops[0].startMinute = 900;
+  invalidPlan.days[0].stops[0].endMinute = 960;
+  invalidPlan.days[0].stops[0].items[0].itemId = 'mock-place-3-item-999';
+  let calls = 0;
+  const model = {
+    async generate() {
+      calls += 1;
+      if (calls === 1) return candidateCall();
+      if (calls === 2) return candidateReviewResponse();
+      return textResponse(JSON.stringify({ plan: invalidPlan }));
+    },
+  };
+
+  const result = await runAgent({
+    tools,
+    model,
+    request: { date: '2026-12-02', budgetVnd: 300000 },
+    candidateConfirmation: true,
+  });
+
+  assert.equal(result.status, 'limited');
+  assert.equal(result.repairRounds, 2);
+  assert.match(result.warning, /repair limit/);
+  assert.equal(calls, 5);
+});
+
+test('agent stops at the 90-second timeout with a warning', async () => {
+  const tools = createTools({
+    reader: createMockDataReader(),
+    session: mockSession,
+  });
+  let now = 0;
+  const model = {
+    async generate() {
+      now = 90_001;
+      return candidateCall();
+    },
+  };
+
+  const result = await runAgent({
+    tools,
+    model,
+    request: { date: '2026-12-01', budgetVnd: 300000 },
+    clock: () => now,
+  });
+
+  assert.equal(result.status, 'limited');
+  assert.match(result.warning, /90-second/);
+  assert.equal(result.toolCalls, 0);
+});

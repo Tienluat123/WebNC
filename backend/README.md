@@ -55,7 +55,44 @@ archived in [docs/pa2/PA2.md](../docs/pa2/PA2.md).
 
 The public-catalogue policy remains: anonymous and signed-in requests get the same
 public results; private selectors are rejected and private metadata is excluded.
-Auth/groups and confirmation/Save endpoints remain PA3 feature work.
+Supabase Auth is available through the backend endpoints documented in
+[`docs/contract/auth.md`](../docs/contract/auth.md). Set `SUPABASE_URL` and
+`SUPABASE_ANON_KEY` in `.env`; do not use a service-role key. Group persistence,
+confirmation and Save endpoints remain separate PA3 feature work.
+
+## PA3 evaluation CLI
+
+The evaluator reads the class data adapter and one JSON object per line from a
+requests file. Each record contains backend-only session/group context and a
+public request, for example:
+
+```json
+{
+  "id": "case-1",
+  "session": { "userId": "eval-user", "groupId": "eval-group" },
+  "group": {
+    "id": "eval-group",
+    "totalBudgetVnd": 300000,
+    "members": [
+      {
+        "userId": "eval-user",
+        "memberRef": "member-1",
+        "capVnd": 100000,
+        "interests": ["cafe"],
+        "visitedPlaceIds": []
+      }
+    ]
+  },
+  "request": { "date": "2026-12-01", "budgetVnd": 100000 }
+}
+```
+
+Run it with `npm run eval:pa3 -- --data-dir backend/data/class --requests
+requests.jsonl --output-dir eval-output`. The command uses Gemini through the
+backend adapter, never sends `session` or `group` to the model, and writes
+`plans.jsonl` and `tool-log.jsonl` to the output directory. If `weather.json`
+exists in the data directory, it is loaded for the run; use `--weather-file` to
+select another weather file.
 
 ## Code map
 

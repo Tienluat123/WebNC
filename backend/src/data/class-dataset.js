@@ -60,9 +60,10 @@ function adaptOpeningHours(classHours) {
  *
  * @param {string} dataDir  Absolute path to the folder containing
  *   places.json, menu_items.json and travel_time_matrix.json.
+ * @param {{ groups?: import('../contracts/types.ts').Group[], weather?: import('../contracts/types.ts').Weather }} options
  * @returns {import('../contracts/types.ts').DataReader}
  */
-export function createClassDataReader(dataDir) {
+export function createClassDataReader(dataDir, options = {}) {
   const rawPlaces = JSON.parse(
     readFileSync(join(dataDir, 'places.json'), 'utf8'),
   );
@@ -134,7 +135,7 @@ export function createClassDataReader(dataDir) {
     timezone: /** @type {const} */ ('Asia/Ho_Chi_Minh'),
     places,
     travelTimes,
-    weather: {
+    weather: options.weather ?? {
       forecastIssuedAt: new Date().toISOString().replace(/\.\d{3}Z$/, '+07:00'),
       hourly: dates.flatMap((date) =>
         Array.from({ length: 24 }, (_, hour) => ({
@@ -145,7 +146,7 @@ export function createClassDataReader(dataDir) {
       ),
       publicHolidays: [],
     },
-    groups: [],
+    groups: options.groups ?? [],
   };
 
   return createDataReader(dataset);

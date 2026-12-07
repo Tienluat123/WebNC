@@ -17,6 +17,12 @@ Model đã chọn **Google Gemini `gemini-3.5-flash-lite`**, chỉ gọi từ ba
 Chi phí một plan của agent PA3 chưa được đo; [benchmark PA2](docs/pa2/evidence/model-cost-benchmark.md)
 là phép đo cũ cho một call, không phải chi phí agent PA3.
 
+### PA3 real cost measurement
+
+The canonical real CLI run produced a valid 210,000 VND plan. Model usage was
+16,950 input tokens and 745 output tokens, equivalent to USD 0.00694750 at the
+recorded paid-tier rates. See [the cost report](eval-output/ninh-real-2026-12-07-complete-4/cost-report.json).
+
 ## Setup and verification
 
 Chạy tại gốc repo, dùng runtime trong `.nvmrc` và `package.json`:
