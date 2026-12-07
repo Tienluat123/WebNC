@@ -3,6 +3,8 @@ import { getPlannerPlace, type PlannerPlace } from '../../api/plans';
 import type { PlacePreview } from '../../api/places';
 import { districtLabel, typeLabel } from '../../utils/labels';
 import PlannerMap from './PlannerMap';
+import MapPlaceCard from './MapPlaceCard';
+import { useMapExpansion } from './useMapExpansion';
 import './map-planner.css';
 
 interface Props {
@@ -11,10 +13,11 @@ interface Props {
   pinnedIds?: string[];
   routeIds?: string[];
   focusedId: string | null;
-  onFocus: (id: string) => void;
+  onFocus: (id: string | null) => void;
   details?: Record<string, PlannerPlace>;
   children: ReactNode;
   action?: (place: PlacePreview) => ReactNode;
+  actionError?: string;
   hint?: string;
 }
 
@@ -28,8 +31,10 @@ export default function PlannerBoard({
   details = {},
   children,
   action,
+  actionError,
   hint,
 }: Props) {
+  const { panel, expanded, setExpanded } = useMapExpansion();
   const [view, setView] = useState<'map' | 'list'>('map');
   const [query, setQuery] = useState('');
   const [type, setType] = useState('');
@@ -108,9 +113,24 @@ export default function PlannerBoard({
       </div>
       <div className="planner-board" data-view={view}>
         <section
-          className="planner-map-panel"
+          ref={panel}
+          className={`planner-map-panel ${expanded ? 'is-expanded' : ''}`}
+          role={expanded ? 'dialog' : undefined}
+          aria-modal={expanded || undefined}
           aria-label="Khám phá trên bản đồ"
         >
+          <div className="map-toolbar">
+            <span role="status">Đã chọn {selectedIds.length} điểm</span>
+            <button
+              type="button"
+              className="map-expand"
+              aria-expanded={expanded}
+              onClick={() => setExpanded(!expanded)}
+            >
+              <span aria-hidden="true">{expanded ? '↙' : '⛶'}</span>{' '}
+              {expanded ? 'Thu gọn' : 'Mở rộng bản đồ'}
+            </button>
+          </div>
           <div className="map-search">
             <label>
               <span className="sr-only">Tìm địa điểm trên bản đồ</span>
@@ -143,7 +163,24 @@ export default function PlannerBoard({
             routeIds={routeIds}
             focusedId={focusedId}
             onFocus={onFocus}
-          />
+          >
+            {focused && (
+              <MapPlaceCard
+                key={focused.id}
+                place={focused}
+                metadata={metadata}
+                error={detailError}
+                action={action?.(focused)}
+                actionError={actionError}
+                onClose={() => {
+                  onFocus(null);
+                  panel.current
+                    ?.querySelector<HTMLElement>('.planner-map')
+                    ?.focus({ preventScroll: true });
+                }}
+              />
+            )}
+          </PlannerMap>
           <div className="map-caption">
             {visiblePlaces.filter((place) => place.location).length} điểm trên
             bản đồ ·{' '}
@@ -151,62 +188,34 @@ export default function PlannerBoard({
               ? 'Đường nối thể hiện thứ tự ghé, không phải chỉ đường.'
               : 'Chọn một điểm để khám phá.'}
           </div>
-          {focused ? (
-            <section
-              className="map-place-detail"
-              aria-label={`Thông tin ${focused.name}`}
-              aria-live="polite"
-            >
-              <div className="map-place-heading">
-                <span className="place-type">{typeLabel(focused.type)}</span>
-                <span>{districtLabel(focused.district)}</span>
+          {!focused && (
+            <p className="map-hint">
+              {hint ??
+                'Chọn điểm trên bản đồ hoặc trong lịch để xem thông tin.'}
+            </p>
+          )}
+          {expanded && selectedIds.length > 0 && (
+            <details className="map-selection">
+              <summary>Điểm đã chọn ({selectedIds.length})</summary>
+              <div>
+                {selectedIds.map((id, index) => {
+                  const place = places.find((entry) => entry.id === id);
+                  return (
+                    place && (
+                      <button
+                        type="button"
+                        key={id}
+                        aria-pressed={focusedId === id}
+                        onClick={() => onFocus(id)}
+                      >
+                        {index + 1}. {place.name}
+                        {pinnedIds?.includes(id) ? ' ★' : ''}
+                      </button>
+                    )
+                  );
+                })}
               </div>
-              <h2>{focused.name}</h2>
-              {focused.address && (
-                <p className="map-address">{focused.address}</p>
-              )}
-              {focused.location?.precision === 'street' && (
-                <p className="map-address">Vị trí gần đúng trên tuyến đường.</p>
-              )}
-              <div className="map-place-facts">
-                <span>
-                  Vé: {focused.ticketPriceVnd.toLocaleString('vi-VN')} ₫
-                </span>
-                {focused.typicalDurationMinutes && (
-                  <span>Gợi ý ghé: {focused.typicalDurationMinutes} phút</span>
-                )}
-              </div>
-              {metadata ? (
-                <details className="map-menu">
-                  <summary>Thực đơn / dịch vụ ({metadata.menu.length})</summary>
-                  <ul>
-                    {metadata.menu.map((item) => (
-                      <li key={item.id}>
-                        <span>{item.name}</span>
-                        <strong>
-                          {item.priceVnd.toLocaleString('vi-VN')} ₫
-                        </strong>
-                      </li>
-                    ))}
-                  </ul>
-                </details>
-              ) : (
-                <p className="map-address">
-                  {detailError || 'Đang tải thực đơn…'}
-                </p>
-              )}
-              {action && (
-                <div className="map-place-action">{action(focused)}</div>
-              )}
-            </section>
-          ) : (
-            <div className="map-placeholder">
-              <strong>Một chuyến đi bắt đầu từ một điểm đến.</strong>
-              <p>
-                {hint ??
-                  'Chọn điểm trên bản đồ hoặc trong lịch để xem thông tin.'}
-              </p>
-            </div>
+            </details>
           )}
         </section>
         <section

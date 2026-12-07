@@ -156,6 +156,7 @@ export default function ScheduleEditor({
       focusedId={focusedId}
       onFocus={setFocusedId}
       details={details}
+      actionError={editError}
       action={(place) => (
         <button
           type="button"

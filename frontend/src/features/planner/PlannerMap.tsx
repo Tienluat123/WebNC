@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState, type ReactNode } from 'react';
 import * as L from 'leaflet';
 import 'leaflet/dist/leaflet.css';
 import type { PlacePreview } from '../../api/places';
@@ -25,6 +25,7 @@ interface Props {
   routeIds?: string[];
   focusedId: string | null;
   onFocus: (id: string) => void;
+  children?: ReactNode;
 }
 
 export default function PlannerMap({
@@ -34,6 +35,7 @@ export default function PlannerMap({
   routeIds = [],
   focusedId,
   onFocus,
+  children,
 }: Props) {
   const container = useRef<HTMLDivElement>(null);
   const tiles = useRef<L.TileLayer | null>(null);
@@ -88,7 +90,7 @@ export default function PlannerMap({
         tiles.current.on('tileerror', () => setTileError(true));
         setMap(instance);
       }
-      instance.invalidateSize({ pan: false, animate: false });
+      instance.invalidateSize({ pan: true, animate: false });
     });
     observer.observe(element);
     return () => {
@@ -330,6 +332,7 @@ export default function PlannerMap({
           </li>
         </ul>
       </details>
+      {children}
       {tileError && (
         <div className="map-offline" role="status">
           Chưa tải được nền bản đồ. Các điểm vẫn có thể chọn.{' '}
