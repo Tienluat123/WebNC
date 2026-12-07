@@ -43,3 +43,59 @@ test discovery targets `.test.js` files so fixture helpers are not counted as te
 Verified: full checks, 59/59 tests and build passed; both launchers returned the
 same 12 places, Chrome rendered the page, and CLI generated a migration locally.
 No cloud schema changes were applied.
+
+## 2026-12-05 — Backend plan validator
+
+Tool: ChatGPT / Codex.
+Changed: added the five-rule validator with injected reader/backend cost, strict
+plan/session boundaries, overnight weekday carryover and redacted dependency
+errors. Each call rereads caps and recomputes cost for reuse by the final Save gate.
+Refactored: separated the five rules, shared time/errors and orchestration; split
+tests by rule with synthetic helpers. Preserved all original test definitions and
+assertions; documented the extra forecast-coverage policy as an implementation choice.
+Verified: Node 22.23.2/npm 10.9.8; `npm run check` passed, including 94/94 tests
+(35 validator tests) and frontend build after the split; no real model calls.
+Integration: Nghi Van's one-item/overnight adapter/schema changes and Ninh's real
+cost function remain separate; this change does not register a Save endpoint.
+
+## 2026-12-05 — Private drafts, confirmations and Save API
+
+Tool: ChatGPT / Codex.
+Changed: added strict workflow contracts/routes, persisted pin/remove confirmation,
+private draft projection, revision checks and final Save validation using its exact
+backend cost. Added a service-role Supabase RPC adapter and atomic Save migration;
+auth/store/cost must be injected, with no mock application fallback.
+Verified: `npm run check` passed, 120/120 tests (22 new HTTP contract tests and four
+store tests), plus build. PostgreSQL 14.20 synthetic probes passed RPC permissions,
+CAS/replay, two competing DB connections creating one final row, and rollback after
+a forced post-insert error. No model calls or shared Supabase changes.
+Scope cleanup: removed the DB/RPC prototype and its four adapter tests after
+checking the task split; retained Luat's 35 validator and 22 HTTP contract tests.
+Reverified: `npm run check` passed, 116/116 tests and build after removal.
+Readability: reordered service actions before helpers, renamed three helpers and
+added short descriptions; 116/116 tests and full checks passed.
+Pending: Nghi Van's persistent store, real auth/reader/cost and confirmation UI.
+
+## 2026-12-07 — Planner confirmation UI
+
+Tool: ChatGPT / Codex.
+Changed: added candidate pin/remove confirmation, manual schedule/item editing,
+backend spending review, validation errors and final Save. Scheduler callback runs
+only after candidate confirmation; user/group changes reset private UI state.
+Added typed/schema-validated API client, group API dev proxy and direct TypeScript
+client tests under Node 22; no new dependencies or application auth/storage mocks.
+Verified: `npm run check` passed, 119/119 tests and build, including three client
+HTTP tests. Chrome with synthetic auth/reader/cost/scheduler passed both gates,
+dirty-edit blocking, late cap rejection, private-draft denial, creator reload,
+tab retention, repeated Save, member read and logout reset. Inspected desktop and
+390px mobile screenshots; no horizontal overflow. No real model or cloud calls.
+Pending: wire Nghi Van's real auth/detail/reader/store and Ninh's cost/agent.
+
+## 2026-12-07 — Trim validator tests
+
+Tool: ChatGPT / Codex.
+Changed: removed six redundant or internal-detail validator cases; retained all
+five business rules, overnight/week rollover and HTTP workflow coverage. No
+application code or remaining assertions changed.
+Verified: baseline 119/119 tests passed; after pruning, `npm run check` passed
+with 113/113 tests and frontend build.

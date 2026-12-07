@@ -2,6 +2,7 @@ import { randomBytes } from 'node:crypto';
 import { isIP } from 'node:net';
 import { createApp } from './app.js';
 import { createMockDataReader } from './data/mock.js';
+import { createPlansService } from './plans/service.js';
 
 /**
  * Shared composition for dev and server; replace/inject the adapter here when ready.
@@ -9,6 +10,11 @@ import { createMockDataReader } from './data/mock.js';
  *   env?: NodeJS.ProcessEnv,
  *   development?: boolean,
  *   dataReader?: import('./contracts/types.ts').DataReader,
+ *   planner?: {
+ *     verifyToken: (token: string) => Promise<{ userId: string } | null>,
+ *     computeCost: import('./validator/budget.js').ComputeCost,
+ *     store: import('./plans/types.ts').PlansStore
+ *   },
  *   now?: () => number
  * }} options
  */
@@ -16,6 +22,7 @@ export function createBackend({
   env = process.env,
   development = false,
   dataReader = createMockDataReader(),
+  planner,
   now = Date.now,
 } = {}) {
   const port = Number(env.PORT || 3000);
@@ -40,6 +47,17 @@ export function createBackend({
     loadCatalogue: () => dataReader.listPlaces(),
     cursorSecret,
     now,
+    planner: planner
+      ? {
+          verifyToken: planner.verifyToken,
+          service: createPlansService({
+            dataReader,
+            computeCost: planner.computeCost,
+            store: planner.store,
+            now,
+          }),
+        }
+      : undefined,
   });
   return {
     app,

@@ -7,7 +7,7 @@ Dùng [types.ts](types.ts), [schemas.js](schemas.js) và [validate.js](validate.
 | ---------------------------------- | ----------------------------------------------------------------------------------------------------- |
 | Nghi Văn: data/search/groups       | `Dataset`, `DataReader`, `SessionContext`; `createMockDataReader()` ở [data/mock.js](../data/mock.js) |
 | Ninh: tools/agent/cost/CLI         | `toolSchemas`, `parseToolArgs`, `parseToolResult`, `Plan`, `Cost`                                     |
-| Luật: validator/confirmations/Save | `parsePlan`, `Plan`, `ValidationResult`; dùng lại cost của Ninh                                       |
+| Luật: validator/confirmations/Save | `parsePlan`, `Plan`, `ValidationResult`; [validator](../validator/README.md) nhận cost của Ninh       |
 
 ## Quy ước
 
@@ -45,6 +45,7 @@ path/keyword; lỗi data reader có code cụ thể, không tự bịa dữ li�
 và một plan mẫu. Menu mock là đồ ăn/uống; vé vào cửa nằm riêng ở `ticketPriceVnd`.
 Khi nối data lớp, adapter phải chuẩn hóa món/vé để cost không tính vé hai lần.
 
-Schema chỉ kiểm tra cấu trúc; 5 rule validator, tính tiền, auth, agent, limits và
-API confirm/Save vẫn là task cần thực hiện. API mới phải ghi contract trong
+Schema chỉ kiểm tra cấu trúc; [5 rule validator](../validator/README.md) và
+[API draft/confirm/Save](../plans/README.md) dùng reader, auth, store và hàm cost
+được inject. Cần ghép implementations thật theo từng task và UI. API mới phải ghi contract trong
 `docs/contract/` trước khi nối UI. Giữ data/eval lớp nguyên byte, map qua adapter.

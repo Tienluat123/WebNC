@@ -7,9 +7,12 @@ Repository: <https://github.com/Tienluat123/WebNC>.
 - [Rubric và hồ sơ cần nộp](docs/pa3/README.md).
 - [Task từng người, thư mục code và mốc nội bộ](docs/pa3/TASKS.md).
 - [Schema/types, 7 tools và cách dùng mock chung](backend/src/contracts/README.md).
+- [UI hai confirmation và cách ghép planner](frontend/src/features/planner/README.md).
 
 Bản nền có React → Express qua data reader, 12 địa điểm synthetic và schema chung.
-DB/Auth thật, agent, cost, 5 rule validator và API confirm/Save vẫn là phần cần làm.
+Đã có module validator, API draft/confirm/Save và UI hai confirmation.
+DB/Auth/store thật và agent/cost vẫn cần ghép từ các nhánh tính năng; Confirm/Save
+chưa hoạt động với nhóm thật nếu chưa truyền các dependencies này.
 
 Stack: **React + TypeScript/Vite, Express, Node.js 22.23.2, npm 10.9.8**.
 DB/Auth đã chọn **Supabase PostgreSQL + Supabase Auth**; app hiện dùng mock.
@@ -52,7 +55,7 @@ tests và build. `npm run format` dùng để sửa format.
 `npm start` chỉ chạy API. Copy `.env.example` thành `.env`, đặt `PORT`, `HOST` và
 `CURSOR_SECRET` theo [hướng dẫn backend](backend/README.md). Mặc định `HOST=127.0.0.1`;
 trên hosting đặt `HOST=0.0.0.0` và dùng `PORT` do nền tảng cấp. Frontend build cần
-được host riêng, proxy `/places` về API.
+được host riêng, proxy `/places` và `/groups` về API.
 Runtime hiện đọc ba biến này; biến Supabase/Gemini sẽ được dùng khi triển khai kết nối.
 
 ## Cấu trúc

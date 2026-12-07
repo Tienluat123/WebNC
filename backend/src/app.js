@@ -1,5 +1,6 @@
 import express from 'express';
 import { createPlacesService, Problem } from './places.js';
+import { createPlansRouter } from './plans/routes.js';
 
 export function createApp(options) {
   const listPlaces = createPlacesService(options);
@@ -12,6 +13,7 @@ export function createApp(options) {
     const params = new URL(req.originalUrl, 'http://localhost').searchParams;
     res.set('Cache-Control', 'no-store').json(await listPlaces(params));
   });
+  app.use('/groups/:groupId/plans', createPlansRouter(options.planner));
   app.use((err, req, res, next) => {
     if (res.headersSent) return next(err);
     const problem =

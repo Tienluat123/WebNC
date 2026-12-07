@@ -1,0 +1,183 @@
+import { useEffect, useRef, useState } from 'react';
+import {
+  createPlannerClient,
+  PlanApiError,
+  type Plan,
+  type PlannerSession,
+  type PlanView,
+  type PrivateDraft,
+} from '../../api/plans';
+
+// Workflow requests stay here; components render the server's current phase.
+export function usePlanner(
+  session: PlannerSession | null,
+  candidateIds: string[],
+  initialDraftId?: string,
+  requestSchedule?: (draft: PrivateDraft) => Promise<Plan>,
+) {
+  const [draft, setDraft] = useState<PlanView | null>(null);
+  const [selected, setSelected] = useState<string[]>([]);
+  const [pinned, setPinned] = useState<string[]>([]);
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState<Error | null>(null);
+  const [restoreVersion, setRestoreVersion] = useState(0);
+  const active = useRef(true);
+  const pending = useRef(false);
+  const proposalKey = candidateIds.join('|');
+
+  useEffect(() => {
+    active.current = true;
+    return () => {
+      active.current = false;
+    };
+  }, []);
+  useEffect(() => {
+    if (!draft) {
+      setSelected(proposalKey ? proposalKey.split('|') : []);
+      setPinned([]);
+    }
+  }, [proposalKey, draft]);
+
+  async function run(
+    action: (client: ReturnType<typeof createPlannerClient>) => Promise<void>,
+  ) {
+    if (!session || pending.current) return;
+    pending.current = true;
+    setBusy(true);
+    setError(null);
+    try {
+      await action(createPlannerClient(session));
+    } catch (cause) {
+      if (active.current)
+        setError(
+          cause instanceof Error
+            ? cause
+            : new Error('Không xử lý được yêu cầu.'),
+        );
+    } finally {
+      pending.current = false;
+      if (active.current) setBusy(false);
+    }
+  }
+
+  function accept(view: PlanView, syncSelection = false) {
+    if (!active.current) return;
+    setDraft(view);
+    if (syncSelection) {
+      setRestoreVersion((current) => current + 1);
+      if (view.status !== 'saved') {
+        setSelected(view.selectedPlaceIds);
+        setPinned(view.pinnedPlaceIds);
+      }
+    }
+  }
+
+  async function reload() {
+    const id = draft?.id ?? initialDraftId;
+    if (id) await run(async (client) => accept(await client.get(id), true));
+  }
+
+  useEffect(() => {
+    if (!session || !initialDraftId) return;
+    let cancelled = false;
+    setBusy(true);
+    createPlannerClient(session)
+      .get(initialDraftId)
+      .then(
+        (view) => {
+          if (!cancelled) {
+            accept(view, true);
+            setBusy(false);
+          }
+        },
+        (cause) => {
+          if (!cancelled) {
+            setError(
+              cause instanceof Error
+                ? cause
+                : new Error('Không tải được lịch.'),
+            );
+            setBusy(false);
+          }
+        },
+      );
+    return () => {
+      cancelled = true;
+    };
+  }, [session?.groupId, session?.userId, initialDraftId]);
+
+  function toggleSelected(id: string) {
+    setSelected((current) =>
+      current.includes(id)
+        ? current.filter((value) => value !== id)
+        : [...current, id],
+    );
+    setPinned((current) => current.filter((value) => value !== id));
+  }
+  function togglePinned(id: string) {
+    if (!selected.includes(id)) setSelected((current) => [...current, id]);
+    setPinned((current) =>
+      current.includes(id)
+        ? current.filter((value) => value !== id)
+        : [...current, id],
+    );
+  }
+
+  async function confirm() {
+    const selection = [...selected];
+    const pins = [...pinned];
+    await run(async (client) => {
+      let current = draft ?? (await client.create(candidateIds));
+      accept(current);
+      if (!active.current || current.status !== 'candidates') return;
+      current = await client.updateCandidates(
+        current.id,
+        current.revision,
+        selection,
+        pins,
+      );
+      accept(current);
+      if (!active.current) return;
+      const confirmed = await client.confirm(current.id, current.revision);
+      accept(confirmed);
+      // A supplied backend scheduler runs only after the first confirmation.
+      if (
+        active.current &&
+        confirmed.status === 'confirmed' &&
+        requestSchedule
+      ) {
+        const plan = await requestSchedule(confirmed);
+        if (active.current)
+          accept(await client.review(confirmed.id, confirmed.revision, plan));
+      }
+    });
+  }
+  async function review(plan: Plan) {
+    if (draft)
+      await run(async (client) =>
+        accept(await client.review(draft.id, draft.revision, plan)),
+      );
+  }
+  async function save() {
+    if (draft?.status === 'review')
+      await run(async (client) =>
+        accept(await client.save(draft.id, draft.revision)),
+      );
+  }
+
+  return {
+    draft,
+    selected,
+    pinned,
+    busy,
+    error,
+    restoreVersion,
+    toggleSelected,
+    togglePinned,
+    confirm,
+    review,
+    save,
+    reload,
+    conflict: error instanceof PlanApiError && error.status === 409,
+  };
+}

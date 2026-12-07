@@ -1,0 +1,221 @@
+import Ajv from 'ajv';
+import {
+  planSchema,
+  toolSchemas,
+} from '../../../backend/src/contracts/schemas.js';
+import type {
+  Cost,
+  Plan,
+  ValidationResult,
+} from '../../../backend/src/contracts/types';
+import type { PlacePreview } from './places';
+
+export type { Plan, Cost, ValidationResult };
+
+export interface PlannerSession {
+  userId: string;
+  groupId: string;
+  accessToken: string;
+  memberRefs: string[];
+}
+
+export interface PrivateDraft {
+  id: string;
+  revision: number;
+  status: 'candidates' | 'confirmed' | 'review';
+  candidatePlaceIds: string[];
+  selectedPlaceIds: string[];
+  pinnedPlaceIds: string[];
+  plan: Plan | null;
+  cost: Cost | null;
+  validation: ValidationResult | null;
+  createdAt: string;
+  savedAt: null;
+}
+
+export interface SavedPlan {
+  id: string;
+  revision: number;
+  status: 'saved';
+  plan: Plan;
+  cost: Cost;
+  savedAt: string;
+}
+
+export type PlanView = PrivateDraft | SavedPlan;
+export interface PlannerPlace extends PlacePreview {
+  ticketPriceVnd: number;
+  menu: { id: string; name: string; priceVnd: number }[];
+}
+
+const ajv = new Ajv({ allErrors: true, format: 'full' });
+const text = { type: 'string', minLength: 1 };
+const money = { type: 'integer', minimum: 0, maximum: Number.MAX_SAFE_INTEGER };
+const ids = { type: 'array', items: text, uniqueItems: true, maxItems: 12 };
+const nullable = (schema: object) => ({ anyOf: [schema, { type: 'null' }] });
+const object = (properties: object) => ({
+  type: 'object',
+  properties,
+  required: Object.keys(properties),
+  additionalProperties: false,
+});
+const common = { id: text, revision: { ...money, minimum: 1 } };
+const validateView = ajv.compile({
+  oneOf: [
+    object({
+      ...common,
+      status: { enum: ['candidates', 'confirmed', 'review'] },
+      candidatePlaceIds: { ...ids, minItems: 8 },
+      selectedPlaceIds: ids,
+      pinnedPlaceIds: ids,
+      plan: nullable(planSchema),
+      cost: nullable(toolSchemas.compute_cost.result),
+      validation: nullable(toolSchemas.validate_plan.result),
+      createdAt: { ...text, format: 'date-time' },
+      savedAt: { type: 'null' },
+    }),
+    object({
+      ...common,
+      status: { const: 'saved' },
+      plan: planSchema,
+      cost: toolSchemas.compute_cost.result,
+      savedAt: { ...text, format: 'date-time' },
+    }),
+  ],
+});
+const validatePlace = ajv.compile({
+  type: 'object',
+  required: [
+    'id',
+    'name',
+    'type',
+    'district',
+    'priceLevel',
+    'ticketPriceVnd',
+    'menu',
+  ],
+  properties: {
+    id: text,
+    name: text,
+    type: text,
+    district: text,
+    priceLevel: { type: 'integer', minimum: 1, maximum: 4 },
+    ticketPriceVnd: money,
+    menu: {
+      type: 'array',
+      minItems: 1,
+      maxItems: 8,
+      items: object({ id: text, name: text, priceVnd: money }),
+    },
+  },
+});
+
+export class PlanApiError extends Error {
+  status: number;
+  issues: { detail: string; rule?: string }[];
+  constructor(
+    status: number,
+    detail: string,
+    issues: { detail: string; rule?: string }[] = [],
+  ) {
+    super(detail);
+    this.status = status;
+    this.issues = issues;
+  }
+}
+
+export function createPlannerClient(session: PlannerSession) {
+  const base = `/groups/${encodeURIComponent(session.groupId)}/plans`;
+  async function request(
+    method: string,
+    suffix: string,
+    body?: object,
+    expected?: PlanView['status'],
+  ): Promise<PlanView> {
+    const response = await fetch(`${base}${suffix}`, {
+      method,
+      cache: 'no-store',
+      headers: {
+        Authorization: `Bearer ${session.accessToken}`,
+        ...(body ? { 'Content-Type': 'application/json' } : {}),
+      },
+      ...(body ? { body: JSON.stringify(body) } : {}),
+    });
+    let value: unknown;
+    try {
+      value = await response.json();
+    } catch {
+      throw new Error('Phản hồi của máy chủ chưa đúng định dạng.');
+    }
+    if (!response.ok) {
+      const problem = value as { detail?: unknown; errors?: unknown };
+      const issues = Array.isArray(problem?.errors)
+        ? problem.errors.filter(
+            (entry) => entry && typeof entry.detail === 'string',
+          )
+        : [];
+      throw new PlanApiError(
+        response.status,
+        typeof problem?.detail === 'string'
+          ? problem.detail
+          : 'Không xử lý được yêu cầu.',
+        issues,
+      );
+    }
+    if (!validateView(value))
+      throw new Error('Dữ liệu lịch trả về chưa đúng định dạng.');
+    const view = value as PlanView;
+    if (expected && view.status !== expected)
+      throw new Error('Trạng thái lịch trả về không khớp thao tác.');
+    return view;
+  }
+  return {
+    create: (candidatePlaceIds: string[]) =>
+      request('POST', '', { candidatePlaceIds }, 'candidates'),
+    get: (id: string) => request('GET', `/${encodeURIComponent(id)}`),
+    updateCandidates: (
+      id: string,
+      revision: number,
+      selectedPlaceIds: string[],
+      pinnedPlaceIds: string[],
+    ) =>
+      request(
+        'PATCH',
+        `/${encodeURIComponent(id)}/candidates`,
+        { revision, selectedPlaceIds, pinnedPlaceIds },
+        'candidates',
+      ),
+    confirm: (id: string, revision: number) =>
+      request(
+        'POST',
+        `/${encodeURIComponent(id)}/confirm`,
+        { revision },
+        'confirmed',
+      ),
+    review: (id: string, revision: number, plan: Plan) =>
+      request(
+        'PUT',
+        `/${encodeURIComponent(id)}/schedule`,
+        { revision, plan },
+        'review',
+      ),
+    save: (id: string, revision: number) =>
+      request('POST', `/${encodeURIComponent(id)}/save`, { revision }, 'saved'),
+  };
+}
+
+export async function getPlannerPlace(
+  id: string,
+  signal: AbortSignal,
+): Promise<PlannerPlace> {
+  const response = await fetch(`/places/${encodeURIComponent(id)}`, {
+    signal,
+    cache: 'no-store',
+  });
+  if (!response.ok)
+    throw new Error('Không tải được thông tin địa điểm và thực đơn.');
+  const value: unknown = await response.json();
+  if (!validatePlace(value) || (value as PlannerPlace).id !== id)
+    throw new Error('Thông tin địa điểm chưa đúng định dạng.');
+  return value as PlannerPlace;
+}

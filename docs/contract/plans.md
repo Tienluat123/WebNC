@@ -1,0 +1,110 @@
+# Plan workflow API — version 1
+
+New PA3 endpoints, separate from the public `GET /places` contract. The workflow
+implements candidate confirmation and the final user Save action. Agent/model
+execution belongs to Ninh's module; these endpoints do not make model calls.
+
+## Authentication and privacy
+
+Base path: `/groups/:groupId/plans`. Every operation requires a valid
+`Authorization: Bearer <token>` verified by the backend. `userId` comes only from
+that token; the reader must verify membership in the route's group. Model args
+never select a user/group. Missing/invalid auth returns 401 before body parsing.
+
+Only the creator may read or modify an unsaved draft, even within the same group.
+Missing, wrong-group and another creator's draft IDs all return the same 404.
+Once saved, current group members may read the schedule/spending. Saved records
+are immutable through this API. Responses never include creator IDs or emails.
+Every response uses `Cache-Control: no-store`.
+
+## Endpoints
+
+All bodies are strict JSON objects: unknown fields, repeated IDs, coercion and
+invalid revisions are rejected. No query parameters are accepted. Draft IDs are
+UUIDs. `revision` is a positive safe integer, starting at 1.
+
+| Method/path             | Body                                             | Success                                                          |
+| ----------------------- | ------------------------------------------------ | ---------------------------------------------------------------- |
+| `POST /`                | `{ candidatePlaceIds: string[8..12] }`           | 201 private draft; every candidate must be complete and checked. |
+| `GET /:id`              | None                                             | 200 private draft for creator, or saved view for group members.  |
+| `PATCH /:id/candidates` | `{ revision, selectedPlaceIds, pinnedPlaceIds }` | 200 updated candidate review.                                    |
+| `POST /:id/confirm`     | `{ revision }`                                   | 200 first confirmation; at least one candidate must be selected. |
+| `PUT /:id/schedule`     | `{ revision, plan }`                             | 200 schedule/spending review, including validation violations.   |
+| `POST /:id/save`        | `{ revision }`                                   | 200 saved schedule, after fresh backend validation.              |
+
+Candidate IDs are the proposal supplied by the agent/manual client, not arbitrary
+place metadata. Selection must be a subset of the proposal; pins must be selected.
+Only the candidate phase permits selection changes. A schedule may use selected
+places only and must include every pin. No schedule can be submitted before the
+first confirmation. Every mutation increments the revision.
+
+The shared `Plan` schema is reused. A schedule update in `confirmed` or `review`
+phase stores the edited plan and recomputes validation/cost in backend code.
+Invalid business rules may remain in a **private** review draft so the user can
+repair them; cost is null when invalid references prevent calculation. Malformed
+plan shape is 400 and is not stored.
+
+Save accepts only the last reviewed revision, not a replacement plan, caller
+totals or a caller-supplied validation result. It checks selection/pins again,
+reruns the same five-rule validator against current reader data/caps/weather and
+uses the cost from that validation. Any violation returns 422 without sharing.
+If spending changed since review, Save returns 409: update/review the schedule
+again before pressing Save. It never silently shares a different spending plan.
+
+## Views
+
+Private draft: `id`, `revision`, `status`, `candidatePlaceIds`,
+`selectedPlaceIds`, `pinnedPlaceIds`, `plan`, `cost`, `validation`, `createdAt`,
+`savedAt`. Initial status is `candidates`; the other phases are `confirmed`,
+`review`, `saved`. Initial plan/cost/validation/savedAt are null. Selection starts
+as all proposed candidates; pins start empty.
+
+Saved view: `id`, `revision`, `status: "saved"`, `plan`, `cost`, `savedAt`.
+Only this final schedule/spending projection is visible to other members.
+
+## Errors
+
+Errors use `application/problem+json` and the existing
+`type`, `title`, `status`, `detail` shape. Validation errors add `errors` entries
+with `{ pointer, detail }` (schema issues) or `{ parameter, detail }` (queries).
+Plan-invalid errors add `{ rule, detail }` entries from the five-rule validator.
+No error echoes input values, tokens, raw database errors or stack traces.
+
+| Type                          | Status | Condition                                                              |
+| ----------------------------- | -----: | ---------------------------------------------------------------------- |
+| `/problems/validation`        |    400 | Invalid body, path, query or malformed JSON.                           |
+| `/problems/unauthorized`      |    401 | Missing/invalid/expired bearer token.                                  |
+| `/problems/not-found`         |    404 | Hidden/nonexistent draft or no access to the selected group.           |
+| `/problems/conflict`          |    409 | Stale revision, wrong phase, pin/selection mismatch, changed spending. |
+| `/problems/content-too-large` |    413 | JSON body exceeds 256 KiB.                                             |
+| `/problems/unsupported-media` |    415 | A mutation body is not `application/json`.                             |
+| `/problems/plan-invalid`      |    422 | Final validation found one or more business violations.                |
+| `/problems/unavailable`       |    503 | Required auth/store/cost is unconfigured or a known dependency failed. |
+| `/problems/internal`          |    500 | Unexpected failure; detail is `The request could not be completed.`    |
+
+## Concurrency and idempotency
+
+Updates use an atomic compare-and-swap on `revision`. A stale edit/confirmation
+cannot replace newer work; a losing concurrent edit returns 409.
+
+Save is idempotent per draft, without an additional idempotency-key header. The
+store commits draft transition and one final `plans` row in a single transaction;
+the final plan's ID is the draft ID (unique primary key). Concurrent identical
+Save requests return the same saved view. A retry may use the revision saved from
+or the resulting saved revision. Other old revisions return 409. Retries still
+require valid auth and current group membership. No other mutation is permitted
+after Save.
+
+## Wiring and persistence
+
+`createBackend({ planner: { verifyToken, computeCost, store } })` wires the module
+to the same reader/clock as the app. All three dependencies are required; there is
+no default authenticated user, cost implementation or application memory store.
+Unconfigured routes fail closed with structured errors.
+
+Database schema/auth integration belongs to Nghi Van. The injected adapter must
+implement `PlansStore` in `backend/src/plans/types.ts`, make compare-and-swap
+atomic and commit the saved transition/final plan together. Database permissions
+must prevent browser clients bypassing Express validation/Save. No concrete
+database adapter or migration is included here; HTTP tests use a test-only store
+and do not establish production database guarantees.
