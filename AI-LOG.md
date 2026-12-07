@@ -220,3 +220,16 @@ instead of every catalogue location; selected markers survive search filters.
 Verified: `npm run check` passed, 146/146 tests and build. Chrome passed repeated
 zoom-out, an attempted US view, a large pan, city reset, day/selection framing,
 fixed marker size and mobile bounds. No new tests or dependencies.
+
+## 2026-12-07 — Map clusters and category markers
+
+Tool: ChatGPT / Codex.
+Changed: grouped unselected points into zoom-dependent count bubbles using
+existing Leaflet; selected/pinned/focused/route points remain independent.
+Added category SVGs, numbered category badges, a collapsible legend and a
+keyboard-accessible chooser for coincident source coordinates.
+Verified: `npm run check` passed, 146/146 tests and build. Chrome accounted for
+all 150 locations, expanded clusters, checked category icons and selected/pinned
+states through filtering, picked coincident places with mouse/Enter and preserved
+HCMC bounds and mobile curation without horizontal overflow or runtime exceptions.
+No backend, dataset, dependency or test changes.

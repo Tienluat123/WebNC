@@ -2,6 +2,15 @@ import { useEffect, useRef, useState } from 'react';
 import * as L from 'leaflet';
 import 'leaflet/dist/leaflet.css';
 import type { PlacePreview } from '../../api/places';
+import { typeLabel } from '../../utils/labels';
+import {
+  clusterMarkerIcon,
+  groupMapPlaces,
+  MAP_LEGEND,
+  placeMarkerIcon,
+  placeChooserContent,
+  type LocatedPlace,
+} from './map-markers';
 
 // Regional viewport around the class HCMC catalogue, including Cu Chi/Can Gio.
 // This is a map navigation limit, not an administrative-boundary polygon.
@@ -31,6 +40,14 @@ export default function PlannerMap({
   const liveMap = useRef<L.Map | null>(null);
   const [map, setMap] = useState<L.Map | null>(null);
   const [tileError, setTileError] = useState(false);
+  const [zoom, setZoom] = useState(CITY_ZOOM);
+  // Drawer requests can rerender the parent without changing any map marker.
+  const markerKey = JSON.stringify(
+    places.map((place) => [place.id, place.name, place.type, place.location]),
+  );
+  const selectedKey = selectedIds.join('|');
+  const pinnedKey = pinnedIds.join('|');
+  const routeKey = routeIds.join('|');
 
   // App tabs stay mounted. Initialize only when visible and resize on tab changes.
   useEffect(() => {
@@ -52,6 +69,9 @@ export default function PlannerMap({
           maxBoundsViscosity: 1,
         }).setView(CITY_CENTER, CITY_ZOOM);
         liveMap.current = instance;
+        instance.on('zoomend', () => {
+          if (!disposed) setZoom(instance.getZoom());
+        });
         instance.attributionControl.setPrefix(false);
         L.control
           .zoom({ zoomInTitle: 'Phóng to', zoomOutTitle: 'Thu nhỏ' })
@@ -85,30 +105,107 @@ export default function PlannerMap({
   useEffect(() => {
     if (!map || liveMap.current !== map) return;
     const layer = L.layerGroup().addTo(map);
-    for (const place of places) {
-      if (!place.location) continue;
+    const priority = new Set([
+      ...selectedIds,
+      ...pinnedIds,
+      ...routeIds,
+      ...(focusedId ? [focusedId] : []),
+    ]);
+    const { standalone, clusters } = groupMapPlaces(map, places, priority);
+    const coordinateKey = (place: LocatedPlace) =>
+      `${place.location.latitude}:${place.location.longitude}`;
+    const coincident = new Map<string, LocatedPlace[]>();
+    for (const place of [...standalone, ...clusters.flat()]) {
+      const key = coordinateKey(place);
+      const matches = coincident.get(key) ?? [];
+      matches.push(place);
+      coincident.set(key, matches);
+    }
+    function showChoices(group: LocatedPlace[], at: L.LatLngExpression) {
+      const content = placeChooserContent(group, (id) => {
+        map.closePopup();
+        onFocus(id);
+      });
+      L.popup({ maxWidth: 280, autoPanPadding: [24, 24] })
+        .setLatLng(at)
+        .setContent(content)
+        .openOn(map);
+      content.querySelector('button')?.focus({ preventScroll: true });
+    }
+    for (const place of standalone) {
       const index = routeIds.length
         ? routeIds.indexOf(place.id)
         : selectedIds.indexOf(place.id);
-      const icon = L.divIcon({
-        className: `planner-marker ${index >= 0 ? 'is-selected' : ''} ${pinnedIds.includes(place.id) ? 'is-pinned' : ''} ${focusedId === place.id ? 'is-focused' : ''} ${place.location.precision === 'street' ? 'is-approximate' : ''}`,
-        html: `<span>${index >= 0 ? index + 1 : '•'}</span>`,
-        iconSize: [32, 38],
-        iconAnchor: [16, 38],
+      const selected =
+        selectedIds.includes(place.id) || routeIds.includes(place.id);
+      const pinned = pinnedIds.includes(place.id);
+      const focused = focusedId === place.id;
+      const overlapping = coincident.get(coordinateKey(place));
+      const icon = placeMarkerIcon(place, {
+        index,
+        selected,
+        pinned,
+        focused,
+        muted: routeIds.length > 0 && index < 0 && !pinned && !focused,
+        overlapCount: overlapping.length,
       });
       const tooltip = document.createElement('span');
-      tooltip.textContent = place.name;
+      tooltip.textContent = `${place.name} · ${typeLabel(place.type)}`;
       const marker = L.marker(
         [place.location.latitude, place.location.longitude],
-        { icon, title: place.name, keyboard: true },
+        {
+          icon,
+          title: place.name,
+          keyboard: true,
+          zIndexOffset: focused ? 2000 : priority.has(place.id) ? 1000 : 0,
+        },
       )
         .bindTooltip(tooltip, { direction: 'top' })
-        .on('click', () => onFocus(place.id))
+        .on('click', () => {
+          if (overlapping.length > 1)
+            showChoices(overlapping, marker.getLatLng());
+          else onFocus(place.id);
+        })
         .addTo(layer);
       marker
         .getElement()
-        ?.setAttribute('aria-label', `Xem ${place.name} trên bản đồ`);
+        ?.setAttribute(
+          'aria-label',
+          `Xem ${place.name} trên bản đồ · ${typeLabel(place.type)}${overlapping.length > 1 ? ` · ${overlapping.length} địa điểm cùng vị trí` : ''}`,
+        );
       marker.getElement()?.setAttribute('data-place-id', place.id);
+      marker.getElement()?.setAttribute('data-place-type', place.type);
+    }
+    for (const group of clusters) {
+      const bounds = L.latLngBounds(
+        group.map((place) => [
+          place.location.latitude,
+          place.location.longitude,
+        ]),
+      );
+      const label = `${group.length} địa điểm gần nhau. Nhấn để mở rộng.`;
+      const marker = L.marker(bounds.getCenter(), {
+        icon: clusterMarkerIcon(group.length),
+        title: label,
+        keyboard: true,
+      }).addTo(layer);
+      marker.getElement()?.setAttribute('aria-label', label);
+      marker
+        .getElement()
+        ?.setAttribute('data-cluster-count', String(group.length));
+      marker.on('click', () => {
+        if (map.getZoom() < 19) {
+          map.fitBounds(bounds, {
+            padding: [40, 40],
+            maxZoom: Math.min(19, map.getZoom() + 2),
+            animate: false,
+          });
+          return;
+        }
+        // Identical source coordinates cannot split on zoom. Offer actual places
+        // in a chooser instead of inventing offset locations.
+        showChoices(group, bounds.getCenter());
+      });
     }
     // Connect only adjacent known locations. These are stop-order lines, not road routes.
     for (let i = 1; i < routeIds.length; i++) {
@@ -126,9 +223,19 @@ export default function PlannerMap({
         ).addTo(layer);
     }
     return () => {
+      if (liveMap.current === map) map.closePopup();
       map.removeLayer(layer);
     };
-  }, [map, places, selectedIds, pinnedIds, routeIds, focusedId, onFocus]);
+  }, [
+    map,
+    zoom,
+    markerKey,
+    selectedKey,
+    pinnedKey,
+    routeKey,
+    focusedId,
+    onFocus,
+  ]);
 
   const focused = places.find((place) => place.id === focusedId)?.location;
   const locationKey = places
@@ -197,6 +304,32 @@ export default function PlannerMap({
             ? 'Xem điểm đã chọn'
             : 'Về TP.HCM'}
       </button>
+      <details className="map-legend">
+        <summary>Chú thích</summary>
+        <ul>
+          {MAP_LEGEND.map((type) => (
+            <li key={type.kind}>
+              <span
+                className={`legend-dot marker-kind-${type.kind}`}
+                aria-hidden="true"
+              />
+              {type.label}
+            </li>
+          ))}
+          <li>
+            <span className="legend-selected" aria-hidden="true">
+              1
+            </span>
+            Điểm đã chọn
+          </li>
+          <li>
+            <span className="legend-pin" aria-hidden="true">
+              ★
+            </span>
+            Điểm đã pin
+          </li>
+        </ul>
+      </details>
       {tileError && (
         <div className="map-offline" role="status">
           Chưa tải được nền bản đồ. Các điểm vẫn có thể chọn.{' '}
