@@ -7,7 +7,7 @@ Repository: <https://github.com/Tienluat123/WebNC>.
 - [Rubric và hồ sơ cần nộp](docs/pa3/README.md).
 - [Task từng người, thư mục code và mốc nội bộ](docs/pa3/TASKS.md).
 - [Schema/types, 7 tools và cách dùng mock chung](backend/src/contracts/README.md).
-- [UI hai confirmation và cách ghép planner](frontend/src/features/planner/README.md).
+- [Bản đồ, lịch theo ngày và cách ghép planner](frontend/src/features/planner/README.md).
 
 Nhánh tích hợp dùng React → Express qua data reader với 150 địa điểm từ data lớp.
 Đã có module validator, API draft/confirm/Save và UI hai confirmation.

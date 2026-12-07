@@ -1,11 +1,17 @@
 # Planner UI — Luat's confirmations and editing flow
 
-Open **Lập lịch** in the app. The page uses the existing plan API and does not
-implement authentication, a model client, a money calculator or a database.
+Open **Lập lịch** for the linked map and day timeline. In manual mode, select
+8–12 public places on the map, keep/remove/pin them and confirm before building
+the schedule. Ninh can supply the proposal and scheduler through the same props.
+Backend money calculations, authorization and final Save validation stay in Express.
+The planner/map bundle loads on first opening the tab, then stays mounted so
+switching tabs retains the current edits.
 
 | File                                                    | Responsibility                                                                      |
 | ------------------------------------------------------- | ----------------------------------------------------------------------------------- |
 | `PlannerPage.tsx`                                       | Load public place metadata and render the server's workflow phase.                  |
+| `PlannerBoard.tsx`, `PlannerMap.tsx`                    | Map/search/place inspector, mobile view switch and marker/route selection.          |
+| `useTravelTimes.ts`                                     | Read directed leg minutes from the backend matrix.                                  |
 | `usePlanner.ts`                                         | Call create/select/confirm/review/Save; prevent duplicate clicks and retain errors. |
 | `CandidateReview.tsx`                                   | Select, remove and pin places; first user confirmation.                             |
 | `ScheduleEditor.tsx`, `StopEditor.tsx`, `TimeField.tsx` | Edit dates, stops, times, items, members and quantities.                            |
@@ -14,8 +20,8 @@ implement authentication, a model client, a money calculator or a database.
 | `../../api/plans.ts`                                    | Typed requests and schema-validated API responses.                                  |
 
 Shared colors, controls and navigation live in `frontend/src/styles.css`.
-Each feature keeps its layout in `places.css`, `groups.css` or `planner.css`
-beside its page; navigation styles have one definition.
+Each feature keeps its layout beside its page. The planner uses `planner.css`
+for shared controls and `map-planner.css` for the map/timeline workspace.
 
 ## Integration inputs
 
@@ -36,7 +42,8 @@ prop for direct embedding:
 - Nghi Van supplies the signed-in session, selected group and opaque member refs.
   The Groups tab now supplies this context to App after sign-in and group selection.
   No default user/token is supplied. Without them, the public candidate list is
-  visible but Confirm is disabled.
+  visible; public proposals can be curated, but Confirm is disabled. The public
+  proposal survives first sign-in. Logout/account/group changes clear private state.
 - Ninh can supply 8–12 public proposed places and `requestSchedule`. This callback
   runs only after the backend confirms the candidate selection. Its returned plan
   goes through the existing review API, then the user reviews spending and presses
@@ -49,6 +56,29 @@ prop for direct embedding:
 - App reads `?plan=<id>` on mount for opening an existing draft/saved plan in the
   selected group. The backend decides access. User/group changes reset private UI
   state; changing tabs preserves it. The planner does not persist tokens itself; the Groups tab uses Supabase Auth session storage.
+
+## Map and timeline
+
+The class adapter supplies optional `location`, `address` and suggested visit
+duration through the public Places API. Missing coordinates produce no marker.
+Street-level positions are shown as approximate; raw dataset files are unchanged.
+
+Leaflet 1.9.4 loads standard OpenStreetMap tiles with visible attribution and normal
+browser caching. There is no prefetch, offline tile download, location permission
+or map API key. If tiles fail, show the failure while keeping the markers/list
+usable. See [Leaflet](https://leafletjs.com/reference-1.9.4.html) and the
+[OSM tile policy](https://operations.osmfoundation.org/policies/tiles/).
+
+Select a marker or a card to focus the same place. After candidate confirmation,
+add stops to the active day. Initial arrival time uses the previous departure
+plus `GET /places/:from/travel-time/:to`; failed lookups never become zero.
+Visit duration defaults to the catalogue suggestion or an editable 60 minutes.
+The user can edit dates, start/end times, menu allocations and quantities.
+
+Drag or use the up/down buttons to reorder stops. This preserves the entered
+times and marks spending stale; the user must check timing and request another
+review. Lines show stop order, not road routing. Mobile switches between
+**Bản đồ** and **Lịch trình**; the saved plan keeps the same read-only map view.
 
 ## Review and Save
 

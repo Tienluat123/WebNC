@@ -1,5 +1,7 @@
 import { createHash, createHmac, timingSafeEqual } from 'node:crypto';
 import { Problem } from './errors.js';
+import { placeLocationSchema } from './contracts/schemas.js';
+import Ajv from 'ajv';
 
 export { Problem };
 
@@ -8,6 +10,41 @@ const slug = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 const compare = (a, b) => (a < b ? -1 : a > b ? 1 : 0);
 const isSlug = (value) =>
   typeof value === 'string' && value.length <= 64 && slug.test(value);
+const validateLocation = new Ajv().compile(placeLocationSchema);
+
+// Project only map metadata supplied by the source; never invent coordinates.
+function publicMetadata(record) {
+  const metadata = {};
+  if (record.location !== undefined) {
+    if (
+      !validateLocation(record.location) ||
+      !Number.isFinite(record.location.latitude) ||
+      !Number.isFinite(record.location.longitude)
+    )
+      throw new Error('Invalid place location');
+    const { latitude, longitude, precision } = record.location;
+    metadata.location = { latitude, longitude, precision };
+  }
+  if (record.address !== undefined) {
+    if (
+      typeof record.address !== 'string' ||
+      !record.address.length ||
+      record.address.length > 1000
+    )
+      throw new Error('Invalid place address');
+    metadata.address = record.address;
+  }
+  if (record.typicalDurationMinutes !== undefined) {
+    if (
+      !Number.isInteger(record.typicalDurationMinutes) ||
+      record.typicalDurationMinutes < 1 ||
+      record.typicalDurationMinutes > 1440
+    )
+      throw new Error('Invalid visit duration');
+    metadata.typicalDurationMinutes = record.typicalDurationMinutes;
+  }
+  return metadata;
+}
 
 function invalid(errors) {
   return new Problem(
@@ -142,6 +179,7 @@ function catalogueRecords(records) {
       record;
     summaries.push({
       id,
+      ...publicMetadata(record),
       name,
       type,
       district,
@@ -232,6 +270,7 @@ export function createGetPlace({ loadCatalogue }) {
       throw notFound(id);
     return {
       id: record.id,
+      ...publicMetadata(record),
       name: record.name,
       type: record.type,
       district: record.district,

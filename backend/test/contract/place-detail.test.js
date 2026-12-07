@@ -62,6 +62,9 @@ function assertDetailShape(place) {
       'ticketPriceVnd',
       'openingHours',
       'menu',
+      ...['location', 'address', 'typicalDurationMinutes'].filter(
+        (field) => field in place,
+      ),
     ].sort(),
   );
   assert.equal(typeof place.id, 'string');
@@ -189,6 +192,16 @@ test('class catalogue keeps all 150 places across pages, one-item menus and late
   const detail = await detailResponse.json();
   assertDetailShape(detail);
   assert.equal(detail.menu.length, 1);
+  assert.deepEqual(detail.location, (await reader.getPlace('p005')).location);
+  assert.equal(typeof detail.address, 'string');
+  assert.equal(typeof detail.typicalDurationMinutes, 'number');
+  assert.ok(
+    first.items.every(
+      (place) =>
+        Number.isFinite(place.location.latitude) &&
+        Number.isFinite(place.location.longitude),
+    ),
+  );
   const overnight = await (await request('/places/p053')).json();
   assert.deepEqual(overnight.openingHours[0].intervals, [
     { startMinute: 600, endMinute: 1500 },
@@ -222,5 +235,113 @@ test('public openNow includes Sunday overnight carryover until its exclusive clo
   assert.deepEqual(
     (await (await request('/places?openNow=true')).json()).items,
     [],
+  );
+});
+
+test('public map metadata is validated and missing coordinates are never invented', async (t) => {
+  const records = createFixtureCatalogue().map((place, index) => ({
+    ...place,
+    ...(index === 0
+      ? {
+          location: { latitude: 10.77, longitude: 106.69, precision: 'street' },
+          address: 'Synthetic public address',
+          typicalDurationMinutes: 60,
+          ownerEmail: 'private@example.invalid',
+        }
+      : {}),
+  }));
+  const request = await serve(t, { loadCatalogue: () => records });
+  const detail = await (await request(`/places/${records[0].id}`)).json();
+  assertDetailShape(detail);
+  assert.deepEqual(detail.location, records[0].location);
+  assert.equal('ownerEmail' in detail, false);
+  const anonymous = await (await request('/places?limit=100')).json();
+  const signedIn = await (
+    await request('/places?limit=100', {
+      headers: { Authorization: 'Bearer synthetic-token' },
+    })
+  ).json();
+  assert.deepEqual(signedIn, anonymous);
+  assert.equal(
+    'location' in anonymous.items.find((place) => place.id === records[1].id),
+    false,
+  );
+  records[0].location.latitude = 91;
+  for (const path of ['/places', `/places/${records[0].id}`]) {
+    const response = await request(path);
+    assert.equal(response.status, 500);
+    const problem = await readProblem(response);
+    assertProblemShape(problem, 500, '/problems/internal', 'Internal error');
+    assert.equal(problem.detail, 'The request could not be completed.');
+  }
+});
+
+test('public travel times preserve direction and reject private selectors, invalid IDs and unavailable pairs', async (t) => {
+  /** @type {(from: string, to: string) => Promise<number>} */
+  let value = async (from, to) => (from < to ? 7 : 11);
+  const request = await serve(t, {
+    getTravelTime: (from, to) => value(from, to),
+  });
+  const forward = '/places/fixture-cafe-001/travel-time/fixture-cafe-002';
+  const reverse = '/places/fixture-cafe-002/travel-time/fixture-cafe-001';
+  const response = await request(forward);
+  assert.equal(response.status, 200);
+  assert.match(response.headers.get('content-type'), /^application\/json/);
+  assert.deepEqual(await response.json(), { minutes: 7 });
+  assert.deepEqual(
+    await (
+      await request(forward, {
+        headers: { Authorization: 'Bearer synthetic-token' },
+      })
+    ).json(),
+    { minutes: 7 },
+  );
+  assert.deepEqual(await (await request(reverse)).json(), { minutes: 11 });
+  for (const path of [
+    forward + '?userId=other',
+    forward + '?minutes=0',
+    '/places/!invalid/travel-time/fixture-cafe-002',
+  ]) {
+    const bad = await request(path);
+    assert.equal(bad.status, 400);
+    assertProblemShape(
+      await readProblem(bad),
+      400,
+      '/problems/validation',
+      'Invalid request',
+    );
+  }
+  assert.equal(
+    (await request('/places/unknown/travel-time/fixture-cafe-002')).status,
+    404,
+  );
+  value = async () => {
+    throw Object.assign(new Error('synthetic-private-source-error'), {
+      code: 'TRAVEL_TIME_NOT_FOUND',
+    });
+  };
+  const missing = await request(forward);
+  assert.equal(missing.status, 404);
+  assertProblemShape(
+    await readProblem(missing),
+    404,
+    '/problems/not-found',
+    'Not found',
+  );
+  value = async () => -1;
+  const invalid = await request(forward);
+  assert.equal(invalid.status, 500);
+  assert.equal(
+    (await readProblem(invalid)).detail,
+    'The request could not be completed.',
+  );
+  const unconfigured = await serve(t);
+  const unavailable = await unconfigured(forward);
+  assert.equal(unavailable.status, 503);
+  assertProblemShape(
+    await readProblem(unavailable),
+    503,
+    '/problems/unavailable',
+    'Unavailable',
   );
 });

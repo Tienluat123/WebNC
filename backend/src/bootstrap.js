@@ -75,6 +75,7 @@ export function createBackend({
 
   const app = createApp({
     loadCatalogue: () => reader.listPlaces(),
+    getTravelTime: (from, to) => reader.getTravelTime(from, to),
     cursorSecret,
     now,
     verifyToken,

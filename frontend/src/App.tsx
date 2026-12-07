@@ -1,11 +1,11 @@
-import { useState } from 'react';
+import { lazy, Suspense, useState } from 'react';
 import PlacesPage from './features/places/PlacesPage';
 import GroupsPage from './features/groups/GroupsPage';
-import PlannerPage, {
-  type PlannerPageProps,
-} from './features/planner/PlannerPage';
+import type { PlannerPageProps } from './features/planner/PlannerPage';
 import type { PlannerSession, Plan } from './api/plans';
 import type { PlacePreview } from './api/places';
+
+const PlannerPage = lazy(() => import('./features/planner/PlannerPage'));
 
 export default function App({
   plannerSession,
@@ -19,6 +19,7 @@ export default function App({
   requestSchedule?: PlannerPageProps['requestSchedule'];
 }) {
   const [tab, setTab] = useState<'places' | 'groups' | 'planner'>('places');
+  const [plannerOpened, setPlannerOpened] = useState(false);
   const [groupSession, setGroupSession] = useState<PlannerSession | null>(null);
   const [initialDraftId] = useState(
     () => new URLSearchParams(window.location.search).get('plan') ?? undefined,
@@ -66,7 +67,10 @@ export default function App({
             <button
               type="button"
               aria-pressed={tab === 'planner'}
-              onClick={() => setTab('planner')}
+              onClick={() => {
+                setPlannerOpened(true);
+                setTab('planner');
+              }}
             >
               Lập lịch
             </button>
@@ -89,13 +93,23 @@ export default function App({
           <PlacesPage />
         </div>
         <div hidden={tab !== 'planner'}>
-          <PlannerPage
-            session={session}
-            proposedPlaces={proposedPlaces}
-            initialPlan={initialPlan}
-            requestSchedule={requestSchedule}
-            initialDraftId={initialDraftId}
-          />
+          {plannerOpened && (
+            <Suspense
+              fallback={
+                <main>
+                  <p role="status">Đang mở không gian lập lịch…</p>
+                </main>
+              }
+            >
+              <PlannerPage
+                session={session}
+                proposedPlaces={proposedPlaces}
+                initialPlan={initialPlan}
+                requestSchedule={requestSchedule}
+                initialDraftId={initialDraftId}
+              />
+            </Suspense>
+          )}
         </div>
         <div hidden={tab !== 'groups'}>
           <GroupsPage onContextChange={setGroupSession} />

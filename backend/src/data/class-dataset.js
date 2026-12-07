@@ -91,6 +91,13 @@ export function createClassDataReader(dataDir) {
     .map((p) => ({
       id: p.id,
       name: p.name,
+      location: {
+        latitude: p.lat,
+        longitude: p.lon,
+        precision: p.coord_precision,
+      },
+      address: p.address,
+      typicalDurationMinutes: p.typical_duration_min,
       type: p.category.replace(/_/g, '-'),
       district:
         DISTRICT_SLUG[p.district] ??

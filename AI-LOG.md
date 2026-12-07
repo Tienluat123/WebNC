@@ -192,3 +192,21 @@ removed. Chrome passed filtering/reset, one-item details, group context, pin/rem
 both confirmations, unavailable-cost messaging, Save/reload and logout using
 temporary PostgreSQL, local Auth and injected test-only cost. Inspected desktop
 and 390px screenshots; no horizontal overflow. Backend/API/DB behavior unchanged.
+
+## 2026-12-07 — Interactive map and day timeline
+
+Tool: ChatGPT / Codex.
+Changed: added optional public coordinates/address/visit duration and a directed
+travel-time endpoint with strict public projection. Added Leaflet/OSM map selection,
+manual proposal curation, day tabs, stop insertion, keyboard/drag reordering and
+linked saved-plan maps. Planner code loads on first tab opening. Anonymous public
+selections survive sign-in; leaving an authenticated identity clears private state.
+Fixed: a zoom-animation callback outlived a removed map; disabled zoom transitions
+and guarded map/resize cleanup. No unhandled browser exceptions on recheck.
+Verified: `npm run check` passed, 146/146 tests and build; two added HTTP contract
+cases cover metadata and directed travel errors. Chrome with live basemap tiles
+passed curation/pins, both confirmations, actual matrix leg times, two-day editing,
+both reorder controls, unavailable cost, Save/reload, mobile panels, logout and
+blocked-tile feedback using temporary PostgreSQL and local Auth/cost fixtures.
+Dataset bytes remain unchanged. No model calls or cloud test writes. Real cost/
+agent and real/file weather integration remain pending.
