@@ -248,3 +248,16 @@ restore, Escape, card dismissal, selection/pin/filter retention, active-day
 addition, failed travel lookup/retry and unmount cleanup without runtime errors.
 Inspected desktop/mobile screenshots with live tiles. No backend, dataset,
 dependency or test changes; both confirmation and Save gates remain intact.
+
+## 2026-12-07 — Compact timeline and unscheduled places
+
+Tool: ChatGPT / Codex.
+Changed: collapsed stop cards to time/name summaries with one editor open at a
+time. Replaced the add-stop dropdown with a collapsible list of selected places
+absent from all days, including pin labels and active-day additions that keep
+the mobile timeline visible. Removing stops/days restores eligible places.
+Verified: `npm run check` passed, 146/146 tests and build. Chrome passed keyboard
+expansion, time/menu retention through collapse, arrow/drag reorder, review
+payloads, cross-day list membership, stop/day removal and 390px quick additions
+without overflow or runtime exceptions. Inspected desktop/mobile screenshots.
+No backend, validation, dataset, dependency or test changes.

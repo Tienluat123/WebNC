@@ -6,6 +6,7 @@ import StopEditor from './StopEditor';
 import SpendingReview from './SpendingReview';
 import TimeField, { formatTime } from './TimeField';
 import { useTravelTimes } from './useTravelTimes';
+import UnscheduledPlaces from './UnscheduledPlaces';
 
 interface Props {
   draft: PrivateDraft;
@@ -59,11 +60,18 @@ export default function ScheduleEditor({
   const [dirty, setDirty] = useState(draft.plan === null);
   const [activeDay, setActiveDay] = useState(0);
   const [focusedId, setFocusedId] = useState<string | null>(null);
-  const [adding, setAdding] = useState(false);
+  const [addingId, setAddingId] = useState<string | null>(null);
+  const [expandedStop, setExpandedStop] = useState<number | null>(null);
   const [editError, setEditError] = useState('');
   const day = plan.days[activeDay];
   const travel = useTravelTimes(day);
-  const locked = busy || adding;
+  const locked = busy || addingId !== null;
+  const scheduledIds = new Set(
+    plan.days.flatMap((value) => value.stops.map((stop) => stop.placeId)),
+  );
+  const unscheduledPlaces = selectedPlaces.filter(
+    (place) => !scheduledIds.has(place.id),
+  );
   const routeIds = day?.stops.map((stop) => stop.placeId) ?? [];
   const mapPlaces = places.filter(
     (place) =>
@@ -99,6 +107,13 @@ export default function ScheduleEditor({
       return;
     const stops = [...day.stops];
     stops.splice(to, 0, stops.splice(from, 1)[0]);
+    setExpandedStop((current) => {
+      if (current === null) return null;
+      if (current === from) return to;
+      if (from < current && current <= to) return current - 1;
+      if (to <= current && current < from) return current + 1;
+      return current;
+    });
     updateDay({ stops });
   }
   function addDay() {
@@ -109,11 +124,12 @@ export default function ScheduleEditor({
       ],
     });
     setActiveDay(plan.days.length);
+    setExpandedStop(null);
   }
-  async function addStop(place: PlacePreview) {
+  async function addStop(place: PlacePreview, showOnMap = true) {
     if (!day || locked || !ready || !draft.selectedPlaceIds.includes(place.id))
       return;
-    setAdding(true);
+    setAddingId(place.id);
     setEditError('');
     try {
       const previous = day.stops.at(-1);
@@ -133,13 +149,14 @@ export default function ScheduleEditor({
           { placeId: place.id, startMinute, endMinute, items: [] },
         ],
       });
-      setFocusedId(place.id);
+      // Quick additions from the list keep the mobile timeline visible.
+      if (showOnMap) setFocusedId(place.id);
     } catch (error) {
       setEditError(
         error instanceof Error ? error.message : 'Chưa thêm được điểm dừng.',
       );
     } finally {
-      setAdding(false);
+      setAddingId(null);
     }
   }
   function submit(event: FormEvent) {
@@ -171,7 +188,9 @@ export default function ScheduleEditor({
             void addStop(place);
           }}
         >
-          {adding ? 'Đang thêm…' : `Thêm vào ngày ${activeDay + 1}`}
+          {addingId === place.id
+            ? 'Đang thêm…'
+            : `Thêm vào ngày ${activeDay + 1}`}
         </button>
       )}
     >
@@ -188,7 +207,11 @@ export default function ScheduleEditor({
               key={index}
               aria-pressed={index === activeDay}
               disabled={locked}
-              onClick={() => setActiveDay(index)}
+              onClick={() => {
+                setActiveDay(index);
+                setExpandedStop(null);
+                setEditError('');
+              }}
             >
               Ngày {index + 1}
               <small>{value.date || 'Chọn ngày'}</small>
@@ -274,8 +297,8 @@ export default function ScheduleEditor({
                   <div className="empty-state">
                     <h3>Ngày này sẽ đi đâu?</h3>
                     <p>
-                      Chọn một điểm đã xác nhận trên bản đồ, rồi thêm vào ngày{' '}
-                      {activeDay + 1}.
+                      Thêm từ danh sách “Chưa xếp vào lịch” bên dưới hoặc chọn
+                      điểm trên bản đồ để thêm vào ngày {activeDay + 1}.
                     </p>
                   </div>
                 )}
@@ -304,8 +327,19 @@ export default function ScheduleEditor({
                             : `${travel[index]} phút di chuyển`}
                         {index === 0 && ' từ điểm xuất phát'}
                       </p>
-                      <article className="timeline-card">
-                        <div className="timeline-card-heading">
+                      <details
+                        className="timeline-card"
+                        open={expandedStop === index}
+                      >
+                        <summary
+                          className="timeline-card-heading"
+                          onClick={(event) => {
+                            event.preventDefault();
+                            setExpandedStop(
+                              expandedStop === index ? null : index,
+                            );
+                          }}
+                        >
                           <span className="stop-number">{index + 1}</span>
                           <div>
                             <span className="stop-time">
@@ -314,7 +348,10 @@ export default function ScheduleEditor({
                             </span>
                             <h3>{nameOf(stop.placeId)}</h3>
                           </div>
-                        </div>
+                          <span className="stop-expand-label">
+                            {expandedStop === index ? 'Thu gọn' : 'Chỉnh sửa'}
+                          </span>
+                        </summary>
                         <div className="timeline-tools">
                           <button
                             type="button"
@@ -355,8 +392,7 @@ export default function ScheduleEditor({
                             </button>
                           </span>
                         </div>
-                        <details className="stop-settings">
-                          <summary>Chỉnh giờ, món và thành viên</summary>
+                        <div className="stop-settings">
                           <StopEditor
                             stop={stop}
                             index={index}
@@ -370,16 +406,17 @@ export default function ScheduleEditor({
                                 ),
                               })
                             }
-                            onRemove={() =>
+                            onRemove={() => {
+                              setExpandedStop(null);
                               updateDay({
                                 stops: day.stops.filter(
                                   (_, current) => current !== index,
                                 ),
-                              })
-                            }
+                              });
+                            }}
                           />
-                        </details>
-                      </article>
+                        </div>
+                      </details>
                     </li>
                   ))}
                 </ol>
@@ -389,26 +426,17 @@ export default function ScheduleEditor({
                     khi lưu.
                   </p>
                 )}
-                <label className="add-stop-select">
-                  Thêm điểm dừng đã xác nhận
-                  <select
-                    value=""
-                    disabled={!ready}
-                    onChange={(event) => {
-                      const place = selectedPlaces.find(
-                        (value) => value.id === event.target.value,
-                      );
-                      if (place) void addStop(place);
-                    }}
-                  >
-                    <option value="">Chọn địa điểm…</option>
-                    {selectedPlaces.map((place) => (
-                      <option key={place.id} value={place.id}>
-                        {place.name}
-                      </option>
-                    ))}
-                  </select>
-                </label>
+                <UnscheduledPlaces
+                  places={unscheduledPlaces}
+                  pinnedIds={draft.pinnedPlaceIds}
+                  dayNumber={activeDay + 1}
+                  disabled={locked || !ready}
+                  addingId={addingId}
+                  onFocus={setFocusedId}
+                  onAdd={(place) => {
+                    void addStop(place, false);
+                  }}
+                />
                 <button
                   type="button"
                   className="button-text remove-day"
@@ -417,6 +445,7 @@ export default function ScheduleEditor({
                       days: plan.days.filter((_, index) => index !== activeDay),
                     });
                     setActiveDay(Math.max(0, activeDay - 1));
+                    setExpandedStop(null);
                   }}
                 >
                   Xóa ngày này

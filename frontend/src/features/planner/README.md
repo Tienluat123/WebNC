@@ -7,20 +7,21 @@ Backend money calculations, authorization and final Save validation stay in Expr
 The planner/map bundle loads on first opening the tab, then stays mounted so
 switching tabs retains the current edits.
 
-| File                                                    | Responsibility                                                                      |
-| ------------------------------------------------------- | ----------------------------------------------------------------------------------- |
-| `PlannerPage.tsx`                                       | Load public place metadata and render the server's workflow phase.                  |
-| `PlannerBoard.tsx`, `PlannerMap.tsx`                    | Map/search/place inspector, mobile view switch and marker/route selection.          |
-| `map-markers.ts`                                        | Category icons, catalogue clustering and a chooser for overlapping locations.       |
-| `MapPlaceCard.tsx`                                      | Compact place information and the current proposal/day action directly on the map.  |
-| `useMapExpansion.ts`                                    | Expand the existing panel, manage modal focus/Escape and restore outside controls.  |
-| `useTravelTimes.ts`                                     | Read directed leg minutes from the backend matrix.                                  |
-| `usePlanner.ts`                                         | Call create/select/confirm/review/Save; prevent duplicate clicks and retain errors. |
-| `CandidateReview.tsx`                                   | Select, remove and pin places; first user confirmation.                             |
-| `ScheduleEditor.tsx`, `StopEditor.tsx`, `TimeField.tsx` | Edit dates, stops, times, items, members and quantities.                            |
-| `SpendingReview.tsx`                                    | Display backend cost/violations; second confirmation through Save.                  |
-| `SavedSchedule.tsx`                                     | Read-only saved schedule and spending.                                              |
-| `../../api/plans.ts`                                    | Typed requests and schema-validated API responses.                                  |
+| File                                                    | Responsibility                                                                       |
+| ------------------------------------------------------- | ------------------------------------------------------------------------------------ |
+| `PlannerPage.tsx`                                       | Load public place metadata and render the server's workflow phase.                   |
+| `PlannerBoard.tsx`, `PlannerMap.tsx`                    | Map/search/place inspector, mobile view switch and marker/route selection.           |
+| `map-markers.ts`                                        | Category icons, catalogue clustering and a chooser for overlapping locations.        |
+| `MapPlaceCard.tsx`                                      | Compact place information and the current proposal/day action directly on the map.   |
+| `useMapExpansion.ts`                                    | Expand the existing panel, manage modal focus/Escape and restore outside controls.   |
+| `useTravelTimes.ts`                                     | Read directed leg minutes from the backend matrix.                                   |
+| `UnscheduledPlaces.tsx`                                 | Show confirmed places absent from all days, with direct additions to the active day. |
+| `usePlanner.ts`                                         | Call create/select/confirm/review/Save; prevent duplicate clicks and retain errors.  |
+| `CandidateReview.tsx`                                   | Select, remove and pin places; first user confirmation.                              |
+| `ScheduleEditor.tsx`, `StopEditor.tsx`, `TimeField.tsx` | Edit dates, stops, times, items, members and quantities.                             |
+| `SpendingReview.tsx`                                    | Display backend cost/violations; second confirmation through Save.                   |
+| `SavedSchedule.tsx`                                     | Read-only saved schedule and spending.                                               |
+| `../../api/plans.ts`                                    | Typed requests and schema-validated API responses.                                   |
 
 Shared colors, controls and navigation live in `frontend/src/styles.css`.
 Each feature keeps its layout beside its page. The planner uses `planner.css`
@@ -77,6 +78,13 @@ add stops to the active day. Initial arrival time uses the previous departure
 plus `GET /places/:from/travel-time/:to`; failed lookups never become zero.
 Visit duration defaults to the catalogue suggestion or an editable 60 minutes.
 The user can edit dates, start/end times, menu allocations and quantities.
+
+Stop cards initially show only their time range and name beside the travel leg.
+Open a card to edit its hours/menu or reorder/remove it; only one editor stays
+open. The **Chưa xếp vào lịch** list contains selected places absent from every
+day's stops. Adding from this list targets the active day and keeps the mobile
+timeline visible. Removing the last occurrence of a place, or its day, returns
+it to the list; a start location alone does not count as a scheduled visit.
 
 Drag or use the up/down buttons to reorder stops. This preserves the entered
 times and marks spending stale; the user must check timing and request another
