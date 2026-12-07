@@ -13,6 +13,10 @@ implement authentication, a model client, a money calculator or a database.
 | `SavedSchedule.tsx`                                     | Read-only saved schedule and spending.                                              |
 | `../../api/plans.ts`                                    | Typed requests and schema-validated API responses.                                  |
 
+Shared colors, controls and navigation live in `frontend/src/styles.css`.
+Each feature keeps its layout in `places.css`, `groups.css` or `planner.css`
+beside its page; navigation styles have one definition.
+
 ## Integration inputs
 
 `App` accepts the following props; `PlannerPage` exposes the equivalent `session`

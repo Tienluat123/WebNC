@@ -179,3 +179,16 @@ tables; Auth user count stayed unchanged. No test accounts or plans were added
 in cloud. Browser table writes are revoked; Express remains the Save gate.
 Pending: Ninh's real cost/agent (review/Save returns 503 until supplied); the class
 adapter still uses synthetic weather and needs a real/file forecast integration.
+
+## 2026-12-07 — UI cleanup and visual refresh
+
+Tool: ChatGPT / Codex.
+Changed: unified navigation, controls and light green styling; moved place/group
+layouts into feature CSS and removed duplicate navigation rules and an unused
+filter ref. Added Vietnamese filter choices from the catalogue, result counts,
+clearer candidate/spending states and responsive group/member presentation.
+Verified: `npm run check` passed, 144/144 tests and build; no tests were added or
+removed. Chrome passed filtering/reset, one-item details, group context, pin/remove,
+both confirmations, unavailable-cost messaging, Save/reload and logout using
+temporary PostgreSQL, local Auth and injected test-only cost. Inspected desktop
+and 390px screenshots; no horizontal overflow. Backend/API/DB behavior unchanged.

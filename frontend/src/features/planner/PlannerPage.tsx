@@ -138,10 +138,10 @@ function PlannerWorkspace({
 
   return (
     <main className="planner-page">
-      <header>
-        <p className="eyebrow">AI Travel Planner</p>
+      <header className="page-header">
+        <p className="eyebrow">Từ ý tưởng đến hành trình</p>
         <h1>Lập lịch cùng nhóm</h1>
-        <p>
+        <p className="intro">
           Xác nhận địa điểm trước, sau đó xem lịch và chi phí trước khi Save.
         </p>
         <ol className="planner-steps" aria-label="Các bước lập lịch">
@@ -150,7 +150,7 @@ function PlannerWorkspace({
               !draft || draft.status === 'candidates' ? 'step' : undefined
             }
           >
-            1. Địa điểm
+            <span className="step-number">01</span> Địa điểm
           </li>
           <li
             aria-current={
@@ -159,10 +159,10 @@ function PlannerWorkspace({
                 : undefined
             }
           >
-            2. Lịch và chi phí
+            <span className="step-number">02</span> Lịch và chi phí
           </li>
           <li aria-current={draft?.status === 'saved' ? 'step' : undefined}>
-            Đã lưu
+            <span className="step-number">03</span> Đã lưu
           </li>
         </ol>
       </header>
@@ -172,7 +172,9 @@ function PlannerWorkspace({
           <p>
             {workflow.conflict
               ? 'Lịch hoặc chi phí đã thay đổi. Cập nhật bản review hoặc tải lại bản đã lưu trước khi tiếp tục.'
-              : error.message}
+              : error instanceof PlanApiError && error.status === 503
+                ? 'Chức năng này đang tạm thời chưa sẵn sàng. Bạn có thể thử lại sau.'
+                : error.message}
           </p>
           {error instanceof PlanApiError && error.issues.length > 0 && (
             <ul>

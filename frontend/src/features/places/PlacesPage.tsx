@@ -1,4 +1,5 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useState } from 'react';
+import './places.css';
 import {
   listPlaces,
   getPlace,
@@ -18,14 +19,22 @@ const PRICE_LEVELS = [1, 2, 3, 4] as const;
 function FilterForm({
   onSearch,
   loading,
+  catalogue,
 }: {
   onSearch: (f: PlaceFilters) => void;
   loading: boolean;
+  catalogue: PlacePreview[];
 }) {
   const [type, setType] = useState('');
   const [district, setDistrict] = useState('');
   const [priceLevel, setPriceLevel] = useState('');
   const [openNow, setOpenNow] = useState(false);
+  const types = [...new Set(catalogue.map((place) => place.type))].sort(
+    (a, b) => typeLabel(a).localeCompare(typeLabel(b), 'vi'),
+  );
+  const districts = [...new Set(catalogue.map((place) => place.district))].sort(
+    (a, b) => districtLabel(a).localeCompare(districtLabel(b), 'vi'),
+  );
 
   function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
@@ -51,23 +60,33 @@ function FilterForm({
       <div className="filter-row">
         <div className="filter-group">
           <label htmlFor="filter-type">Loại</label>
-          <input
+          <select
             id="filter-type"
-            type="text"
-            placeholder="cafe, museum…"
             value={type}
             onChange={(e) => setType(e.target.value)}
-          />
+          >
+            <option value="">Tất cả loại địa điểm</option>
+            {types.map((value) => (
+              <option key={value} value={value}>
+                {typeLabel(value)}
+              </option>
+            ))}
+          </select>
         </div>
         <div className="filter-group">
           <label htmlFor="filter-district">Quận</label>
-          <input
+          <select
             id="filter-district"
-            type="text"
-            placeholder="quan-1, binh-thanh…"
             value={district}
             onChange={(e) => setDistrict(e.target.value)}
-          />
+          >
+            <option value="">Tất cả khu vực</option>
+            {districts.map((value) => (
+              <option key={value} value={value}>
+                {districtLabel(value)}
+              </option>
+            ))}
+          </select>
         </div>
         <div className="filter-group">
           <label htmlFor="filter-price">Mức giá</label>
@@ -94,7 +113,7 @@ function FilterForm({
         </label>
       </div>
       <div className="filter-actions">
-        <button type="submit" disabled={loading}>
+        <button className="button-primary" type="submit" disabled={loading}>
           Tìm kiếm
         </button>
         <button type="reset" disabled={loading}>
@@ -114,22 +133,33 @@ function PlaceCard({
 }) {
   return (
     <li>
-      <button className="place-card" onClick={onClick}>
-        <span className="place-type">{typeLabel(place.type)}</span>
+      <button
+        className="place-card"
+        onClick={onClick}
+        aria-label={`Xem chi tiết ${place.name}`}
+      >
+        <div className="place-card-top">
+          <span className="place-type">{typeLabel(place.type)}</span>
+          <span className="place-setting">
+            {place.indoor ? 'Trong nhà' : 'Ngoài trời'}
+          </span>
+        </div>
         <h3>{place.name}</h3>
-        <p>
-          {districtLabel(place.district)} ·{' '}
-          {place.indoor ? 'Trong nhà' : 'Ngoài trời'}
-        </p>
-        <p>
-          {PRICE_LEVEL_LABEL[place.priceLevel]}
-          {place.ticketPriceVnd > 0 && (
-            <span className="ticket-badge">
-              {' '}
-              · {place.ticketPriceVnd.toLocaleString('vi-VN')} ₫
-            </span>
-          )}
-        </p>
+        <p className="place-location">{districtLabel(place.district)}</p>
+        <div className="place-card-bottom">
+          <div>
+            <span className="price-caption">Mức chi tiêu</span>
+            <strong>{PRICE_LEVEL_LABEL[place.priceLevel]}</strong>
+            {place.ticketPriceVnd > 0 && (
+              <small className="ticket-badge">
+                Vé: {place.ticketPriceVnd.toLocaleString('vi-VN')} ₫
+              </small>
+            )}
+          </div>
+          <span className="card-arrow" aria-hidden="true">
+            ↗
+          </span>
+        </div>
       </button>
     </li>
   );
@@ -138,6 +168,7 @@ function PlaceCard({
 export default function PlacesPage() {
   const [filters, setFilters] = useState<PlaceFilters>({});
   const [places, setPlaces] = useState<PlacePreview[]>([]);
+  const [catalogue, setCatalogue] = useState<PlacePreview[]>([]);
   const [listLoading, setListLoading] = useState(true);
   const [listError, setListError] = useState('');
 
@@ -145,9 +176,6 @@ export default function PlacesPage() {
   const [detail, setDetail] = useState<PlaceDetail | null>(null);
   const [detailLoading, setDetailLoading] = useState(false);
   const [detailError, setDetailError] = useState('');
-
-  const filtersRef = useRef(filters);
-  filtersRef.current = filters;
 
   useEffect(() => {
     const controller = new AbortController();
@@ -157,6 +185,7 @@ export default function PlacesPage() {
       (items) => {
         if (!controller.signal.aborted) {
           setPlaces(items);
+          if (Object.keys(filters).length === 0) setCatalogue(items);
           setListLoading(false);
         }
       },
@@ -202,15 +231,25 @@ export default function PlacesPage() {
   const showDetail = selectedId !== null;
 
   return (
-    <main>
-      <header>
-        <p className="eyebrow">AI Travel Planner</p>
-        <h1>Khám phá địa điểm</h1>
-        <p className="intro">Khám phá địa điểm từ bộ dữ liệu của lớp.</p>
+    <main className="places-page">
+      <header className="page-header places-header">
+        <div>
+          <p className="eyebrow">Một ngày ở Sài Gòn</p>
+          <h1>Khám phá địa điểm</h1>
+          <p className="intro">
+            Tìm điểm dừng yêu thích cho chuyến đi cùng nhóm.
+          </p>
+        </div>
+        {catalogue.length > 0 && (
+          <div className="catalogue-summary">
+            <strong>{catalogue.length}</strong>
+            <span>địa điểm để khám phá</span>
+          </div>
+        )}
       </header>
 
       {showDetail ? (
-        <section aria-labelledby="detail-heading" aria-busy={detailLoading}>
+        <section aria-label="Chi tiết địa điểm" aria-busy={detailLoading}>
           {detailLoading ? (
             <p role="status">Đang tải…</p>
           ) : detailError ? (
@@ -231,18 +270,30 @@ export default function PlacesPage() {
         <section aria-labelledby="places-heading" aria-busy={listLoading}>
           <div className="section-heading">
             <h2 id="places-heading">Danh sách địa điểm</h2>
+            <p className="result-count" role="status">
+              {listLoading ? 'Đang tìm địa điểm…' : `${places.length} kết quả`}
+            </p>
           </div>
 
-          <FilterForm onSearch={setFilters} loading={listLoading} />
+          <FilterForm
+            onSearch={setFilters}
+            loading={listLoading}
+            catalogue={catalogue}
+          />
 
           {listLoading ? (
-            <p role="status">Đang tải địa điểm…</p>
+            <p className="empty-state" role="status">
+              Đang tải địa điểm…
+            </p>
           ) : listError ? (
             <p className="error" role="alert">
               {listError}
             </p>
           ) : places.length === 0 ? (
-            <p>Không tìm thấy địa điểm phù hợp.</p>
+            <div className="empty-state">
+              <h3>Chưa tìm thấy điểm dừng phù hợp</h3>
+              <p>Thử thay đổi loại địa điểm, khu vực hoặc mức giá.</p>
+            </div>
           ) : (
             <ul className="places">
               {places.map((place) => (

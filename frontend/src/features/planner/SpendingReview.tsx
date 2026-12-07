@@ -19,9 +19,10 @@ export function CostSummary({
 }) {
   return (
     <div className="spending-summary">
-      <p>
-        Tổng chi phí dự kiến: <strong>{formatMoney(cost.totalVnd)}</strong>
-      </p>
+      <div className="spending-total">
+        <span>Tổng chi phí dự kiến</span>
+        <strong>{formatMoney(cost.totalVnd)}</strong>
+      </div>
       <ul>
         {cost.perMember.map((member, index) => (
           <li key={member.memberRef}>
@@ -62,7 +63,7 @@ export default function SpendingReview({
 }: Props) {
   return (
     <section
-      className="planner-panel"
+      className="planner-panel spending-panel"
       aria-labelledby="spending-heading"
       aria-live="polite"
     >
@@ -115,7 +116,7 @@ export default function SpendingReview({
         }
         onClick={onSave}
       >
-        Save và chia sẻ với nhóm
+        Lưu và chia sẻ với nhóm
       </button>
     </section>
   );
