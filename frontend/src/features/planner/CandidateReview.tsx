@@ -1,5 +1,9 @@
 import type { PlacePreview } from '../../api/places';
-import { districtLabel, PRICE_LEVEL_LABEL } from '../../utils/labels';
+import {
+  districtLabel,
+  typeLabel,
+  PRICE_LEVEL_LABEL,
+} from '../../utils/labels';
 
 interface Props {
   places: PlacePreview[];
@@ -24,14 +28,32 @@ export default function CandidateReview({
 }: Props) {
   return (
     <section aria-labelledby="candidate-review-heading" aria-busy={busy}>
-      <h2 id="candidate-review-heading">1. Xác nhận địa điểm</h2>
-      <p>Giữ lại nơi muốn đi. Pin những nơi lịch bắt buộc phải có.</p>
+      <div className="section-heading">
+        <div>
+          <h2 id="candidate-review-heading">Chọn những điểm bạn muốn đến</h2>
+          <p className="section-description">
+            Giữ lại nơi muốn đi. Pin những nơi lịch bắt buộc phải có.
+          </p>
+        </div>
+      </div>
       <ul className="candidate-grid">
-        {places.map((place) => (
+        {places.map((place, index) => (
           <li
             key={place.id}
-            className={!selected.includes(place.id) ? 'candidate-removed' : ''}
+            className={
+              !selected.includes(place.id)
+                ? 'candidate-removed'
+                : pinned.includes(place.id)
+                  ? 'candidate-pinned'
+                  : ''
+            }
           >
+            <div className="candidate-card-top">
+              <span className="candidate-number">
+                {String(index + 1).padStart(2, '0')}
+              </span>
+              <span className="place-type">{typeLabel(place.type)}</span>
+            </div>
             <h3>{place.name}</h3>
             <p>
               {districtLabel(place.district)} ·{' '}
@@ -59,27 +81,35 @@ export default function CandidateReview({
           </li>
         ))}
       </ul>
-      <p role="status">
-        Đã chọn {selected.length} nơi · Đã pin {pinned.length} nơi
-      </p>
+      <div className="confirmation-bar">
+        <p role="status">
+          Đã chọn {selected.length} nơi · Đã pin {pinned.length} nơi
+        </p>
+        <button
+          type="button"
+          className="planner-primary"
+          disabled={
+            busy ||
+            !ready ||
+            selected.length === 0 ||
+            places.length < 8 ||
+            places.length > 12
+          }
+          onClick={onConfirm}
+        >
+          {busy ? 'Đang xử lý…' : 'Xác nhận địa điểm'}
+        </button>
+      </div>
       {(places.length < 8 || places.length > 12) && (
-        <p>Cần danh sách đề xuất gồm 8–12 địa điểm để xác nhận.</p>
+        <p className="planner-note">
+          Cần danh sách đề xuất gồm 8–12 địa điểm để xác nhận.
+        </p>
       )}
-      {!ready && <p>Đăng nhập và chọn nhóm để xác nhận địa điểm.</p>}
-      <button
-        type="button"
-        className="planner-primary"
-        disabled={
-          busy ||
-          !ready ||
-          selected.length === 0 ||
-          places.length < 8 ||
-          places.length > 12
-        }
-        onClick={onConfirm}
-      >
-        {busy ? 'Đang xử lý…' : 'Confirm địa điểm'}
-      </button>
+      {!ready && (
+        <p className="planner-note">
+          Đăng nhập và chọn nhóm để xác nhận địa điểm.
+        </p>
+      )}
     </section>
   );
 }

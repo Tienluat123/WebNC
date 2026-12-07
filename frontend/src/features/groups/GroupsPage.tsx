@@ -1,6 +1,7 @@
 import { useState, useEffect, useCallback } from 'react';
 import { createClient, type Session } from '@supabase/supabase-js';
 import type { PlannerSession } from '../../api/plans';
+import './groups.css';
 import {
   createGroup,
   getGroup,
@@ -57,7 +58,8 @@ function LoginForm({ onLogin }: { onLogin: (session: Session) => void }) {
 
   return (
     <form className="auth-form" onSubmit={handleSubmit}>
-      <h2>Đăng nhập</h2>
+      <h2>Chào mừng trở lại</h2>
+      <p>Đăng nhập để lưu kế hoạch và đồng hành cùng nhóm.</p>
       <div className="filter-group">
         <label htmlFor="grp-email">Email</label>
         <input
@@ -81,7 +83,7 @@ function LoginForm({ onLogin }: { onLogin: (session: Session) => void }) {
         />
       </div>
       {error && <p className="error">{error}</p>}
-      <button type="submit" disabled={busy}>
+      <button className="button-primary" type="submit" disabled={busy}>
         {busy ? 'Đang đăng nhập…' : 'Đăng nhập'}
       </button>
     </form>
@@ -136,8 +138,9 @@ function GroupCard({
     <div className="group-card">
       <div className="group-header">
         <div>
-          <span className="group-label">Nhóm</span>
-          <h2 className="group-title">{group.id}</h2>
+          <span className="group-label">Không gian chung</span>
+          <h2 className="group-title">Ngân sách chuyến đi</h2>
+          <p className="group-id">Mã nhóm: {group.id}</p>
         </div>
         <div className="group-budget">
           <span className="group-label">Tổng ngân sách</span>
@@ -148,9 +151,14 @@ function GroupCard({
       <section className="group-section">
         <h3>Thành viên ({group.members.length})</h3>
         <ul className="member-list">
-          {group.members.map((m) => (
+          {group.members.map((m, index) => (
             <li key={m.memberRef} className="member-row">
-              <span className="member-ref">{m.memberRef}</span>
+              <span className="member-ref">
+                <span className="member-avatar" aria-hidden="true">
+                  {index + 1}
+                </span>
+                Thành viên {index + 1}
+              </span>
               <span className="member-cap">{formatVnd(m.capVnd)}</span>
             </li>
           ))}
@@ -173,7 +181,11 @@ function GroupCard({
             />
           </div>
           {capError && <p className="error">{capError}</p>}
-          <button type="submit" disabled={capBusy || !capInput}>
+          <button
+            className="button-primary"
+            type="submit"
+            disabled={capBusy || !capInput}
+          >
             {capBusy ? 'Đang lưu…' : 'Lưu'}
           </button>
         </form>
@@ -309,7 +321,7 @@ function CreateOrJoinForm({
             />
           </div>
           {error && <p className="error">{error}</p>}
-          <button type="submit" disabled={busy}>
+          <button className="button-primary" type="submit" disabled={busy}>
             {busy ? 'Đang tạo…' : 'Tạo nhóm'}
           </button>
         </form>
@@ -340,7 +352,7 @@ function CreateOrJoinForm({
             />
           </div>
           {error && <p className="error">{error}</p>}
-          <button type="submit" disabled={busy}>
+          <button className="button-primary" type="submit" disabled={busy}>
             {busy ? 'Đang tham gia…' : 'Tham gia'}
           </button>
         </form>
@@ -350,6 +362,18 @@ function CreateOrJoinForm({
 }
 
 // --- Main page ---
+
+function GroupsHeading() {
+  return (
+    <header className="page-header">
+      <p className="eyebrow">Đi cùng nhau</p>
+      <h1>Nhóm của bạn</h1>
+      <p className="intro">
+        Thống nhất ngân sách, mời bạn đồng hành và cùng lên kế hoạch.
+      </p>
+    </header>
+  );
+}
 
 export default function GroupsPage({
   onContextChange,
@@ -423,28 +447,31 @@ export default function GroupsPage({
 
   if (!supabase) {
     return (
-      <div className="groups-page">
+      <main className="groups-page">
+        <GroupsHeading />
         <p className="error">
           Chưa cấu hình Supabase. Thêm <code>VITE_SUPABASE_URL</code> và{' '}
           <code>VITE_SUPABASE_ANON_KEY</code> vào <code>.env</code>.
         </p>
-      </div>
+      </main>
     );
   }
 
   if (!authReady) {
     return (
-      <div className="groups-page">
+      <main className="groups-page">
+        <GroupsHeading />
         <p>Đang khởi tạo…</p>
-      </div>
+      </main>
     );
   }
 
   if (!session) {
     return (
-      <div className="groups-page">
+      <main className="groups-page">
+        <GroupsHeading />
         <LoginForm onLogin={(s) => setSession(s)} />
-      </div>
+      </main>
     );
   }
 
@@ -458,11 +485,13 @@ export default function GroupsPage({
   }
 
   return (
-    <div className="groups-page">
+    <main className="groups-page">
+      <GroupsHeading />
       <div className="groups-topbar">
-        <span className="group-label">
-          Đang đăng nhập: {session.user.email}
-        </span>
+        <div>
+          <span className="group-label">Đang đăng nhập</span>
+          <p>{session.user.email}</p>
+        </div>
         <button type="button" onClick={handleLogout}>
           Đăng xuất
         </button>
@@ -486,6 +515,6 @@ export default function GroupsPage({
           />
         </>
       )}
-    </div>
+    </main>
   );
 }

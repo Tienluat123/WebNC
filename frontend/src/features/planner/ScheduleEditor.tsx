@@ -55,7 +55,7 @@ export default function ScheduleEditor({
 
   return (
     <section aria-labelledby="schedule-review-heading" aria-busy={busy}>
-      <h2 id="schedule-review-heading">2. Xem lại lịch và chi phí</h2>
+      <h2 id="schedule-review-heading">Sắp xếp hành trình của bạn</h2>
       <p>
         Bạn có thể sửa lịch, chọn món và số lượng. Chi phí sẽ được cập nhật khi
         bạn gửi bản review.
@@ -74,6 +74,12 @@ export default function ScheduleEditor({
         </p>
       )}
       <form onSubmit={submit}>
+        {plan.days.length === 0 && (
+          <div className="empty-state">
+            <h3>Hành trình bắt đầu từ một ngày</h3>
+            <p>Bấm “Thêm ngày” để chọn ngày đi và các điểm dừng.</p>
+          </div>
+        )}
         <fieldset className="planner-editor" disabled={busy}>
           <legend className="sr-only">Chỉnh sửa lịch</legend>
           {plan.days.map((day, dayIndex) => (

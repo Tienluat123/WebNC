@@ -29,7 +29,7 @@ export default function PlaceDetailView({ place, onBack }: Props) {
 
       <div className="detail-header">
         <span className="place-type">{typeLabel(place.type)}</span>
-        <h2>{place.name}</h2>
+        <h2 id="detail-heading">{place.name}</h2>
         <p className="detail-meta">
           {districtLabel(place.district)} ·{' '}
           {place.indoor ? 'Trong nhà' : 'Ngoài trời'} ·{' '}
@@ -42,42 +42,44 @@ export default function PlaceDetailView({ place, onBack }: Props) {
         )}
       </div>
 
-      <section aria-labelledby="hours-heading">
-        <h3 id="hours-heading">Giờ mở cửa</h3>
-        <table className="hours-table">
-          <tbody>
-            {place.openingHours.map((day) => (
-              <tr key={day.weekday}>
-                <th scope="row">{DAY_NAMES[day.weekday - 1]}</th>
-                <td>
-                  {day.intervals.length === 0
-                    ? 'Đóng cửa'
-                    : day.intervals
-                        .map(
-                          (iv) =>
-                            `${toTime(iv.startMinute)} – ${toTime(iv.endMinute)}`,
-                        )
-                        .join(', ')}
-                </td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
-      </section>
+      <div className="detail-sections">
+        <section className="detail-panel" aria-labelledby="hours-heading">
+          <h3 id="hours-heading">Giờ mở cửa</h3>
+          <table className="hours-table">
+            <tbody>
+              {place.openingHours.map((day) => (
+                <tr key={day.weekday}>
+                  <th scope="row">{DAY_NAMES[day.weekday - 1]}</th>
+                  <td>
+                    {day.intervals.length === 0
+                      ? 'Đóng cửa'
+                      : day.intervals
+                          .map(
+                            (iv) =>
+                              `${toTime(iv.startMinute)} – ${toTime(iv.endMinute)}`,
+                          )
+                          .join(', ')}
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </section>
 
-      <section aria-labelledby="menu-heading">
-        <h3 id="menu-heading">Thực đơn / Dịch vụ</h3>
-        <ul className="menu-list">
-          {place.menu.map((item) => (
-            <li key={item.id}>
-              <span className="menu-item-name">{item.name}</span>
-              <span className="menu-item-price">
-                {formatVnd(item.priceVnd)}
-              </span>
-            </li>
-          ))}
-        </ul>
-      </section>
+        <section className="detail-panel" aria-labelledby="menu-heading">
+          <h3 id="menu-heading">Thực đơn / Dịch vụ</h3>
+          <ul className="menu-list">
+            {place.menu.map((item) => (
+              <li key={item.id}>
+                <span className="menu-item-name">{item.name}</span>
+                <span className="menu-item-price">
+                  {formatVnd(item.priceVnd)}
+                </span>
+              </li>
+            ))}
+          </ul>
+        </section>
+      </div>
     </div>
   );
 }
