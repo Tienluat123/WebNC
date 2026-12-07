@@ -210,3 +210,13 @@ both reorder controls, unavailable cost, Save/reload, mobile panels, logout and
 blocked-tile feedback using temporary PostgreSQL and local Auth/cost fixtures.
 Dataset bytes remain unchanged. No model calls or cloud test writes. Real cost/
 agent and real/file weather integration remain pending.
+
+## 2026-12-07 — Keep map navigation around HCMC
+
+Tool: ChatGPT / Codex.
+Changed: bounded map panning around the class HCMC locations, limited zoom to
+9–19 and disabled repeated world tiles. Reset now frames the active day/selection
+instead of every catalogue location; selected markers survive search filters.
+Verified: `npm run check` passed, 146/146 tests and build. Chrome passed repeated
+zoom-out, an attempted US view, a large pan, city reset, day/selection framing,
+fixed marker size and mobile bounds. No new tests or dependencies.

@@ -76,7 +76,10 @@ export default function PlannerBoard({
       [
         ...visiblePlaces,
         ...places.filter(
-          (place) => routeIds?.includes(place.id) || place.id === focusedId,
+          (place) =>
+            routeIds?.includes(place.id) ||
+            selectedIds.includes(place.id) ||
+            place.id === focusedId,
         ),
       ].map((place) => [place.id, place]),
     ).values(),
