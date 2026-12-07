@@ -11,6 +11,7 @@ switching tabs retains the current edits.
 | ------------------------------------------------------- | ----------------------------------------------------------------------------------- |
 | `PlannerPage.tsx`                                       | Load public place metadata and render the server's workflow phase.                  |
 | `PlannerBoard.tsx`, `PlannerMap.tsx`                    | Map/search/place inspector, mobile view switch and marker/route selection.          |
+| `map-markers.ts`                                        | Category icons, catalogue clustering and a chooser for overlapping locations.       |
 | `useTravelTimes.ts`                                     | Read directed leg minutes from the backend matrix.                                  |
 | `usePlanner.ts`                                         | Call create/select/confirm/review/Save; prevent duplicate clicks and retain errors. |
 | `CandidateReview.tsx`                                   | Select, remove and pin places; first user confirmation.                             |
@@ -85,6 +86,14 @@ Can Gio), with zoom limited to 9–19 and no repeated world copies. The reset bu
 frames the active day first, then selected places, or returns to central HCMC;
 unselected catalogue outliers do not widen that view. Selected places remain on
 the map when the search filter changes.
+
+Unselected points share count bubbles in 64px map cells at the current zoom;
+click a bubble to zoom in. Selected, pinned, focused and scheduled places stay
+outside clusters. Icons identify each place type, and numbered selections keep a
+small category badge. The **Chú thích** control explains their colors and states.
+At maximum zoom, a cluster opens a place chooser. Markers at identical source
+coordinates also offer this chooser, so every place remains selectable without
+inventing offset coordinates. Clustering uses existing Leaflet with no plugin.
 
 ## Review and Save
 
