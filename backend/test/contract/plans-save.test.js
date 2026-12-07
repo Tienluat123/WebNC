@@ -12,7 +12,19 @@ import {
 import { costFor } from '../fixtures/validator.js';
 
 test('review is private; Save shares exactly the reviewed schedule/cost with current group members', async (t) => {
-  const api = await servePlans(t);
+  let calls = 0;
+  const api = await servePlans(t, {
+    computeCost: () => {
+      const cost = costFor();
+      // PostgreSQL JSONB may return the same values in another property order.
+      if (++calls === 2)
+        cost.perMember = cost.perMember.map(({ memberRef, amountVnd }) => ({
+          amountVnd,
+          memberRef,
+        }));
+      return cost;
+    },
+  });
   const draft = await reviewedDraft(api);
   assert.equal(draft.status, 'review');
   assert.equal(draft.validation.valid, true);

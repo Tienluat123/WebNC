@@ -1,18 +1,13 @@
 import { createHash, createHmac, timingSafeEqual } from 'node:crypto';
+import { Problem } from './errors.js';
+
+export { Problem };
 
 const DAY_MS = 24 * 60 * 60 * 1000;
 const slug = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 const compare = (a, b) => (a < b ? -1 : a > b ? 1 : 0);
 const isSlug = (value) =>
   typeof value === 'string' && value.length <= 64 && slug.test(value);
-
-export class Problem extends Error {
-  constructor(status, type, title, detail, errors) {
-    super(detail);
-    this.body = { type: `/problems/${type}`, title, status, detail };
-    if (errors) this.body.errors = errors;
-  }
-}
 
 function invalid(errors) {
   return new Problem(
@@ -90,7 +85,7 @@ function catalogueRecords(records) {
       !Array.isArray(record.openingHours) ||
       record.openingHours.length !== 7 ||
       !Array.isArray(record.menu) ||
-      record.menu.length < 3 ||
+      record.menu.length < 1 ||
       record.menu.length > 8
     )
       continue;
@@ -105,7 +100,7 @@ function catalogueRecords(records) {
           !Number.isInteger(interval.endMinute) ||
           interval.startMinute < previousEnd ||
           interval.startMinute < 0 ||
-          interval.endMinute > 1440 ||
+          interval.endMinute > 2880 ||
           interval.startMinute >= interval.endMinute
         )
           return false;
@@ -181,8 +176,13 @@ function isOpen(place, instant) {
     parts.weekday,
   );
   const minute = Number(parts.hour) * 60 + Number(parts.minute);
-  return place.openingHours[weekday].intervals.some(
-    (v) => v.startMinute <= minute && minute < v.endMinute,
+  return (
+    place.openingHours[weekday].intervals.some(
+      (v) => v.startMinute <= minute && minute < v.endMinute,
+    ) ||
+    place.openingHours[(weekday + 6) % 7].intervals.some(
+      (v) => v.startMinute <= minute + 1440 && minute + 1440 < v.endMinute,
+    )
   );
 }
 
@@ -226,7 +226,7 @@ export function createGetPlace({ loadCatalogue }) {
       !Array.isArray(record.openingHours) ||
       record.openingHours.length !== 7 ||
       !Array.isArray(record.menu) ||
-      record.menu.length < 3 ||
+      record.menu.length < 1 ||
       record.menu.length > 8
     )
       throw notFound(id);

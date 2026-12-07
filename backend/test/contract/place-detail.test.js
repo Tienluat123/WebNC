@@ -3,6 +3,10 @@ import assert from 'node:assert/strict';
 import { once } from 'node:events';
 import { createApp } from '../../src/app.js';
 import { createFixtureCatalogue } from '../fixtures/places.js';
+import {
+  createClassDataReader,
+  CLASS_DATA_DIR,
+} from '../../src/data/class-dataset.js';
 
 async function serve(t, overrides = {}) {
   const app = createApp({
@@ -74,7 +78,7 @@ function assertDetailShape(place) {
     place.openingHours.map((day) => day.weekday),
     [1, 2, 3, 4, 5, 6, 7],
   );
-  assert.ok(place.menu.length >= 3 && place.menu.length <= 8);
+  assert.ok(place.menu.length >= 1 && place.menu.length <= 8);
   for (const item of place.menu) {
     assert.deepEqual(
       Object.keys(item).sort(),
@@ -158,4 +162,65 @@ test('GET /places/:id returns 500 on loader failure', async (t) => {
   const body = await readProblem(response);
   assertProblemShape(body, 500, '/problems/internal', 'Internal error');
   assert.equal(body.detail, 'The request could not be completed.');
+});
+
+test('class catalogue keeps all 150 places across pages, one-item menus and late closing hours', async (t) => {
+  const reader = createClassDataReader(CLASS_DATA_DIR);
+  const request = await serve(t, { loadCatalogue: () => reader.listPlaces() });
+  const firstResponse = await request('/places?limit=100');
+  assert.equal(firstResponse.status, 200);
+  assert.match(firstResponse.headers.get('content-type'), /^application\/json/);
+  const first = await firstResponse.json();
+  assert.equal(first.items.length, 100);
+  assert.equal(typeof first.nextCursor, 'string');
+  const secondResponse = await request(
+    `/places?limit=100&cursor=${encodeURIComponent(first.nextCursor)}`,
+  );
+  assert.equal(secondResponse.status, 200);
+  const second = await secondResponse.json();
+  assert.equal(second.items.length, 50);
+  assert.equal(second.nextCursor, null);
+  assert.equal(
+    new Set([...first.items, ...second.items].map((place) => place.id)).size,
+    150,
+  );
+  const detailResponse = await request('/places/p005');
+  assert.equal(detailResponse.status, 200);
+  const detail = await detailResponse.json();
+  assertDetailShape(detail);
+  assert.equal(detail.menu.length, 1);
+  const overnight = await (await request('/places/p053')).json();
+  assert.deepEqual(overnight.openingHours[0].intervals, [
+    { startMinute: 600, endMinute: 1500 },
+  ]);
+});
+
+test('public openNow includes Sunday overnight carryover until its exclusive closing instant', async (t) => {
+  const [place] = createFixtureCatalogue();
+  place.menu = place.menu.slice(0, 1);
+  place.openingHours.forEach((day) => {
+    day.intervals = [];
+  });
+  place.openingHours[6].intervals = [{ startMinute: 1020, endMinute: 1560 }];
+  let time = Date.parse('2026-12-07T01:59:00+07:00');
+  const request = await serve(t, {
+    loadCatalogue: () => [place],
+    now: () => time,
+  });
+  const open = await request('/places?openNow=true');
+  assert.equal(open.status, 200);
+  assert.deepEqual(
+    (await open.json()).items.map((entry) => entry.id),
+    [place.id],
+  );
+  const detailResponse = await request(`/places/${place.id}`);
+  assert.equal(detailResponse.status, 200);
+  const detail = await detailResponse.json();
+  assertDetailShape(detail);
+  assert.equal(detail.openingHours[6].intervals[0].endMinute, 1560);
+  time = Date.parse('2026-12-07T02:00:00+07:00');
+  assert.deepEqual(
+    (await (await request('/places?openNow=true')).json()).items,
+    [],
+  );
 });

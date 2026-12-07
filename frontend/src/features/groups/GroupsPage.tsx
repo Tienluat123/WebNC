@@ -1,0 +1,491 @@
+import { useState, useEffect, useCallback } from 'react';
+import { createClient, type Session } from '@supabase/supabase-js';
+import type { PlannerSession } from '../../api/plans';
+import {
+  createGroup,
+  getGroup,
+  joinGroup,
+  updateCap,
+  type GroupView,
+} from '../../api/groups';
+
+// --- Supabase client ---
+
+const SUPABASE_URL = import.meta.env.VITE_SUPABASE_URL as string | undefined;
+const SUPABASE_ANON_KEY = import.meta.env.VITE_SUPABASE_ANON_KEY as
+  string | undefined;
+
+const supabase =
+  SUPABASE_URL && SUPABASE_ANON_KEY
+    ? createClient(SUPABASE_URL, SUPABASE_ANON_KEY)
+    : null;
+
+// --- Helpers ---
+
+function formatVnd(amount: number) {
+  return amount.toLocaleString('vi-VN') + ' ₫';
+}
+
+function inviteUrl(groupId: string, inviteToken: string) {
+  return `${window.location.origin}/?group=${encodeURIComponent(groupId)}&token=${encodeURIComponent(inviteToken)}`;
+}
+
+// --- Sub-components ---
+
+function LoginForm({ onLogin }: { onLogin: (session: Session) => void }) {
+  const [email, setEmail] = useState('');
+  const [password, setPassword] = useState('');
+  const [error, setError] = useState('');
+  const [busy, setBusy] = useState(false);
+
+  async function handleSubmit(e: React.FormEvent) {
+    e.preventDefault();
+    if (!supabase) return;
+    setBusy(true);
+    setError('');
+    const { data, error: err } = await supabase.auth.signInWithPassword({
+      email,
+      password,
+    });
+    setBusy(false);
+    if (err || !data.session) {
+      setError(err?.message ?? 'Đăng nhập thất bại.');
+    } else {
+      onLogin(data.session);
+    }
+  }
+
+  return (
+    <form className="auth-form" onSubmit={handleSubmit}>
+      <h2>Đăng nhập</h2>
+      <div className="filter-group">
+        <label htmlFor="grp-email">Email</label>
+        <input
+          id="grp-email"
+          type="email"
+          value={email}
+          onChange={(e) => setEmail(e.target.value)}
+          required
+          autoComplete="email"
+        />
+      </div>
+      <div className="filter-group">
+        <label htmlFor="grp-pwd">Mật khẩu</label>
+        <input
+          id="grp-pwd"
+          type="password"
+          value={password}
+          onChange={(e) => setPassword(e.target.value)}
+          required
+          autoComplete="current-password"
+        />
+      </div>
+      {error && <p className="error">{error}</p>}
+      <button type="submit" disabled={busy}>
+        {busy ? 'Đang đăng nhập…' : 'Đăng nhập'}
+      </button>
+    </form>
+  );
+}
+
+function GroupCard({
+  group,
+  token,
+  userId,
+  onRefresh,
+}: {
+  group: GroupView;
+  token: string;
+  userId: string;
+  onRefresh: () => void;
+}) {
+  const [capInput, setCapInput] = useState('');
+  const [capError, setCapError] = useState('');
+  const [capBusy, setCapBusy] = useState(false);
+  const [copied, setCopied] = useState(false);
+
+  const link = inviteUrl(group.id, group.inviteToken);
+
+  async function handleCopy() {
+    await navigator.clipboard.writeText(link);
+    setCopied(true);
+    setTimeout(() => setCopied(false), 2000);
+  }
+
+  async function handleCapSubmit(e: React.FormEvent) {
+    e.preventDefault();
+    const capVnd = Number(capInput);
+    if (!Number.isInteger(capVnd) || capVnd < 0) {
+      setCapError('Nhập số nguyên không âm (VND).');
+      return;
+    }
+    setCapBusy(true);
+    setCapError('');
+    try {
+      await updateCap(token, group.id, userId, capVnd);
+      setCapInput('');
+      onRefresh();
+    } catch (err) {
+      setCapError(err instanceof Error ? err.message : 'Lỗi không xác định.');
+    } finally {
+      setCapBusy(false);
+    }
+  }
+
+  return (
+    <div className="group-card">
+      <div className="group-header">
+        <div>
+          <span className="group-label">Nhóm</span>
+          <h2 className="group-title">{group.id}</h2>
+        </div>
+        <div className="group-budget">
+          <span className="group-label">Tổng ngân sách</span>
+          <strong>{formatVnd(group.totalBudgetVnd)}</strong>
+        </div>
+      </div>
+
+      <section className="group-section">
+        <h3>Thành viên ({group.members.length})</h3>
+        <ul className="member-list">
+          {group.members.map((m) => (
+            <li key={m.memberRef} className="member-row">
+              <span className="member-ref">{m.memberRef}</span>
+              <span className="member-cap">{formatVnd(m.capVnd)}</span>
+            </li>
+          ))}
+        </ul>
+      </section>
+
+      <section className="group-section">
+        <h3>Cập nhật giới hạn chi tiêu của bạn</h3>
+        <form className="cap-form" onSubmit={handleCapSubmit}>
+          <div className="filter-group">
+            <label htmlFor="cap-input">Giới hạn mới (VND)</label>
+            <input
+              id="cap-input"
+              type="number"
+              min="0"
+              step="1000"
+              value={capInput}
+              onChange={(e) => setCapInput(e.target.value)}
+              placeholder="ví dụ: 150000"
+            />
+          </div>
+          {capError && <p className="error">{capError}</p>}
+          <button type="submit" disabled={capBusy || !capInput}>
+            {capBusy ? 'Đang lưu…' : 'Lưu'}
+          </button>
+        </form>
+      </section>
+
+      <section className="group-section">
+        <h3>Link mời tham gia nhóm</h3>
+        <div className="invite-row">
+          <input
+            type="text"
+            readOnly
+            value={link}
+            className="invite-input"
+            onFocus={(e) => e.target.select()}
+          />
+          <button type="button" onClick={handleCopy}>
+            {copied ? '✓ Đã sao chép' : 'Sao chép'}
+          </button>
+        </div>
+      </section>
+    </div>
+  );
+}
+
+function CreateOrJoinForm({
+  token,
+  onGroup,
+  defaultGroupId,
+  defaultToken,
+}: {
+  token: string;
+  onGroup: (g: GroupView) => void;
+  defaultGroupId?: string;
+  defaultToken?: string;
+}) {
+  const [tab, setTab] = useState<'create' | 'join'>(
+    defaultGroupId ? 'join' : 'create',
+  );
+  const [budget, setBudget] = useState('');
+  const [cap, setCap] = useState('');
+  const [groupId, setGroupId] = useState(defaultGroupId ?? '');
+  const [invToken, setInvToken] = useState(defaultToken ?? '');
+  const [error, setError] = useState('');
+  const [busy, setBusy] = useState(false);
+
+  async function handleCreate(e: React.FormEvent) {
+    e.preventDefault();
+    const totalBudgetVnd = Number(budget);
+    const capVnd = Number(cap);
+    if (!Number.isInteger(totalBudgetVnd) || totalBudgetVnd < 0) {
+      setError('Tổng ngân sách phải là số nguyên không âm.');
+      return;
+    }
+    if (!Number.isInteger(capVnd) || capVnd < 0) {
+      setError('Giới hạn cá nhân phải là số nguyên không âm.');
+      return;
+    }
+    setBusy(true);
+    setError('');
+    try {
+      const g = await createGroup(token, { totalBudgetVnd, capVnd });
+      onGroup(g);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Lỗi không xác định.');
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  async function handleJoin(e: React.FormEvent) {
+    e.preventDefault();
+    if (!groupId.trim() || !invToken.trim()) {
+      setError('Vui lòng nhập cả Group ID và mã mời.');
+      return;
+    }
+    setBusy(true);
+    setError('');
+    try {
+      const g = await joinGroup(token, groupId.trim(), invToken.trim());
+      onGroup(g);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Lỗi không xác định.');
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  return (
+    <div className="create-join">
+      <div className="tab-bar">
+        <button
+          type="button"
+          className={tab === 'create' ? 'tab active' : 'tab'}
+          onClick={() => setTab('create')}
+        >
+          Tạo nhóm mới
+        </button>
+        <button
+          type="button"
+          className={tab === 'join' ? 'tab active' : 'tab'}
+          onClick={() => setTab('join')}
+        >
+          Tham gia nhóm
+        </button>
+      </div>
+
+      {tab === 'create' && (
+        <form className="auth-form" onSubmit={handleCreate}>
+          <div className="filter-group">
+            <label htmlFor="cg-budget">Tổng ngân sách (VND)</label>
+            <input
+              id="cg-budget"
+              type="number"
+              min="0"
+              step="1000"
+              value={budget}
+              onChange={(e) => setBudget(e.target.value)}
+              required
+              placeholder="ví dụ: 500000"
+            />
+          </div>
+          <div className="filter-group">
+            <label htmlFor="cg-cap">Giới hạn của bạn (VND)</label>
+            <input
+              id="cg-cap"
+              type="number"
+              min="0"
+              step="1000"
+              value={cap}
+              onChange={(e) => setCap(e.target.value)}
+              required
+              placeholder="ví dụ: 150000"
+            />
+          </div>
+          {error && <p className="error">{error}</p>}
+          <button type="submit" disabled={busy}>
+            {busy ? 'Đang tạo…' : 'Tạo nhóm'}
+          </button>
+        </form>
+      )}
+
+      {tab === 'join' && (
+        <form className="auth-form" onSubmit={handleJoin}>
+          <div className="filter-group">
+            <label htmlFor="jn-gid">Group ID</label>
+            <input
+              id="jn-gid"
+              type="text"
+              value={groupId}
+              onChange={(e) => setGroupId(e.target.value)}
+              required
+              placeholder="ID nhóm từ link mời"
+            />
+          </div>
+          <div className="filter-group">
+            <label htmlFor="jn-tok">Mã mời (token)</label>
+            <input
+              id="jn-tok"
+              type="text"
+              value={invToken}
+              onChange={(e) => setInvToken(e.target.value)}
+              required
+              placeholder="Token từ link mời"
+            />
+          </div>
+          {error && <p className="error">{error}</p>}
+          <button type="submit" disabled={busy}>
+            {busy ? 'Đang tham gia…' : 'Tham gia'}
+          </button>
+        </form>
+      )}
+    </div>
+  );
+}
+
+// --- Main page ---
+
+export default function GroupsPage({
+  onContextChange,
+}: {
+  onContextChange?: (session: PlannerSession | null) => void;
+}) {
+  const [session, setSession] = useState<Session | null>(null);
+  const [selection, setSelection] = useState<{
+    userId: string;
+    group: GroupView;
+  } | null>(null);
+  const group =
+    selection?.userId === session?.user.id ? selection?.group : null;
+  const [groupError, setGroupError] = useState('');
+  const [authReady, setAuthReady] = useState(false);
+
+  // Read invite params from URL on first load
+  const params = new URLSearchParams(window.location.search);
+  const urlGroupId = params.get('group') ?? undefined;
+  const urlToken = params.get('token') ?? undefined;
+
+  // Boot: restore existing session
+  useEffect(() => {
+    if (!supabase) {
+      setAuthReady(true);
+      return;
+    }
+    supabase.auth.getSession().then(({ data }) => {
+      setSession(data.session);
+      setAuthReady(true);
+    });
+    const { data: listener } = supabase.auth.onAuthStateChange((_event, s) => {
+      setSession(s);
+    });
+    return () => listener.subscription.unsubscribe();
+  }, []);
+
+  const refreshGroup = useCallback(
+    async (groupId: string, token: string, userId: string) => {
+      try {
+        const g = await getGroup(token, groupId);
+        setSelection({ userId, group: g });
+        setGroupError('');
+      } catch (err) {
+        setGroupError(
+          err instanceof Error ? err.message : 'Lỗi không xác định.',
+        );
+      }
+    },
+    [],
+  );
+
+  // When session appears, try to load the group from URL params
+  useEffect(() => {
+    if (!session || !urlGroupId) return;
+    refreshGroup(urlGroupId, session.access_token, session.user.id);
+  }, [session, urlGroupId, refreshGroup]);
+
+  useEffect(() => {
+    onContextChange?.(
+      session && group
+        ? {
+            userId: session.user.id,
+            groupId: group.id,
+            accessToken: session.access_token,
+            memberRefs: group.members.map((member) => member.memberRef),
+          }
+        : null,
+    );
+  }, [session, group, onContextChange]);
+
+  if (!supabase) {
+    return (
+      <div className="groups-page">
+        <p className="error">
+          Chưa cấu hình Supabase. Thêm <code>VITE_SUPABASE_URL</code> và{' '}
+          <code>VITE_SUPABASE_ANON_KEY</code> vào <code>.env</code>.
+        </p>
+      </div>
+    );
+  }
+
+  if (!authReady) {
+    return (
+      <div className="groups-page">
+        <p>Đang khởi tạo…</p>
+      </div>
+    );
+  }
+
+  if (!session) {
+    return (
+      <div className="groups-page">
+        <LoginForm onLogin={(s) => setSession(s)} />
+      </div>
+    );
+  }
+
+  const userId = session.user.id;
+  const accessToken = session.access_token;
+
+  async function handleLogout() {
+    await supabase!.auth.signOut();
+    setSession(null);
+    setSelection(null);
+  }
+
+  return (
+    <div className="groups-page">
+      <div className="groups-topbar">
+        <span className="group-label">
+          Đang đăng nhập: {session.user.email}
+        </span>
+        <button type="button" onClick={handleLogout}>
+          Đăng xuất
+        </button>
+      </div>
+
+      {group ? (
+        <GroupCard
+          group={group}
+          token={accessToken}
+          userId={userId}
+          onRefresh={() => refreshGroup(group.id, accessToken, userId)}
+        />
+      ) : (
+        <>
+          {groupError && <p className="error">{groupError}</p>}
+          <CreateOrJoinForm
+            token={accessToken}
+            onGroup={(g) => setSelection({ userId, group: g })}
+            defaultGroupId={urlGroupId}
+            defaultToken={urlToken}
+          />
+        </>
+      )}
+    </div>
+  );
+}

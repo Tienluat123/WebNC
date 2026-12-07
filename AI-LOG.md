@@ -100,7 +100,7 @@ application code or remaining assertions changed.
 Verified: baseline 119/119 tests passed; after pruning, `npm run check` passed
 with 113/113 tests and frontend build.
 
-## 2026-12-02 — PA3 A2–A4
+## 2026-12-02 — PA3 A2–A4, B1–B4
 
 Tool: Claude Sonnet 4.6 (Claude Code).
 Changed:
@@ -108,9 +108,15 @@ Changed:
 - A2: `GET /places/:id` + 7 contract tests (commit `1e27d80`).
 - A3/A4: UI filter controls + place detail view with opening hours, menu, ticket
   price (commit `3c4a0d4`).
-  Verified: `npm run check` passed (88 tests), build clean; Chrome rendered 12 places
-  with filters and detail view on mock data.
-  Pending: A5 (class dataset).
+- B1: SQL migrations for groups, group_members, plans with RLS (commit `66fb42a`).
+- B2: `createAuthMiddleware(verifyToken)` + `createSupabaseVerifier` (commit `ea4c53f`).
+- B3/B4: Groups API — POST /groups, GET /groups/:groupId, POST /groups/:groupId/join,
+  PATCH /groups/:groupId/members/:userId/cap (403 for cross-user cap edit);
+  `createInMemoryGroupsStore`, `createGroupsService`; 15 contract tests; contract
+  doc in `docs/contract/groups.md` written before wiring (commit `9832e79`).
+  Verified: `npm run check` passed (88 → 103 tests); `npm run build` clean; frontend
+  renders 12 places with filters and detail view on mock data.
+  Pending: B5 (UI groups), B6 (Supabase wire-up).
 
 ## 2026-12-05 — PA3 A5
 
@@ -136,5 +142,40 @@ Changed:
 - bootstrap.js: switched default dataReader from mock to createClassDataReader with
   the in-repo path; CLASS_DATA_DIR env var still accepted as override.
 - eslint.config.js: added .claude/** to ignores so worktree copies are not linted.
-Verified: 66/66 tests pass, npm run check clean, build succeeds.
+  Verified: 66/66 tests pass, npm run check clean, build succeeds.
 
+## 2026-12-05 — PA3 B5, B6
+
+Tool: Claude Sonnet 4.6 (Claude Code).
+Changed:
+
+- B5: Groups UI — login page, group view with invite link and member cap update;
+  Supabase client wired in frontend (commit `008c489`).
+- B6: Supabase auth middleware wired into bootstrap; `createSupabaseVerifier` used
+  to verify JWTs on group endpoints (commit `7fecb58`).
+  Verified: `npm run check` passed (88/88 tests), build clean; B5/B6 tested end-to-end
+  in browser (login → create group → update cap → invite link).
+  Pending: Group C tasks (agent/model integration, plan validation, confirmations, validator, CLI/eval).
+
+## 2026-12-07 — Integrate class data, groups and PostgreSQL storage
+
+Tool: ChatGPT / Codex.
+Changed: created `luat/pa3-integration`, preserved Luat's work in a local commit
+and combined Nghi Van's places/auth branches. Fixed one-item menu projection,
+late closing hours and previous-weekday openNow; the client loads both catalogue
+pages. Connected Groups context to the planner without retaining another user's
+selection. Added pg-backed group/draft stores and a transaction for final Save;
+normalized cost property order after JSONB round trips.
+Verified: `npm run check` passed, 144/144 tests and build. Two added HTTP regression
+cases cover the actual 150-place dataset and overnight carryover; an existing
+Save test now covers reordered JSON keys. Dataset files remain byte-identical.
+PostgreSQL 17.7 probes passed cap persistence, private draft denial, forced
+rollback, simultaneous Save creating one row, restart and saved member access.
+Chrome passed class menu/context/edit/review/Save/reload/logout on a 390px screen
+with a local Auth fixture and injected test-only cost; no production cost fallback.
+Applied migrations 20261201000000 and 20261207000000 to the configured Supabase
+project after checking its identity and empty app schema. Verified all four app
+tables; Auth user count stayed unchanged. No test accounts or plans were added
+in cloud. Browser table writes are revoked; Express remains the Save gate.
+Pending: Ninh's real cost/agent (review/Save returns 503 until supplied); the class
+adapter still uses synthetic weather and needs a real/file forecast integration.

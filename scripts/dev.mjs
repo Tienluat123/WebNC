@@ -2,7 +2,7 @@ import { once } from 'node:events';
 import { createServer } from 'vite';
 import { createBackend } from '../backend/src/bootstrap.js';
 
-const { app, config, dataReader } = createBackend({ development: true });
+const { app, config, dataReader, close } = createBackend({ development: true });
 const api = app.listen(config.port, config.host);
 /** @type {import('vite').ViteDevServer | undefined} */
 let frontend;
@@ -13,6 +13,7 @@ async function stop() {
     api.closeAllConnections();
     await new Promise((resolve) => api.close(() => resolve(undefined)));
   }
+  await close();
 }
 
 process.once('SIGINT', () => {

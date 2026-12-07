@@ -1,14 +1,14 @@
 # Backend — Express
 
 Both `npm start` and `npm run dev` use [bootstrap.js](src/bootstrap.js) and the
-[shared data reader and mock](src/data/mock.js); types and schemas
+[class dataset adapter](src/data/class-dataset.js); types and schemas
 are documented in [contracts/README.md](src/contracts/README.md). The public places
 endpoint below is reused from PA2.
 
 This backend implements the adopted [GET /places contract](../docs/contract/endpoint.md).
-Both commands load the same 12-place PA3 mock. This is not the class shared
-dataset or live business data.
-No database, model or external places service is called.
+Both commands load the same 150-place class dataset. Groups and plan drafts use
+PostgreSQL through the backend-only `DATABASE_URL`; Supabase verifies user tokens.
+The cost/agent module is still pending, so review/Save returns 503 until injected.
 
 ## Setup and run
 
@@ -64,7 +64,7 @@ Auth/groups and confirmation/Save endpoints remain PA3 feature work.
 - `test/fixtures/places.js`: unchanged six-place PA2 fixture for tests only.
 - `src/server.js`: API startup and host binding.
 - `src/bootstrap.js`: shared config, default data reader and application wiring.
-- `src/data/`: injectable reader and 12-place PA3 mock.
+- `src/data/`: class adapter, injectable reader and synthetic test data.
 - `src/contracts/`: shared types, JSON schemas and shape validation.
 - `test/pa3/`: shared-schema and data-reader tests.
 - `test/places.test.js`: dependency-free service tests.

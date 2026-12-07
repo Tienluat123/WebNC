@@ -20,8 +20,10 @@
     "build": "vite build"
   },
   "dependencies": {
+    "@supabase/supabase-js": "^2.120.0",
     "ajv": "6.15.0",
     "express": "5.1.0",
+    "pg": "8.23.1",
     "react": "19.3.1",
     "react-dom": "19.3.1"
   },

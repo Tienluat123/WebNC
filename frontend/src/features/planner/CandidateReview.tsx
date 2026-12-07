@@ -1,4 +1,5 @@
 import type { PlacePreview } from '../../api/places';
+import { districtLabel, PRICE_LEVEL_LABEL } from '../../utils/labels';
 
 interface Props {
   places: PlacePreview[];
@@ -33,7 +34,8 @@ export default function CandidateReview({
           >
             <h3>{place.name}</h3>
             <p>
-              {place.district} · Mức giá {place.priceLevel}/4
+              {districtLabel(place.district)} ·{' '}
+              {PRICE_LEVEL_LABEL[place.priceLevel]}
             </p>
             <div className="planner-actions">
               <label>

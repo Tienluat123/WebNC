@@ -102,9 +102,12 @@ to the same reader/clock as the app. All three dependencies are required; there 
 no default authenticated user, cost implementation or application memory store.
 Unconfigured routes fail closed with structured errors.
 
-Database schema/auth integration belongs to Nghi Van. The injected adapter must
-implement `PlansStore` in `backend/src/plans/types.ts`, make compare-and-swap
-atomic and commit the saved transition/final plan together. Database permissions
-must prevent browser clients bypassing Express validation/Save. No concrete
-database adapter or migration is included here; HTTP tests use a test-only store
-and do not establish production database guarantees.
+The integration branch includes `plans/postgres-store.js`, backed by
+`DATABASE_URL` and `supabase/migrations/`. A transaction updates the draft only
+when its revision matches and inserts the final `plans` row using the same ID.
+Failure rolls back both writes; a unique primary key prevents duplicate saved
+plans. Groups/caps come from the same PostgreSQL store as the Groups API.
+Browser roles have no direct table writes, so sharing goes through Express.
+The cost module remains injected; review/Save returns 503 while it is unavailable.
+HTTP tests use a test-only store; actual PostgreSQL verification is recorded
+separately in `AI-LOG.md`.

@@ -44,9 +44,8 @@ function adaptOpeningHours(classHours) {
     weekday: i + 1,
     intervals: (classHours[day] ?? []).map(([start, end]) => ({
       startMinute: timeToMinutes(start),
-      // Class data allows end times past midnight (e.g. "26:00" = 1560 min).
-      // Internal schema caps endMinute at 1440; cap silently to avoid rejection.
-      endMinute: Math.min(timeToMinutes(end), 1440),
+      // Keep after-midnight closing times on their opening weekday.
+      endMinute: timeToMinutes(end),
     })),
   }));
 }
@@ -135,7 +134,7 @@ export function createClassDataReader(dataDir) {
     places,
     travelTimes,
     weather: {
-      forecastIssuedAt: new Date().toISOString().replace(/\.\d{3}Z$/, '+07:00'),
+      forecastIssuedAt: new Date().toISOString(),
       hourly: dates.flatMap((date) =>
         Array.from({ length: 24 }, (_, hour) => ({
           date,

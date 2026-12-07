@@ -1,5 +1,12 @@
 import { randomBytes } from 'node:crypto';
 import { isIP } from 'node:net';
+import { createClient } from '@supabase/supabase-js';
+import { createSupabaseVerifier } from './auth/middleware.js';
+import { createDatabase } from './database.js';
+import { createPostgresGroupsStore } from './groups/postgres-store.js';
+import { createPostgresPlansStore } from './plans/postgres-store.js';
+import { withGroupStore } from './data/group-reader.js';
+import { ValidatorDependencyError } from './validator/errors.js';
 import { createApp } from './app.js';
 import { createPlansService } from './plans/service.js';
 import {
@@ -14,9 +21,9 @@ import {
  *   development?: boolean,
  *   dataReader?: import('./contracts/types.ts').DataReader,
  *   planner?: {
- *     verifyToken: (token: string) => Promise<{ userId: string } | null>,
- *     computeCost: import('./validator/budget.js').ComputeCost,
- *     store: import('./plans/types.ts').PlansStore
+ *     verifyToken?: (token: string) => Promise<{ userId: string } | null>,
+ *     computeCost?: import('./validator/budget.js').ComputeCost,
+ *     store?: import('./plans/types.ts').PlansStore
  *   },
  *   now?: () => number
  * }} options
@@ -25,9 +32,7 @@ export function createBackend({
   env = process.env,
   development = false,
   planner,
-  dataReader = createClassDataReader(
-    env.CLASS_DATA_DIR ?? DEFAULT_CLASS_DATA_DIR,
-  ),
+  dataReader,
   now = Date.now,
 } = {}) {
   const port = Number(env.PORT || 3000);
@@ -48,25 +53,56 @@ export function createBackend({
   ) {
     throw new Error('CURSOR_SECRET must contain at least 32 bytes');
   }
+  const supabaseUrl = env.SUPABASE_URL;
+  const supabaseKey = env.SUPABASE_ANON_KEY || env.SUPABASE_PUBLISHABLE_KEY;
+  const verifyToken =
+    planner?.verifyToken ??
+    (supabaseUrl && supabaseKey
+      ? createSupabaseVerifier(createClient(supabaseUrl, supabaseKey))
+      : undefined);
+  const database = env.DATABASE_URL ? createDatabase(env.DATABASE_URL) : null;
+  const groupsStore = database ? createPostgresGroupsStore(database) : null;
+  const catalogue =
+    dataReader ??
+    createClassDataReader(env.CLASS_DATA_DIR || DEFAULT_CLASS_DATA_DIR);
+  const reader =
+    !dataReader && groupsStore
+      ? withGroupStore(catalogue, groupsStore)
+      : catalogue;
+  const planStore =
+    planner?.store ?? (database ? createPostgresPlansStore(database) : null);
+  const planVerifier = planner?.verifyToken ?? verifyToken;
+
   const app = createApp({
-    loadCatalogue: () => dataReader.listPlaces(),
+    loadCatalogue: () => reader.listPlaces(),
     cursorSecret,
     now,
-    planner: planner
-      ? {
-          verifyToken: planner.verifyToken,
-          service: createPlansService({
-            dataReader,
-            computeCost: planner.computeCost,
-            store: planner.store,
-            now,
-          }),
-        }
-      : undefined,
+    verifyToken,
+    groupsStore,
+    planner:
+      planStore && planVerifier
+        ? {
+            verifyToken: planVerifier,
+            service: createPlansService({
+              dataReader: reader,
+              computeCost:
+                planner?.computeCost ??
+                (async () => {
+                  throw new ValidatorDependencyError('cost');
+                }),
+              store: planStore,
+              now,
+            }),
+          }
+        : undefined,
   });
   return {
     app,
-    dataReader,
+    dataReader: reader,
+    close: async () => {
+      await database?.end();
+    },
+    supabaseConfigured: !!verifyToken,
     // Startup metadata intentionally excludes the key.
     config: { port, host, temporaryCursorSecret },
   };

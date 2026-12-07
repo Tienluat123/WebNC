@@ -30,6 +30,7 @@ prop for direct embedding:
 ```
 
 - Nghi Van supplies the signed-in session, selected group and opaque member refs.
+  The Groups tab now supplies this context to App after sign-in and group selection.
   No default user/token is supplied. Without them, the public candidate list is
   visible but Confirm is disabled.
 - Ninh can supply 8–12 public proposed places and `requestSchedule`. This callback
@@ -39,11 +40,11 @@ prop for direct embedding:
 - Without a scheduler callback, the confirmed page supports manual entry. An
   optional `initialPlan` presets that editor; it is not a generated itinerary.
 - `GET /places/:id` supplies menu/unit prices through Nghi Van's detail endpoint.
-  No missing menu/price data is invented. That endpoint is not in the base branch
-  yet; it must be merged for authenticated editing to load the metadata.
+  No missing menu/price data is invented. The integration branch includes this
+  endpoint and the class dataset, including one-item menus and overnight hours.
 - App reads `?plan=<id>` on mount for opening an existing draft/saved plan in the
   selected group. The backend decides access. User/group changes reset private UI
-  state; changing tabs preserves it. This UI does not write tokens to browser storage.
+  state; changing tabs preserves it. The planner does not persist tokens itself; the Groups tab uses Supabase Auth session storage.
 
 ## Review and Save
 
@@ -53,8 +54,10 @@ and violations. Invalid results cannot be saved. A conflict or final validation
 failure requires another review or explicit reload; it never displays a successful
 Save before the backend returns `saved`. Reload discards unreviewed local edits.
 
-The app still needs real auth/reader/store/cost integration from the other
-modules. No test-only auth, store or scheduler is installed in the application.
+Auth/group context, place details and PostgreSQL storage are wired in the
+integration branch. The cost/agent module remains pending: review/Save returns
+503 until the real backend cost function is injected. No test-only auth, cost,
+store or scheduler is installed in the application.
 Client HTTP tests are in `backend/test/contract/planner-client.test.js`; run the
 normal `npm run check` commands. Node 22 runs that TypeScript client directly in
 tests; `allowImportingTsExtensions` is enabled with the existing `noEmit` setting.

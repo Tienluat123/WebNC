@@ -22,7 +22,8 @@ const money = integer(0);
 const date = { type: 'string', format: 'date' };
 const startMinute = integer(0, 1439);
 const endMinute = integer(1, 1440);
-const interval = object({ startMinute, endMinute });
+// Closing times belong to the opening weekday, including after midnight.
+const interval = object({ startMinute, endMinute: integer(1, 2880) });
 const openingHours = {
   type: 'array',
   minItems: 7,

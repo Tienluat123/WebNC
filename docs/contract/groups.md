@@ -1,0 +1,136 @@
+# Groups API contract — version 1
+
+Endpoints: `POST /groups`, `GET /groups/:groupId`,
+`POST /groups/:groupId/join`, `PATCH /groups/:groupId/members/:userId/cap`.
+
+Status: adopted 2026-12-02 for PA3 prototype implementation.
+Sources: PA3 rubric (mục 1 — groups, invite link, total, self-cap; mục 3 — draft
+privacy), project brief section 4, and
+[`docs/contract/endpoint.md`](endpoint.md) conventions.
+
+## 1. Conventions
+
+- Conventions from `endpoint.md` section 1 apply (UTF-8 JSON, slug format,
+  integer VND, RFC 3339 timestamps, opaque IDs).
+- All four operations require authentication. An `Authorization: Bearer <jwt>`
+  header with a valid Supabase JWT is required. Missing or invalid tokens return
+  401 before any other check.
+- `userId` values are Supabase Auth UUIDs. They are never returned in API
+  responses and never sent to the model. `memberRef` is the opaque per-group
+  alias used in plan JSON and tool calls.
+- Amounts are integer VND from 0 to 2147483647, matching PostgreSQL integer columns.
+- Groups and caps persist in PostgreSQL through the backend-only `DATABASE_URL`.
+  Database failure returns 503 without connection details.
+- Request bodies are JSON (`Content-Type: application/json`). A missing or
+  unparseable body returns 400 validation.
+
+## 2. Errors
+
+All application errors follow the problem shape from `endpoint.md` section 2
+(`type`, `title`, `status`, `detail`; `errors` array for validation only).
+
+| Type                     | Status | Title           | Condition                                                                                    |
+| ------------------------ | -----: | --------------- | -------------------------------------------------------------------------------------------- |
+| `/problems/unauthorized` |    401 | Unauthorized    | Missing or invalid Bearer token.                                                             |
+| `/problems/validation`   |    400 | Invalid request | Malformed body, missing required field, or field value outside the allowed range.            |
+| `/problems/forbidden`    |    403 | Forbidden       | Authenticated user is not a member of the group, or is trying to modify another user's data. |
+| `/problems/not-found`    |    404 | Not found       | The group or invite token does not exist.                                                    |
+| `/problems/conflict`     |    409 | Conflict        | The user is already a member of the group.                                                   |
+| `/problems/internal`     |    500 | Internal error  | Unexpected failure. `detail` is always `The request could not be completed.`                 |
+
+## 3. Resources
+
+### GroupView
+
+Returned by all four operations on success. Never includes `userId` values.
+
+| Field            | Type and rule                                                                        |
+| ---------------- | ------------------------------------------------------------------------------------ |
+| `id`             | Group ID.                                                                            |
+| `totalBudgetVnd` | Non-negative integer VND. Shared ceiling for the whole group.                        |
+| `inviteToken`    | Opaque non-empty string. Share as `/join?token=<inviteToken>` to invite new members. |
+| `members`        | Array of `MemberView`, length ≥ 1, ordered by `joinedAt` ascending.                  |
+
+`MemberView`:
+
+| Field       | Type and rule                                                                      |
+| ----------- | ---------------------------------------------------------------------------------- |
+| `memberRef` | Opaque slug alias used in plan JSON. Unique within the group.                      |
+| `capVnd`    | Non-negative integer VND. Personal spending cap; must not exceed `totalBudgetVnd`. |
+
+## 4. Endpoints
+
+### POST /groups — create a group
+
+The authenticated user becomes the first member.
+
+**Request body** (required fields):
+
+| Field            | Rule                                              |
+| ---------------- | ------------------------------------------------- |
+| `totalBudgetVnd` | Non-negative integer.                             |
+| `capVnd`         | Non-negative integer. Creator's own spending cap. |
+
+**Response:** 201 with `Content-Type: application/json` and a `GroupView` body.
+
+**Errors:** 400 for missing or invalid fields; 401 if unauthenticated.
+
+---
+
+### GET /groups/:groupId — fetch a group
+
+**Auth:** must be a member of the group, else 403.
+
+**Response:** 200 `GroupView`.
+
+**Errors:** 401, 403, 404, 500.
+
+---
+
+### POST /groups/:groupId/join — join via invite link
+
+**Request body:**
+
+| Field         | Rule                                                 |
+| ------------- | ---------------------------------------------------- |
+| `inviteToken` | Non-empty string matching the group's current token. |
+
+**Response:** 200 `GroupView` (the group the user just joined).
+
+**Errors:**
+
+- 400 if `inviteToken` is missing or not a string.
+- 401 if unauthenticated.
+- 404 if `inviteToken` does not match any group.
+- 409 if the user is already a member of that group.
+
+**Default cap:** `0` (the user may update it with `PATCH …/cap`).
+
+---
+
+### PATCH /groups/:groupId/members/:userId/cap — update own spending cap
+
+A user may only update their own cap. Attempting to update another user's cap
+returns 403 regardless of group membership.
+
+**Auth:** `req.auth.userId` must equal `:userId`, else 403.
+
+**Request body:**
+
+| Field    | Rule                  |
+| -------- | --------------------- |
+| `capVnd` | Non-negative integer. |
+
+**Response:** 200 `{ capVnd: <integer> }`.
+
+**Errors:** 400 for bad body; 401; 403 if `:userId ≠ req.auth.userId` or user is
+not a member; 404 if group not found; 500.
+
+## 5. Ownership and privacy
+
+- A draft plan is not visible to other group members via this API (enforced
+  separately in the plans endpoints).
+- `userId` values are never included in any response from this API.
+- `inviteToken` is visible to authenticated members only. Rotating the token
+  invalidates outstanding invite links; this endpoint does not expose a rotation
+  operation in PA3.

@@ -64,7 +64,7 @@ function FilterForm({
           <input
             id="filter-district"
             type="text"
-            placeholder="district-1…"
+            placeholder="quan-1, binh-thanh…"
             value={district}
             onChange={(e) => setDistrict(e.target.value)}
           />
@@ -79,8 +79,7 @@ function FilterForm({
             <option value="">Tất cả</option>
             {PRICE_LEVELS.map((n) => (
               <option key={n} value={n}>
-                {'★'.repeat(n)}
-                {'☆'.repeat(4 - n)}
+                {PRICE_LEVEL_LABEL[n]}
               </option>
             ))}
           </select>
@@ -207,7 +206,7 @@ export default function PlacesPage() {
       <header>
         <p className="eyebrow">AI Travel Planner</p>
         <h1>Khám phá địa điểm</h1>
-        <p className="intro">Dữ liệu mô phỏng để phát triển prototype PA3.</p>
+        <p className="intro">Khám phá địa điểm từ bộ dữ liệu của lớp.</p>
       </header>
 
       {showDetail ? (

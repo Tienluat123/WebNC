@@ -81,19 +81,34 @@ export async function listPlaces(
     params.set('priceLevel', String(filters.priceLevel));
   if (filters.openNow) params.set('openNow', 'true');
 
-  const response = await fetch(`/places?${params.toString()}`, { signal });
-  if (!response.ok) throw new Error('Không tải được danh sách địa điểm.');
-
-  const body: unknown = await response.json();
-  if (
-    body === null ||
-    typeof body !== 'object' ||
-    !('items' in body) ||
-    !Array.isArray((body as { items: unknown }).items) ||
-    !(body as { items: unknown[] }).items.every(isPlacePreview)
-  )
-    throw new Error('Dữ liệu địa điểm chưa đúng định dạng.');
-  return (body as { items: PlacePreview[] }).items;
+  const places: PlacePreview[] = [];
+  const cursors = new Set<string>();
+  for (;;) {
+    const response = await fetch(`/places?${params.toString()}`, { signal });
+    if (!response.ok) throw new Error('Không tải được danh sách địa điểm.');
+    const body: unknown = await response.json();
+    if (
+      body === null ||
+      typeof body !== 'object' ||
+      !('items' in body) ||
+      !Array.isArray(body.items) ||
+      !body.items.every(isPlacePreview) ||
+      !('nextCursor' in body) ||
+      (body.nextCursor !== null && typeof body.nextCursor !== 'string')
+    )
+      throw new Error('Dữ liệu địa điểm chưa đúng định dạng.');
+    places.push(...body.items);
+    const nextCursor = body.nextCursor;
+    if (nextCursor === null) return places;
+    if (
+      typeof nextCursor !== 'string' ||
+      !nextCursor ||
+      cursors.has(nextCursor)
+    )
+      throw new Error('Phân trang địa điểm chưa đúng định dạng.');
+    cursors.add(nextCursor);
+    params.set('cursor', nextCursor);
+  }
 }
 
 export async function getPlace(

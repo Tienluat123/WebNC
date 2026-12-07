@@ -49,7 +49,8 @@ export function costFingerprint(cost) {
     .slice()
     .sort((a, b) =>
       a.memberRef < b.memberRef ? -1 : a.memberRef > b.memberRef ? 1 : 0,
-    );
+    )
+    .map(({ memberRef, amountVnd }) => ({ memberRef, amountVnd }));
   return JSON.stringify({
     currency: cost.currency,
     totalVnd: cost.totalVnd,

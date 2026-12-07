@@ -56,10 +56,10 @@ function PlannerWorkspace({
     const controller = new AbortController();
     setLoading(true);
     setLoadError('');
-    listPlaces(controller.signal).then(
+    listPlaces({}, controller.signal).then(
       (places) => {
         if (!controller.signal.aborted) {
-          setCatalogue(places);
+          setCatalogue(places.slice(0, 12));
           setLoading(false);
         }
       },

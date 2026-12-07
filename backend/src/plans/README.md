@@ -31,25 +31,22 @@ trả cùng một lịch; DB chỉ tạo một dòng `plans`.
 import { createBackend } from '../bootstrap.js';
 
 const { app } = createBackend({
-  dataReader, // Reader thật: phải dùng nhóm/caps từ DB hiện tại.
   planner: {
-    verifyToken, // Nghi Văn: token → { userId } hoặc null.
-    computeCost, // Ninh: (plan, session) → Cost; tiền tính bằng code.
-    store, // Nghi Văn: adapter DB theo interface PlansStore trong types.ts.
+    computeCost, // Ninh: (plan, session) => Cost; backend code only.
   },
 });
 ```
 
-Không có user/cost/store mặc định để giả lập một luồng đăng nhập thành công.
-Chưa inject dependencies thì API trả 401/503; `npm run dev` của nền chung vẫn chỉ
-chạy phần mock hiện có. Adapter và auth/cost thật cần được ghép sau, không có
-model call thật trong tests. [UI hai confirmation](../../../frontend/src/features/planner/README.md)
-đã có component nhận session/nhóm và callback scheduler để nối với các module thật.
+Auth và store được nối mặc định từ biến Supabase và `DATABASE_URL` trong `.env`.
+`plans/postgres-store.js` lưu draft; compare-and-swap và insert lịch cuối dùng
+cùng một transaction. Migrations nằm trong `supabase/migrations/`; browser không
+được ghi trực tiếp bảng để bỏ qua Save validation.
 
-DB/schema/RLS thuộc phần Nghi Văn. Adapter cần thực hiện ba hàm trong `PlansStore`:
-`create`, `get`, `compareAndSwap`. Việc đổi draft thành saved và tạo lịch cuối phải
-nguyên tử, tránh hai request tạo hai lịch. Đây là yêu cầu khi ghép, chưa phải bằng
-chứng lưu thật trong DB. Không có migration/RPC riêng trong thay đổi này.
+Chưa có hàm tính tiền của Ninh thì vẫn tạo/confirm draft được, nhưng review/Save
+trả 503. Không có hàm tiền giả hay user đăng nhập mặc định trong app.
+[UI hai confirmation](../../../frontend/src/features/planner/README.md) nhận
+session/nhóm từ tab Nhóm; callback scheduler sẽ nối với agent của Ninh sau.
 
 Tests HTTP của Luật: `backend/test/contract/plans-*.test.js`. Kho memory chỉ nằm
-trong fixture tests, không phải storage mặc định của app.
+trong fixture tests, không phải storage mặc định của app. Bằng chứng PostgreSQL
+thật (rollback, Save đồng thời, restart) nằm trong `AI-LOG.md`.

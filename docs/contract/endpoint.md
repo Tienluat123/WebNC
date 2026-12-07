@@ -32,7 +32,7 @@ synthetic places. This changes the seed, not this endpoint contract or access po
 - Type and district identifiers are lowercase ASCII slugs matching
   `[a-z0-9]+(?:-[a-z0-9]+)*`, at most 64 characters. Display names are separate from identifiers.
 - Only checked Ho Chi Minh City places with complete weekly opening hours and
-  3-8 checked menu items or tickets with prices may appear. An unavailable or
+  1-8 checked menu items or tickets with prices may appear. An unavailable or
   invalid data source causes an internal error, not an invented place or price.
 - PA2 may use explicitly synthetic fixtures. They are not evidence that real places
   have been verified. The shared dataset is adapted when available; its exact schema
@@ -100,7 +100,7 @@ All fields below are required and non-null.
 | `indoor`         | Boolean.                                                                                          |
 | `ticketPriceVnd` | Non-negative integer admission price; 0 for free admission.                                       |
 | `openingHours`   | Seven `DayHours` objects, ordered Monday (1) through Sunday (7). Same shape as in `PlaceSummary`. |
-| `menu`           | Array of 3-8 `MenuItem` objects, each with `id`, `name`, `priceVnd` (non-negative integer VND).   |
+| `menu`           | Array of 1-8 `MenuItem` objects, each with `id`, `name`, `priceVnd` (non-negative integer VND).   |
 
 `MenuItem` does not expose the internal `checked` field.
 
@@ -121,8 +121,9 @@ All fields below are required and non-null. Extra fields may be added compatibly
 
 `DayHours` has exactly the required fields `weekday` (integer 1-7) and `intervals`
 (array of `OpeningInterval`). An empty array means closed that day.
-Each interval has `startMinute` (integer 0-1439) and `endMinute` (integer 1-1440),
-with `startMinute < endMinute`. Intervals are ordered, disjoint and half-open:
+Each interval has `startMinute` (integer 0-1439) and `endMinute` (integer 1-2880),
+with `startMinute < endMinute`. Closing minutes past 1440 belong to the opening
+weekday (1560 = 26:00); `openNow` also checks carryover from the previous weekday. Intervals are ordered, disjoint and half-open:
 start is included, end is excluded. Overnight hours are split across the two days.
 Hours describe the published weekly schedule; they do not guarantee that an
 unreported exceptional closure has been discovered.

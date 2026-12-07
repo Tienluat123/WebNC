@@ -13,7 +13,9 @@ Dùng [types.ts](types.ts), [schemas.js](schemas.js) và [validate.js](validate.
 
 - ID chuỗi; tiền số nguyên VND, không ép chuỗi thành số hay tự thêm field mặc định.
 - Ngày `YYYY-MM-DD`; giờ `Asia/Ho_Chi_Minh`. `startMinute`/`endMinute` tính từ
-  00:00: 480 = 08:00, 1440 chỉ làm giờ kết thúc. Weekday: thứ Hai=1, Chủ nhật=7.
+  00:00: 480 = 08:00. Lịch dừng trong ngày (kết thúc ≤1440); giờ đóng cửa
+  có thể qua đêm đến 2880, vẫn thuộc ngày mở cửa (1560 = 26:00).
+  Weekday: thứ Hai=1, Chủ nhật=7.
 - `openingHours` đủ 7 ngày đúng thứ tự; `intervals: []` là đóng cửa, nhiều intervals
   là nhiều ca mở cửa. Mỗi menu có 1–8 items (product owner: ≥1 món là đủ để đưa vào lịch).
 - Plan chỉ có ngày, điểm xuất phát, địa điểm, giờ và item/số lượng theo `memberRef`.
