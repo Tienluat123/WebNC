@@ -123,10 +123,14 @@ and violations. Invalid results cannot be saved. A conflict or final validation
 failure requires another review or explicit reload; it never displays a successful
 Save before the backend returns `saved`. Reload discards unreviewed local edits.
 
-Auth/group context, place details and PostgreSQL storage are wired in the
-integration branch. The cost/agent module remains pending: review/Save returns
-503 until the real backend cost function is injected. No test-only auth, cost,
-store or scheduler is installed in the application.
+Auth/group context, place details, PostgreSQL storage and Ninh's cost/tools/agent
+are wired in the integration branch. After confirming candidates, **Tạo lịch
+bằng AI** sends the current day windows to the authenticated generation endpoint;
+it replaces the editor only when a new review/preview is returned. Limit warnings
+stay red and a preview remains unreviewed. Both user confirmations and the final
+backend Save validation remain mandatory. `GEMINI_API_KEY` is backend-only;
+manual review/Save works without a model key. No test-only auth, cost, store or
+scheduler is installed in the application.
 Client HTTP tests are in `backend/test/contract/planner-client.test.js`; run the
 normal `npm run check` commands. Node 22 runs that TypeScript client directly in
 tests; `allowImportingTsExtensions` is enabled with the existing `noEmit` setting.

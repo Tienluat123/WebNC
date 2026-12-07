@@ -42,10 +42,11 @@ Auth và store được nối mặc định từ biến Supabase và `DATABASE_U
 cùng một transaction. Migrations nằm trong `supabase/migrations/`; browser không
 được ghi trực tiếp bảng để bỏ qua Save validation.
 
-Chưa có hàm tính tiền của Ninh thì vẫn tạo/confirm draft được, nhưng review/Save
-trả 503. Không có hàm tiền giả hay user đăng nhập mặc định trong app.
-[UI hai confirmation](../../../frontend/src/features/planner/README.md) nhận
-session/nhóm từ tab Nhóm; callback scheduler sẽ nối với agent của Ninh sau.
+Ninh's cost function is wired by default. `POST /:id/generate` invokes the backend
+agent only after candidate confirmation; it returns a private review or limited
+preview. `GEMINI_API_KEY` is required for generation, while manual review/Save
+works without it. Both flows use the same validator and PostgreSQL Save gate.
+The UI receives its authenticated group/session from the Groups tab.
 
 Tests HTTP của Luật: `backend/test/contract/plans-*.test.js`. Kho memory chỉ nằm
 trong fixture tests, không phải storage mặc định của app. Bằng chứng PostgreSQL

@@ -6,6 +6,7 @@ import {
   type PlannerSession,
   type PlanView,
   type PrivateDraft,
+  type ScheduleDays,
 } from '../../api/plans';
 
 // Workflow requests stay here; components render the server's current phase.
@@ -20,6 +21,9 @@ export function usePlanner(
   const [pinned, setPinned] = useState<string[]>([]);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<Error | null>(null);
+  const [agentWarning, setAgentWarning] = useState<string | null>(null);
+  const [generating, setGenerating] = useState(false);
+  const [preview, setPreview] = useState<Plan | null>(null);
   const [restoreVersion, setRestoreVersion] = useState(0);
   const active = useRef(true);
   const pending = useRef(false);
@@ -81,7 +85,12 @@ export function usePlanner(
 
   async function reload() {
     const id = draft?.id ?? initialDraftId;
-    if (id) await run(async (client) => accept(await client.get(id), true));
+    if (id)
+      await run(async (client) => {
+        accept(await client.get(id), true);
+        setPreview(null);
+        setAgentWarning(null);
+      });
   }
 
   useEffect(() => {
@@ -161,9 +170,28 @@ export function usePlanner(
   }
   async function review(plan: Plan) {
     if (draft)
-      await run(async (client) =>
-        accept(await client.review(draft.id, draft.revision, plan)),
-      );
+      await run(async (client) => {
+        accept(await client.review(draft.id, draft.revision, plan));
+        setAgentWarning(null);
+        setPreview(null);
+      });
+  }
+  async function generate(days: ScheduleDays) {
+    if (!draft || draft.status === 'saved') return;
+    await run(async (client) => {
+      setGenerating(true);
+      setAgentWarning(null);
+      try {
+        const result = await client.generate(draft.id, draft.revision, days);
+        if (!active.current) return;
+        setAgentWarning(result.warning);
+        setPreview(result.preview);
+        if (result.preview || result.draft.revision !== draft.revision)
+          accept(result.draft, true);
+      } finally {
+        if (active.current) setGenerating(false);
+      }
+    });
   }
   async function save() {
     if (draft?.status === 'review')
@@ -178,11 +206,15 @@ export function usePlanner(
     pinned,
     busy,
     error,
+    agentWarning,
+    generating,
+    preview,
     restoreVersion,
     toggleSelected,
     togglePinned,
     confirm,
     review,
+    generate,
     save,
     reload,
     conflict: error instanceof PlanApiError && error.status === 409,

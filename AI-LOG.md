@@ -261,3 +261,34 @@ expansion, time/menu retention through collapse, arrow/drag reorder, review
 payloads, cross-day list membership, stop/day removal and 390px quick additions
 without overflow or runtime exceptions. Inspected desktop/mobile screenshots.
 No backend, validation, dataset, dependency or test changes.
+
+## 2026-12-07 — Check Ninh's pushed branch
+
+Tool: ChatGPT / Codex.
+Verified: isolated export of `origin/pa3/Ninh` at `fde7f9e` passed `npm run
+check`, 76/76 tests and build, using existing dependencies and no real model.
+Found: a never-resolving fake model still had not returned after 151ms with a
+20ms agent deadline; timeout checks do not interrupt an awaited model request.
+Cost/tools/agent/CLI and a ready-to-save artifact exist. Auth/plans/validator
+overlap the integration branch; the original evaluator report is not present.
+No code edits or merge; only this verification record was added.
+
+## 2026-12-07 — Integrate Ninh's agent/cost with private planner flow
+
+Tool: ChatGPT / Codex.
+Source: selectively imported cost/tools/agent/CLI, 12 focused tests and historical
+run artifacts from Ninh's `fde7f9e`; retained existing Auth/DB/Save and validator.
+Changed: wired real cost, explicit authenticated generation after candidate
+confirmation, seven-tool access and private reviews/previews with red limit
+warnings. Added an aborting whole-run deadline; stalled model/tools now stop,
+with the last draft retained. Class menu `kind` prevents double ticket charges
+and preserves reduced/free tickets. Optional forecast-file input is wired.
+Verified: `npm run check` passed, 166/166 tests and build; eight added regressions
+cover hard deadlines, ticket pricing and generation privacy/confirmation/Save.
+Chrome with fake model + real cost + temporary PostgreSQL passed pins, generation,
+limit/missing-pin previews, provider redaction/retry, manual re-review, mobile and
+one-row Save/reload. CLI help passed; dataset bytes and validator rules unchanged.
+Restarted local dev; no cloud test writes, real model calls, push or deployment.
+Pending: local Gemini key, real/file forecast configuration and original evaluator
+report. Imported real-run trip costs precede ticket normalization and remain
+historical evidence, not a new integrated evaluator result.

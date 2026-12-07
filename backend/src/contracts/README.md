@@ -47,6 +47,12 @@ path/keyword; lỗi data reader có code cụ thể, không tự bịa dữ li�
 và một plan mẫu. Menu mock là đồ ăn/uống; vé vào cửa nằm riêng ở `ticketPriceVnd`.
 Khi nối data lớp, adapter phải chuẩn hóa món/vé để cost không tính vé hai lần.
 
+Class menu items retain optional `kind` (`ticket`, `food`, `drink`, `service`)
+inside the reader and `get_menu` tool. A member's explicit ticket allocations
+replace the default admission charge, including reduced/free tickets. Members
+with non-ticket allocations receive the default admission once per stop.
+The public place-detail menu keeps its existing id/name/price projection.
+
 Schema chỉ kiểm tra cấu trúc; [5 rule validator](../validator/README.md) và
 [API draft/confirm/Save](../plans/README.md) dùng reader, auth, store và hàm cost
 được inject. Cần ghép implementations thật theo từng task và UI. API mới phải ghi contract trong

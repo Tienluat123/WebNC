@@ -100,6 +100,11 @@ export function createPlansRouter({ service, verifyToken } = {}) {
   router.post('/:id/save', async (req, res) =>
     res.json(await service.save(req.params.id, req.body, res.locals.session)),
   );
+  router.post('/:id/generate', async (req, res) =>
+    res.json(
+      await service.generate(req.params.id, req.body, res.locals.session),
+    ),
+  );
   router.use((_req, _res, next) =>
     next(
       new Problem(404, 'not-found', 'Not found', 'The plan is unavailable.'),

@@ -2,7 +2,7 @@
 
 New PA3 endpoints, separate from the public `GET /places` contract. The workflow
 implements candidate confirmation and the final user Save action. Agent/model
-execution belongs to Ninh's module; these endpoints do not make model calls.
+execution uses Ninh's backend module through the explicit generation endpoint.
 
 ## Authentication and privacy
 
@@ -23,20 +23,39 @@ All bodies are strict JSON objects: unknown fields, repeated IDs, coercion and
 invalid revisions are rejected. No query parameters are accepted. Draft IDs are
 UUIDs. `revision` is a positive safe integer, starting at 1.
 
-| Method/path             | Body                                             | Success                                                          |
-| ----------------------- | ------------------------------------------------ | ---------------------------------------------------------------- |
-| `POST /`                | `{ candidatePlaceIds: string[8..12] }`           | 201 private draft; every candidate must be complete and checked. |
-| `GET /:id`              | None                                             | 200 private draft for creator, or saved view for group members.  |
-| `PATCH /:id/candidates` | `{ revision, selectedPlaceIds, pinnedPlaceIds }` | 200 updated candidate review.                                    |
-| `POST /:id/confirm`     | `{ revision }`                                   | 200 first confirmation; at least one candidate must be selected. |
-| `PUT /:id/schedule`     | `{ revision, plan }`                             | 200 schedule/spending review, including validation violations.   |
-| `POST /:id/save`        | `{ revision }`                                   | 200 saved schedule, after fresh backend validation.              |
+| Method/path             | Body                                             | Success                                                            |
+| ----------------------- | ------------------------------------------------ | ------------------------------------------------------------------ |
+| `POST /`                | `{ candidatePlaceIds: string[8..12] }`           | 201 private draft; every candidate must be complete and checked.   |
+| `GET /:id`              | None                                             | 200 private draft for creator, or saved view for group members.    |
+| `PATCH /:id/candidates` | `{ revision, selectedPlaceIds, pinnedPlaceIds }` | 200 updated candidate review.                                      |
+| `POST /:id/confirm`     | `{ revision }`                                   | 200 first confirmation; at least one candidate must be selected.   |
+| `PUT /:id/schedule`     | `{ revision, plan }`                             | 200 schedule/spending review, including validation violations.     |
+| `POST /:id/save`        | `{ revision }`                                   | 200 saved schedule, after fresh backend validation.                |
+| `POST /:id/generate`    | `{ revision, days }`                             | 200 `{ draft, warning, preview }`; private generation/review only. |
 
 Candidate IDs are the proposal supplied by the agent/manual client, not arbitrary
 place metadata. Selection must be a subset of the proposal; pins must be selected.
 Only the candidate phase permits selection changes. A schedule may use selected
 places only and must include every pin. No schedule can be submitted before the
 first confirmation. Every mutation increments the revision.
+
+Generation accepts 1–14 strict day windows, each with `date`, `startPlaceId`,
+`startMinute`, `endMinute` from the shared Plan shape, without `stops` or personal
+fields. Only the creator of a `confirmed`/`review` draft may invoke it, using its
+current revision. The backend supplies the confirmed selection and pins; the
+model reads catalogue/profile/menu/weather through the seven JSON tools.
+No model key or tool log is returned to the browser. Missing model configuration
+returns 503; provider errors are redacted.
+
+The backend enforces 90 seconds across pending model/tool requests, 12 tool-call
+attempts and two repair rounds. A usable plan is reviewed by the existing
+validator/cost path and stored with a fresh revision; generation never shares it.
+`warning` is null or a limit message. `preview` is normally null; a limited draft
+that cannot meet selection/pin/day-window requirements is returned as a private
+editor preview without changing the stored revision. A limit without any plan
+also preserves the existing draft. The UI shows a red warning, treats previews
+as unreviewed edits and requires review before Save. Successful generation also
+requires the user's explicit Save and fresh backend validation.
 
 The shared `Plan` schema is reused. A schedule update in `confirmed` or `review`
 phase stores the edited plan and recomputes validation/cost in backend code.
@@ -70,17 +89,18 @@ with `{ pointer, detail }` (schema issues) or `{ parameter, detail }` (queries).
 Plan-invalid errors add `{ rule, detail }` entries from the five-rule validator.
 No error echoes input values, tokens, raw database errors or stack traces.
 
-| Type                          | Status | Condition                                                              |
-| ----------------------------- | -----: | ---------------------------------------------------------------------- |
-| `/problems/validation`        |    400 | Invalid body, path, query or malformed JSON.                           |
-| `/problems/unauthorized`      |    401 | Missing/invalid/expired bearer token.                                  |
-| `/problems/not-found`         |    404 | Hidden/nonexistent draft or no access to the selected group.           |
-| `/problems/conflict`          |    409 | Stale revision, wrong phase, pin/selection mismatch, changed spending. |
-| `/problems/content-too-large` |    413 | JSON body exceeds 256 KiB.                                             |
-| `/problems/unsupported-media` |    415 | A mutation body is not `application/json`.                             |
-| `/problems/plan-invalid`      |    422 | Final validation found one or more business violations.                |
-| `/problems/unavailable`       |    503 | Required auth/store/cost is unconfigured or a known dependency failed. |
-| `/problems/internal`          |    500 | Unexpected failure; detail is `The request could not be completed.`    |
+| Type                          | Status | Condition                                                                  |
+| ----------------------------- | -----: | -------------------------------------------------------------------------- |
+| `/problems/validation`        |    400 | Invalid body, path, query or malformed JSON.                               |
+| `/problems/unauthorized`      |    401 | Missing/invalid/expired bearer token.                                      |
+| `/problems/not-found`         |    404 | Hidden/nonexistent draft or no access to the selected group.               |
+| `/problems/conflict`          |    409 | Stale revision, wrong phase, pin/selection mismatch, changed spending.     |
+| `/problems/content-too-large` |    413 | JSON body exceeds 256 KiB.                                                 |
+| `/problems/unsupported-media` |    415 | A mutation body is not `application/json`.                                 |
+| `/problems/plan-invalid`      |    422 | Final validation found one or more business violations.                    |
+| `/problems/unavailable`       |    503 | Required auth/store/cost is unconfigured or a known dependency failed.     |
+| `/problems/agent-result`      |    502 | The provider returned no usable schedule or changed confirmed constraints. |
+| `/problems/internal`          |    500 | Unexpected failure; detail is `The request could not be completed.`        |
 
 ## Concurrency and idempotency
 
@@ -99,7 +119,9 @@ after Save.
 
 `createBackend({ planner: { verifyToken, computeCost, store } })` wires the module
 to the same reader/clock as the app. All three dependencies are required; there is
-no default authenticated user, cost implementation or application memory store.
+no default authenticated user or application memory store. Ninh's checked-data
+cost calculation is now wired by default; injected cost/model functions remain
+available for isolated tests.
 Unconfigured routes fail closed with structured errors.
 
 The integration branch includes `plans/postgres-store.js`, backed by
@@ -108,6 +130,6 @@ when its revision matches and inserts the final `plans` row using the same ID.
 Failure rolls back both writes; a unique primary key prevents duplicate saved
 plans. Groups/caps come from the same PostgreSQL store as the Groups API.
 Browser roles have no direct table writes, so sharing goes through Express.
-The cost module remains injected; review/Save returns 503 while it is unavailable.
+`GEMINI_API_KEY` enables generation; manual review/Save needs no model key.
 HTTP tests use a test-only store; actual PostgreSQL verification is recorded
 separately in `AI-LOG.md`.

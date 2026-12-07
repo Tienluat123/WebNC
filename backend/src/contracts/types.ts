@@ -9,6 +9,7 @@ export interface MenuItem {
   name: string;
   priceVnd: number;
   checked: true;
+  kind?: 'ticket' | 'food' | 'drink' | 'service';
 }
 
 export interface Place {

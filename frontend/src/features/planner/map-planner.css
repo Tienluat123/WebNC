@@ -377,6 +377,29 @@
   font-size: 0.7rem;
   color: var(--accent-dark);
 }
+.generate-schedule {
+  padding: 12px;
+  margin-bottom: 14px;
+  background: #eef5ec;
+  border: 1px solid #c9ddc9;
+  border-radius: 12px;
+}
+.generate-schedule button {
+  width: 100%;
+  color: var(--accent-dark);
+  font-size: 0.8rem;
+}
+.generate-schedule p {
+  margin: 9px 0 0;
+  font-size: 0.7rem;
+  line-height: 1.5;
+  color: var(--muted);
+}
+.agent-warning {
+  color: #9b3832;
+  border: 1px solid #d8a09a;
+  background: #fff2ef;
+}
 .day-settings {
   margin-bottom: 18px;
   border: 1px solid var(--line);

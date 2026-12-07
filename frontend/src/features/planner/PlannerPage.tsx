@@ -175,6 +175,11 @@ function PlannerWorkspace({
         </ol>
       </header>
       {busy && <p role="status">Đang xử lý yêu cầu…</p>}
+      {workflow.agentWarning && (
+        <p className="planner-panel error agent-warning" role="alert">
+          {workflow.agentWarning}
+        </p>
+      )}
       {error && (
         <div className="planner-panel error" role="alert">
           <p>
@@ -256,6 +261,9 @@ function PlannerWorkspace({
           ready={sessionReady && metadataReady}
           saveBlocked={saveBlocked}
           onReview={workflow.review}
+          onGenerate={workflow.generate}
+          generating={workflow.generating}
+          previewPlan={workflow.preview}
           onSave={workflow.save}
         />
       ) : catalogue.length ? (

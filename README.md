@@ -12,16 +12,19 @@ Repository: <https://github.com/Tienluat123/WebNC>.
 Nhánh tích hợp dùng React → Express qua data reader với 150 địa điểm từ data lớp.
 Đã có module validator, API draft/confirm/Save và UI hai confirmation.
 Đã ghép đăng nhập Supabase, UI/API nhóm và lưu nhóm/draft/lịch vào PostgreSQL.
-Cần `DATABASE_URL`, các migrations và cấu hình Supabase Auth. Agent/cost của Ninh
-chưa được nối: có thể xác nhận địa điểm và chỉnh lịch, bước review/Save trả 503
-cho đến khi có hàm tính tiền backend.
+The integration includes Ninh's backend cost, seven tools, Gemini agent and CLI.
+Configure `DATABASE_URL`, migrations and Supabase Auth for the private workflow.
+Manual review/Save uses the real cost function without a model key; the explicit
+**Tạo lịch bằng AI** action requires backend `GEMINI_API_KEY`.
 
 Stack: **React + TypeScript/Vite, Express, Node.js 22.23.2, npm 10.9.8**.
 DB/Auth đã chọn **Supabase PostgreSQL + Supabase Auth**; Auth đã được nối,
 nhóm và lịch được lưu qua `DATABASE_URL` ở backend.
 Model đã chọn **Google Gemini `gemini-3.5-flash-lite`**, chỉ gọi từ backend.
-Chi phí một plan của agent PA3 chưa được đo; [benchmark PA2](docs/pa2/evidence/model-cost-benchmark.md)
-là phép đo cũ cho một call, không phải chi phí agent PA3.
+Ninh's historical PA3 run and separate provider-usage measurement are preserved
+in `eval-output/ninh-real-2026-12-07-complete-4/` from commit `fde7f9e`. They precede
+the ticket normalization fix; their stored trip cost is historical, not current
+evaluator evidence. The original class-evaluator report remains pending.
 
 ## Setup and verification
 
@@ -63,6 +66,26 @@ trên hosting đặt `HOST=0.0.0.0` và dùng `PORT` do nền tảng cấp. Fron
 `DATABASE_URL` chỉ dùng ở backend. `CLASS_DATA_DIR` có thể trỏ sang thư mục data khác. Backend đọc `SUPABASE_URL` và
 `SUPABASE_ANON_KEY` (hoặc `SUPABASE_PUBLISHABLE_KEY`); frontend dùng
 `VITE_SUPABASE_URL` và `VITE_SUPABASE_ANON_KEY`.
+
+## Agent and CLI
+
+The generation action respects the confirmed selection, pins and requested day
+windows. It enforces two repairs, twelve tool attempts and a hard 90-second
+model/tool deadline; limited drafts show a red warning and stay private. Review
+and explicit Save still pass through the existing backend validator and DB store.
+`GEMINI_MODEL` defaults to `gemini-3.5-flash-lite`; no key belongs in Vite variables.
+`WEATHER_FILE` optionally supplies shared-schema forecast JSON. Without it, the
+class adapter still uses its existing synthetic forecast; this is not real weather.
+
+```sh
+npm run eval:pa3 -- --data-dir backend/data/class --requests requests.jsonl --weather-file weather.json --output-dir eval-output/new-run
+```
+
+The CLI reads backend-only session/group context from each JSONL input and sends
+only public request fields/tool results to the model. It writes `plans.jsonl` and
+`tool-log.jsonl`. This command calls the real provider when configured; checks use
+fake models and never make real model calls. See `backend/src/agent/cli.js` for the
+input shape and `npm run eval:pa3 -- --help` for options.
 
 ## Cấu trúc
 

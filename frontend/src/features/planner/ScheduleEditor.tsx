@@ -1,6 +1,11 @@
 import { useState, type FormEvent } from 'react';
 import { getTravelMinutes, type PlacePreview } from '../../api/places';
-import type { Plan, PlannerPlace, PrivateDraft } from '../../api/plans';
+import type {
+  Plan,
+  PlannerPlace,
+  PrivateDraft,
+  ScheduleDays,
+} from '../../api/plans';
 import PlannerBoard from './PlannerBoard';
 import StopEditor from './StopEditor';
 import SpendingReview from './SpendingReview';
@@ -19,6 +24,9 @@ interface Props {
   saveBlocked: boolean;
   onReview: (plan: Plan) => void;
   onSave: () => void;
+  onGenerate?: (days: ScheduleDays) => void;
+  generating?: boolean;
+  previewPlan?: Plan | null;
 }
 
 function nextDate(date?: string) {
@@ -45,19 +53,23 @@ export default function ScheduleEditor({
   saveBlocked,
   onReview,
   onSave,
+  onGenerate,
+  generating = false,
+  previewPlan,
 }: Props) {
   const selectedPlaces = places.filter((place) =>
     draft.selectedPlaceIds.includes(place.id),
   );
   const [plan, setPlan] = useState<Plan>(() =>
     structuredClone(
-      draft.plan ??
+      previewPlan ??
+        draft.plan ??
         initialPlan ?? {
           days: [newDay(nextDate(), selectedPlaces[0]?.id ?? '')],
         },
     ),
   );
-  const [dirty, setDirty] = useState(draft.plan === null);
+  const [dirty, setDirty] = useState(!!previewPlan || draft.plan === null);
   const [activeDay, setActiveDay] = useState(0);
   const [focusedId, setFocusedId] = useState<string | null>(null);
   const [addingId, setAddingId] = useState<string | null>(null);
@@ -226,6 +238,36 @@ export default function ScheduleEditor({
             + Thêm ngày
           </button>
         </div>
+        {onGenerate && (
+          <div className="generate-schedule">
+            <button
+              type="button"
+              disabled={locked || !ready || !plan.days.length}
+              onClick={() =>
+                onGenerate(
+                  plan.days.map(
+                    ({ date, startPlaceId, startMinute, endMinute }) => ({
+                      date,
+                      startPlaceId,
+                      startMinute,
+                      endMinute,
+                    }),
+                  ),
+                )
+              }
+            >
+              {generating
+                ? 'Đang tạo lịch…'
+                : plan.days.some((value) => value.stops.length)
+                  ? 'Tạo lại lịch bằng AI'
+                  : 'Tạo lịch bằng AI'}
+            </button>
+            <p>
+              AI xếp lịch theo ngày, giờ và các điểm đã xác nhận. Lịch mới sẽ
+              thay lịch đang sửa; bạn xem lại chi phí trước khi lưu.
+            </p>
+          </div>
+        )}
         {draft.pinnedPlaceIds.length > 0 && (
           <p className="pinned-note">
             Đã pin: {draft.pinnedPlaceIds.map(nameOf).join(', ')}

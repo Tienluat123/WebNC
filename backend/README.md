@@ -55,7 +55,21 @@ archived in [docs/pa2/PA2.md](../docs/pa2/PA2.md).
 
 The public-catalogue policy remains: anonymous and signed-in requests get the same
 public results; private selectors are rejected and private metadata is excluded.
-Auth/groups and confirmation/Save endpoints remain PA3 feature work.
+Auth/groups and private confirmation/review/Save use the integrated Supabase Auth
+and PostgreSQL stores. Ninh's real cost function is wired by default. The explicit
+generation route uses Gemini only when backend `GEMINI_API_KEY` is configured;
+see [the plan contract](../docs/contract/plans.md).
+
+## PA3 agent CLI
+
+Run `npm run eval:pa3 -- --help` for options. A JSONL input record contains `id`,
+backend `session: { userId, groupId }`, a shared-schema `group`, and a public
+`request`. Use `--data-dir`, `--requests`, `--weather-file` and `--output-dir` to
+write `plans.jsonl` and `tool-log.jsonl`. The command loads `.env` for backend-only
+Gemini configuration. HTTP generation uses the authenticated draft's selection
+and pins instead of asking the model to propose a new candidate list.
+The same seven tools use the existing validator; no duplicate auth, Save service
+or validator implementation from Ninh's branch replaces the integrated modules.
 
 ## Code map
 

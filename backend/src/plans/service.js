@@ -1,11 +1,17 @@
 import { randomUUID } from 'node:crypto';
-import { parseSession } from '../contracts/validate.js';
+import {
+  parseSession,
+  parseToolArgs,
+  parseToolResult,
+} from '../contracts/validate.js';
 import { Problem } from '../places.js';
 import { readGroup, readPlace } from '../validator/existence.js';
 import { usableHours } from '../validator/opening-hours.js';
 import { parseBody, parseDraftId } from './schemas.js';
 import { checkSelection, costFingerprint, reviewPlan } from './review.js';
 import { toPlanView } from './views.js';
+import { runAgent } from '../agent/index.js';
+import { createTools } from '../tools/index.js';
 
 const notFound = () =>
   new Problem(404, 'not-found', 'Not found', 'The plan is unavailable.');
@@ -15,6 +21,7 @@ const conflict = (detail) => new Problem(409, 'conflict', 'Conflict', detail);
  * @param {{
  * dataReader: import('../contracts/types.ts').DataReader,
  * computeCost: import('../validator/budget.js').ComputeCost,
+ * model?: { generate: Function },
  * store: import('./types.ts').PlansStore,
  * now?: () => number, generateId?: () => string
  * }} options */
@@ -24,6 +31,7 @@ export function createPlansService({
   store,
   now = Date.now,
   generateId = randomUUID,
+  model,
 }) {
   if (
     !dataReader ||
@@ -130,6 +138,143 @@ export function createPlansService({
       now,
     });
     return updateDraft(draft, { ...review, status: 'review' });
+  }
+
+  /** Generate only after the creator confirms candidates. Never share here.
+   * @param {string} id @param {{revision: number, days: Omit<import('../contracts/types.ts').Plan['days'][number], 'stops'>[]}} body
+   * @param {import('../contracts/types.ts').SessionContext} context */
+  async function generate(id, body, context) {
+    parseBody('generate', body);
+    const input = structuredClone(body);
+    const { draft, session } = await loadAccessibleDraft(id, context);
+    requireRevisionAndStatus(draft, input.revision, ['confirmed', 'review']);
+    if (!model)
+      throw new Problem(
+        503,
+        'unavailable',
+        'Unavailable',
+        'The scheduling model is not configured.',
+      );
+    for (const day of input.days) {
+      // A starting node can be a checked matrix origin rather than a visit.
+      let startKnown = false;
+      try {
+        const minutes = await dataReader.getTravelTime(
+          day.startPlaceId,
+          day.startPlaceId,
+        );
+        startKnown = Number.isSafeInteger(minutes) && minutes >= 0;
+      } catch (error) {
+        if (error?.code !== 'TRAVEL_TIME_NOT_FOUND') throw error;
+      }
+      if (!startKnown || day.startMinute >= day.endMinute)
+        throw new Problem(
+          422,
+          'plan-invalid',
+          'Invalid plan',
+          'Day windows and start locations must be valid.',
+        );
+    }
+    const candidates = await Promise.all(
+      draft.selectedPlaceIds.map((placeId) => readPlace(dataReader, placeId)),
+    );
+    if (candidates.some((place) => !place))
+      throw conflict('A selected candidate is unavailable.');
+    const selected = new Set(draft.selectedPlaceIds);
+    const tools = createTools({
+      reader: {
+        ...dataReader,
+        listPlaces: async () =>
+          (await dataReader.listPlaces()).filter((place) =>
+            selected.has(place.id),
+          ),
+      },
+      session,
+      computeCost,
+    });
+    const matchesDays = (plan) =>
+      plan.days.length === input.days.length &&
+      plan.days.every((day, index) =>
+        ['date', 'startPlaceId', 'startMinute', 'endMinute'].every(
+          (key) => day[key] === input.days[index][key],
+        ),
+      );
+    const validate = tools.validate_plan;
+    tools.validate_plan = async (args) => {
+      const { plan } = parseToolArgs('validate_plan', args);
+      const stops = new Set(
+        plan.days.flatMap((day) => day.stops.map((stop) => stop.placeId)),
+      );
+      if (
+        !matchesDays(plan) ||
+        draft.pinnedPlaceIds.some((placeId) => !stops.has(placeId))
+      )
+        return parseToolResult('validate_plan', {
+          valid: false,
+          violations: [
+            {
+              rule: 'existence',
+              detail:
+                'Keep the requested day windows and include every pinned place.',
+            },
+          ],
+        });
+      return validate(args);
+    };
+    let result;
+    try {
+      result = await runAgent({
+        tools,
+        model,
+        request: { days: input.days, pinnedPlaceIds: draft.pinnedPlaceIds },
+        candidateConfirmation: true,
+        confirmedCandidateIds: draft.selectedPlaceIds,
+        confirmedCandidates: candidates.map((place) => {
+          const summary = structuredClone(place);
+          delete summary.menu;
+          return summary;
+        }),
+      });
+    } catch {
+      throw new Problem(
+        503,
+        'unavailable',
+        'Unavailable',
+        'The scheduling model or its data is temporarily unavailable.',
+      );
+    }
+    const warning =
+      result.status === 'limited'
+        ? 'AI đã dừng vì đạt giới hạn 90 giây, 12 lần gọi công cụ hoặc 2 lần sửa lịch. Hãy kiểm tra bản nháp trước khi lưu.'
+        : null;
+    if (!result.plan) {
+      if (warning) return { draft: toPlanView(draft), warning, preview: null };
+      throw new Problem(
+        502,
+        'agent-result',
+        'Invalid agent result',
+        'The model did not return a usable schedule.',
+      );
+    }
+    try {
+      checkSelection(result.plan, draft);
+      if (!matchesDays(result.plan)) throw new Error('Changed day windows');
+    } catch {
+      if (warning)
+        return { draft: toPlanView(draft), warning, preview: result.plan };
+      throw new Problem(
+        502,
+        'agent-result',
+        'Invalid agent result',
+        'The model changed the confirmed selection or requested day windows.',
+      );
+    }
+    const reviewed = await updateSchedule(
+      id,
+      { revision: input.revision, plan: result.plan },
+      session,
+    );
+    return { draft: reviewed, warning, preview: null };
   }
 
   /** Revalidate the reviewed schedule before sharing and handle repeated Saves.
@@ -253,5 +398,13 @@ export function createPlansService({
     );
   }
 
-  return { create, updateCandidates, confirm, updateSchedule, save, get };
+  return {
+    create,
+    updateCandidates,
+    confirm,
+    updateSchedule,
+    generate,
+    save,
+    get,
+  };
 }

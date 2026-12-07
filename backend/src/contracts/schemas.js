@@ -36,12 +36,16 @@ const openingHours = {
   ),
   additionalItems: false,
 };
-const menuItem = object({
-  id,
-  name: text,
-  priceVnd: money,
-  checked: { const: true },
-});
+const menuItem = object(
+  {
+    id,
+    name: text,
+    priceVnd: money,
+    checked: { const: true },
+    kind: { enum: ['ticket', 'food', 'drink', 'service'] },
+  },
+  ['id', 'name', 'priceVnd', 'checked'],
+);
 const menu = { ...array(menuItem, 1), maxItems: 8 };
 const placeFields = {
   id,

@@ -29,6 +29,22 @@ const validators = {
   ),
   confirm: ajv.compile(object({ revision })),
   schedule: ajv.compile(object({ revision, plan: planSchema })),
+  generate: ajv.compile(
+    object({
+      revision,
+      days: {
+        ...planSchema.properties.days,
+        maxItems: 14,
+        items: object(
+          Object.fromEntries(
+            Object.entries(planSchema.properties.days.items.properties).filter(
+              ([name]) => name !== 'stops',
+            ),
+          ),
+        ),
+      },
+    }),
+  ),
   save: ajv.compile(object({ revision })),
 };
 

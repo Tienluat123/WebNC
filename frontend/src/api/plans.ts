@@ -44,6 +44,12 @@ export interface SavedPlan {
 }
 
 export type PlanView = PrivateDraft | SavedPlan;
+export interface GenerationResult {
+  draft: PrivateDraft;
+  warning: string | null;
+  preview: Plan | null;
+}
+export type ScheduleDays = Omit<Plan['days'][number], 'stops'>[];
 export interface PlannerPlace extends PlacePreview {
   ticketPriceVnd: number;
   menu: { id: string; name: string; priceVnd: number }[];
@@ -84,6 +90,13 @@ const validateView = ajv.compile({
     }),
   ],
 });
+const validateGeneration = ajv.compile(
+  object({
+    draft: validateView.schema,
+    warning: nullable({ ...text, maxLength: 500 }),
+    preview: nullable(planSchema),
+  }),
+);
 const validatePlace = ajv.compile({
   type: 'object',
   required: [
@@ -130,12 +143,11 @@ export class PlanApiError extends Error {
 
 export function createPlannerClient(session: PlannerSession) {
   const base = `/groups/${encodeURIComponent(session.groupId)}/plans`;
-  async function request(
+  async function fetchJson(
     method: string,
     suffix: string,
     body?: object,
-    expected?: PlanView['status'],
-  ): Promise<PlanView> {
+  ): Promise<unknown> {
     const response = await fetch(`${base}${suffix}`, {
       method,
       cache: 'no-store',
@@ -166,6 +178,15 @@ export function createPlannerClient(session: PlannerSession) {
         issues,
       );
     }
+    return value;
+  }
+  async function request(
+    method: string,
+    suffix: string,
+    body?: object,
+    expected?: PlanView['status'],
+  ): Promise<PlanView> {
+    const value = await fetchJson(method, suffix, body);
     if (!validateView(value))
       throw new Error('Dữ liệu lịch trả về chưa đúng định dạng.');
     const view = value as PlanView;
@@ -203,6 +224,23 @@ export function createPlannerClient(session: PlannerSession) {
         { revision, plan },
         'review',
       ),
+    generate: async (
+      id: string,
+      revision: number,
+      days: ScheduleDays,
+    ): Promise<GenerationResult> => {
+      const value = await fetchJson(
+        'POST',
+        `/${encodeURIComponent(id)}/generate`,
+        { revision, days },
+      );
+      if (
+        !validateGeneration(value) ||
+        (value as GenerationResult).draft.status === ('saved' as string)
+      )
+        throw new Error('Kết quả tạo lịch chưa đúng định dạng.');
+      return value as GenerationResult;
+    },
     save: (id: string, revision: number) =>
       request('POST', `/${encodeURIComponent(id)}/save`, { revision }, 'saved'),
   };

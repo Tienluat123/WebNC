@@ -54,14 +54,15 @@ function adaptOpeningHours(classHours) {
  * Load the three class-data JSON files from dataDir and return a DataReader
  * backed by the real 150-place dataset.
  *
- * Weather is synthetic (30-day window from today, 10 % rain throughout).
- * Groups start empty; runtime groups are managed by the Groups API.
+ * Supplied weather/groups support CLI evaluation. Otherwise weather is synthetic
+ * (30 days, 10% rain) and groups start empty; runtime groups use the Groups API.
  *
  * @param {string} dataDir  Absolute path to the folder containing
  *   places.json, menu_items.json and travel_time_matrix.json.
+ * @param {{ groups?: import('../contracts/types.ts').Group[], weather?: import('../contracts/types.ts').Weather }} [options]
  * @returns {import('../contracts/types.ts').DataReader}
  */
-export function createClassDataReader(dataDir) {
+export function createClassDataReader(dataDir, options = {}) {
   const rawPlaces = JSON.parse(
     readFileSync(join(dataDir, 'places.json'), 'utf8'),
   );
@@ -73,7 +74,7 @@ export function createClassDataReader(dataDir) {
   );
 
   // Index menu items by place_id.
-  /** @type {Map<string, {id:string;name:string;priceVnd:number;checked:true}[]>} */
+  /** @type {Map<string, import('../contracts/types.ts').MenuItem[]>} */
   const menuByPlace = new Map();
   for (const item of rawMenu) {
     if (!menuByPlace.has(item.place_id)) menuByPlace.set(item.place_id, []);
@@ -81,6 +82,7 @@ export function createClassDataReader(dataDir) {
       id: item.item_id,
       name: item.name,
       priceVnd: item.price_vnd,
+      kind: item.kind,
       checked: /** @type {const} */ (true),
     });
   }
@@ -140,7 +142,7 @@ export function createClassDataReader(dataDir) {
     timezone: /** @type {const} */ ('Asia/Ho_Chi_Minh'),
     places,
     travelTimes,
-    weather: {
+    weather: options.weather ?? {
       forecastIssuedAt: new Date().toISOString(),
       hourly: dates.flatMap((date) =>
         Array.from({ length: 24 }, (_, hour) => ({
@@ -151,7 +153,7 @@ export function createClassDataReader(dataDir) {
       ),
       publicHolidays: [],
     },
-    groups: [],
+    groups: options.groups ?? [],
   };
 
   return createDataReader(dataset);

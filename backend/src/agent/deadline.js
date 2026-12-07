@@ -1,0 +1,61 @@
+/** Bound the whole run and every pending model/tool await with one deadline.
+ * @param {any} options @param {(options: any) => Promise<any>} execute */
+export async function withDeadline(options, execute) {
+  const controller = new AbortController();
+  const timeoutMs = options.limits?.timeoutMs ?? 90_000;
+  const state = {
+    status: 'limited',
+    phase: 'candidate-review',
+    candidates: [],
+    plan: null,
+    cost: null,
+    validation: null,
+    toolCalls: 0,
+    repairRounds: 0,
+    toolLog: [],
+    warning: 'Agent stopped after the 90-second time limit.',
+  };
+  const error = new Error('Agent deadline reached.');
+  error.name = 'AgentTimeout';
+  const timer = setTimeout(() => controller.abort(error), timeoutMs);
+  async function bounded(operation) {
+    controller.signal.throwIfAborted();
+    let rejectOnAbort;
+    const aborted = new Promise((_, reject) => {
+      rejectOnAbort = () => reject(error);
+      controller.signal.addEventListener('abort', rejectOnAbort, {
+        once: true,
+      });
+    });
+    try {
+      return await Promise.race([Promise.resolve().then(operation), aborted]);
+    } finally {
+      controller.signal.removeEventListener('abort', rejectOnAbort);
+    }
+  }
+  try {
+    return await bounded(() =>
+      execute({
+        ...options,
+        onProgress: (progress) => Object.assign(state, progress),
+        model: {
+          generate: (request) =>
+            bounded(() =>
+              options.model.generate({ ...request, signal: controller.signal }),
+            ),
+        },
+        tools: Object.fromEntries(
+          Object.entries(options.tools).map(([name, tool]) => [
+            name,
+            (args) => bounded(() => tool(args)),
+          ]),
+        ),
+      }),
+    );
+  } catch (cause) {
+    if (cause !== error) throw cause;
+    return structuredClone(state);
+  } finally {
+    clearTimeout(timer);
+  }
+}

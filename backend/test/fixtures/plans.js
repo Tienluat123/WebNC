@@ -113,7 +113,7 @@ export async function servePlans(t, options = {}) {
   };
 }
 
-/** @param {Awaited<ReturnType<typeof servePlans>>} api */
+/** @param {Pick<Awaited<ReturnType<typeof servePlans>>, 'request'>} api */
 export async function createDraft(api) {
   const response = await api.request('POST', '', {
     candidatePlaceIds: Array.from(
@@ -125,7 +125,7 @@ export async function createDraft(api) {
   return response.json();
 }
 
-/** @param {Awaited<ReturnType<typeof servePlans>>} api */
+/** @param {Pick<Awaited<ReturnType<typeof servePlans>>, 'request'>} api */
 export async function confirmedDraft(api) {
   const draft = await createDraft(api);
   const edited = await api.request('PATCH', `/${draft.id}/candidates`, {

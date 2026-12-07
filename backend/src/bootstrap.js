@@ -1,12 +1,14 @@
 import { randomBytes } from 'node:crypto';
 import { isIP } from 'node:net';
+import { readFileSync } from 'node:fs';
 import { createClient } from '@supabase/supabase-js';
 import { createSupabaseVerifier } from './auth/middleware.js';
 import { createDatabase } from './database.js';
 import { createPostgresGroupsStore } from './groups/postgres-store.js';
 import { createPostgresPlansStore } from './plans/postgres-store.js';
 import { withGroupStore } from './data/group-reader.js';
-import { ValidatorDependencyError } from './validator/errors.js';
+import { calculatePlanCost } from './cost/index.js';
+import { createGeminiModel } from './agent/gemini.js';
 import { createApp } from './app.js';
 import { createPlansService } from './plans/service.js';
 import {
@@ -23,6 +25,7 @@ import {
  *   planner?: {
  *     verifyToken?: (token: string) => Promise<{ userId: string } | null>,
  *     computeCost?: import('./validator/budget.js').ComputeCost,
+ *     model?: { generate: Function },
  *     store?: import('./plans/types.ts').PlansStore
  *   },
  *   now?: () => number
@@ -64,7 +67,11 @@ export function createBackend({
   const groupsStore = database ? createPostgresGroupsStore(database) : null;
   const catalogue =
     dataReader ??
-    createClassDataReader(env.CLASS_DATA_DIR || DEFAULT_CLASS_DATA_DIR);
+    createClassDataReader(env.CLASS_DATA_DIR || DEFAULT_CLASS_DATA_DIR, {
+      weather: env.WEATHER_FILE
+        ? JSON.parse(readFileSync(env.WEATHER_FILE, 'utf8'))
+        : undefined,
+    });
   const reader =
     !dataReader && groupsStore
       ? withGroupStore(catalogue, groupsStore)
@@ -72,6 +79,17 @@ export function createBackend({
   const planStore =
     planner?.store ?? (database ? createPostgresPlansStore(database) : null);
   const planVerifier = planner?.verifyToken ?? verifyToken;
+  const computeCost =
+    planner?.computeCost ??
+    ((plan, session) => calculatePlanCost(reader, session, plan));
+  const model =
+    planner?.model ??
+    (env.GEMINI_API_KEY
+      ? createGeminiModel({
+          apiKey: env.GEMINI_API_KEY,
+          model: env.GEMINI_MODEL,
+        })
+      : null);
 
   const app = createApp({
     loadCatalogue: () => reader.listPlaces(),
@@ -86,11 +104,8 @@ export function createBackend({
             verifyToken: planVerifier,
             service: createPlansService({
               dataReader: reader,
-              computeCost:
-                planner?.computeCost ??
-                (async () => {
-                  throw new ValidatorDependencyError('cost');
-                }),
+              computeCost,
+              model,
               store: planStore,
               now,
             }),
