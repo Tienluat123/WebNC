@@ -111,11 +111,33 @@
   line-height: 1.6;
   border-bottom: 1px solid var(--line);
 }
-.map-place-detail,
-.map-placeholder {
-  padding: 16px 20px;
-  max-height: 250px;
+.map-place-detail {
+  position: absolute;
+  z-index: 800;
+  right: 12px;
+  bottom: 28px;
+  width: min(340px, calc(100% - 24px));
+  max-height: calc(100% - 86px);
   overflow-y: auto;
+  padding: 16px;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: #fff;
+  box-shadow: 0 6px 24px #1b493826;
+}
+.map-card-close {
+  float: right;
+  min-width: 30px;
+  min-height: 30px;
+  padding: 0;
+  margin: -6px -6px 4px 8px;
+  font-size: 20px;
+}
+.map-hint {
+  padding: 10px 14px;
+  margin: 0;
+  color: var(--muted);
+  font-size: 0.75rem;
 }
 .map-place-heading {
   display: flex;
@@ -147,17 +169,13 @@
   width: 100%;
   font-size: 0.8rem;
 }
-.map-placeholder {
-  padding-top: 22px;
-  padding-bottom: 22px;
+.map-place-action + .map-menu {
+  margin-top: 12px;
 }
-.map-placeholder strong {
-  font-size: 0.9rem;
-}
-.map-placeholder p {
-  color: var(--muted);
-  font-size: 0.8rem;
-  margin-bottom: 0;
+.map-action-error {
+  color: #9b3832;
+  font-size: 0.75rem;
+  line-height: 1.5;
 }
 .map-menu {
   font-size: 0.75rem;
@@ -580,9 +598,6 @@
   .map-search {
     grid-template-columns: minmax(0, 1.4fr) minmax(100px, 1fr);
   }
-  .map-place-detail {
-    max-height: 300px;
-  }
   .stop-order-tools button {
     min-height: 40px;
     min-width: 36px;
@@ -597,10 +612,6 @@
   }
   .map-planner-page > .page-header h1 {
     font-size: 1.65rem;
-  }
-  .map-place-detail,
-  .map-placeholder {
-    padding: 16px;
   }
 }
 
@@ -639,9 +650,6 @@
   }
   .planner-map-shell {
     min-height: 220px;
-  }
-  .map-place-detail {
-    max-height: 210px;
   }
   .planner-side-panel {
     height: 100%;
@@ -822,4 +830,87 @@
   color: var(--accent-dark);
   font-size: 9px;
   font-weight: 700;
+}
+
+/* Expand the same map panel rather than mounting a second map. */
+.map-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 10px 14px 0;
+  flex-shrink: 0;
+}
+.map-toolbar > span {
+  color: var(--muted);
+  font-size: 0.75rem;
+}
+.map-expand {
+  min-height: 34px;
+  padding: 6px 10px;
+  font-size: 0.75rem;
+}
+.planner-map-panel.is-expanded {
+  position: fixed;
+  inset: 0;
+  z-index: 2000;
+  width: 100%;
+  height: 100dvh;
+  max-height: none;
+  border: 0;
+  border-radius: 0;
+  padding-top: env(safe-area-inset-top);
+  padding-bottom: env(safe-area-inset-bottom);
+}
+.planner-map-panel.is-expanded .planner-map-shell {
+  flex: 1;
+  height: auto;
+  min-height: 0;
+}
+.map-search,
+.map-caption,
+.map-hint,
+.map-selection {
+  flex-shrink: 0;
+}
+.map-selection {
+  padding: 10px 14px;
+  border-top: 1px solid var(--line);
+  font-size: 0.75rem;
+}
+.map-selection summary {
+  cursor: pointer;
+  color: var(--accent-dark);
+  font-weight: 600;
+}
+.map-selection > div {
+  display: flex;
+  gap: 8px;
+  overflow-x: auto;
+  padding-top: 10px;
+}
+.map-selection button {
+  flex-shrink: 0;
+  max-width: 240px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  min-height: 36px;
+  font-size: 0.75rem;
+}
+.map-selection button[aria-pressed='true'] {
+  background: var(--accent-soft);
+  border-color: var(--accent);
+}
+@media (max-width: 800px) {
+  .planner-map-shell {
+    min-height: 380px;
+  }
+  .map-legend {
+    top: 58px;
+    bottom: auto;
+    right: 12px;
+    left: auto;
+    max-height: calc(100% - 100px);
+  }
 }

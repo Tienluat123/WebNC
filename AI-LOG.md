@@ -233,3 +233,18 @@ all 150 locations, expanded clusters, checked category icons and selected/pinned
 states through filtering, picked coincident places with mouse/Enter and preserved
 HCMC bounds and mobile curation without horizontal overflow or runtime exceptions.
 No backend, dataset, dependency or test changes.
+
+## 2026-12-07 — Expanded map and quick place actions
+
+Tool: ChatGPT / Codex.
+Changed: added viewport expansion with Escape/collapse, modal focus/scroll
+management and a collapsible selection strip. Replaced the lower inspector with
+a compact map card exposing the existing proposal/current-day action; details
+remain collapsible and travel lookup failures stay visible while expanded.
+Fixed: map resizing now preserves the center through Leaflet's resize panning.
+Verified: `npm run check` passed, 146/146 tests and build. Chrome passed desktop/
+390px expansion, same map instance and subpixel center preservation, focus wrap/
+restore, Escape, card dismissal, selection/pin/filter retention, active-day
+addition, failed travel lookup/retry and unmount cleanup without runtime errors.
+Inspected desktop/mobile screenshots with live tiles. No backend, dataset,
+dependency or test changes; both confirmation and Save gates remain intact.

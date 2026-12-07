@@ -12,6 +12,8 @@ switching tabs retains the current edits.
 | `PlannerPage.tsx`                                       | Load public place metadata and render the server's workflow phase.                  |
 | `PlannerBoard.tsx`, `PlannerMap.tsx`                    | Map/search/place inspector, mobile view switch and marker/route selection.          |
 | `map-markers.ts`                                        | Category icons, catalogue clustering and a chooser for overlapping locations.       |
+| `MapPlaceCard.tsx`                                      | Compact place information and the current proposal/day action directly on the map.  |
+| `useMapExpansion.ts`                                    | Expand the existing panel, manage modal focus/Escape and restore outside controls.  |
 | `useTravelTimes.ts`                                     | Read directed leg minutes from the backend matrix.                                  |
 | `usePlanner.ts`                                         | Call create/select/confirm/review/Save; prevent duplicate clicks and retain errors. |
 | `CandidateReview.tsx`                                   | Select, remove and pin places; first user confirmation.                             |
@@ -94,6 +96,16 @@ small category badge. The **Chú thích** control explains their colors and stat
 At maximum zoom, a cluster opens a place chooser. Markers at identical source
 coordinates also offer this chooser, so every place remains selectable without
 inventing offset coordinates. Clustering uses existing Leaflet with no plugin.
+
+**Mở rộng bản đồ** fills the viewport with the existing map panel, search and
+filters; it preserves the map center/zoom and selections. **Thu gọn** or Escape
+restores the workspace and keyboard focus. The expanded panel locks background
+scroll/navigation and includes a collapsible strip of selected places.
+Selecting a point opens a compact overlay with ticket price, visit duration and
+the proposal/current-day action. Address and menu details remain collapsible.
+Scheduling failures appear inside the expanded card; retry uses the existing
+backend travel lookup. Neither expansion nor quick selection bypasses either
+confirmation or the backend review/Save gates.
 
 ## Review and Save
 
