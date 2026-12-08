@@ -3,20 +3,20 @@
 **Hạn: 22:00 ngày 13/12/2026 (theo thông báo gia hạn).** Bấm vào mục rubric để đọc yêu cầu trong [README](README.md).
 Đây là việc cần làm, chưa phải báo cáo hoàn thành.
 
-## Bước 0 — chuẩn bị nền chung để bàn giao
+## Nền tích hợp hiện tại
 
-Setup chung được chuẩn bị trước để cả ba dùng cùng bản nền; mốc nội bộ bên dưới dành cho task tính năng.
+The integration branch uses the real class catalogue and Supabase DB/Auth. The ownership table and internal milestones below remain the team's task plan; current submission evidence is in [PA3.md](../../PA3.md).
 
-- **Đã có:** React → Express qua data reader, mock 12 địa điểm + menu/giờ/travel/weather/nhóm/caps; schema/types cho data, 7 tools và plan.
-- **Host DB/Auth:** Supabase PostgreSQL + Supabase Auth. Người chuẩn bị nền tạo/quản lý project chung; Nghi Văn làm bảng/migrations trong [supabase/](../../supabase/README.md) và nối DB/Auth vào app. Hiện app vẫn dùng mock.
+- **Integrated:** React → Express, 150 class places, Supabase groups/Auth, PostgreSQL draft/Save, seven-tool Gemini agent, backend cost/validator and both confirmations. Synthetic readers/fake models support offline tests.
+- **Host DB/Auth:** Supabase PostgreSQL + Supabase Auth. Người chuẩn bị nền tạo/quản lý project chung; Nghi Văn làm bảng/migrations trong [supabase/](../../supabase/README.md) và nối DB/Auth vào app. The app uses the class adapter, database group reader and live/file forecasts.
 - **Cách dùng theo từng người:** [format và API nội bộ dùng chung](../../backend/src/contracts/README.md).
 - **Kiểm tra bản nền:** `npm ci`, `npm run dev`, `npm run check`; hướng dẫn ở [README gốc](../../README.md#setup-and-verification).
-- **Sau khi được duyệt:** push bản nền; cả ba tách nhánh từ cùng commit.
-- DB/Auth thật, agent, cost, 5 rule validator và API confirm/Save làm theo task bên dưới.
+- **Integration branch:** `luat/pa3-integration`; Render Free configuration is prepared, while public deployment is pending.
+- Remaining external verification: four grading accounts, original evaluator report and public deployment/video.
 
 ## Chia việc — task → thư mục → rubric
 
-Backend: `backend/src/`; UI: `frontend/src/features/`. Data/schema đã có nền chung; các module tính năng còn là khung.
+Backend: `backend/src/`; UI: `frontend/src/features/`. Feature implementations are integrated; use the table to identify module ownership.
 
 | Người        | Task                                                                                           | Chỗ làm                                                                                                                                                                      | Rubric trong README                                        |
 | ------------ | ---------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------- |
@@ -46,12 +46,11 @@ Giữ phân công và mapping rubric ở bảng trên; tests/commit/AI-LOG làm 
 | **10/12 · 18:00** | Chốt bản nộp          | Xác nhận data/version và tài khoản                                              | Xác nhận command/run/report                                    | Checks cuối, tag `pa3`, ZIP có `.git`, tổng tự chấm khớp; nộp trước 22:00         |
 
 - Luồng ghép: data/mock → tools + cost/validator → agent → hai confirmation + Save → deploy/eval.
-- Nếu data lớp chưa có, vẫn làm bằng mock; cách dùng dữ liệu thay thế khi nộp theo [README](README.md).
+- Class data is available; mock milestones below describe the earlier development stage, not current runtime data.
 
-## Thiếu data lớp thì làm gì?
+## Class data and test fixtures
 
-- **Làm ngay:** UI/API, auth/groups, tools/cost/validator và confirmations bằng mock;
-  tests agent dùng fake model. Các phần dùng mock chung từ bản nền và đọc qua data reader.
-- **Khi có bộ lớp:** Nghi Văn map data; Ninh chốt format CLI và chạy eval gốc;
-  Luật kiểm tra lại validator/Save. Mock không thay thế bằng chứng trên data được yêu cầu.
-- Ninh viết cost, Luật dùng lại; Luật viết validator, Ninh bọc thành tool.
+- Runtime data: [byte-exact product-owner catalogue](../../backend/data/class/README.md), normalized through the backend adapter.
+- Tests: synthetic reader/fixtures and fake models; no real model calls in checks.
+- Ninh owns CLI/evaluator alignment and genuine run reports; Luật verifies validator/Save on the integrated data.
+- Ninh's cost function and Luật's validator are reused through the seven tools, without duplicate implementations.

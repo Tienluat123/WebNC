@@ -1,12 +1,12 @@
 import { useState, type FormEvent } from 'react';
-import type { ProposalRequest } from '../../api/plans';
-import type { PlacePreview } from '../../api/places';
+import type { ProposalRequest } from '../../../api/plans';
+import type { PlacePreview } from '../../../api/places';
 import {
   districtLabel,
   typeLabel,
   PRICE_LEVEL_LABEL,
-} from '../../utils/labels';
-import TimeField from './TimeField';
+} from '../../../utils/labels';
+import TimeField from '../schedule/TimeField';
 
 export default function ProposalForm({
   places,

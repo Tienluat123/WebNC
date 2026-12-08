@@ -332,3 +332,18 @@ added provenance/hashes and excluded only those raw files from formatting. Prior
 local copies omitted source verification/image metadata; menu and matrix parsed
 values and operational price/hour fields are unchanged. Confirmed equality with
 the publisher checkout; class adapter version remains `class-data-2026-11-24`.
+
+## 2026-12-08 — Organize planner and group service files
+
+Tool: ChatGPT / Codex.
+Changed: grouped planner components into candidates/map/schedule/review, keeping
+PlannerPage and usePlanner as workflow entry points. Split the map/workspace CSS
+by responsibility behind one styles/index.css entry; retained every selector,
+media condition and declaration. Moved groups.js to groups/service.js, updated
+imports/type references and corrected stale integration/data documentation.
+Verified: npm run check passed 177/177 existing tests plus lint/format/types/build;
+no new tests or dependencies. A temporary Chrome/fake-model/local PostgreSQL
+probe passed confirmations, edits, warnings, Save/reload and one-row repeat Save.
+Measured style properties matched the baseline in six desktop/mobile states,
+including expanded maps (zero differences). Moved planner module bodies match
+the originals apart from import paths/CSS entry. No real provider/cloud DB calls.

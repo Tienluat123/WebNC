@@ -1,5 +1,5 @@
-import type { PlacePreview } from '../../api/places';
-import { typeLabel } from '../../utils/labels';
+import type { PlacePreview } from '../../../api/places';
+import { typeLabel } from '../../../utils/labels';
 
 export default function UnscheduledPlaces({
   places,

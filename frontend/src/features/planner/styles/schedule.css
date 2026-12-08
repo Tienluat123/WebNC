@@ -1,0 +1,325 @@
+/* Day settings, stop timeline, unscheduled places and schedule actions. */
+.day-tabs {
+  display: flex;
+  gap: 8px;
+  overflow-x: auto;
+  padding: 2px 0 8px;
+  margin-bottom: 14px;
+}
+.day-tab {
+  flex-shrink: 0;
+  min-width: 84px;
+  text-align: left;
+  padding: 10px 12px;
+  font-size: 0.8rem;
+}
+.day-tab small {
+  display: block;
+  margin-top: 4px;
+  color: var(--muted);
+  font-size: 0.65rem;
+  font-weight: 400;
+}
+.day-tab[aria-pressed='true'] {
+  color: var(--accent-dark);
+  border-color: #a2c4ac;
+  background: var(--accent-soft);
+}
+.add-day {
+  flex-shrink: 0;
+  border-style: dashed;
+  padding: 10px 12px;
+  font-size: 0.75rem;
+}
+.pinned-note {
+  padding: 9px 12px;
+  background: #edf3e7;
+  border-radius: 8px;
+  font-size: 0.7rem;
+  color: var(--accent-dark);
+}
+.generate-schedule {
+  padding: 12px;
+  margin-bottom: 14px;
+  background: #eef5ec;
+  border: 1px solid #c9ddc9;
+  border-radius: 12px;
+}
+.generate-schedule button {
+  width: 100%;
+  color: var(--accent-dark);
+  font-size: 0.8rem;
+}
+.generate-schedule p {
+  margin: 9px 0 0;
+  font-size: 0.7rem;
+  line-height: 1.5;
+  color: var(--muted);
+}
+.agent-warning {
+  color: #9b3832;
+  border: 1px solid #d8a09a;
+  background: #fff2ef;
+}
+.day-settings {
+  margin-bottom: 18px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: #fff;
+  font-size: 0.75rem;
+}
+.day-settings > summary {
+  cursor: pointer;
+  padding: 12px;
+}
+.day-settings > summary span {
+  float: right;
+  color: var(--accent);
+  font-size: 0.7rem;
+}
+.day-settings > .planner-fields {
+  padding: 14px;
+  border-top: 1px solid var(--line);
+}
+.day-settings input,
+.day-settings select,
+.stop-settings input,
+.stop-settings select {
+  font-size: 0.8rem;
+}
+.stop-timeline {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.timeline-stop {
+  position: relative;
+  padding-bottom: 18px;
+  min-width: 0;
+}
+.timeline-stop::before {
+  content: '';
+  position: absolute;
+  left: 14px;
+  top: 28px;
+  bottom: 0;
+  border-left: 1px dashed #c9d7c7;
+  z-index: -1;
+}
+.travel-leg {
+  font-size: 0.68rem;
+  color: var(--muted);
+  margin: 0 0 10px 36px;
+}
+.timeline-card {
+  padding: 0;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: #fff;
+}
+.timeline-stop[data-focused='true'] .timeline-card {
+  border-color: #8fba9b;
+  background: #fbfdf9;
+}
+.timeline-card-heading {
+  display: flex;
+  align-items: start;
+  gap: 10px;
+  padding: 12px;
+  list-style: none;
+  cursor: pointer;
+}
+.timeline-card-heading::-webkit-details-marker {
+  display: none;
+}
+.timeline-card-heading > div {
+  min-width: 0;
+  flex: 1;
+}
+.timeline-card-heading:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+  border-radius: 12px;
+}
+.stop-expand-label {
+  flex-shrink: 0;
+  color: var(--muted);
+  font-size: 0.65rem;
+  padding-top: 4px;
+}
+.stop-expand-label::after {
+  content: '⌄';
+  margin-left: 5px;
+}
+.timeline-card[open] .stop-expand-label::after {
+  content: '⌃';
+}
+.stop-number {
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  background: var(--accent-soft);
+  color: var(--accent);
+  font-size: 0.75rem;
+  font-weight: 600;
+  flex-shrink: 0;
+  margin-top: 3px;
+}
+.stop-time {
+  color: var(--accent);
+  font-size: 0.75rem;
+  font-weight: 600;
+}
+.timeline-card h3 {
+  margin: 5px 0 0;
+  font-size: 0.95rem;
+}
+.timeline-tools {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 10px 12px;
+  margin: 0;
+  border-top: 1px solid #e6ede2;
+}
+.stop-order-tools {
+  display: flex;
+  gap: 4px;
+}
+.stop-order-tools button {
+  min-height: 30px;
+  padding: 3px 8px;
+  font-size: 0.9rem;
+}
+.stop-order-tools button[draggable='true'] {
+  cursor: grab;
+}
+.stop-settings {
+  font-size: 0.75rem;
+  border-top: 1px solid #e6ede2;
+  padding: 0 12px 12px;
+}
+.stop-settings .stop-editor {
+  border: 0;
+  padding: 0;
+  margin: 16px 0 0;
+  background: transparent;
+}
+.stop-settings .stop-editor legend {
+  font-size: 0.75rem;
+  padding: 0;
+  margin-bottom: 12px;
+}
+.stop-settings .planner-item {
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+}
+.stop-settings .planner-actions button {
+  font-size: 0.7rem;
+  padding: 8px 10px;
+}
+.timeline-hint {
+  margin-top: 0;
+  font-size: 0.7rem;
+  color: var(--muted);
+}
+.unscheduled-places {
+  margin: 14px 0;
+  padding: 12px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: #fff;
+}
+.unscheduled-places > summary {
+  color: var(--accent-dark);
+  font-size: 0.8rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+.unscheduled-places .result-count {
+  margin-left: 8px;
+}
+.unscheduled-places > p {
+  color: var(--muted);
+  font-size: 0.7rem;
+  line-height: 1.5;
+  margin: 10px 0;
+}
+.unscheduled-places > ul {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  max-height: 260px;
+  overflow-y: auto;
+}
+.unscheduled-places li {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 0;
+  border-top: 1px solid var(--line);
+}
+.unscheduled-name {
+  display: block;
+  border: 0;
+  padding: 0;
+  min-height: 0;
+  background: transparent;
+  color: var(--ink);
+  text-align: left;
+  font-size: 0.8rem;
+  line-height: 1.5;
+  font-weight: 600;
+}
+.unscheduled-places small {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  color: var(--muted);
+  font-size: 0.65rem;
+  margin-top: 4px;
+}
+.unscheduled-pin {
+  color: #8b641e;
+}
+.unscheduled-add {
+  min-height: 36px;
+  padding: 6px 9px;
+  font-size: 0.7rem;
+  color: var(--accent-dark);
+  background: var(--accent-soft);
+  border-color: #c3d7c3;
+}
+.unscheduled-places .unscheduled-complete {
+  color: var(--accent);
+  margin-bottom: 0;
+}
+.remove-day {
+  color: #96554e;
+  margin: 12px 0;
+}
+.review-plan {
+  width: 100%;
+  margin-top: 8px;
+}
+.planner-side-panel .planner-panel {
+  padding: 18px;
+}
+.planner-side-panel .spending-total strong {
+  font-size: 1.6rem;
+}
+@media (max-width: 800px) {
+  .stop-order-tools button {
+    min-height: 40px;
+    min-width: 36px;
+  }
+}
+
+@media (max-width: 800px) {
+  .stop-settings .planner-item {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

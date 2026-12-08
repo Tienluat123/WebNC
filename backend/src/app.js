@@ -2,7 +2,7 @@ import express from 'express';
 import { createPlansRouter } from './plans/routes.js';
 import { createPlacesService, createGetPlace, Problem } from './places.js';
 import { createAuthMiddleware } from './auth/middleware.js';
-import { createGroupsService } from './groups.js';
+import { createGroupsService } from './groups/service.js';
 import { parseToolArgs, SchemaValidationError } from './contracts/validate.js';
 
 export function createApp(options) {

@@ -1,7 +1,7 @@
 import type { ReactNode } from 'react';
-import type { PlacePreview } from '../../api/places';
-import type { PlannerPlace } from '../../api/plans';
-import { districtLabel, typeLabel } from '../../utils/labels';
+import type { PlacePreview } from '../../../api/places';
+import type { PlannerPlace } from '../../../api/plans';
+import { districtLabel, typeLabel } from '../../../utils/labels';
 
 export default function MapPlaceCard({
   place,

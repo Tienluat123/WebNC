@@ -1,14 +1,14 @@
 import { useState, type FormEvent } from 'react';
-import { getTravelMinutes, type PlacePreview } from '../../api/places';
+import { getTravelMinutes, type PlacePreview } from '../../../api/places';
 import type {
   Plan,
   PlannerPlace,
   PrivateDraft,
   ScheduleDays,
-} from '../../api/plans';
-import PlannerBoard from './PlannerBoard';
+} from '../../../api/plans';
+import PlannerBoard from '../map/PlannerBoard';
 import StopEditor from './StopEditor';
-import SpendingReview from './SpendingReview';
+import SpendingReview from '../review/SpendingReview';
 import TimeField, { formatTime } from './TimeField';
 import { useTravelTimes } from './useTravelTimes';
 import UnscheduledPlaces from './UnscheduledPlaces';

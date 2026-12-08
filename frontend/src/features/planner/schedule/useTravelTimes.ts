@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
-import { getTravelMinutes } from '../../api/places';
-import type { Plan } from '../../api/plans';
+import { getTravelMinutes } from '../../../api/places';
+import type { Plan } from '../../../api/plans';
 
 /** Travel times come from the backend matrix, never distance estimates. */
 export function useTravelTimes(day: Plan['days'][number] | undefined) {

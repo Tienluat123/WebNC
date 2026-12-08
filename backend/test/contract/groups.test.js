@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { once } from 'node:events';
 import { createApp } from '../../src/app.js';
-import { createInMemoryGroupsStore } from '../../src/groups.js';
+import { createInMemoryGroupsStore } from '../../src/groups/service.js';
 import { createMockDataReader } from '../../src/data/mock.js';
 
 // Minimal verifyToken stub: maps "token-<userId>" → { userId }

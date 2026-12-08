@@ -1,6 +1,6 @@
 import * as L from 'leaflet';
-import type { PlacePreview } from '../../api/places';
-import { typeLabel } from '../../utils/labels';
+import type { PlacePreview } from '../../../api/places';
+import { typeLabel } from '../../../utils/labels';
 
 // Static SVG paths: catalogue text is never inserted into marker HTML.
 const ICONS = {

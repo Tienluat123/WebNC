@@ -55,7 +55,7 @@ The public place-detail menu keeps its existing id/name/price projection.
 
 Schema chỉ kiểm tra cấu trúc; [5 rule validator](../validator/README.md) và
 [API draft/confirm/Save](../plans/README.md) dùng reader, auth, store và hàm cost
-được inject. Cần ghép implementations thật theo từng task và UI. API mới phải ghi contract trong
+được inject. The real implementations and UI are integrated. API mới phải ghi contract trong
 `docs/contract/` trước khi nối UI. Giữ data/eval lớp nguyên byte, map qua adapter.
 
 Data lớp có thêm metadata công khai tùy chọn: `location` (latitude/longitude và

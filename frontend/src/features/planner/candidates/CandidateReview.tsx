@@ -1,5 +1,5 @@
-import type { PlacePreview } from '../../api/places';
-import type { CandidateProposal } from '../../api/plans';
+import type { PlacePreview } from '../../../api/places';
+import type { CandidateProposal } from '../../../api/plans';
 
 const PERIOD_LABELS = {
   morning: 'Buổi sáng',
@@ -10,7 +10,7 @@ import {
   districtLabel,
   typeLabel,
   PRICE_LEVEL_LABEL,
-} from '../../utils/labels';
+} from '../../../utils/labels';
 
 interface Props {
   places: PlacePreview[];

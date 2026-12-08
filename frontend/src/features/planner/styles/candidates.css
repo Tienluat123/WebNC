@@ -1,0 +1,180 @@
+/* Candidate selection, confirmation, AI request, scores and day frame. */
+.proposal-count {
+  padding: 4px 8px;
+  border-radius: 6px;
+  color: var(--accent);
+  background: var(--accent-soft);
+  font-size: 0.7rem;
+  margin-left: 6px;
+  vertical-align: middle;
+}
+.planner-side-panel .candidate-grid {
+  grid-template-columns: minmax(0, 1fr);
+  gap: 12px;
+  margin: 16px 0;
+}
+.planner-side-panel .candidate-grid li {
+  padding: 16px;
+}
+.planner-side-panel .candidate-card-top {
+  margin-bottom: 10px;
+}
+.planner-side-panel .candidate-card-top .place-type {
+  margin-right: auto;
+}
+.planner-side-panel .candidate-grid h3 {
+  font-size: 0.95rem;
+}
+.planner-side-panel .candidate-grid p {
+  margin-bottom: 12px;
+  font-size: 0.75rem;
+}
+.planner-side-panel .candidate-grid .planner-actions {
+  padding-top: 10px;
+  gap: 8px;
+}
+.planner-side-panel .candidate-grid [data-focused='true'] {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 2px #28634c15;
+}
+.planner-side-panel .confirmation-bar {
+  position: sticky;
+  bottom: 0;
+  padding: 14px;
+  box-shadow: 0 -4px 20px #1b49380a;
+  gap: 10px;
+}
+.planner-side-panel .confirmation-bar p {
+  font-size: 0.75rem;
+  margin: 0;
+}
+.planner-side-panel .confirmation-bar button {
+  font-size: 0.8rem;
+}
+.planner-side-panel .planner-note {
+  font-size: 0.75rem;
+}
+@media (max-width: 800px) {
+  .planner-side-panel .confirmation-bar {
+    bottom: 10px;
+  }
+}
+
+.proposal-request {
+  margin-bottom: 22px;
+  border: 1px solid #c5d9c4;
+  border-radius: 14px;
+  background: #f4f9f1;
+}
+.proposal-request > summary {
+  padding: 14px 16px;
+  cursor: pointer;
+  color: var(--accent-dark);
+  font-weight: 600;
+  font-size: 0.9rem;
+}
+.proposal-form {
+  padding: 0 16px 16px;
+}
+.proposal-form h2 {
+  margin: 0;
+  font-size: 1.05rem;
+}
+.proposal-form > p,
+.proposal-form small {
+  font-size: 0.75rem;
+  line-height: 1.6;
+  color: var(--muted);
+}
+.proposal-form fieldset {
+  border: 0;
+  margin: 0;
+  padding: 0;
+  min-width: 0;
+}
+.proposal-fields {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+.proposal-fields input,
+.proposal-fields select {
+  width: 100%;
+  font-size: 0.8rem;
+}
+.proposal-form button[type='submit'] {
+  width: 100%;
+  margin-top: 14px;
+  font-size: 0.8rem;
+}
+.proposal-form small {
+  display: block;
+  margin-top: 10px;
+}
+.proposal-frame {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 14px 0;
+  padding: 12px;
+  border-radius: 12px;
+  background: #edf4e8;
+}
+.proposal-frame > span {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  flex: 1;
+  font-size: 0.7rem;
+  color: var(--muted);
+}
+.proposal-frame strong {
+  color: var(--accent-dark);
+}
+.proposal-frame > small {
+  width: 100%;
+  font-size: 0.65rem;
+  color: var(--muted);
+  line-height: 1.5;
+}
+.candidate-score {
+  border-top: 1px solid var(--line);
+  padding: 12px 0;
+  font-size: 0.75rem;
+}
+.candidate-score > div {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  justify-content: space-between;
+  color: var(--accent-dark);
+}
+.candidate-score > div > span {
+  color: var(--muted);
+  font-size: 0.7rem;
+}
+.candidate-score details > summary {
+  cursor: pointer;
+  color: var(--accent);
+}
+.candidate-score ul {
+  list-style: none;
+  padding: 0;
+  margin: 10px 0 0;
+}
+.planner-side-panel .candidate-score li {
+  border: 0;
+  border-radius: 0;
+  padding: 8px 0;
+  background: transparent;
+}
+.planner-side-panel .candidate-score p {
+  font-size: 0.75rem;
+  margin: 8px 0 12px;
+  line-height: 1.6;
+}
+@media (max-width: 420px) {
+  .proposal-fields {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

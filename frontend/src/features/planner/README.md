@@ -8,26 +8,42 @@ Backend money calculations, authorization and final Save validation stay in Expr
 The planner/map bundle loads on first opening the tab, then stays mounted so
 switching tabs retains the current edits.
 
-| File                                                    | Responsibility                                                                       |
-| ------------------------------------------------------- | ------------------------------------------------------------------------------------ |
-| `PlannerPage.tsx`                                       | Load public place metadata and render the server's workflow phase.                   |
-| `PlannerBoard.tsx`, `PlannerMap.tsx`                    | Map/search/place inspector, mobile view switch and marker/route selection.           |
-| `map-markers.ts`                                        | Category icons, catalogue clustering and a chooser for overlapping locations.        |
-| `MapPlaceCard.tsx`                                      | Compact place information and the current proposal/day action directly on the map.   |
-| `useMapExpansion.ts`                                    | Expand the existing panel, manage modal focus/Escape and restore outside controls.   |
-| `useTravelTimes.ts`                                     | Read directed leg minutes from the backend matrix.                                   |
-| `UnscheduledPlaces.tsx`                                 | Show confirmed places absent from all days, with direct additions to the active day. |
-| `usePlanner.ts`                                         | Call create/select/confirm/review/Save; prevent duplicate clicks and retain errors.  |
-| `ProposalForm.tsx`                                      | Collect the date, day window, start location and optional filters.                   |
-| `CandidateReview.tsx`                                   | Show overall/member scores and day frame; remove/pin and confirm.                    |
-| `ScheduleEditor.tsx`, `StopEditor.tsx`, `TimeField.tsx` | Edit dates, stops, times, items, members and quantities.                             |
-| `SpendingReview.tsx`                                    | Display backend cost/violations; second confirmation through Save.                   |
-| `SavedSchedule.tsx`                                     | Read-only saved schedule and spending.                                               |
-| `../../api/plans.ts`                                    | Typed requests and schema-validated API responses.                                   |
+| File                                                                               | Responsibility                                                                       |
+| ---------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------ |
+| `PlannerPage.tsx`                                                                  | Load public place metadata and render the server's workflow phase.                   |
+| `map/PlannerBoard.tsx`, `map/PlannerMap.tsx`                                       | Map/search/place inspector, mobile view switch and marker/route selection.           |
+| `map/map-markers.ts`                                                               | Category icons, catalogue clustering and a chooser for overlapping locations.        |
+| `map/MapPlaceCard.tsx`                                                             | Compact place information and the current proposal/day action directly on the map.   |
+| `map/useMapExpansion.ts`                                                           | Expand the existing panel, manage modal focus/Escape and restore outside controls.   |
+| `schedule/useTravelTimes.ts`                                                       | Read directed leg minutes from the backend matrix.                                   |
+| `schedule/UnscheduledPlaces.tsx`                                                   | Show confirmed places absent from all days, with direct additions to the active day. |
+| `usePlanner.ts`                                                                    | Call create/select/confirm/review/Save; prevent duplicate clicks and retain errors.  |
+| `candidates/ProposalForm.tsx`                                                      | Collect the date, day window, start location and optional filters.                   |
+| `candidates/CandidateReview.tsx`                                                   | Show overall/member scores and day frame; remove/pin and confirm.                    |
+| `schedule/ScheduleEditor.tsx`, `schedule/StopEditor.tsx`, `schedule/TimeField.tsx` | Edit dates, stops, times, items, members and quantities.                             |
+| `review/SpendingReview.tsx`                                                        | Display backend cost/violations; second confirmation through Save.                   |
+| `review/SavedSchedule.tsx`                                                         | Read-only saved schedule and spending.                                               |
+| `../../api/plans.ts`                                                               | Typed requests and schema-validated API responses.                                   |
 
 Shared colors, controls and navigation live in `frontend/src/styles.css`.
-Each feature keeps its layout beside its page. The planner uses `planner.css`
-for shared controls and `map-planner.css` for the map/timeline workspace.
+`PlannerPage.tsx` selects the current screen; `usePlanner.ts` owns API calls and
+workflow state. Components are grouped by the part of that workflow they render:
+
+```text
+planner/
+  PlannerPage.tsx
+  usePlanner.ts
+  candidates/  # Request, scored places and first confirmation
+  map/         # Board, map, place card, markers and expansion hook
+  schedule/    # Day/stop editing and travel-time hook
+  review/      # Spending confirmation and saved schedule
+  styles/      # CSS grouped by the same responsibilities
+  README.md
+```
+
+`styles/index.css` is the single CSS entry. It imports workspace, map, candidate
+and schedule rules, then `base.css` for the existing shared-control cascade.
+Responsive rules stay with their corresponding component styles.
 
 ## Integration inputs
 
@@ -127,7 +143,7 @@ Save before the backend returns `saved`. Reload discards unreviewed local edits.
 
 Auth/group context, place details, PostgreSQL storage and Ninh's cost/tools/agent
 are wired in the integration branch. AI proposals auto-generate only after the
-first backend confirmation. Manual candidates use **Tạo lịch
+first backend confirmation. For manual candidates, **Tạo lịch
 bằng AI** sends the current day windows to the authenticated generation endpoint;
 it replaces the editor only when a new review/preview is returned. Limit warnings
 stay red and a preview remains unreviewed. Both user confirmations and the final

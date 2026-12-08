@@ -1,4 +1,4 @@
-import type { Cost, ValidationResult } from '../../api/plans';
+import type { Cost, ValidationResult } from '../../../api/plans';
 
 export const ruleLabels: Record<string, string> = {
   existence: 'Địa điểm / món / thành viên',

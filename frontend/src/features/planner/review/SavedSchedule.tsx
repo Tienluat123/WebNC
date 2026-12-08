@@ -1,8 +1,8 @@
-import type { PlannerPlace, SavedPlan } from '../../api/plans';
-import type { PlacePreview } from '../../api/places';
+import type { PlannerPlace, SavedPlan } from '../../../api/plans';
+import type { PlacePreview } from '../../../api/places';
 import { CostSummary } from './SpendingReview';
-import { formatTime } from './TimeField';
-import PlannerBoard from './PlannerBoard';
+import { formatTime } from '../schedule/TimeField';
+import PlannerBoard from '../map/PlannerBoard';
 
 export default function SavedSchedule({
   draft,

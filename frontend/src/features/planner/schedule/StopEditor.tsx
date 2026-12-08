@@ -1,7 +1,7 @@
-import type { Plan, PlannerPlace } from '../../api/plans';
-import type { PlacePreview } from '../../api/places';
+import type { Plan, PlannerPlace } from '../../../api/plans';
+import type { PlacePreview } from '../../../api/places';
 import TimeField from './TimeField';
-import { formatMoney } from './SpendingReview';
+import { formatMoney } from '../review/SpendingReview';
 
 type Stop = Plan['days'][number]['stops'][number];
 interface Props {

@@ -1,8 +1,8 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import * as L from 'leaflet';
 import 'leaflet/dist/leaflet.css';
-import type { PlacePreview } from '../../api/places';
-import { typeLabel } from '../../utils/labels';
+import type { PlacePreview } from '../../../api/places';
+import { typeLabel } from '../../../utils/labels';
 import {
   clusterMarkerIcon,
   groupMapPlaces,

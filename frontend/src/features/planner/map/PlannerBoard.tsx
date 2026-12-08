@@ -1,11 +1,10 @@
 import { useEffect, useState, type ReactNode } from 'react';
-import { getPlannerPlace, type PlannerPlace } from '../../api/plans';
-import type { PlacePreview } from '../../api/places';
-import { districtLabel, typeLabel } from '../../utils/labels';
+import { getPlannerPlace, type PlannerPlace } from '../../../api/plans';
+import type { PlacePreview } from '../../../api/places';
+import { districtLabel, typeLabel } from '../../../utils/labels';
 import PlannerMap from './PlannerMap';
 import MapPlaceCard from './MapPlaceCard';
 import { useMapExpansion } from './useMapExpansion';
-import './map-planner.css';
 
 interface Props {
   places: PlacePreview[];

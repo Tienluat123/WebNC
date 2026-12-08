@@ -84,6 +84,7 @@ or validator implementation from Ninh's branch replaces the integrated modules.
 - `src/server.js`: API startup and host binding.
 - `src/bootstrap.js`: shared config, default data reader and application wiring.
 - `src/data/`: class adapter, injectable reader and synthetic test data.
+- `src/groups/service.js`: group/invite/self-cap behavior; `src/groups/postgres-store.js`: persistence.
 - `src/contracts/`: shared types, JSON schemas and shape validation.
 - `test/pa3/`: shared-schema and data-reader tests.
 - `test/places.test.js`: dependency-free service tests.

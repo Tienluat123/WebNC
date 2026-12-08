@@ -1,5 +1,5 @@
 import { randomUUID } from 'node:crypto';
-import { Problem } from './errors.js';
+import { Problem } from '../errors.js';
 
 // --- Store ---
 
@@ -109,7 +109,7 @@ function requireNonNegativeInt(value, field) {
 // --- Service factory ---
 
 /**
- * @param {{ store: ReturnType<typeof createInMemoryGroupsStore> | ReturnType<typeof import('./groups/postgres-store.js').createPostgresGroupsStore> }} options
+ * @param {{ store: ReturnType<typeof createInMemoryGroupsStore> | ReturnType<typeof import('./postgres-store.js').createPostgresGroupsStore> }} options
  */
 export function createGroupsService({ store }) {
   async function createGroup({ userId, totalBudgetVnd, capVnd }) {

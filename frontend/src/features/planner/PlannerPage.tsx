@@ -8,14 +8,14 @@ import {
   type PrivateDraft,
 } from '../../api/plans';
 import { listPlaces, type PlacePreview } from '../../api/places';
-import CandidateReview from './CandidateReview';
-import ProposalForm from './ProposalForm';
-import PlannerBoard from './PlannerBoard';
-import ScheduleEditor from './ScheduleEditor';
-import SavedSchedule from './SavedSchedule';
-import { ruleLabels } from './SpendingReview';
+import CandidateReview from './candidates/CandidateReview';
+import ProposalForm from './candidates/ProposalForm';
+import PlannerBoard from './map/PlannerBoard';
+import ScheduleEditor from './schedule/ScheduleEditor';
+import SavedSchedule from './review/SavedSchedule';
+import { ruleLabels } from './review/SpendingReview';
 import { usePlanner } from './usePlanner';
-import './planner.css';
+import './styles/index.css';
 
 export interface PlannerPageProps {
   session: PlannerSession | null;
