@@ -12,3 +12,6 @@ docs/pa1/
 
 # Local Supabase CLI state.
 /supabase/.temp/
+
+# Published class data must remain byte-for-byte; normalize only in the adapter.
+backend/data/class/
