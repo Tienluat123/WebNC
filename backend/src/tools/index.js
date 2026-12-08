@@ -6,6 +6,7 @@ import {
 } from '../contracts/validate.js';
 import { calculatePlanCost } from '../cost/index.js';
 import { createPlanValidator } from '../validator/index.js';
+import { withForecastSnapshot } from '../data/weather.js';
 
 /** @param {string} code @param {string} message */
 export class ToolDataError extends Error {
@@ -48,10 +49,6 @@ export function createTools({
   computeCost = (plan, context) => calculatePlanCost(reader, context, plan),
 }) {
   const safeSession = parseSession(session);
-  const validatePlan = createPlanValidator({
-    dataReader: reader,
-    computeCost,
-  });
 
   return {
     async get_profile(args) {
@@ -115,9 +112,14 @@ export function createTools({
 
     async validate_plan(args) {
       const parsed = parseToolArgs('validate_plan', args);
+      const plan = parsePlan(parsed.plan);
+      const validatePlan = createPlanValidator({
+        dataReader: await withForecastSnapshot(reader, plan),
+        computeCost,
+      });
       return parseToolResult(
         'validate_plan',
-        await validatePlan(parsePlan(parsed.plan), safeSession),
+        await validatePlan(plan, safeSession),
       );
     },
   };

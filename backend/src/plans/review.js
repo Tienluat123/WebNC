@@ -1,5 +1,6 @@
 import { createPlanValidator } from '../validator/index.js';
 import { Problem } from '../places.js';
+import { withForecastSnapshot } from '../data/weather.js';
 
 /** @param {import('../contracts/types.ts').Plan} plan @param {import('./types.ts').DraftRecord} draft */
 export function checkSelection(plan, draft) {
@@ -31,7 +32,7 @@ export async function reviewPlan(
   /** @type {import('../contracts/types.ts').Cost | null} */
   let cost = null;
   const validate = createPlanValidator({
-    dataReader,
+    dataReader: await withForecastSnapshot(dataReader, plan),
     now,
     computeCost: async (input, context) => {
       cost = structuredClone(await computeCost(input, context));

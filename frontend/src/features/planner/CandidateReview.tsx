@@ -1,4 +1,11 @@
 import type { PlacePreview } from '../../api/places';
+import type { CandidateProposal } from '../../api/plans';
+
+const PERIOD_LABELS = {
+  morning: 'Buổi sáng',
+  afternoon: 'Buổi chiều',
+  evening: 'Buổi tối',
+};
 import {
   districtLabel,
   typeLabel,
@@ -17,6 +24,8 @@ interface Props {
   focusedId?: string | null;
   onFocus: (id: string) => void;
   onRemoveProposal?: (id: string) => void;
+  proposal?: CandidateProposal;
+  memberRefs?: string[];
 }
 
 export default function CandidateReview({
@@ -31,6 +40,8 @@ export default function CandidateReview({
   focusedId,
   onFocus,
   onRemoveProposal,
+  proposal,
+  memberRefs = [],
 }: Props) {
   return (
     <section aria-labelledby="candidate-review-heading" aria-busy={busy}>
@@ -45,6 +56,22 @@ export default function CandidateReview({
           </p>
         </div>
       </div>
+      {proposal && (
+        <div className="proposal-frame" aria-label="Gợi ý khung ngày">
+          {Object.entries(PERIOD_LABELS).map(([period, label]) => (
+            <span key={period}>
+              <strong>{label}</strong>
+              {
+                proposal.candidates.filter(
+                  (candidate) => candidate.timeOfDay === period,
+                ).length
+              }{' '}
+              điểm gợi ý
+            </span>
+          ))}
+          <small>Bạn sẽ xem lịch và chi phí cụ thể sau khi xác nhận.</small>
+        </div>
+      )}
       {!places.length && (
         <div className="empty-state">
           <h3>Bạn muốn bắt đầu từ đâu?</h3>
@@ -86,6 +113,32 @@ export default function CandidateReview({
               {districtLabel(place.district)} ·{' '}
               {PRICE_LEVEL_LABEL[place.priceLevel]}
             </p>
+            {proposal?.candidates
+              .filter((candidate) => candidate.placeId === place.id)
+              .map((candidate) => (
+                <div className="candidate-score" key={candidate.placeId}>
+                  <div>
+                    <strong>{candidate.score}/10 phù hợp</strong>
+                    <span>{PERIOD_LABELS[candidate.timeOfDay]}</span>
+                  </div>
+                  <p>{candidate.reason}</p>
+                  <details>
+                    <summary>Điểm theo từng thành viên</summary>
+                    <ul>
+                      {candidate.memberScores.map((member) => (
+                        <li key={member.memberRef}>
+                          <strong>
+                            Thành viên{' '}
+                            {memberRefs.indexOf(member.memberRef) + 1} ·{' '}
+                            {member.score}/10
+                          </strong>
+                          <p>{member.reason}</p>
+                        </li>
+                      ))}
+                    </ul>
+                  </details>
+                </div>
+              ))}
             <div className="planner-actions">
               <label>
                 <input

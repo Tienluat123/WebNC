@@ -1,10 +1,12 @@
 import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import { join, resolve } from 'node:path';
+import { createHash } from 'node:crypto';
 import { fileURLToPath } from 'node:url';
 import { createGeminiModel } from './gemini.js';
 import { runAgent } from './index.js';
 import { createClassDataReader } from '../data/class-dataset.js';
 import { createTools } from '../tools/index.js';
+import { eligibleCandidates } from '../plans/proposal.js';
 import { parseSession } from '../contracts/validate.js';
 
 function usage() {
@@ -74,10 +76,14 @@ async function readJsonLines(path) {
 
 /** @param {unknown} value */
 function publicError(value) {
-  const error = /** @type {{ code?: string, message?: string }} */ (value);
+  const error =
+    /** @type {{ code?: string, message?: string, status?: number }} */ (value);
   return {
     code: error?.code || 'EVALUATION_ERROR',
     message: error?.message || 'The evaluation case failed.',
+    ...(Number.isInteger(error?.status)
+      ? { providerStatus: error.status }
+      : {}),
   };
 }
 
@@ -96,12 +102,34 @@ export async function runEvaluation(options) {
   try {
     weather = await readJson(weatherPath);
   } catch (/** @type {any} */ error) {
-    if (error?.code !== 'ENOENT') throw error;
+    if (error?.code === 'ENOENT')
+      throw new Error(
+        'A weather JSON file is required. Use --weather-file or <data-dir>/weather.json.',
+      );
+    throw error;
   }
   const model =
     options.model || createGeminiModel({ model: options.modelName });
+  const sha256 = (value) => createHash('sha256').update(value).digest('hex');
+  const dataSha256 = Object.fromEntries(
+    await Promise.all(
+      ['places.json', 'menu_items.json', 'travel_time_matrix.json'].map(
+        async (name) => [
+          name,
+          sha256(await readFile(join(options.dataDir, name))),
+        ],
+      ),
+    ),
+  );
+  const manifest = {
+    dataSha256,
+    requestsSha256: sha256(await readFile(options.requestsPath)),
+    weatherSha256: sha256(await readFile(weatherPath)),
+    runStartedAt: new Date().toISOString(),
+  };
   const plans = [];
   const toolLogs = [];
+  const usageReports = [];
 
   for (const { value: entry, lineNumber } of entries) {
     const requestId = String(entry?.id || `line-${lineNumber}`);
@@ -122,9 +150,57 @@ export async function runEvaluation(options) {
         groups: [entry.group],
         weather,
       });
+      const first = entry.request.days?.[0] ?? {
+        date: entry.request.date,
+        startPlaceId:
+          entry.request.startPlaceId ?? (await reader.listPlaces())[0].id,
+        startMinute: entry.request.startMinute ?? 540,
+        endMinute: entry.request.endMinute ?? 1080,
+      };
+      const eligible = await eligibleCandidates(reader, {
+        ...first,
+        type: entry.request.type,
+        district: entry.request.district,
+        priceLevel: entry.request.priceLevel,
+      });
+      const usage = {
+        requestId,
+        providerRequests: 0,
+        inputTokens: 0,
+        outputTokens: 0,
+        thinkingTokens: 0,
+        measured: false,
+      };
+      usageReports.push(usage);
+      const measuredModel = {
+        generate: async (input) => {
+          let response;
+          try {
+            response = await model.generate(input);
+          } catch (error) {
+            usage.providerRequests += error.providerRequestAttempts ?? 1;
+            throw error;
+          }
+          usage.providerRequests += response.providerRequestAttempts ?? 1;
+          if (response.usageMetadata) {
+            usage.measured = true;
+            usage.inputTokens += response.usageMetadata.promptTokenCount ?? 0;
+            usage.outputTokens +=
+              response.usageMetadata.candidatesTokenCount ?? 0;
+            usage.thinkingTokens +=
+              response.usageMetadata.thoughtsTokenCount ?? 0;
+          }
+          return response;
+        },
+      };
       const result = await runAgent({
-        tools: createTools({ reader, session }),
-        model,
+        tools: createTools({
+          reader: { ...reader, listPlaces: async () => eligible },
+          session,
+        }),
+        model: measuredModel,
+        memberScoring: true,
+        retimeFrame: true,
         request: entry.request,
         candidateConfirmation: true,
         confirmedCandidateIds: entry.confirmedCandidateIds,
@@ -173,6 +249,36 @@ export async function runEvaluation(options) {
     join(options.outputDir, 'tool-log.jsonl'),
     toolLogs.map((value) => JSON.stringify(value)).join('\n') +
       (toolLogs.length ? '\n' : ''),
+  );
+  await writeFile(
+    join(options.outputDir, 'usage-report.json'),
+    JSON.stringify(
+      {
+        ...manifest,
+        model:
+          options.modelName ??
+          process.env.GEMINI_MODEL ??
+          'gemini-3.5-flash-lite',
+        pricingSource:
+          'https://aistudio.google.com/docs/pricing#gemini-3.5-flash-lite',
+        inputUsdPerMillionTokens: 0.3,
+        outputUsdPerMillionTokens: 2.5,
+        formula:
+          'inputTokens * 0.30 / 1000000 + (outputTokens + thinkingTokens) * 2.50 / 1000000',
+        billedAmount:
+          'Not verified; paid-tier equivalent is an estimate, not an invoice.',
+        requests: usageReports.map((usage) => ({
+          ...usage,
+          paidTierEquivalentUsd: usage.measured
+            ? (usage.inputTokens * 0.3 +
+                (usage.outputTokens + usage.thinkingTokens) * 2.5) /
+              1000000
+            : null,
+        })),
+      },
+      null,
+      2,
+    ) + '\n',
   );
   return { plans, toolLogs };
 }

@@ -3,7 +3,7 @@ name: CI
 on:
   pull_request:
   push:
-    branches: [main]
+    branches: [main, setup/pa3, luat/pa3-integration]
     tags: [pa2, pa3]
   workflow_dispatch:
 

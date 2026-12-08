@@ -20,6 +20,9 @@ export function createApp(options) {
   app.enable('strict routing');
   app.use('/groups/:groupId/plans', createPlansRouter(options.planner));
   app.use(express.json());
+  app.get('/health', (_req, res) =>
+    res.set('Cache-Control', 'no-store').json({ status: 'ok' }),
+  );
   app.get('/places', async (req, res) => {
     // URLSearchParams preserves duplicate names and does not interpret bracket notation.
     const params = new URL(req.originalUrl, 'http://localhost').searchParams;
@@ -143,6 +146,16 @@ export function createApp(options) {
     );
   }
 
+  if (options.frontendDir) {
+    app.use(
+      express.static(options.frontendDir, { index: false, dotfiles: 'deny' }),
+    );
+    app.get('/', (_req, res) =>
+      res
+        .set('Cache-Control', 'no-cache')
+        .sendFile('index.html', { root: options.frontendDir }),
+    );
+  }
   app.use((err, req, res, next) => {
     if (res.headersSent) return next(err);
     const problem =

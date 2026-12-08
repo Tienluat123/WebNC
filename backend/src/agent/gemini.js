@@ -30,29 +30,79 @@ export function createGeminiModel(options = {}) {
             }
           : { toolConfig: { functionCallingConfig: { mode: 'NONE' } } }),
       };
-      const response = await fetchImpl(
-        `${API_ROOT}/${encodeURIComponent(model)}:generateContent?key=${encodeURIComponent(apiKey)}`,
-        {
-          method: 'POST',
-          signal,
-          headers: { 'content-type': 'application/json' },
-          body: JSON.stringify(request),
-        },
-      );
-      if (!response.ok) {
+      let response;
+      let attempts = 0;
+      for (; attempts < 3; attempts++) {
+        signal?.throwIfAborted();
+        try {
+          response = await fetchImpl(
+            `${API_ROOT}/${encodeURIComponent(model)}:generateContent?key=${encodeURIComponent(apiKey)}`,
+            {
+              method: 'POST',
+              signal,
+              headers: { 'content-type': 'application/json' },
+              body: JSON.stringify(request),
+            },
+          );
+        } catch {
+          if (signal?.aborted) throw signal.reason;
+          throw Object.assign(
+            new AgentError(
+              'MODEL_REQUEST_FAILED',
+              'The model provider request failed.',
+            ),
+            { providerRequestAttempts: attempts + 1 },
+          );
+        }
+
+        if (
+          response.ok ||
+          ![429, 500, 502, 503, 504].includes(response.status) ||
+          attempts === 2
+        )
+          break;
+        const retryAfter = response.headers.get('retry-after');
+        const seconds = retryAfter === null ? NaN : Number(retryAfter);
+        const wait = Number.isFinite(seconds)
+          ? Math.min(20000, Math.max(0, seconds * 1000))
+          : 1000 * 2 ** attempts;
+        signal?.throwIfAborted();
+        await new Promise((resolve, reject) => {
+          const onAbort = () => {
+            clearTimeout(timer);
+            reject(signal.reason);
+          };
+          const timer = setTimeout(() => {
+            signal?.removeEventListener('abort', onAbort);
+            resolve(undefined);
+          }, wait);
+          signal?.addEventListener('abort', onAbort, { once: true });
+        });
+      }
+      if (!response.ok)
+        throw Object.assign(
+          new AgentError(
+            'MODEL_REQUEST_FAILED',
+            'The model provider rejected the agent request.',
+          ),
+          { status: response.status, providerRequestAttempts: attempts + 1 },
+        );
+      let payload;
+      try {
+        payload = await response.json();
+      } catch {
         throw new AgentError(
-          'MODEL_REQUEST_FAILED',
-          'The model provider rejected the agent request.',
+          'MODEL_RESPONSE_INVALID',
+          'The model provider returned an invalid response.',
         );
       }
-      const payload = await response.json();
       if (!payload || !Array.isArray(payload.candidates)) {
         throw new AgentError(
           'MODEL_RESPONSE_INVALID',
           'The model provider returned an invalid response.',
         );
       }
-      return payload;
+      return { ...payload, providerRequestAttempts: attempts + 1 };
     },
   };
 }

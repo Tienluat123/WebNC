@@ -75,6 +75,10 @@ export function createPlansRouter({ service, verifyToken } = {}) {
   router.post('/', async (req, res) =>
     res.status(201).json(await service.create(req.body, res.locals.session)),
   );
+  router.post('/propose', async (req, res) => {
+    const result = await service.propose(req.body, res.locals.session);
+    res.status(result.draft ? 201 : 200).json(result);
+  });
   router.get('/:id', async (req, res) =>
     res.json(await service.get(req.params.id, res.locals.session)),
   );

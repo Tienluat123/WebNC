@@ -1,12 +1,14 @@
 import { randomBytes } from 'node:crypto';
 import { isIP } from 'node:net';
 import { readFileSync } from 'node:fs';
+import { fileURLToPath } from 'node:url';
 import { createClient } from '@supabase/supabase-js';
 import { createSupabaseVerifier } from './auth/middleware.js';
 import { createDatabase } from './database.js';
 import { createPostgresGroupsStore } from './groups/postgres-store.js';
 import { createPostgresPlansStore } from './plans/postgres-store.js';
 import { withGroupStore } from './data/group-reader.js';
+import { withLiveWeather } from './data/weather.js';
 import { calculatePlanCost } from './cost/index.js';
 import { createGeminiModel } from './agent/gemini.js';
 import { createApp } from './app.js';
@@ -72,10 +74,14 @@ export function createBackend({
         ? JSON.parse(readFileSync(env.WEATHER_FILE, 'utf8'))
         : undefined,
     });
+  const weatherReader =
+    !dataReader && !env.WEATHER_FILE
+      ? withLiveWeather(catalogue, { now })
+      : catalogue;
   const reader =
     !dataReader && groupsStore
-      ? withGroupStore(catalogue, groupsStore)
-      : catalogue;
+      ? withGroupStore(weatherReader, groupsStore)
+      : weatherReader;
   const planStore =
     planner?.store ?? (database ? createPostgresPlansStore(database) : null);
   const planVerifier = planner?.verifyToken ?? verifyToken;
@@ -98,6 +104,10 @@ export function createBackend({
     now,
     verifyToken,
     groupsStore,
+    frontendDir:
+      env.SERVE_FRONTEND === 'true'
+        ? fileURLToPath(new URL('../../dist/', import.meta.url))
+        : undefined,
     planner:
       planStore && planVerifier
         ? {

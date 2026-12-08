@@ -8,7 +8,7 @@ endpoint below is reused from PA2.
 This backend implements the adopted [GET /places contract](../docs/contract/endpoint.md).
 Both commands load the same 150-place class dataset. Groups and plan drafts use
 PostgreSQL through the backend-only `DATABASE_URL`; Supabase verifies user tokens.
-The cost/agent module is still pending, so review/Save returns 503 until injected.
+Ninh's cost/seven-tool agent is integrated; model calls require backend configuration.
 
 ## Setup and run
 
@@ -37,8 +37,9 @@ http://127.0.0.1:3000/places?openNow=true&priceLevel=2
 
 The server defaults to `HOST=127.0.0.1`. On a container host, set `HOST=0.0.0.0`,
 use the platform-provided `PORT`, and supply a backend `CURSOR_SECRET`.
-`npm start` serves the API only; deploy the frontend build separately with `/places`
-proxied to the API.
+`npm start` serves the API by default. With `SERVE_FRONTEND=true`, it also serves
+the built `dist/` frontend on the same origin; `GET /health` returns the process
+status. See [Render Free preparation](../docs/pa3/DEPLOYMENT.md).
 
 To continue a search, repeat
 the same filters and limit and add the URL-encoded `nextCursor` as `cursor`.
@@ -65,9 +66,13 @@ see [the plan contract](../docs/contract/plans.md).
 Run `npm run eval:pa3 -- --help` for options. A JSONL input record contains `id`,
 backend `session: { userId, groupId }`, a shared-schema `group`, and a public
 `request`. Use `--data-dir`, `--requests`, `--weather-file` and `--output-dir` to
-write `plans.jsonl` and `tool-log.jsonl`. The command loads `.env` for backend-only
-Gemini configuration. HTTP generation uses the authenticated draft's selection
-and pins instead of asking the model to propose a new candidate list.
+write `plans.jsonl`, `tool-log.jsonl` and a measured `usage-report.json`. Weather
+input is required; CLI evaluation never fetches live weather. The command loads `.env` for backend-only
+Gemini configuration. HTTP proposal first returns per-member scored candidates and a day frame.
+After confirmation, generation reuses the authenticated draft's selection, pins
+and backend-only agent context within the same tool/time limits.
+The app uses cached Open-Meteo forecasts unless a weather file is configured;
+missing or malformed forecasts fail validation rather than becoming dry weather.
 The same seven tools use the existing validator; no duplicate auth, Save service
 or validator implementation from Ninh's branch replaces the integrated modules.
 

@@ -362,3 +362,12 @@ values return the existing redacted 500 internal problem. Errors use
 
 Map lines illustrate stop order; they are not road routing. The UI uses these
 backend matrix minutes for leg labels and keeps final validation in Express.
+
+## Process health and frontend hosting
+
+`GET /health` is public and returns `200 application/json`, exactly
+`{ "status": "ok" }`, with `Cache-Control: no-store`. It reports a running
+process, not database/model readiness, and performs no writes or provider calls.
+When `SERVE_FRONTEND=true`, `/` and static build assets are served only from
+`dist/`; dotfiles are excluded and API routes retain their existing auth/errors.
+See [deployment preparation](../pa3/DEPLOYMENT.md).

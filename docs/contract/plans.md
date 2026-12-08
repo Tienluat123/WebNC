@@ -23,15 +23,28 @@ All bodies are strict JSON objects: unknown fields, repeated IDs, coercion and
 invalid revisions are rejected. No query parameters are accepted. Draft IDs are
 UUIDs. `revision` is a positive safe integer, starting at 1.
 
-| Method/path             | Body                                             | Success                                                            |
-| ----------------------- | ------------------------------------------------ | ------------------------------------------------------------------ |
-| `POST /`                | `{ candidatePlaceIds: string[8..12] }`           | 201 private draft; every candidate must be complete and checked.   |
-| `GET /:id`              | None                                             | 200 private draft for creator, or saved view for group members.    |
-| `PATCH /:id/candidates` | `{ revision, selectedPlaceIds, pinnedPlaceIds }` | 200 updated candidate review.                                      |
-| `POST /:id/confirm`     | `{ revision }`                                   | 200 first confirmation; at least one candidate must be selected.   |
-| `PUT /:id/schedule`     | `{ revision, plan }`                             | 200 schedule/spending review, including validation violations.     |
-| `POST /:id/save`        | `{ revision }`                                   | 200 saved schedule, after fresh backend validation.                |
-| `POST /:id/generate`    | `{ revision, days }`                             | 200 `{ draft, warning, preview }`; private generation/review only. |
+| Method/path             | Body                                                                            | Success                                                                       |
+| ----------------------- | ------------------------------------------------------------------------------- | ----------------------------------------------------------------------------- |
+| `POST /propose`         | `{ date, startPlaceId, startMinute, endMinute, type?, district?, priceLevel? }` | 201 `{ draft, warning: null }`, or 200 `{ draft: null, warning }` on a limit. |
+| `POST /`                | `{ candidatePlaceIds: string[8..12] }`                                          | 201 private draft; every candidate must be complete and checked.              |
+| `GET /:id`              | None                                                                            | 200 private draft for creator, or saved view for group members.               |
+| `PATCH /:id/candidates` | `{ revision, selectedPlaceIds, pinnedPlaceIds }`                                | 200 updated candidate review.                                                 |
+| `POST /:id/confirm`     | `{ revision }`                                                                  | 200 first confirmation; at least one candidate must be selected.              |
+| `PUT /:id/schedule`     | `{ revision, plan }`                                                            | 200 schedule/spending review, including validation violations.                |
+| `POST /:id/save`        | `{ revision }`                                                                  | 200 saved schedule, after fresh backend validation.                           |
+| `POST /:id/generate`    | `{ revision, days }`                                                            | 200 `{ draft, warning, preview }`; private generation/review only.            |
+
+Proposal requires backend model configuration and group membership. The strict
+request has an ISO date, 0–1439 start minute, 1–1440 end minute (start < end),
+public place ID, optional type/district slugs and price level 1–4. Eligible checked
+places must have menu/prices and overlapping opening hours for that weekday.
+Filters combine with AND; fewer than eight matches returns 422. A bounded,
+type-diverse shortlist is scored through the seven-tool boundary. The model must
+return 8–12 unique places with integer scores 0–10, reasons, exact opaque member
+references with scores/reasons for every member, and `timeOfDay` as `morning`,
+`afternoon` or `evening`. Invalid model output is 502, never invented scores.
+A successful proposal creates a private candidate draft with optional `proposal`
+metadata `{ request, candidates }`. It does not confirm or schedule anything.
 
 Candidate IDs are the proposal supplied by the agent/manual client, not arbitrary
 place metadata. Selection must be a subset of the proposal; pins must be selected.
@@ -47,8 +60,13 @@ model reads catalogue/profile/menu/weather through the seven JSON tools.
 No model key or tool log is returned to the browser. Missing model configuration
 returns 503; provider errors are redacted.
 
-The backend enforces 90 seconds across pending model/tool requests, 12 tool-call
-attempts and two repair rounds. A usable plan is reviewed by the existing
+The backend enforces 90 seconds of active pending model/tool runtime, 12 tool-call
+attempts and two repair rounds. For AI proposals, backend-only agent state carries
+the proposal's consumed budget into scheduling; user review time is excluded.
+The brief-approved fallback executes profile/search/menu JSON tools in code, asks
+the model to score/frame visits, then greedily fits the chosen visits using
+checked opening hours and directed travel. Backend tool calls count toward the
+same ceiling. Provider retries are bounded and remain inside the deadline. A usable plan is reviewed by the existing
 validator/cost path and stored with a fresh revision; generation never shares it.
 `warning` is null or a limit message. `preview` is normally null; a limited draft
 that cannot meet selection/pin/day-window requirements is returned as a private
@@ -74,7 +92,8 @@ again before pressing Save. It never silently shares a different spending plan.
 
 Private draft: `id`, `revision`, `status`, `candidatePlaceIds`,
 `selectedPlaceIds`, `pinnedPlaceIds`, `plan`, `cost`, `validation`, `createdAt`,
-`savedAt`. Initial status is `candidates`; the other phases are `confirmed`,
+`savedAt`, and optional AI `proposal`. Agent history/tool logs are backend-only
+and never returned. Initial status is `candidates`; the other phases are `confirmed`,
 `review`, `saved`. Initial plan/cost/validation/savedAt are null. Selection starts
 as all proposed candidates; pins start empty.
 
@@ -89,18 +108,18 @@ with `{ pointer, detail }` (schema issues) or `{ parameter, detail }` (queries).
 Plan-invalid errors add `{ rule, detail }` entries from the five-rule validator.
 No error echoes input values, tokens, raw database errors or stack traces.
 
-| Type                          | Status | Condition                                                                  |
-| ----------------------------- | -----: | -------------------------------------------------------------------------- |
-| `/problems/validation`        |    400 | Invalid body, path, query or malformed JSON.                               |
-| `/problems/unauthorized`      |    401 | Missing/invalid/expired bearer token.                                      |
-| `/problems/not-found`         |    404 | Hidden/nonexistent draft or no access to the selected group.               |
-| `/problems/conflict`          |    409 | Stale revision, wrong phase, pin/selection mismatch, changed spending.     |
-| `/problems/content-too-large` |    413 | JSON body exceeds 256 KiB.                                                 |
-| `/problems/unsupported-media` |    415 | A mutation body is not `application/json`.                                 |
-| `/problems/plan-invalid`      |    422 | Final validation found one or more business violations.                    |
-| `/problems/unavailable`       |    503 | Required auth/store/cost is unconfigured or a known dependency failed.     |
-| `/problems/agent-result`      |    502 | The provider returned no usable schedule or changed confirmed constraints. |
-| `/problems/internal`          |    500 | Unexpected failure; detail is `The request could not be completed.`        |
+| Type                          | Status | Condition                                                                    |
+| ----------------------------- | -----: | ---------------------------------------------------------------------------- |
+| `/problems/validation`        |    400 | Invalid body, path, query or malformed JSON.                                 |
+| `/problems/unauthorized`      |    401 | Missing/invalid/expired bearer token.                                        |
+| `/problems/not-found`         |    404 | Hidden/nonexistent draft or no access to the selected group.                 |
+| `/problems/conflict`          |    409 | Stale revision, wrong phase, pin/selection mismatch, changed spending.       |
+| `/problems/content-too-large` |    413 | JSON body exceeds 256 KiB.                                                   |
+| `/problems/unsupported-media` |    415 | A mutation body is not `application/json`.                                   |
+| `/problems/plan-invalid`      |    422 | Final validation found one or more business violations.                      |
+| `/problems/unavailable`       |    503 | Required auth/store/cost/model is unconfigured or a known dependency failed. |
+| `/problems/agent-result`      |    502 | The provider returned no usable schedule or changed confirmed constraints.   |
+| `/problems/internal`          |    500 | Unexpected failure; detail is `The request could not be completed.`          |
 
 ## Concurrency and idempotency
 

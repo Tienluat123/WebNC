@@ -279,3 +279,36 @@ test('a stalled validation preserves the last draft without starting cost or rep
   assert.equal(costCalls, 0);
   assert.equal(result.repairRounds, 0);
 });
+
+test('resuming after candidate confirmation keeps the combined twelve-tool ceiling', async () => {
+  const reader = createMockDataReader();
+  let calls = 0;
+  const result = await runAgent({
+    tools: {
+      get_menu: async () => {
+        calls++;
+        return {};
+      },
+    },
+    model: {
+      generate: async () => ({
+        functionCalls: [
+          { name: 'get_menu', args: { placeId: 'mock-place-1' } },
+        ],
+      }),
+    },
+    request: {},
+    candidateConfirmation: true,
+    confirmedCandidates: await reader.listPlaces(),
+    initialState: {
+      toolCalls: 11,
+      repairRounds: 0,
+      elapsedMs: 0,
+      contents: [],
+      toolLog: [],
+    },
+  });
+  assert.equal(result.status, 'limited');
+  assert.equal(result.toolCalls, 12);
+  assert.equal(calls, 1);
+});

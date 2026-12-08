@@ -1,9 +1,9 @@
 # PA3 — hiểu rubric và chuẩn bị nộp
 
-**Hạn: 22:00 ngày 10/12/2026 · 100 điểm · 7% điểm môn.**
+**Hạn: 22:00 ngày 13/12/2026 · 100 điểm · 7% điểm môn.**
 Nguồn: [rubric gốc](<../reference/PA3 Rubric LLM Prototype.pdf>),
 [project brief, mục 3–7](<../reference/AI Travel Planner Project Brief.pdf>).
-Đây là tóm tắt yêu cầu, chưa phải báo cáo hoàn thành.
+Đây là tóm tắt yêu cầu, chưa phải báo cáo hoàn thành. Hạn 13/12 theo thông báo gia hạn của thầy do nhóm cung cấp; PDF gốc giữ nguyên.
 
 ## Thầy chấm gì?
 

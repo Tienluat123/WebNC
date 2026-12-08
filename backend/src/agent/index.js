@@ -1,3 +1,4 @@
+import { placeFrameWithinHours } from './schedule-frame.js';
 import { withDeadline } from './deadline.js';
 import { toolSchemas } from '../contracts/schemas.js';
 import { parsePlan, parseToolArgs } from '../contracts/validate.js';
@@ -118,10 +119,15 @@ function candidateReviewFromModel(text, places) {
     place: available.get(candidate?.placeId),
     score: candidate?.score,
     reason: candidate?.reason,
+    ...(candidate?.memberScores
+      ? { memberScores: candidate.memberScores }
+      : {}),
+    ...(candidate?.timeOfDay ? { timeOfDay: candidate.timeOfDay } : {}),
   }));
   if (
     review.length < 8 ||
     review.length > 12 ||
+    new Set(review.map(({ place }) => place?.id)).size !== review.length ||
     review.some(
       ({ place, score, reason }) =>
         !place ||
@@ -166,18 +172,21 @@ function systemPrompt(phase) {
     return [
       ...common,
       'Collect candidate places with get_profile, search_places and get_menu only.',
+      'Read get_profile first. Score each proposed place against every member using only opaque memberRef aliases, interests and checked data.',
+      'For every candidate also include memberScores:[{memberRef,score,reason}] for every profile member, and timeOfDay:morning|afternoon|evening. Do not output an exact schedule before confirmation.',
       'Stop after candidate collection. Do not build a final schedule yet.',
-      'Return ONLY JSON in this exact shape: {"candidates":[{"placeId":"...","score":0,"reason":"..."}]}.',
+      'Return ONLY JSON in this exact shape: {"candidates":[{"placeId":"...","score":0,"reason":"...","memberScores":[{"memberRef":"...","score":0,"reason":"..."}],"timeOfDay":"morning"}]}.',
       'Include 8 to 12 candidates. Every candidate must have an integer score from 0 to 10 and a non-empty reason.',
-      'Use exactly the keys placeId, score, and reason; do not use name, fitReason, markdown, or any other keys.',
+      'Use only placeId, score, reason, memberScores and timeOfDay; do not output names, fitReason, markdown or extra keys.',
     ].join('\n');
   }
   return [
     ...common,
-    'Build a plan only from the candidate places confirmed by the user.',
+    'Build a plan only from the candidate places confirmed by the user. They are an allowed pool: include pins and choose a realistic subset that fits the day. Respect request.maxStops when supplied.',
+    'Use standard adult tickets unless the request/profile explicitly establishes concession eligibility.',
     'Return the final plan as JSON matching the Plan schema, either directly or as {"plan": ...}.',
-    'Call compute_cost and validate_plan before finishing.',
-    'Call get_profile and search_places to read the confirmed places, then get_menu for actual menu IDs and prices. Use opaque memberRef aliases from get_profile for allocations.',
+    'The backend calls compute_cost and validate_plan after your Plan JSON. Do not duplicate these calls; use returned validation violations to repair.',
+    'Reuse profile and place tool results already in the conversation. Read only missing menus, travel times and weather through tools. Use opaque memberRef aliases from get_profile for allocations.',
     'When request.days is supplied, keep exactly those dates, start locations and start/end times. Include every request.pinnedPlaceIds stop. Do not change day windows.',
     'If validation fails, repair the plan and try again, but never more than two repair rounds.',
   ].join('\n');
@@ -226,7 +235,7 @@ export function createGeminiToolDeclarations() {
 /**
  * Run one bounded agent interaction. The model must expose:
  * `generate({ system, contents, tools }) -> Promise<object>`.
- * @param {{ tools: Record<string, Function>, model: { generate: Function }, request: object, candidateConfirmation?: boolean, confirmedCandidateIds?: string[], confirmedCandidates?: import('../contracts/types.ts').PlaceSummary[], clock?: () => number, limits?: Partial<{ maxRepairRounds: number, maxToolCalls: number, timeoutMs: number }> }} options
+ * @param {{ tools: Record<string, Function>, model: { generate: Function }, request: object, candidateConfirmation?: boolean, confirmedCandidateIds?: string[], confirmedCandidates?: import('../contracts/types.ts').PlaceSummary[], memberScoring?: boolean, retimeFrame?: boolean, initialState?: {toolCalls: number, repairRounds: number, elapsedMs: number, contents: any[], toolLog: any[]}, clock?: () => number, limits?: Partial<{ maxRepairRounds: number, maxToolCalls: number, timeoutMs: number }> }} options
  */
 export async function runAgent(options) {
   return withDeadline(options, runAgentLoop);
@@ -238,21 +247,29 @@ async function runAgentLoop(options) {
   const clock = options.clock || Date.now;
   const limits = { ...AGENT_DEFAULTS, ...options.limits };
   const startedAt = clock();
-  const deadline = startedAt + limits.timeoutMs;
-  const toolLog = [];
+  const deadline =
+    startedAt + limits.timeoutMs - (options.initialState?.elapsedMs ?? 0);
+  const toolLog = structuredClone(options.initialState?.toolLog ?? []);
   const candidateResults = [];
   /** @type {Array<{ role: string, parts: object[] }> } */
   const contents = [
+    ...structuredClone(options.initialState?.contents ?? []),
     {
       role: 'user',
       parts: [{ text: JSON.stringify(options.request) }],
     },
   ];
-  let toolCalls = 0;
-  let repairRounds = 0;
+  let toolCalls = options.initialState?.toolCalls ?? 0;
+  let repairRounds = options.initialState?.repairRounds ?? 0;
+  options.onProgress({ toolCalls, repairRounds, toolLog });
   let bestPlan = null;
 
-  const callTool = async (call, allowedTools, confirmedCandidateIds = null) => {
+  const callTool = async (
+    call,
+    allowedTools,
+    confirmedCandidateIds = null,
+    source = 'model',
+  ) => {
     if (toolCalls >= limits.maxToolCalls || clock() >= deadline) return null;
     toolCalls += 1;
     options.onProgress({ toolCalls });
@@ -291,12 +308,28 @@ async function runAgentLoop(options) {
       bestPlan = parsedArgs.plan;
       options.onProgress({ plan: bestPlan });
     }
-    const entry = { name: call.name, args: structuredClone(parsedArgs) };
+    /** @type {{name:string,args:unknown,source?:string,result?:unknown,error?:{code:string,message:string}}} */
+    const entry = {
+      name: call.name,
+      args: structuredClone(parsedArgs),
+      ...(source === 'backend' ? { source } : {}),
+    };
     try {
       const result = await options.tools[call.name](parsedArgs);
       entry.result = structuredClone(result);
       toolLog.push(entry);
       options.onProgress({ toolLog });
+      if (source === 'backend')
+        contents.push({
+          role: 'user',
+          parts: [
+            {
+              text: JSON.stringify({
+                backendToolResult: { name: call.name, result },
+              }),
+            },
+          ],
+        });
       if (call.name === 'search_places')
         candidateResults.push(...candidatePlaces(result));
       return result;
@@ -382,7 +415,35 @@ async function runAgentLoop(options) {
       'The candidate selection must be confirmed.',
     );
   if (!candidates) {
-    const candidateRun = await generateUntilText('candidates', CANDIDATE_TOOLS);
+    let candidateRun;
+    if (options.memberScoring) {
+      // The brief permits fixed-order JSON tools; the model scores and frames
+      // the day. Reserve nine tool attempts for scheduling after confirmation.
+      let limited = false;
+      for (const name of ['get_profile', 'search_places', 'get_menu']) {
+        const args =
+          name === 'get_menu' ? { placeId: candidateResults[0]?.id } : {};
+        const result = await callTool(
+          { name, args },
+          CANDIDATE_TOOLS,
+          null,
+          'backend',
+        );
+        if (result === null) {
+          limited = true;
+          break;
+        }
+      }
+      const response = limited
+        ? null
+        : await options.model.generate({
+            system: `${systemPrompt('candidates')} The backend has already executed the first three JSON tools. Use their results in the conversation; do not request tools. Score and propose 8–12 places with memberScores and timeOfDay now.`,
+            contents,
+            tools: [],
+          });
+      candidateRun = { limited, text: textFromModel(response) };
+    } else
+      candidateRun = await generateUntilText('candidates', CANDIDATE_TOOLS);
     candidates = [
       ...new Map(candidateResults.map((place) => [place.id, place])).values(),
     ];
@@ -401,6 +462,14 @@ async function runAgentLoop(options) {
         candidates,
       );
     }
+    if (candidateReview) candidates = candidateReview.map(({ place }) => place);
+    const resume = {
+      contents: structuredClone(contents),
+      toolLog: structuredClone(toolLog),
+      toolCalls,
+      repairRounds,
+      elapsedMs: clock() - startedAt + (options.initialState?.elapsedMs ?? 0),
+    };
     if (candidateRun.limited) {
       return {
         status: 'limited',
@@ -423,6 +492,7 @@ async function runAgentLoop(options) {
         candidates,
         candidateReview,
         candidateMessage: candidateRun.text,
+        resume,
         plan: null,
         cost: null,
         validation: null,
@@ -510,6 +580,20 @@ async function runAgentLoop(options) {
   if (plan) options.onProgress({ plan });
   while (plan && repairRounds <= limits.maxRepairRounds) {
     if (clock() >= deadline || toolCalls + 2 > limits.maxToolCalls) break;
+    if (options.retimeFrame) {
+      plan = await placeFrameWithinHours(plan, {
+        toolLog,
+        call: (name, args) =>
+          callTool(
+            { name, args },
+            new Set(['get_travel_time']),
+            confirmedCandidateIds,
+            'backend',
+          ),
+      });
+      options.onProgress({ plan });
+      if (toolCalls + 2 > limits.maxToolCalls || clock() >= deadline) break;
+    }
     const validation = await callTool(
       { name: 'validate_plan', args: { plan } },
       new Set(['validate_plan']),

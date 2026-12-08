@@ -1,6 +1,6 @@
 # PA3 — Phân công
 
-**Hạn: 22:00 ngày 10/12/2026.** Bấm vào mục rubric để đọc yêu cầu trong [README](README.md).
+**Hạn: 22:00 ngày 13/12/2026 (theo thông báo gia hạn).** Bấm vào mục rubric để đọc yêu cầu trong [README](README.md).
 Đây là việc cần làm, chưa phải báo cáo hoàn thành.
 
 ## Bước 0 — chuẩn bị nền chung để bàn giao
@@ -34,7 +34,7 @@ Backend: `backend/src/`; UI: `frontend/src/features/`. Data/schema đã có nề
 
 ## Mốc nội bộ
 
-Mốc đề xuất của nhóm, giờ Việt Nam; **hạn thầy: 10/12/2026 lúc 22:00**.
+Mốc đề xuất của nhóm, giờ Việt Nam; **hạn thầy sau gia hạn: 13/12/2026 lúc 22:00**.
 Giữ phân công và mapping rubric ở bảng trên; tests/commit/AI-LOG làm cùng từng phần.
 
 | Chốt trước        | Mốc                   | Nghi Văn                                                                        | Ninh                                                           | Luật                                                                              |

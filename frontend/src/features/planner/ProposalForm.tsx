@@ -1,0 +1,168 @@
+import { useState, type FormEvent } from 'react';
+import type { ProposalRequest } from '../../api/plans';
+import type { PlacePreview } from '../../api/places';
+import {
+  districtLabel,
+  typeLabel,
+  PRICE_LEVEL_LABEL,
+} from '../../utils/labels';
+import TimeField from './TimeField';
+
+export default function ProposalForm({
+  places,
+  busy,
+  ready,
+  existing,
+  onPropose,
+}: {
+  places: PlacePreview[];
+  busy: boolean;
+  ready: boolean;
+  existing?: ProposalRequest;
+  onPropose: (request: ProposalRequest) => void;
+}) {
+  const [date, setDate] = useState(
+    existing?.date ??
+      new Date().toLocaleDateString('en-CA', { timeZone: 'Asia/Ho_Chi_Minh' }),
+  );
+  const [startPlaceId, setStartPlaceId] = useState(
+    existing?.startPlaceId ?? places[0]?.id ?? '',
+  );
+  const [startMinute, setStartMinute] = useState(existing?.startMinute ?? 540);
+  const [endMinute, setEndMinute] = useState(existing?.endMinute ?? 1080);
+  const [type, setType] = useState(existing?.type ?? '');
+  const [district, setDistrict] = useState(existing?.district ?? '');
+  const [priceLevel, setPriceLevel] = useState(
+    existing?.priceLevel?.toString() ?? '',
+  );
+  const [error, setError] = useState('');
+  const types = [...new Set(places.map((place) => place.type))].sort();
+  const districts = [...new Set(places.map((place) => place.district))].sort();
+  function submit(event: FormEvent) {
+    event.preventDefault();
+    if (startMinute >= endMinute) {
+      setError('Giờ bắt đầu phải trước giờ kết thúc.');
+      return;
+    }
+    setError('');
+    onPropose({
+      date,
+      startPlaceId,
+      startMinute,
+      endMinute,
+      ...(type ? { type } : {}),
+      ...(district ? { district } : {}),
+      ...(priceLevel ? { priceLevel: Number(priceLevel) } : {}),
+    });
+  }
+  return (
+    <details className="proposal-request" open={!existing}>
+      <summary>{existing ? 'Yêu cầu chuyến đi' : 'Bạn muốn đi đâu?'}</summary>
+      <form className="proposal-form" onSubmit={submit}>
+        <p>
+          Chọn ngày và sở thích chung. AI gợi ý 8–12 điểm cùng lý do, rồi bạn
+          chọn nơi muốn giữ lại.
+        </p>
+        <fieldset disabled={busy}>
+          <legend className="sr-only">Yêu cầu chuyến đi</legend>
+          <div className="proposal-fields">
+            <label>
+              Ngày đi
+              <input
+                type="date"
+                required
+                value={date}
+                onChange={(event) => setDate(event.target.value)}
+              />
+            </label>
+            <label>
+              Điểm xuất phát
+              <select
+                required
+                value={startPlaceId}
+                onChange={(event) => setStartPlaceId(event.target.value)}
+              >
+                {places.map((place) => (
+                  <option key={place.id} value={place.id}>
+                    {place.name}
+                  </option>
+                ))}
+              </select>
+            </label>
+            <TimeField
+              label="Bắt đầu"
+              value={startMinute}
+              onChange={setStartMinute}
+            />
+            <TimeField
+              label="Kết thúc"
+              value={endMinute}
+              end
+              onChange={setEndMinute}
+            />
+            <label>
+              Ưu tiên loại địa điểm
+              <select
+                value={type}
+                onChange={(event) => setType(event.target.value)}
+              >
+                <option value="">Khám phá tất cả</option>
+                {types.map((value) => (
+                  <option key={value} value={value}>
+                    {typeLabel(value)}
+                  </option>
+                ))}
+              </select>
+            </label>
+            <label>
+              Khu vực
+              <select
+                value={district}
+                onChange={(event) => setDistrict(event.target.value)}
+              >
+                <option value="">Tất cả khu vực</option>
+                {districts.map((value) => (
+                  <option key={value} value={value}>
+                    {districtLabel(value)}
+                  </option>
+                ))}
+              </select>
+            </label>
+            <label>
+              Mức giá
+              <select
+                value={priceLevel}
+                onChange={(event) => setPriceLevel(event.target.value)}
+              >
+                <option value="">Tất cả mức giá</option>
+                {Object.entries(PRICE_LEVEL_LABEL).map(([value, label]) => (
+                  <option key={value} value={value}>
+                    {label}
+                  </option>
+                ))}
+              </select>
+            </label>
+          </div>
+          {error && <p role="alert">{error}</p>}
+          <button
+            type="submit"
+            className="button-primary"
+            disabled={!ready || !places.length}
+          >
+            {busy
+              ? 'AI đang tìm điểm phù hợp…'
+              : existing
+                ? 'Tạo lại đề xuất bằng AI'
+                : 'Gợi ý địa điểm bằng AI'}
+          </button>
+        </fieldset>
+        {!ready && (
+          <small>
+            Đăng nhập và chọn nhóm để nhận gợi ý AI. Bạn vẫn có thể tự chọn trên
+            bản đồ.
+          </small>
+        )}
+      </form>
+    </details>
+  );
+}

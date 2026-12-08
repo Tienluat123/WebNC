@@ -2,7 +2,8 @@
 
 Open **Lập lịch** for the linked map and day timeline. In manual mode, select
 8–12 public places on the map, keep/remove/pin them and confirm before building
-the schedule. Ninh can supply the proposal and scheduler through the same props.
+the schedule. The AI form instead requests scored candidates from the backend;
+confirming that proposal starts scheduling with the chosen places and pins.
 Backend money calculations, authorization and final Save validation stay in Express.
 The planner/map bundle loads on first opening the tab, then stays mounted so
 switching tabs retains the current edits.
@@ -17,7 +18,8 @@ switching tabs retains the current edits.
 | `useTravelTimes.ts`                                     | Read directed leg minutes from the backend matrix.                                   |
 | `UnscheduledPlaces.tsx`                                 | Show confirmed places absent from all days, with direct additions to the active day. |
 | `usePlanner.ts`                                         | Call create/select/confirm/review/Save; prevent duplicate clicks and retain errors.  |
-| `CandidateReview.tsx`                                   | Select, remove and pin places; first user confirmation.                              |
+| `ProposalForm.tsx`                                      | Collect the date, day window, start location and optional filters.                   |
+| `CandidateReview.tsx`                                   | Show overall/member scores and day frame; remove/pin and confirm.                    |
 | `ScheduleEditor.tsx`, `StopEditor.tsx`, `TimeField.tsx` | Edit dates, stops, times, items, members and quantities.                             |
 | `SpendingReview.tsx`                                    | Display backend cost/violations; second confirmation through Save.                   |
 | `SavedSchedule.tsx`                                     | Read-only saved schedule and spending.                                               |
@@ -124,7 +126,8 @@ failure requires another review or explicit reload; it never displays a successf
 Save before the backend returns `saved`. Reload discards unreviewed local edits.
 
 Auth/group context, place details, PostgreSQL storage and Ninh's cost/tools/agent
-are wired in the integration branch. After confirming candidates, **Tạo lịch
+are wired in the integration branch. AI proposals auto-generate only after the
+first backend confirmation. Manual candidates use **Tạo lịch
 bằng AI** sends the current day windows to the authenticated generation endpoint;
 it replaces the editor only when a new review/preview is returned. Limit warnings
 stay red and a preview remains unreviewed. Both user confirmations and the final

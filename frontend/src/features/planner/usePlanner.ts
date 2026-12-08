@@ -7,6 +7,7 @@ import {
   type PlanView,
   type PrivateDraft,
   type ScheduleDays,
+  type ProposalRequest,
 } from '../../api/plans';
 
 // Workflow requests stay here; components render the server's current phase.
@@ -165,6 +166,28 @@ export function usePlanner(
         const plan = await requestSchedule(confirmed);
         if (active.current)
           accept(await client.review(confirmed.id, confirmed.revision, plan));
+      } else if (
+        active.current &&
+        confirmed.status === 'confirmed' &&
+        confirmed.proposal
+      ) {
+        const { date, startPlaceId, startMinute, endMinute } =
+          confirmed.proposal.request;
+        await generateWithClient(client, confirmed, [
+          { date, startPlaceId, startMinute, endMinute },
+        ]);
+      }
+    });
+  }
+  async function propose(body: ProposalRequest) {
+    await run(async (client) => {
+      setAgentWarning(null);
+      const result = await client.propose(body);
+      if (!active.current) return;
+      setAgentWarning(result.warning);
+      if (result.draft) {
+        setPreview(null);
+        accept(result.draft, true);
       }
     });
   }
@@ -176,22 +199,27 @@ export function usePlanner(
         setPreview(null);
       });
   }
+  async function generateWithClient(
+    client: ReturnType<typeof createPlannerClient>,
+    current: PrivateDraft,
+    days: ScheduleDays,
+  ) {
+    setGenerating(true);
+    setAgentWarning(null);
+    try {
+      const result = await client.generate(current.id, current.revision, days);
+      if (!active.current) return;
+      setAgentWarning(result.warning);
+      setPreview(result.preview);
+      if (result.preview || result.draft.revision !== current.revision)
+        accept(result.draft, true);
+    } finally {
+      if (active.current) setGenerating(false);
+    }
+  }
   async function generate(days: ScheduleDays) {
     if (!draft || draft.status === 'saved') return;
-    await run(async (client) => {
-      setGenerating(true);
-      setAgentWarning(null);
-      try {
-        const result = await client.generate(draft.id, draft.revision, days);
-        if (!active.current) return;
-        setAgentWarning(result.warning);
-        setPreview(result.preview);
-        if (result.preview || result.draft.revision !== draft.revision)
-          accept(result.draft, true);
-      } finally {
-        if (active.current) setGenerating(false);
-      }
-    });
+    await run((client) => generateWithClient(client, draft, days));
   }
   async function save() {
     if (draft?.status === 'review')
@@ -213,6 +241,7 @@ export function usePlanner(
     toggleSelected,
     togglePinned,
     confirm,
+    propose,
     review,
     generate,
     save,

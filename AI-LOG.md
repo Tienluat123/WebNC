@@ -292,3 +292,43 @@ Restarted local dev; no cloud test writes, real model calls, push or deployment.
 Pending: local Gemini key, real/file forecast configuration and original evaluator
 report. Imported real-run trip costs precede ticket normalization and remain
 historical evidence, not a new integrated evaluator result.
+
+## 2026-12-08 — Scored proposals, live weather and production preparation
+
+Tool: ChatGPT / Codex.
+Changed: added private scored proposals (8–12 places, every member, day frame)
+and UI, followed by the existing confirmation/schedule/review/Save flow. The
+brief-approved fixed-tool fallback and greedy hours/travel placement retain the
+shared 12-tool/90-active-second/two-repair limits. Added checked Open-Meteo cache,
+required frozen CLI weather, bounded/redacted provider retries and token/input
+hash reports. Prepared Render Free same-origin hosting and draft submission docs;
+no accounts, deployment, final score, submission tag or ZIP were fabricated.
+Incidents: forged backend function-call history failed a real provider request;
+replaced it with actual JSON tool outputs, preserving real model signatures.
+Real plans crossed museum lunch hours; the greedy placement fixes that without
+changing validator rules. Live forecast retrieval initially appeared newer than
+the validator clock; snapshot acquisition now precedes that reference clock.
+Verified: `npm run check` passed 177/177 tests plus lint/format/types/build.
+Chrome with fake model, real cost and temporary PostgreSQL passed scored proposal,
+pins/confirmation, generation/limit previews, redaction/recovery, manual re-review,
+mobile and idempotent one-row Save/reload. Production-mode loopback smoke passed
+root/assets/health/places/auth and `.env` exclusion; configured model key absent
+from built files/startup output. A restricted-sandbox rerun denied HTTP listen
+(74 EPERM failures); rerunning with loopback access passed all 177. No real
+model calls occur in automated tests. The history/working-file secret heuristic
+flagged existing mock/doc literals and environment references; PDF extraction is
+unavailable, so that audit is incomplete, not a clean full-history claim.
+Real Gemini: proposal/schedule with synthetic members passed local Save validation.
+Five immutable own requests retain all genuine outputs/errors. Latest batch has
+two valid plans and three HTTP 429 failures after bounded retries; observed tokens
+compare to USD 0.0450934, not a verified invoice. Earlier batches retain 503/429
+and limited results. Classroom dev/eval.mjs, Render login and four controlled
+emails are unavailable; public deployment and original re-score remain pending.
+
+## 2026-12-08 — Restore publisher dataset bytes
+
+Restored all three raw JSON files byte-exact from product-owner commit `2d9d136`;
+added provenance/hashes and excluded only those raw files from formatting. Prior
+local copies omitted source verification/image metadata; menu and matrix parsed
+values and operational price/hour fields are unchanged. Confirmed equality with
+the publisher checkout; class adapter version remains `class-data-2026-11-24`.

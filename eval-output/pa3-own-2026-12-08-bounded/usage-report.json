@@ -1,0 +1,55 @@
+{
+  "model": "gemini-3.5-flash-lite",
+  "pricingSource": "https://aistudio.google.com/docs/pricing#gemini-3.5-flash-lite",
+  "inputUsdPerMillionTokens": 0.3,
+  "outputUsdPerMillionTokens": 2.5,
+  "formula": "inputTokens * 0.30 / 1000000 + (outputTokens + thinkingTokens) * 2.50 / 1000000",
+  "billedAmount": "Not verified; paid-tier equivalent is an estimate, not an invoice.",
+  "requests": [
+    {
+      "requestId": "museum-split-hours",
+      "providerRequests": 2,
+      "inputTokens": 4474,
+      "outputTokens": 1356,
+      "thinkingTokens": 0,
+      "measured": true,
+      "paidTierEquivalentUsd": 0.0047322
+    },
+    {
+      "requestId": "cafes-different-caps",
+      "providerRequests": 5,
+      "inputTokens": 35016,
+      "outputTokens": 1871,
+      "thinkingTokens": 0,
+      "measured": true,
+      "paidTierEquivalentUsd": 0.0151823
+    },
+    {
+      "requestId": "outdoor-rain-window",
+      "providerRequests": 7,
+      "inputTokens": 32786,
+      "outputTokens": 1811,
+      "thinkingTokens": 0,
+      "measured": true,
+      "paidTierEquivalentUsd": 0.014363299999999999
+    },
+    {
+      "requestId": "monday-closures",
+      "providerRequests": 1,
+      "inputTokens": 0,
+      "outputTokens": 0,
+      "thinkingTokens": 0,
+      "measured": false,
+      "paidTierEquivalentUsd": null
+    },
+    {
+      "requestId": "four-member-lowest-cap",
+      "providerRequests": 1,
+      "inputTokens": 0,
+      "outputTokens": 0,
+      "thinkingTokens": 0,
+      "measured": false,
+      "paidTierEquivalentUsd": null
+    }
+  ]
+}

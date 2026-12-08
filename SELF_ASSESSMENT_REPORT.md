@@ -1,0 +1,20 @@
+# PA3 self-assessment — draft
+
+This is an evidence inventory, not a final submission score. No total is claimed
+until deployment, account access and official re-scoring evidence are available.
+The final ZIP filename must use the final evidence-backed total, not 100 by default.
+
+| Criterion                       | Maximum | Current evidence                                                                                                                                 | Remaining verification                                                        |
+| ------------------------------- | ------: | ------------------------------------------------------------------------------------------------------------------------------------------------ | ----------------------------------------------------------------------------- |
+| Search and groups on deployment |      20 | Class-data search/detail, group/invite/self-cap APIs and UI, HTTP contract tests                                                                 | Public URL, four accounts, source credits and direct cap denial on deployment |
+| Real seven-tool agent           |      25 | Real Gemini runs; candidate member scoring/frame; code cost; shared tool/repair/time ceilings; token/cost reports                                | Repeat on the public deployment and verify key availability/quota             |
+| Two confirmations               |      15 | Scored candidate review, remove/pin, explicit confirmation, editable cost review/Save; private/limited previews; local PostgreSQL browser checks | Second-member access and repeated Save on the deployment                      |
+| Backend validator               |      20 | Existing five-rule implementation/tests retained; Save revalidation; checked live/file weather; ticket normalization                             | Direct invalid schedules and live forecast scenario on deployment             |
+| CLI and first eval              |      10 | One JSONL command, five own requests, frozen weather, genuine plans/tool logs/usage including failures                                           | Published travel-eval format, original eval.mjs report and identical re-score |
+| Tests and commits               |       5 | Real feature commits and offline fake-model/HTTP tests; no validator-rule relaxation or reconstructed history                                    | Final CI URL and offline check timing evidence                                |
+| AI-LOG                          |       5 | Root log records actual changes, failures, source attribution and verification                                                                   | Final deployment/evaluator/submission results                                 |
+
+**Final claimed total: pending.** The rubric's severe penalties and evidence rules
+must be applied when assigning the final total. In particular, local fixtures
+are not evidence that deployment checks passed, and backend-valid plans are not
+an original class-evaluator report.

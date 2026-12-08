@@ -2,7 +2,11 @@
  * @param {any} options @param {(options: any) => Promise<any>} execute */
 export async function withDeadline(options, execute) {
   const controller = new AbortController();
-  const timeoutMs = options.limits?.timeoutMs ?? 90_000;
+  const timeoutMs = Math.max(
+    0,
+    (options.limits?.timeoutMs ?? 90_000) -
+      (options.initialState?.elapsedMs ?? 0),
+  );
   const state = {
     status: 'limited',
     phase: 'candidate-review',
@@ -10,8 +14,8 @@ export async function withDeadline(options, execute) {
     plan: null,
     cost: null,
     validation: null,
-    toolCalls: 0,
-    repairRounds: 0,
+    toolCalls: options.initialState?.toolCalls ?? 0,
+    repairRounds: options.initialState?.repairRounds ?? 0,
     toolLog: [],
     warning: 'Agent stopped after the 90-second time limit.',
   };

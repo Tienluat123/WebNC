@@ -9,6 +9,7 @@ import {
 } from '../../api/plans';
 import { listPlaces, type PlacePreview } from '../../api/places';
 import CandidateReview from './CandidateReview';
+import ProposalForm from './ProposalForm';
 import PlannerBoard from './PlannerBoard';
 import ScheduleEditor from './ScheduleEditor';
 import SavedSchedule from './SavedSchedule';
@@ -143,6 +144,17 @@ function PlannerWorkspace({
   const saveBlocked =
     error instanceof PlanApiError &&
     [401, 404, 409, 422].includes(error.status);
+  const proposal =
+    draft && draft.status !== 'saved' ? draft.proposal : undefined;
+  const proposalDay = proposal
+    ? {
+        date: proposal.request.date,
+        startPlaceId: proposal.request.startPlaceId,
+        startMinute: proposal.request.startMinute,
+        endMinute: proposal.request.endMinute,
+        stops: [],
+      }
+    : null;
 
   return (
     <main className="planner-page map-planner-page">
@@ -253,7 +265,9 @@ function PlannerWorkspace({
         <ScheduleEditor
           key={`${draft.id}:${draft.revision}:${workflow.restoreVersion}`}
           draft={draft}
-          initialPlan={initialPlan}
+          initialPlan={
+            initialPlan ?? (proposalDay ? { days: [proposalDay] } : undefined)
+          }
           places={allPlaces}
           details={details}
           memberRefs={session?.memberRefs ?? []}
@@ -300,6 +314,14 @@ function PlannerWorkspace({
             </button>
           )}
         >
+          <ProposalForm
+            key={draft?.id ?? 'new-proposal'}
+            places={allPlaces}
+            busy={busy}
+            ready={sessionReady}
+            existing={proposal?.request}
+            onPropose={workflow.propose}
+          />
           <CandidateReview
             places={candidatePlaces}
             selected={workflow.selected}
@@ -311,6 +333,8 @@ function PlannerWorkspace({
             onConfirm={workflow.confirm}
             focusedId={focusedId}
             onFocus={setFocusedId}
+            proposal={proposal}
+            memberRefs={session?.memberRefs ?? []}
             onRemoveProposal={
               !draft
                 ? (id) =>

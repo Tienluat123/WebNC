@@ -1,5 +1,26 @@
 import type { Cost, Plan, ValidationResult } from '../contracts/types';
 
+export interface ProposalRequest {
+  date: string;
+  startPlaceId: string;
+  startMinute: number;
+  endMinute: number;
+  type?: string;
+  district?: string;
+  priceLevel?: number;
+}
+export interface CandidateScore {
+  placeId: string;
+  score: number;
+  reason: string;
+  timeOfDay: 'morning' | 'afternoon' | 'evening';
+  memberScores: { memberRef: string; score: number; reason: string }[];
+}
+export interface CandidateProposal {
+  request: ProposalRequest;
+  candidates: CandidateScore[];
+}
+
 export interface DraftRecord {
   id: string;
   creatorId: string;
@@ -15,6 +36,14 @@ export interface DraftRecord {
   createdAt: string;
   savedAt: string | null;
   savedFromRevision: number | null;
+  proposal?: CandidateProposal;
+  agentState?: {
+    toolCalls: number;
+    repairRounds: number;
+    elapsedMs: number;
+    contents: unknown[];
+    toolLog: unknown[];
+  };
 }
 
 // A database adapter must make compareAndSwap atomic across server instances.

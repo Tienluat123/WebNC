@@ -12,6 +12,8 @@ import { checkSelection, costFingerprint, reviewPlan } from './review.js';
 import { toPlanView } from './views.js';
 import { runAgent } from '../agent/index.js';
 import { createTools } from '../tools/index.js';
+import { parseProposal } from '../contracts/proposal.js';
+import { proposeCandidates } from './proposal.js';
 
 const notFound = () =>
   new Problem(404, 'not-found', 'Not found', 'The plan is unavailable.');
@@ -48,8 +50,9 @@ export function createPlansService({
   // API operations in user workflow order.
 
   /** Create a private draft from 8 to 12 proposed places.
-   * @param {{ candidatePlaceIds: string[] }} body @param {import('../contracts/types.ts').SessionContext} context */
-  async function create(body, context) {
+   * @param {{ candidatePlaceIds: string[] }} body @param {import('../contracts/types.ts').SessionContext} context
+   * @param {Pick<import('./types.ts').DraftRecord, 'proposal'|'agentState'>} [metadata] */
+  async function create(body, context, metadata = {}) {
     parseBody('create', body);
     const { candidatePlaceIds } = structuredClone(body);
     const session = await authorize(context);
@@ -87,8 +90,49 @@ export function createPlansService({
         createdAt: new Date(now()).toISOString(),
         savedAt: null,
         savedFromRevision: null,
+        ...metadata,
       }),
     );
+  }
+
+  /** Score proposed places before the user confirms; no scheduling or sharing.
+   * @param {import('./types.ts').ProposalRequest} body @param {import('../contracts/types.ts').SessionContext} context */
+  async function propose(body, context) {
+    parseProposal('request', body);
+    const request = structuredClone(body);
+    const session = await authorize(context);
+    if (!model)
+      throw new Problem(
+        503,
+        'unavailable',
+        'Unavailable',
+        'The scheduling model is not configured.',
+      );
+    if (!(await readPlace(dataReader, request.startPlaceId)))
+      throw new Problem(
+        422,
+        'plan-invalid',
+        'Invalid request',
+        'The starting place is unavailable.',
+      );
+    const result = await proposeCandidates({
+      reader: dataReader,
+      computeCost,
+      model,
+      session,
+      request,
+    });
+    if (!result.proposal) return { draft: null, warning: result.warning };
+    const draft = await create(
+      {
+        candidatePlaceIds: result.proposal.candidates.map(
+          (candidate) => candidate.placeId,
+        ),
+      },
+      session,
+      { proposal: result.proposal, agentState: result.state },
+    );
+    return { draft, warning: null };
   }
 
   /** Update the selected and pinned places.
@@ -234,6 +278,8 @@ export function createPlansService({
           delete summary.menu;
           return summary;
         }),
+        initialState: draft.agentState,
+        retimeFrame: true,
       });
     } catch {
       throw new Problem(
@@ -400,6 +446,7 @@ export function createPlansService({
 
   return {
     create,
+    propose,
     updateCandidates,
     confirm,
     updateSchedule,

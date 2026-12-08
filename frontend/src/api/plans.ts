@@ -10,6 +10,16 @@ import type {
   ValidationResult,
 } from '../../../backend/src/contracts/types';
 import type { PlacePreview } from './places';
+import { proposalSchema } from '../../../backend/src/contracts/proposal.js';
+import type {
+  CandidateProposal,
+  ProposalRequest,
+} from '../../../backend/src/plans/types';
+export type {
+  CandidateProposal,
+  CandidateScore,
+  ProposalRequest,
+} from '../../../backend/src/plans/types';
 
 export type { Plan, Cost, ValidationResult };
 
@@ -32,6 +42,7 @@ export interface PrivateDraft {
   validation: ValidationResult | null;
   createdAt: string;
   savedAt: null;
+  proposal?: CandidateProposal;
 }
 
 export interface SavedPlan {
@@ -59,28 +70,46 @@ const ajv = new Ajv({ allErrors: true, format: 'full' });
 const text = { type: 'string', minLength: 1 };
 const money = { type: 'integer', minimum: 0, maximum: Number.MAX_SAFE_INTEGER };
 const ids = { type: 'array', items: text, uniqueItems: true, maxItems: 12 };
-const nullable = (schema: object) => ({ anyOf: [schema, { type: 'null' }] });
-const object = (properties: object) => ({
+const nullable = (schema: object | boolean) => ({
+  anyOf: [schema, { type: 'null' }],
+});
+const object = (properties: object, required = Object.keys(properties)) => ({
   type: 'object',
   properties,
-  required: Object.keys(properties),
+  required,
   additionalProperties: false,
 });
 const common = { id: text, revision: { ...money, minimum: 1 } };
 const validateView = ajv.compile({
   oneOf: [
-    object({
-      ...common,
-      status: { enum: ['candidates', 'confirmed', 'review'] },
-      candidatePlaceIds: { ...ids, minItems: 8 },
-      selectedPlaceIds: ids,
-      pinnedPlaceIds: ids,
-      plan: nullable(planSchema),
-      cost: nullable(toolSchemas.compute_cost.result),
-      validation: nullable(toolSchemas.validate_plan.result),
-      createdAt: { ...text, format: 'date-time' },
-      savedAt: { type: 'null' },
-    }),
+    object(
+      {
+        ...common,
+        status: { enum: ['candidates', 'confirmed', 'review'] },
+        candidatePlaceIds: { ...ids, minItems: 8 },
+        selectedPlaceIds: ids,
+        pinnedPlaceIds: ids,
+        plan: nullable(planSchema),
+        cost: nullable(toolSchemas.compute_cost.result),
+        validation: nullable(toolSchemas.validate_plan.result),
+        createdAt: { ...text, format: 'date-time' },
+        savedAt: { type: 'null' },
+        proposal: proposalSchema,
+      },
+      [
+        'id',
+        'revision',
+        'status',
+        'candidatePlaceIds',
+        'selectedPlaceIds',
+        'pinnedPlaceIds',
+        'plan',
+        'cost',
+        'validation',
+        'createdAt',
+        'savedAt',
+      ],
+    ),
     object({
       ...common,
       status: { const: 'saved' },
@@ -95,6 +124,12 @@ const validateGeneration = ajv.compile(
     draft: validateView.schema,
     warning: nullable({ ...text, maxLength: 500 }),
     preview: nullable(planSchema),
+  }),
+);
+const validateProposed = ajv.compile(
+  object({
+    draft: nullable(validateView.schema),
+    warning: nullable({ ...text, maxLength: 500 }),
   }),
 );
 const validatePlace = ajv.compile({
@@ -195,6 +230,23 @@ export function createPlannerClient(session: PlannerSession) {
     return view;
   }
   return {
+    propose: async (
+      body: ProposalRequest,
+    ): Promise<{ draft: PrivateDraft | null; warning: string | null }> => {
+      const value = await fetchJson('POST', '/propose', body);
+      if (!validateProposed(value))
+        throw new Error('Đề xuất AI chưa đúng định dạng.');
+      const result = value as {
+        draft: PrivateDraft | null;
+        warning: string | null;
+      };
+      if (
+        result.draft &&
+        (result.draft.status !== 'candidates' || !result.draft.proposal)
+      )
+        throw new Error('Đề xuất chưa sẵn sàng để xác nhận.');
+      return result;
+    },
     create: (candidatePlaceIds: string[]) =>
       request('POST', '', { candidatePlaceIds }, 'candidates'),
     get: (id: string) => request('GET', `/${encodeURIComponent(id)}`),

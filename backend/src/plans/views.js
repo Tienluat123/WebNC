@@ -22,5 +22,6 @@ export function toPlanView(record) {
     validation,
     createdAt,
     savedAt,
+    ...(record.proposal ? { proposal: record.proposal } : {}),
   });
 }

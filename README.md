@@ -14,8 +14,9 @@ Nhánh tích hợp dùng React → Express qua data reader với 150 địa đi�
 Đã ghép đăng nhập Supabase, UI/API nhóm và lưu nhóm/draft/lịch vào PostgreSQL.
 The integration includes Ninh's backend cost, seven tools, Gemini agent and CLI.
 Configure `DATABASE_URL`, migrations and Supabase Auth for the private workflow.
-Manual review/Save uses the real cost function without a model key; the explicit
-**Tạo lịch bằng AI** action requires backend `GEMINI_API_KEY`.
+Manual review/Save uses the real cost function without a model key. AI proposal
+and scheduling require backend `GEMINI_API_KEY`. Start with the
+[PA3 evidence/status](PA3.md) and [Render Free setup](docs/pa3/DEPLOYMENT.md).
 
 Stack: **React + TypeScript/Vite, Express, Node.js 22.23.2, npm 10.9.8**.
 DB/Auth đã chọn **Supabase PostgreSQL + Supabase Auth**; Auth đã được nối,
@@ -58,10 +59,11 @@ Mac dùng Homebrew node@22: `PATH=/opt/homebrew/opt/node@22/bin:$PATH npm run de
 tests và build. `npm run format` dùng để sửa format.
 
 `npm start` và `npm run dev` dùng chung bootstrap/data reader với 150 địa điểm lớp.
-`npm start` chỉ chạy API. Copy `.env.example` thành `.env`, đặt `PORT`, `HOST` và
+Copy `.env.example` thành `.env`, đặt `PORT`, `HOST` và
 `CURSOR_SECRET` theo [hướng dẫn backend](backend/README.md). Mặc định `HOST=127.0.0.1`;
-trên hosting đặt `HOST=0.0.0.0` và dùng `PORT` do nền tảng cấp. Frontend build cần
-được host riêng, proxy `/places` và `/groups` về API.
+trên hosting đặt `HOST=0.0.0.0` và dùng `PORT` do nền tảng cấp. Set `SERVE_FRONTEND=true` after `npm run build` to serve the frontend and API
+from the same process/origin, as prepared in `render.yaml`. Without that flag,
+`npm start` serves the API only.
 Áp dụng migrations theo [hướng dẫn DB](supabase/README.md) trước khi dùng nhóm/lịch.
 `DATABASE_URL` chỉ dùng ở backend. `CLASS_DATA_DIR` có thể trỏ sang thư mục data khác. Backend đọc `SUPABASE_URL` và
 `SUPABASE_ANON_KEY` (hoặc `SUPABASE_PUBLISHABLE_KEY`); frontend dùng
@@ -69,21 +71,26 @@ trên hosting đặt `HOST=0.0.0.0` và dùng `PORT` do nền tảng cấp. Fron
 
 ## Agent and CLI
 
-The generation action respects the confirmed selection, pins and requested day
-windows. It enforces two repairs, twelve tool attempts and a hard 90-second
-model/tool deadline; limited drafts show a red warning and stay private. Review
+The proposal action scores 8–12 checked places for every member and assigns a
+morning/afternoon/evening frame. The user removes/pins and confirms before
+scheduling. Proposal and generation share twelve tool attempts and ninety
+seconds of active model/tool time, with at most two repair rounds. Limited drafts
+show a red warning and stay private. Review
 and explicit Save still pass through the existing backend validator and DB store.
 `GEMINI_MODEL` defaults to `gemini-3.5-flash-lite`; no key belongs in Vite variables.
-`WEATHER_FILE` optionally supplies shared-schema forecast JSON. Without it, the
-class adapter still uses its existing synthetic forecast; this is not real weather.
+The app uses a cached seven-day Open-Meteo forecast by default. `WEATHER_FILE`
+can supply a shared-schema snapshot instead. CLI runs require a weather file
+and never substitute synthetic weather.
 
 ```sh
 npm run eval:pa3 -- --data-dir backend/data/class --requests requests.jsonl --weather-file weather.json --output-dir eval-output/new-run
 ```
 
 The CLI reads backend-only session/group context from each JSONL input and sends
-only public request fields/tool results to the model. It writes `plans.jsonl` and
-`tool-log.jsonl`. This command calls the real provider when configured; checks use
+only public request fields/tool results to the model. It writes `plans.jsonl`,
+`tool-log.jsonl` and `usage-report.json` with input hashes and token estimates.
+Five own cases and genuine failures are retained under
+`eval-output/pa3-own-2026-12-08*`; the original Classroom evaluator is still pending. This command calls the real provider when configured; checks use
 fake models and never make real model calls. See `backend/src/agent/cli.js` for the
 input shape and `npm run eval:pa3 -- --help` for options.
 
