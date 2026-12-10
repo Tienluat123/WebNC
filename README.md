@@ -94,6 +94,15 @@ Five own cases and genuine failures are retained under
 fake models and never make real model calls. See `backend/src/agent/cli.js` for the
 input shape and `npm run eval:pa3 -- --help` for options.
 
+Measured example for one request-to-plan run: `museum-split-hours` in
+[`pa3-own-2026-12-08-final`](eval-output/pa3-own-2026-12-08-final/usage-report.json)
+used 33,551 input and 1,908 output tokens, with zero thinking tokens and six
+physical provider attempts including retries. At the comparison rates recorded
+for that run (USD 0.30/million input and 2.50/million output),
+`(33551 * 0.30 + 1908 * 2.50) / 1000000 = USD 0.0148353` per generated plan.
+This is the paid-tier equivalent of reported usage, not a verified invoice;
+failed responses can omit usage metadata. The model is `gemini-3.5-flash-lite`.
+
 ## Cấu trúc
 
 ```text

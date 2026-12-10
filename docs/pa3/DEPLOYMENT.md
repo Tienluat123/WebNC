@@ -34,9 +34,11 @@ Use four dedicated grading accounts in the same group, with different caps.
 Register using four team-controlled email addresses and complete any Supabase
 confirmation emails. Create the group using the first account, then join from
 the other three using its invite link. Set a different self-cap in each account;
-verify every login before handing the access details to the lecturer. Keep
-passwords in the private Classroom handoff, never in Git or a public document.
-Populate the account handoff in `PA3.md` after the team has confirmed working logins.
+verify every login before the handoff. The rubric requires working access details
+for four members of one group in public `PA3.md`. Use dedicated demo credentials
+explicitly intended for public grading, with synthetic data and appropriate caps;
+never use personal or reused passwords. Populate the account handoff only after
+the team has confirmed working logins. Database/model keys remain backend secrets.
 
 - Search with combined filters, inspect menu/hours, and verify the source credits.
 - Generate 8–12 scored candidates, inspect member reasoning/frame, remove/pin,

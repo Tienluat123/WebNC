@@ -355,3 +355,16 @@ A clean git-archive export of 60948ba, using the existing dependencies, passed
 npm run check: 177/177 tests plus lint/format/types/build. No real model calls.
 The integration branch was absent on GitHub at verification time; no push or
 deployment was performed. Local tool runtime files were left untouched.
+
+## 2026-12-10 — Recheck PA3 deployment requirements
+
+Tool: ChatGPT / Codex. Re-read the original PA3 rubric and project brief.
+Corrected: README now gives measured per-plan arithmetic: museum-split-hours,
+33,551 input + 1,908 output tokens, zero thinking, at recorded comparison rates:
+(33551 * 0.30 + 1908 * 2.50) / 1e6 = USD 0.0148353, not a verified invoice.
+Deployment instructions now match the rubric's public four-demo-account handoff,
+instead of saying Classroom-only credentials. No accounts or access were invented.
+Verified: clean committed-source check passed 177/177 tests and build. The secret
+heuristic reported only previously inspected mock/doc literals and env references;
+PDF extraction remains unavailable, so the audit is incomplete. Original evaluator,
+public deployment checks, account handoff and recording remain pending.
