@@ -368,3 +368,15 @@ Verified: clean committed-source check passed 177/177 tests and build. The secre
 heuristic reported only previously inspected mock/doc literals and env references;
 PDF extraction remains unavailable, so the audit is incomplete. Original evaluator,
 public deployment checks, account handoff and recording remain pending.
+
+## 2026-12-10 — Verify existing PA2 submission and open evidence PRs
+
+Read-only review of the PA2 rubric, PRs #1/#2, remote tag and saved submission ZIP.
+Both PRs remain open with successful checks; the rubric requires blocked/red-green
+PR evidence and the submission tag, not their merger into main. The ZIP's HEAD,
+embedded pa2 tag, remote pa2 tag and branch all resolve to ee94d10. Its history
+contains both PRs' red/fix commits and all required root submission files.
+Temporary extraction passed npm run check (35/35 tests, existing dependencies).
+Tag CI run 45752557910 succeeded on the same SHA; main protection remains enabled.
+No PA2 archive, tag, branch, PR or protection was changed. Classroom upload contents
+were not accessible, so verification covers the saved ZIP, not the actual upload.
