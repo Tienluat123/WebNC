@@ -8,15 +8,30 @@ Asia/Ho_Chi_Minh, according to the lecturer's extension supplied by the team.
 
 - Public application/API URL: <https://ai-travel-planner-pa3.onrender.com>.
   Render reported a successful deployment of `d82445c` on 2026-12-10.
-  Public HTTP smoke checks passed; authenticated group/Save verification remains
-  pending dedicated grading accounts.
-- Four dedicated grading accounts in one group: pending team-controlled emails,
-  registration/confirmation and verified login handoff.
+  Public HTTP checks and four-account browser/group/self-cap checks passed;
+  authenticated draft/Save and real-model walkthrough remain pending.
+- Four dedicated grading accounts in one group: created and verified on the
+  deployed UI on 2026-12-10. Credentials and the shared-group entry link are kept
+  locally at the owner's request; private grading handoff is pending.
 - Recording, at most five minutes, from request through Save on deployment:
   pending an authenticated deployment walkthrough.
 - Repository: <https://github.com/Tienluat123/WebNC>.
 - Prepared branch: `luat/pa3-integration`; submission tag `pa3`: not created yet.
 - Deployment preparation: [Render Free instructions](docs/pa3/DEPLOYMENT.md).
+
+## Grading access
+
+Four dedicated demo users in one group were verified on the deployed app. Group
+budget: 1,000,000 VND; member caps: 200,000 / 250,000 / 300,000 / 350,000 VND.
+They are ordinary authenticated users with individually confirmed emails. All
+four browser logins/logouts, shared-group/cap reads and planner context passed;
+cross-member cap updates returned 403.
+
+At the repository owner's request, login credentials and the group-entry link
+are kept in a local, Git-ignored handoff file. They are not published here.
+Private delivery of grading access remains pending. This does not claim that
+agent generation, draft privacy or repeat Save have passed their authenticated
+deployment walkthrough yet.
 
 ## Runtime and data
 
@@ -103,3 +118,5 @@ attach the original scorer report when supplied; add the recording/access detail
 assign evidence-backed self-assessment points; run CI; create/push tag `pa3` and
 package the committed repository including `.git`. The ZIP name and score must
 match `SELF_ASSESSMENT_REPORT.md`. This draft must be completed before submission.
+Build the submission archive from a fresh full clone of published refs, excluding
+local ignored credentials and IDE checkpoint/stash data from this working copy.

@@ -393,3 +393,39 @@ lazy planner, signed-out AI gate and desktop/mobile map expansion with no
 horizontal overflow or runtime exceptions. Inspected the mobile screenshot.
 No login, account creation, DB write, Save or model call was attempted; authenticated
 four-member/group/Save verification remains pending dedicated grading accounts.
+
+## 2026-12-10 — Create and verify the requested four grading accounts
+
+Tool: ChatGPT / Codex. Used the existing authorized Supabase CLI session for only
+the configured project, verified against the deployed frontend's project URL.
+Created four ordinary synthetic Auth users via Admin createUser with individual
+email confirmation and generated separate demo passwords. Prepared their grading
+credentials/group link locally in PA3.md. Existing accounts
+and global Auth settings were unchanged. No email invitations or model calls.
+Created the shared 1,000,000 VND group through deployed Express; other accounts
+joined via invite and set self-caps 200k/250k/300k/350k. All four API password
+logins and group reads passed; a cross-member cap change returned 403. Chrome
+verified all four real UI logins/logouts, shared members/caps, planner context
+and desktop/mobile layout without runtime exceptions or horizontal overflow.
+Verified ordinary authenticated roles; removed the temporary admin-key file.
+Initial CLI key output was not usable for Auth (401); explicit reveal mode was
+used only in private process/file data, never printed or committed. No Save or
+real-model walkthrough result is claimed from account provisioning.
+Automatic approval review rejected pushing the working demo passwords to GitHub:
+account creation alone did not authorize exporting credentials and the remote's
+access scope had not been established. No credential push occurred; explicit
+owner approval is required before publishing the local handoff.
+
+## 2026-12-10 — Keep demo credentials local at the owner's request
+
+Owner declined public credential publication. Moved the demo login details and
+group-entry link to .env.pa3-demo-accounts.md (Git-ignored, owner-only file mode).
+Removed them from PA3.md and the unpublished handoff commit; the already-pushed
+branch was unchanged and no demo credential export occurred. The four users and
+their shared group remain active. Public documents now leave private grading
+access delivery pending rather than claiming a public account handoff.
+Verified: the handoff is ignored with mode 0600; tracked files and 721 blobs
+reachable through branches/tags/remotes contain none of these demo credentials
+or group-access values. Remote head remains d6de146. Local IDE checkpoint refs
+retain private snapshots on this computer; they are outside a normal branch push.
+Submission instructions require a fresh full clone to exclude those local objects.

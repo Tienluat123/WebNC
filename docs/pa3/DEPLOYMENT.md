@@ -5,7 +5,9 @@ The team selected Render Free on 2026-12-08. The prepared Blueprint is
 Express API. Supabase remains the existing database/auth provider. This document
 now includes the public URL <https://ai-travel-planner-pa3.onrender.com>.
 Render reported deployment success for `d82445c` on 2026-12-10. Public HTTP smoke
-checks passed; group login, permissions and Save still require dedicated accounts.
+checks passed. Four dedicated demo accounts now pass deployed browser login,
+shared group/cap reads and cross-member cap rejection; authenticated draft/Save
+and real-model walkthrough checks remain pending.
 
 ## Create the service
 
@@ -32,15 +34,21 @@ remain backend-only. `SERVE_FRONTEND=true` serves only `dist/`, never the worksp
 
 ## Verify on the public URL
 
-Use four dedicated grading accounts in the same group, with different caps.
-Register using four team-controlled email addresses and complete any Supabase
-confirmation emails. Create the group using the first account, then join from
+Four demo accounts are prepared and verified. The owner requested that login
+details and the shared-group entry link stay in a local, Git-ignored handoff;
+[PA3.md](../../PA3.md#grading-access) records availability without credentials.
+Use these accounts to complete the remaining workflow checks, with different caps.
+For dedicated grading demos, an authorized project administrator can create four
+users with email/password and individually enable Auto Confirm User; this does
+not require four real inboxes or disabling confirmation globally. Ordinary
+self-service signups require the project's normal email-confirmation flow.
+Create the group using the first account, then join from
 the other three using its invite link. Set a different self-cap in each account;
-verify every login before the handoff. The rubric requires working access details
-for four members of one group in public `PA3.md`. Use dedicated demo credentials
-explicitly intended for public grading, with synthetic data and appropriate caps;
-never use personal or reused passwords. Populate the account handoff only after
-the team has confirmed working logins. Database/model keys remain backend secrets.
+verify every login before the handoff. The rubric asks for four working grading
+accounts in PA3.md; the owner explicitly chose to keep their credentials local.
+Private delivery to the lecturer remains to be arranged. Use dedicated demo
+accounts with synthetic data and appropriate caps. Database/model keys remain
+backend secrets.
 
 - Search with combined filters, inspect menu/hours, and verify the source credits.
 - Generate 8–12 scored candidates, inspect member reasoning/frame, remove/pin,
