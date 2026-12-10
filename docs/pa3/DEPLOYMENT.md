@@ -3,7 +3,9 @@
 The team selected Render Free on 2026-12-08. The prepared Blueprint is
 [`render.yaml`](../../render.yaml): one Node web service serves the Vite build and
 Express API. Supabase remains the existing database/auth provider. This document
-is preparation; it is not evidence of a deployed URL.
+now includes the public URL <https://ai-travel-planner-pa3.onrender.com>.
+Render reported deployment success for `d82445c` on 2026-12-10. Public HTTP smoke
+checks passed; group login, permissions and Save still require dedicated accounts.
 
 ## Create the service
 

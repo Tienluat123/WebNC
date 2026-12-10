@@ -6,11 +6,14 @@ Asia/Ho_Chi_Minh, according to the lecturer's extension supplied by the team.
 
 ## Access and recording
 
-- Public application/API URL: pending Render account/service creation.
+- Public application/API URL: <https://ai-travel-planner-pa3.onrender.com>.
+  Render reported a successful deployment of `d82445c` on 2026-12-10.
+  Public HTTP smoke checks passed; authenticated group/Save verification remains
+  pending dedicated grading accounts.
 - Four dedicated grading accounts in one group: pending team-controlled emails,
   registration/confirmation and verified login handoff.
 - Recording, at most five minutes, from request through Save on deployment:
-  pending public deployment.
+  pending an authenticated deployment walkthrough.
 - Repository: <https://github.com/Tienluat123/WebNC>.
 - Prepared branch: `luat/pa3-integration`; submission tag `pa3`: not created yet.
 - Deployment preparation: [Render Free instructions](docs/pa3/DEPLOYMENT.md).

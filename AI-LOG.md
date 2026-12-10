@@ -380,3 +380,16 @@ Temporary extraction passed npm run check (35/35 tests, existing dependencies).
 Tag CI run 45752557910 succeeded on the same SHA; main protection remains enabled.
 No PA2 archive, tag, branch, PR or protection was changed. Classroom upload contents
 were not accessible, so verification covers the saved ZIP, not the actual upload.
+
+## 2026-12-10 — Public Render deployment verification
+
+Tool: ChatGPT / Codex. GitHub's Render deployment record reports d82445c live at
+https://ai-travel-planner-pa3.onrender.com. Updated PA3 access/evidence documents.
+Verified on that URL: frontend/health 200, public paging and AND filters, detail
+menu/hours, directed travel, private-selector 400, missing-auth 401 and .env 404.
+Both deployed JS bundles were checked; the configured Gemini key was not found.
+Chrome passed all 150 places, detail/filter, three source credits, login form,
+lazy planner, signed-out AI gate and desktop/mobile map expansion with no
+horizontal overflow or runtime exceptions. Inspected the mobile screenshot.
+No login, account creation, DB write, Save or model call was attempted; authenticated
+four-member/group/Save verification remains pending dedicated grading accounts.
