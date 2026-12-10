@@ -347,3 +347,11 @@ probe passed confirmations, edits, warnings, Save/reload and one-row repeat Save
 Measured style properties matched the baseline in six desktop/mobile states,
 including expanded maps (zero differences). Moved planner module bodies match
 the originals apart from import paths/CSS entry. No real provider/cloud DB calls.
+
+## 2026-12-10 — Verify committed source before Render setup
+
+Local npm run check stopped at lint on ignored .github/modernize runtime hooks.
+A clean git-archive export of 60948ba, using the existing dependencies, passed
+npm run check: 177/177 tests plus lint/format/types/build. No real model calls.
+The integration branch was absent on GitHub at verification time; no push or
+deployment was performed. Local tool runtime files were left untouched.
