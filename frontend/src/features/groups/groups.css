@@ -282,3 +282,7 @@
   flex-wrap: wrap;
   gap: 8px;
 }
+
+.invite-card {
+  margin-bottom: 24px;
+}

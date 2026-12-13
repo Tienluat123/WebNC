@@ -298,3 +298,14 @@
     justify-self: start;
   }
 }
+
+.sign-in-prompt {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+.sign-in-prompt p {
+  margin: 0;
+}

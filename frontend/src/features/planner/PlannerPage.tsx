@@ -25,6 +25,8 @@ export interface PlannerPageProps {
   requestSchedule?: (draft: PrivateDraft) => Promise<Plan>;
   initialDraftId?: string;
   onWorkingChange?: (working: boolean) => void;
+  onSignIn?: () => void;
+  signedIn?: boolean;
 }
 
 function PlannerWorkspace({
@@ -34,6 +36,8 @@ function PlannerWorkspace({
   requestSchedule,
   initialDraftId,
   onWorkingChange,
+  onSignIn,
+  signedIn = false,
 }: PlannerPageProps) {
   const [catalogue, setCatalogue] = useState<PlacePreview[]>(
     proposedPlaces ?? [],
@@ -191,6 +195,18 @@ function PlannerWorkspace({
           </li>
         </ol>
       </header>
+      {!session && onSignIn && (
+        <div className="planner-panel sign-in-prompt">
+          <p>
+            {signedIn
+              ? 'Chọn nhóm để nhận gợi ý, xác nhận và mở lịch.'
+              : 'Đăng nhập để nhận gợi ý, xác nhận và mở lịch.'}
+          </p>
+          <button type="button" className="button-primary" onClick={onSignIn}>
+            {signedIn ? 'Chọn nhóm để tiếp tục' : 'Đăng nhập để tiếp tục'}
+          </button>
+        </div>
+      )}
       {busy && <p role="status">Đang xử lý yêu cầu…</p>}
       {workflow.agentWarning && (
         <p className="planner-panel error agent-warning" role="alert">

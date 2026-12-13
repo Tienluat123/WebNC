@@ -11,7 +11,7 @@ import {
   type GroupView,
 } from '../../api/groups';
 import CopyButton from '../../utils/CopyButton';
-import { inviteUrl } from '../../utils/links';
+import { inviteUrl, parseInviteLink } from '../../utils/links';
 import SharedPlans from './SharedPlans';
 
 // --- Supabase client ---
@@ -33,7 +33,13 @@ function formatVnd(amount: number) {
 
 // --- Sub-components ---
 
-function LoginForm({ onLogin }: { onLogin: (session: Session) => void }) {
+function LoginForm({
+  onLogin,
+  note,
+}: {
+  onLogin: (session: Session) => void;
+  note: string;
+}) {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [error, setError] = useState('');
@@ -58,8 +64,8 @@ function LoginForm({ onLogin }: { onLogin: (session: Session) => void }) {
 
   return (
     <form className="auth-form" onSubmit={handleSubmit}>
-      <h2>Chào mừng trở lại</h2>
-      <p>Đăng nhập để lưu kế hoạch và đồng hành cùng nhóm.</p>
+      <h2>Đăng nhập để tiếp tục</h2>
+      <p>{note}</p>
       <div className="filter-group">
         <label htmlFor="grp-email">Email</label>
         <input
@@ -215,21 +221,14 @@ function GroupCard({
 function CreateOrJoinForm({
   token,
   onGroup,
-  defaultGroupId,
-  defaultToken,
 }: {
   token: string;
   onGroup: (g: GroupView) => void;
-  defaultGroupId?: string;
-  defaultToken?: string;
 }) {
-  const [tab, setTab] = useState<'create' | 'join'>(
-    defaultGroupId ? 'join' : 'create',
-  );
+  const [tab, setTab] = useState<'create' | 'join'>('create');
   const [budget, setBudget] = useState('');
   const [cap, setCap] = useState('');
-  const [groupId, setGroupId] = useState(defaultGroupId ?? '');
-  const [invToken, setInvToken] = useState(defaultToken ?? '');
+  const [invite, setInvite] = useState('');
   const [error, setError] = useState('');
   const [busy, setBusy] = useState(false);
 
@@ -259,15 +258,15 @@ function CreateOrJoinForm({
 
   async function handleJoin(e: React.FormEvent) {
     e.preventDefault();
-    if (!groupId.trim() || !invToken.trim()) {
-      setError('Vui lòng nhập cả Group ID và mã mời.');
+    const parsed = parseInviteLink(invite);
+    if (!parsed) {
+      setError('Link mời chưa đúng. Hãy dán nguyên link bạn nhận được.');
       return;
     }
     setBusy(true);
     setError('');
     try {
-      const g = await joinGroup(token, groupId.trim(), invToken.trim());
-      onGroup(g);
+      onGroup(await joinGroup(token, parsed.groupId, parsed.token));
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Lỗi không xác định.');
     } finally {
@@ -332,25 +331,14 @@ function CreateOrJoinForm({
       {tab === 'join' && (
         <form className="auth-form" onSubmit={handleJoin}>
           <div className="filter-group">
-            <label htmlFor="jn-gid">Group ID</label>
+            <label htmlFor="jn-link">Link mời</label>
             <input
-              id="jn-gid"
-              type="text"
-              value={groupId}
-              onChange={(e) => setGroupId(e.target.value)}
+              id="jn-link"
+              type="url"
+              value={invite}
+              onChange={(e) => setInvite(e.target.value)}
               required
-              placeholder="ID nhóm từ link mời"
-            />
-          </div>
-          <div className="filter-group">
-            <label htmlFor="jn-tok">Mã mời (token)</label>
-            <input
-              id="jn-tok"
-              type="text"
-              value={invToken}
-              onChange={(e) => setInvToken(e.target.value)}
-              required
-              placeholder="Token từ link mời"
+              placeholder="Dán link mời bạn nhận được"
             />
           </div>
           {error && <p className="error">{error}</p>}
@@ -390,6 +378,45 @@ function MyGroups({
   );
 }
 
+function InviteCard({
+  token,
+  invite,
+  onGroup,
+}: {
+  token: string;
+  invite: { groupId: string; token: string };
+  onGroup: (g: GroupView) => void;
+}) {
+  const [error, setError] = useState('');
+  const [busy, setBusy] = useState(false);
+  async function join() {
+    setBusy(true);
+    setError('');
+    try {
+      onGroup(await joinGroup(token, invite.groupId, invite.token));
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Lỗi không xác định.');
+    } finally {
+      setBusy(false);
+    }
+  }
+  return (
+    <section className="auth-form invite-card">
+      <h2>Bạn được mời vào một nhóm</h2>
+      <p>Tham gia để cùng xem ngân sách và lịch của nhóm.</p>
+      {error && <p className="error">{error}</p>}
+      <button
+        type="button"
+        className="button-primary"
+        disabled={busy}
+        onClick={join}
+      >
+        {busy ? 'Đang tham gia…' : 'Tham gia nhóm'}
+      </button>
+    </section>
+  );
+}
+
 // --- Main page ---
 
 function GroupsHeading() {
@@ -408,8 +435,10 @@ export default function GroupsPage({
   onContextChange,
   active = true,
   onOpenPlan,
+  onAuthChange,
 }: {
   onContextChange?: (session: PlannerSession | null) => void;
+  onAuthChange?: (signedIn: boolean) => void;
   active?: boolean;
   onOpenPlan: (groupId: string, planId: string) => void;
 }) {
@@ -424,10 +453,17 @@ export default function GroupsPage({
   const [myGroups, setMyGroups] = useState<GroupView[] | null>(null);
   const [authReady, setAuthReady] = useState(false);
 
-  // Read invite params from URL on first load
-  const params = new URLSearchParams(window.location.search);
-  const urlGroupId = params.get('group') ?? undefined;
-  const urlToken = params.get('token') ?? undefined;
+  // Read link params once; the token is removed from the URL after joining.
+  const [link] = useState(() => {
+    const params = new URLSearchParams(window.location.search);
+    return {
+      groupId: params.get('group') ?? undefined,
+      token: params.get('token') ?? undefined,
+    };
+  });
+  const urlGroupId = link.groupId;
+  const signedIn = !!session;
+  useEffect(() => onAuthChange?.(signedIn), [signedIn, onAuthChange]);
 
   // Boot: restore existing session
   useEffect(() => {
@@ -534,13 +570,24 @@ export default function GroupsPage({
     return (
       <main className="groups-page">
         <GroupsHeading />
-        <LoginForm onLogin={(s) => setSession(s)} />
+        <LoginForm
+          onLogin={(s) => setSession(s)}
+          note={
+            link.token
+              ? 'Đăng nhập xong bạn có thể tham gia nhóm trong link mời.'
+              : 'Đăng nhập để lưu kế hoạch và đồng hành cùng nhóm.'
+          }
+        />
       </main>
     );
   }
 
   const userId = session.user.id;
   const accessToken = session.access_token;
+  const outsideLinkedGroup =
+    !!urlGroupId &&
+    myGroups !== null &&
+    !myGroups.some((entry) => entry.id === urlGroupId);
 
   async function handleLogout() {
     await supabase!.auth.signOut();
@@ -550,6 +597,12 @@ export default function GroupsPage({
   }
 
   function choose(next: GroupView) {
+    if (next.id === urlGroupId && link.token)
+      window.history.replaceState(
+        null,
+        '',
+        `/?group=${encodeURIComponent(next.id)}`,
+      );
     setSelection({ userId, group: next });
     setMyGroups((current) => [
       next,
@@ -593,15 +646,23 @@ export default function GroupsPage({
         <p role="status">Đang tải nhóm của bạn…</p>
       ) : (
         <>
+          {outsideLinkedGroup &&
+            (link.token ? (
+              <InviteCard
+                token={accessToken}
+                invite={{ groupId: urlGroupId, token: link.token }}
+                onGroup={choose}
+              />
+            ) : (
+              <p className="error">
+                Bạn chưa là thành viên của nhóm trong link này. Hãy xin trưởng
+                nhóm link mời.
+              </p>
+            ))}
           {!!myGroups?.length && (
             <MyGroups groups={myGroups} onSelect={choose} />
           )}
-          <CreateOrJoinForm
-            token={accessToken}
-            onGroup={choose}
-            defaultGroupId={urlGroupId}
-            defaultToken={urlToken}
-          />
+          <CreateOrJoinForm token={accessToken} onGroup={choose} />
         </>
       )}
     </main>
