@@ -65,12 +65,31 @@ function expired() {
   );
 }
 
+const localDateTime = /^(\d{4}-\d{2}-\d{2})T([01]\d|2[0-3]):([0-5]\d)$/;
+
+// openAt is a wall-clock date and time in Ho Chi Minh City (UTC+7, no DST).
+function parseOpenAt(value) {
+  const match = localDateTime.exec(value);
+  if (!match) return null;
+  const day = new Date(`${match[1]}T00:00:00Z`);
+  if (
+    Number.isNaN(day.valueOf()) ||
+    day.toISOString().slice(0, 10) !== match[1]
+  )
+    return null;
+  return Date.parse(`${value}:00+07:00`);
+}
+
 function queryOptions(params) {
   const rules = {
     type: [isSlug, 'must be a lowercase slug of at most 64 characters'],
     district: [isSlug, 'must be a lowercase slug of at most 64 characters'],
     priceLevel: [(v) => /^[1-4]$/.test(v), 'must be 1, 2, 3 or 4'],
     openNow: [(v) => v === 'true' || v === 'false', 'must be true or false'],
+    openAt: [
+      (v) => parseOpenAt(v) !== null,
+      'must be a real local date and time as YYYY-MM-DDTHH:MM',
+    ],
     limit: [
       (v) => /^(?:[1-9][0-9]?|100)$/.test(v),
       'must be an integer from 1 to 100',
@@ -101,6 +120,7 @@ function queryOptions(params) {
       ? Number(params.get('priceLevel'))
       : null,
     openNow: params.get('openNow') === 'true',
+    openAt: params.get('openAt'),
     limit: Number(params.get('limit') ?? 20),
   };
 }
@@ -371,6 +391,7 @@ export function createPlacesService({
         (!options.district || p.district === options.district) &&
         (!options.priceLevel || p.priceLevel === options.priceLevel) &&
         (!options.openNow || isOpen(p, state.time)) &&
+        (!options.openAt || isOpen(p, parseOpenAt(options.openAt))) &&
         (state.after === null || compare(p.id, state.after) > 0),
     );
     const items = matching.slice(0, options.limit);

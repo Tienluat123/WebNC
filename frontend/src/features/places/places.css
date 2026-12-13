@@ -32,7 +32,7 @@
 }
 .filter-row {
   display: grid;
-  grid-template-columns: 1.3fr 1fr 1fr auto;
+  grid-template-columns: 1.3fr 1fr 1fr 1.2fr;
   gap: 16px;
   align-items: end;
 }
@@ -50,14 +50,6 @@
 .filter-group input,
 .filter-group select {
   width: 100%;
-}
-.filter-check {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  min-height: 44px;
-  font-size: 0.8rem;
-  white-space: nowrap;
 }
 .filter-actions {
   display: flex;

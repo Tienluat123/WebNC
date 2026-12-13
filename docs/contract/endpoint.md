@@ -213,14 +213,15 @@ No private-place feature was added just to produce a 403 for this endpoint.
 There is no request body. Clients must not send one; it does not supply search
 parameters and the handler must not parse it as JSON or use it for filtering.
 
-| Query parameter | Allowed value                                                                                   | Default       |
-| --------------- | ----------------------------------------------------------------------------------------------- | ------------- |
-| `type`          | One type slug. A well-formed slug absent from the catalogue produces zero matches.              | All types     |
-| `district`      | One district slug. A well-formed slug absent from the catalogue produces zero matches.          | All districts |
-| `priceLevel`    | Exactly `1`, `2`, `3` or `4`; exact category match.                                             | All levels    |
-| `openNow`       | Exactly `true` or `false`. True keeps places open at `evaluatedAt`; false disables this filter. | `false`       |
-| `limit`         | Canonical decimal integer 1-100; no sign, whitespace, leading zeros, fraction or exponent.      | `20`          |
-| `cursor`        | An unchanged `nextCursor` previously returned by this endpoint, at most 4096 characters.        | First page    |
+| Query parameter | Allowed value                                                                                                                  | Default       |
+| --------------- | ------------------------------------------------------------------------------------------------------------------------------ | ------------- |
+| `type`          | One type slug. A well-formed slug absent from the catalogue produces zero matches.                                             | All types     |
+| `district`      | One district slug. A well-formed slug absent from the catalogue produces zero matches.                                         | All districts |
+| `priceLevel`    | Exactly `1`, `2`, `3` or `4`; exact category match.                                                                            | All levels    |
+| `openNow`       | Exactly `true` or `false`. True keeps places open at `evaluatedAt`; false disables this filter.                                | `false`       |
+| `openAt`        | A real `YYYY-MM-DDTHH:MM` wall-clock time in `Asia/Ho_Chi_Minh`. Keeps places open then, including breaks and overnight hours. | Not filtered  |
+| `limit`         | Canonical decimal integer 1-100; no sign, whitespace, leading zeros, fraction or exponent.                                     | `20`          |
+| `cursor`        | An unchanged `nextCursor` previously returned by this endpoint, at most 4096 characters.                                       | First page    |
 
 Filters combine with AND. Empty strings and repeated parameters are invalid.
 Decoded values are not trimmed or case-folded. Unknown query names are errors,

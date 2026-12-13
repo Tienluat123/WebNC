@@ -28,7 +28,13 @@ function FilterForm({
   const [type, setType] = useState('');
   const [district, setDistrict] = useState('');
   const [priceLevel, setPriceLevel] = useState('');
-  const [openNow, setOpenNow] = useState(false);
+  const [openMode, setOpenMode] = useState<'any' | 'now' | 'at'>('any');
+  const [openAt, setOpenAt] = useState(() =>
+    new Date()
+      .toLocaleString('sv-SE', { timeZone: 'Asia/Ho_Chi_Minh' })
+      .slice(0, 16)
+      .replace(' ', 'T'),
+  );
   const types = [...new Set(catalogue.map((place) => place.type))].sort(
     (a, b) => typeLabel(a).localeCompare(typeLabel(b), 'vi'),
   );
@@ -43,7 +49,8 @@ function FilterForm({
     if (district.trim()) filters.district = district.trim();
     if (priceLevel)
       filters.priceLevel = Number(priceLevel) as (typeof PRICE_LEVELS)[number];
-    if (openNow) filters.openNow = true;
+    if (openMode === 'now') filters.openNow = true;
+    if (openMode === 'at' && openAt) filters.openAt = openAt;
     onSearch(filters);
   }
 
@@ -51,7 +58,7 @@ function FilterForm({
     setType('');
     setDistrict('');
     setPriceLevel('');
-    setOpenNow(false);
+    setOpenMode('any');
     onSearch({});
   }
 
@@ -103,14 +110,32 @@ function FilterForm({
             ))}
           </select>
         </div>
-        <label className="filter-check">
-          <input
-            type="checkbox"
-            checked={openNow}
-            onChange={(e) => setOpenNow(e.target.checked)}
-          />
-          Đang mở cửa
-        </label>
+        <div className="filter-group">
+          <label htmlFor="filter-open">Giờ mở cửa</label>
+          <select
+            id="filter-open"
+            value={openMode}
+            onChange={(e) =>
+              setOpenMode(e.target.value as 'any' | 'now' | 'at')
+            }
+          >
+            <option value="any">Không lọc theo giờ</option>
+            <option value="now">Đang mở cửa</option>
+            <option value="at">Mở lúc ngày, giờ chọn</option>
+          </select>
+        </div>
+        {openMode === 'at' && (
+          <div className="filter-group">
+            <label htmlFor="filter-open-at">Ngày và giờ (giờ Việt Nam)</label>
+            <input
+              id="filter-open-at"
+              type="datetime-local"
+              required
+              value={openAt}
+              onChange={(e) => setOpenAt(e.target.value)}
+            />
+          </div>
+        )}
       </div>
       <div className="filter-actions">
         <button className="button-primary" type="submit" disabled={loading}>
