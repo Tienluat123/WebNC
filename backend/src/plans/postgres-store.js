@@ -36,6 +36,19 @@ export function createPostgresPlansStore(pool) {
         throw databaseUnavailable();
       }
     },
+    async listSaved(groupId) {
+      try {
+        const { rows } = await pool.query(
+          `SELECT record_json FROM public.plan_drafts
+          WHERE group_id=$1 AND status='saved'
+          ORDER BY record_json->>'savedAt' DESC, id`,
+          [groupId],
+        );
+        return rows.map((row) => row.record_json);
+      } catch {
+        throw databaseUnavailable();
+      }
+    },
     compareAndSwap(record, expectedRevision) {
       return transaction(pool, async (db) => {
         const changed = await db.query(

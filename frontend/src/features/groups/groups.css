@@ -268,3 +268,17 @@
 .groups-page > .create-join {
   margin-top: 24px;
 }
+
+.shared-plan {
+  flex-wrap: wrap;
+  gap: 10px;
+}
+.shared-plan small {
+  display: block;
+  color: var(--muted);
+}
+.shared-plan-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}

@@ -10,6 +10,9 @@ import {
   updateCap,
   type GroupView,
 } from '../../api/groups';
+import CopyButton from '../../utils/CopyButton';
+import { inviteUrl } from '../../utils/links';
+import SharedPlans from './SharedPlans';
 
 // --- Supabase client ---
 
@@ -26,10 +29,6 @@ const supabase =
 
 function formatVnd(amount: number) {
   return amount.toLocaleString('vi-VN') + ' ₫';
-}
-
-function inviteUrl(groupId: string, inviteToken: string) {
-  return `${window.location.origin}/?group=${encodeURIComponent(groupId)}&token=${encodeURIComponent(inviteToken)}`;
 }
 
 // --- Sub-components ---
@@ -96,24 +95,21 @@ function GroupCard({
   token,
   userId,
   onRefresh,
+  active,
+  onOpenPlan,
 }: {
   group: GroupView;
   token: string;
   userId: string;
   onRefresh: () => void;
+  active: boolean;
+  onOpenPlan: (planId: string) => void;
 }) {
   const [capInput, setCapInput] = useState('');
   const [capError, setCapError] = useState('');
   const [capBusy, setCapBusy] = useState(false);
-  const [copied, setCopied] = useState(false);
 
   const link = inviteUrl(group.id, group.inviteToken);
-
-  async function handleCopy() {
-    await navigator.clipboard.writeText(link);
-    setCopied(true);
-    setTimeout(() => setCopied(false), 2000);
-  }
 
   async function handleCapSubmit(e: React.FormEvent) {
     e.preventDefault();
@@ -192,6 +188,13 @@ function GroupCard({
         </form>
       </section>
 
+      <SharedPlans
+        groupId={group.id}
+        token={token}
+        active={active}
+        onOpen={onOpenPlan}
+      />
+
       <section className="group-section">
         <h3>Link mời tham gia nhóm</h3>
         <div className="invite-row">
@@ -202,9 +205,7 @@ function GroupCard({
             className="invite-input"
             onFocus={(e) => e.target.select()}
           />
-          <button type="button" onClick={handleCopy}>
-            {copied ? '✓ Đã sao chép' : 'Sao chép'}
-          </button>
+          <CopyButton text={link} label="Sao chép" />
         </div>
       </section>
     </div>
@@ -405,8 +406,12 @@ function GroupsHeading() {
 
 export default function GroupsPage({
   onContextChange,
+  active = true,
+  onOpenPlan,
 }: {
   onContextChange?: (session: PlannerSession | null) => void;
+  active?: boolean;
+  onOpenPlan: (groupId: string, planId: string) => void;
 }) {
   const [session, setSession] = useState<Session | null>(null);
   const [selection, setSelection] = useState<{
@@ -580,6 +585,8 @@ export default function GroupsPage({
             token={accessToken}
             userId={userId}
             onRefresh={() => refreshGroup(group.id, accessToken, userId)}
+            active={active}
+            onOpenPlan={(planId) => onOpenPlan(group.id, planId)}
           />
         </>
       ) : myGroups === null && !groupError ? (

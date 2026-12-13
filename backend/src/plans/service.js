@@ -39,7 +39,7 @@ export function createPlansService({
     !dataReader ||
     typeof computeCost !== 'function' ||
     !store ||
-    ['create', 'get', 'compareAndSwap'].some(
+    ['create', 'get', 'listSaved', 'compareAndSwap'].some(
       (method) => typeof store[method] !== 'function',
     )
   )
@@ -379,6 +379,22 @@ export function createPlansService({
     return toPlanView((await loadAccessibleDraft(id, context)).draft);
   }
 
+  /** Summaries of the schedules already shared with the group.
+   * @param {import('../contracts/types.ts').SessionContext} context */
+  async function list(context) {
+    const session = await authorize(context);
+    const records = await store.listSaved(session.groupId);
+    return {
+      plans: records.map(({ id, savedAt, plan, cost }) => ({
+        id,
+        savedAt,
+        dates: plan.days.map((day) => day.date),
+        stopCount: plan.days.reduce((sum, day) => sum + day.stops.length, 0),
+        totalVnd: cost.totalVnd,
+      })),
+    };
+  }
+
   // Shared helpers for access, revisions and draft updates.
 
   /** Verify that the user belongs to the selected group.
@@ -453,5 +469,6 @@ export function createPlansService({
     generate,
     save,
     get,
+    list,
   };
 }

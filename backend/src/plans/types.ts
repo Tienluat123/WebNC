@@ -51,6 +51,7 @@ export interface DraftRecord {
 export interface PlansStore {
   create(record: DraftRecord): Promise<DraftRecord>;
   get(id: string): Promise<DraftRecord | null>;
+  listSaved(groupId: string): Promise<DraftRecord[]>;
   compareAndSwap(
     record: DraftRecord,
     expectedRevision: number,

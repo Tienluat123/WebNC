@@ -26,6 +26,7 @@ UUIDs. `revision` is a positive safe integer, starting at 1.
 | Method/path             | Body                                                                            | Success                                                                       |
 | ----------------------- | ------------------------------------------------------------------------------- | ----------------------------------------------------------------------------- |
 | `POST /propose`         | `{ date, startPlaceId, startMinute, endMinute, type?, district?, priceLevel? }` | 201 `{ draft, warning: null }`, or 200 `{ draft: null, warning }` on a limit. |
+| `GET /`                 | None                                                                            | 200 `{ plans }`: saved schedules of the group, newest first, members only.    |
 | `POST /`                | `{ candidatePlaceIds: string[8..12] }`                                          | 201 private draft; every candidate must be complete and checked.              |
 | `GET /:id`              | None                                                                            | 200 private draft for creator, or saved view for group members.               |
 | `PATCH /:id/candidates` | `{ revision, selectedPlaceIds, pinnedPlaceIds }`                                | 200 updated candidate review.                                                 |

@@ -1,19 +1,23 @@
+import { useState } from 'react';
 import type { PlannerPlace, SavedPlan } from '../../../api/plans';
 import type { PlacePreview } from '../../../api/places';
 import { CostSummary } from './SpendingReview';
 import { formatTime } from '../schedule/TimeField';
 import PlannerBoard from '../map/PlannerBoard';
+import CopyButton from '../../../utils/CopyButton';
 
 export default function SavedSchedule({
   draft,
   places,
   details,
   memberRefs,
+  shareUrl,
 }: {
   draft: SavedPlan;
   places: PlacePreview[];
   details: Record<string, PlannerPlace>;
   memberRefs: string[];
+  shareUrl?: string;
 }) {
   const [activeDay, setActiveDay] = useState(0);
   const [focusedId, setFocusedId] = useState<string | null>(null);
@@ -39,6 +43,12 @@ export default function SavedSchedule({
     >
       <section aria-labelledby="saved-heading">
         <h2 id="saved-heading">Lịch đã lưu và chia sẻ với nhóm</h2>
+        {shareUrl && (
+          <div className="planner-actions">
+            <CopyButton text={shareUrl} label="Sao chép link lịch" />
+            <small>Thành viên trong nhóm đăng nhập là mở được.</small>
+          </div>
+        )}
         <div className="day-tabs" aria-label="Chọn ngày đã lưu">
           {draft.plan.days.map((day, index) => (
             <button
@@ -95,4 +105,3 @@ export default function SavedSchedule({
     </PlannerBoard>
   );
 }
-import { useState } from 'react';

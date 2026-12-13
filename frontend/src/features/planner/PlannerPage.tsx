@@ -16,6 +16,7 @@ import SavedSchedule from './review/SavedSchedule';
 import { ruleLabels } from './review/SpendingReview';
 import { usePlanner } from './usePlanner';
 import './styles/index.css';
+import { planUrl } from '../../utils/links';
 
 export interface PlannerPageProps {
   session: PlannerSession | null;
@@ -23,6 +24,7 @@ export interface PlannerPageProps {
   initialPlan?: Plan;
   requestSchedule?: (draft: PrivateDraft) => Promise<Plan>;
   initialDraftId?: string;
+  onWorkingChange?: (working: boolean) => void;
 }
 
 function PlannerWorkspace({
@@ -31,6 +33,7 @@ function PlannerWorkspace({
   initialPlan,
   requestSchedule,
   initialDraftId,
+  onWorkingChange,
 }: PlannerPageProps) {
   const [catalogue, setCatalogue] = useState<PlacePreview[]>(
     proposedPlaces ?? [],
@@ -52,6 +55,8 @@ function PlannerWorkspace({
     requestSchedule,
   );
   const { draft, busy, error } = workflow;
+  const working = !!draft && draft.status !== 'saved';
+  useEffect(() => onWorkingChange?.(working), [working, onWorkingChange]);
 
   useEffect(() => {
     if (proposedPlaces) {
@@ -260,6 +265,7 @@ function PlannerWorkspace({
           places={allPlaces}
           details={details}
           memberRefs={session?.memberRefs ?? []}
+          shareUrl={session ? planUrl(session.groupId, draft.id) : undefined}
         />
       ) : draft?.status === 'confirmed' || draft?.status === 'review' ? (
         <ScheduleEditor

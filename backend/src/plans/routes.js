@@ -72,6 +72,9 @@ export function createPlansRouter({ service, verifyToken } = {}) {
     next();
   });
   router.use(express.json({ limit: '256kb' }));
+  router.get('/', async (_req, res) =>
+    res.json(await service.list(res.locals.session)),
+  );
   router.post('/', async (req, res) =>
     res.status(201).json(await service.create(req.body, res.locals.session)),
   );
