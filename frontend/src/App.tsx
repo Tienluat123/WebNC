@@ -20,7 +20,12 @@ export default function App({
 }) {
   // Links: ?group&plan opens a shared schedule, ?group&token is an invitation.
   const [link] = useState(() => new URLSearchParams(window.location.search));
-  const [openPlan, setOpenPlan] = useState(() => {
+  // `version` remounts the planner; an empty `planId` means a new plan.
+  const [openPlan, setOpenPlan] = useState<{
+    planId?: string;
+    groupId: string | null;
+    version: number;
+  } | null>(() => {
     const planId = link.get('plan');
     return planId ? { planId, groupId: link.get('group'), version: 0 } : null;
   });
@@ -46,7 +51,7 @@ export default function App({
     setTab('groups');
   }
   const initialDraftId =
-    openPlan &&
+    openPlan?.planId &&
     (!session || !openPlan.groupId || session.groupId === openPlan.groupId)
       ? openPlan.planId
       : undefined;
@@ -67,6 +72,14 @@ export default function App({
     setWorking(false);
     setPlannerOpened(true);
     setTab('planner');
+  }
+  function startNewPlan() {
+    setOpenPlan((current) => ({
+      groupId: null,
+      version: (current?.version ?? 0) + 1,
+    }));
+    // A reload must not reopen the plan that was just left.
+    window.history.replaceState(null, '', window.location.pathname);
   }
   return (
     <>
@@ -155,6 +168,7 @@ export default function App({
                 key={openPlan?.version ?? 0}
                 onWorkingChange={setWorking}
                 onSignIn={signIn}
+                onNewPlan={startNewPlan}
                 signedIn={signedIn}
                 session={session}
                 proposedPlaces={proposedPlaces}

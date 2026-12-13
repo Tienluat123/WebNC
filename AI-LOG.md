@@ -418,3 +418,25 @@ when the model returned an unreadable plan without reaching any limit.
 Changed: agent results carry `stopReason`; the warning names that one reason.
 Verified: `npm run check` passed (191/191 plus build) on Node 22.18.0 with fake
 models. No real model call.
+
+## 2026-12-14 — Scheduling ran out of tool calls
+
+Tool: Claude Sonnet 5.5 (Claude Code).
+Incident: with eight confirmed places the agent spent the twelve calls on menus and
+travel times and returned no checked schedule. A hand-picked selection also gave
+the model only place IDs, and the plan format was never written in the prompt.
+Changed: two calls kept for validate/cost with a final no-tools reply; re-timing
+reads travel times in backend code and keeps chosen start times; hand-picked
+selections read profile and places first; plan shape added to the prompt.
+Verified: `npm run check` passed (194/194 plus build). Real `gemini-3.5-flash-lite`
+trials with a synthetic group: valid 6, 5 and 5 stop days (two hand-picked, one
+suggested), 4-5 s each. A date outside the seven-day forecast with outdoor places
+stayed invalid. Multi-day trips and the CLI evaluation were not re-run.
+
+## 2026-12-14 — Past dates and a second schedule
+
+Tool: Claude Sonnet 5.5 (Claude Code).
+Incident: a plan dated yesterday said outdoor stops must be within seven days,
+and after Save the planner offered no way to start another schedule.
+Changed: the rain check names a past date separately; "Lập lịch mới" after Save.
+The rule's accept/reject result is unchanged.

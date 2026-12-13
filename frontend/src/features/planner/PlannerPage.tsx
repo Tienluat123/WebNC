@@ -28,6 +28,8 @@ export interface PlannerPageProps {
   onWorkingChange?: (working: boolean) => void;
   onSignIn?: () => void;
   signedIn?: boolean;
+  /** Start an empty plan; the saved one stays in the group's list. */
+  onNewPlan?: () => void;
 }
 
 const BUSY_TEXT: Record<PlannerAction, string> = {
@@ -52,6 +54,7 @@ function PlannerWorkspace({
   onWorkingChange,
   onSignIn,
   signedIn = false,
+  onNewPlan,
 }: PlannerPageProps) {
   const [catalogue, setCatalogue] = useState<PlacePreview[]>(
     proposedPlaces ?? [],
@@ -291,6 +294,15 @@ function PlannerWorkspace({
       {draft?.status === 'saved' && (
         <div className="planner-actions">
           <span className="plan-state shared">Đã chia sẻ với nhóm</span>
+          {onNewPlan && (
+            <button
+              type="button"
+              className="button-primary"
+              onClick={onNewPlan}
+            >
+              Lập lịch mới
+            </button>
+          )}
         </div>
       )}
       {(loadError || detailsError) && (

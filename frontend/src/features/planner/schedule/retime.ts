@@ -62,6 +62,10 @@ const VIOLATION_TEXT: [string, string][] = [
   ['allocation refers to a non-member', 'phân món cho người không trong nhóm'],
   ['dates must be unique and increasing', 'ngày phải khác nhau và tăng dần'],
   ['daily time window must be positive', 'giờ kết thúc phải sau giờ bắt đầu'],
+  [
+    'date has already passed',
+    'ngày này đã qua, hãy đổi ngày từ hôm nay trở đi',
+  ],
   ['outdoor stops require a date', 'điểm ngoài trời phải trong 7 ngày tới'],
   ['usable forecast is required', 'chưa có dự báo cho điểm ngoài trời'],
   ['forecast coverage is missing', 'dự báo thiếu cho khung giờ này'],
