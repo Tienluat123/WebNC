@@ -11,6 +11,7 @@ import {
   typeLabel,
   PRICE_LEVEL_LABEL,
 } from '../../../utils/labels';
+import { memberLabel, useBudget } from '../budget';
 
 interface Props {
   places: PlacePreview[];
@@ -43,6 +44,7 @@ export default function CandidateReview({
   proposal,
   memberRefs = [],
 }: Props) {
+  const selfMemberRef = useBudget()?.selfMemberRef;
   return (
     <section aria-labelledby="candidate-review-heading" aria-busy={busy}>
       <div className="section-heading">
@@ -128,9 +130,12 @@ export default function CandidateReview({
                       {candidate.memberScores.map((member) => (
                         <li key={member.memberRef}>
                           <strong>
-                            Thành viên{' '}
-                            {memberRefs.indexOf(member.memberRef) + 1} ·{' '}
-                            {member.score}/10
+                            {memberLabel(
+                              member.memberRef,
+                              memberRefs,
+                              selfMemberRef,
+                            )}{' '}
+                            · {member.score}/10
                           </strong>
                           <p>{member.reason}</p>
                         </li>

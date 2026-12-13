@@ -1,3 +1,4 @@
+import { memberLabel, useBudget } from '../budget';
 import type { Cost, ValidationResult } from '../../../api/plans';
 
 export const ruleLabels: Record<string, string> = {
@@ -9,6 +10,8 @@ export const ruleLabels: Record<string, string> = {
 };
 export const formatMoney = (amount: number) =>
   `${amount.toLocaleString('vi-VN')} ₫`;
+const remaining = (amount: number) =>
+  amount >= 0 ? `còn ${formatMoney(amount)}` : `vượt ${formatMoney(-amount)}`;
 
 export function CostSummary({
   cost,
@@ -17,20 +20,35 @@ export function CostSummary({
   cost: Cost;
   memberRefs: string[];
 }) {
+  const budget = useBudget();
+  const lowestCap = budget
+    ? Math.min(...budget.members.map((member) => member.capVnd))
+    : null;
   return (
     <div className="spending-summary">
       <div className="spending-total">
         <span>Tổng chi phí dự kiến</span>
         <strong>{formatMoney(cost.totalVnd)}</strong>
       </div>
+      {budget && (
+        <p>
+          Ngân sách nhóm {formatMoney(budget.totalBudgetVnd)} ·{' '}
+          {remaining(budget.totalBudgetVnd - cost.totalVnd)}
+        </p>
+      )}
+      {lowestCap !== null && (
+        <p>
+          Giới hạn đang áp dụng cho mỗi người: {formatMoney(lowestCap)} (thấp
+          nhất trong nhóm).
+        </p>
+      )}
       <ul>
-        {cost.perMember.map((member, index) => (
+        {cost.perMember.map((member) => (
           <li key={member.memberRef}>
-            Thành viên{' '}
-            {memberRefs.includes(member.memberRef)
-              ? memberRefs.indexOf(member.memberRef) + 1
-              : index + 1}
-            : {formatMoney(member.amountVnd)}
+            {memberLabel(member.memberRef, memberRefs, budget?.selfMemberRef)}:{' '}
+            {formatMoney(member.amountVnd)}
+            {lowestCap !== null &&
+              ` · ${remaining(lowestCap - member.amountVnd)}`}
           </li>
         ))}
       </ul>

@@ -16,6 +16,7 @@ import SavedSchedule from './review/SavedSchedule';
 import { ruleLabels } from './review/SpendingReview';
 import { usePlanner } from './usePlanner';
 import './styles/index.css';
+import { BudgetContext } from './budget';
 import { planUrl } from '../../utils/links';
 
 export interface PlannerPageProps {
@@ -387,5 +388,9 @@ export default function PlannerPage(props: PlannerPageProps) {
       version: workspace.version + (workspace.identity === null ? 0 : 1),
     });
   }
-  return <PlannerWorkspace key={workspace.version} {...props} />;
+  return (
+    <BudgetContext.Provider value={props.session?.budget}>
+      <PlannerWorkspace key={workspace.version} {...props} />
+    </BudgetContext.Provider>
+  );
 }

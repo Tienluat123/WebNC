@@ -286,3 +286,27 @@
 .invite-card {
   margin-bottom: 24px;
 }
+
+.budget-facts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 24px;
+  margin: 0;
+}
+.budget-facts dt,
+.budget-note {
+  color: var(--muted);
+  font-size: 0.8rem;
+}
+.budget-facts dd {
+  margin: 4px 0 0;
+  font-weight: 700;
+}
+.self-badge {
+  margin-left: 8px;
+  padding: 2px 8px;
+  font-size: 0.72rem;
+  font-weight: 600;
+  background: #eaf1e7;
+  border-radius: 999px;
+}

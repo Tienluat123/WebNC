@@ -116,6 +116,10 @@ function GroupCard({
   const [capBusy, setCapBusy] = useState(false);
 
   const link = inviteUrl(group.id, group.inviteToken);
+  const ownCap = group.members.find(
+    (m) => m.memberRef === group.selfMemberRef,
+  )?.capVnd;
+  const lowestCap = Math.min(...group.members.map((m) => m.capVnd));
 
   async function handleCapSubmit(e: React.FormEvent) {
     e.preventDefault();
@@ -152,6 +156,29 @@ function GroupCard({
       </div>
 
       <section className="group-section">
+        <dl className="budget-facts">
+          <div>
+            <dt>Giới hạn của bạn</dt>
+            <dd>{ownCap === undefined ? '—' : formatVnd(ownCap)}</dd>
+          </div>
+          <div>
+            <dt>Mức đang áp dụng cho mỗi người</dt>
+            <dd>{formatVnd(lowestCap)}</dd>
+          </div>
+        </dl>
+        <p className="budget-note">
+          Lịch chỉ lưu được khi mỗi người chi không quá giới hạn thấp nhất trong
+          nhóm, và cả nhóm không quá tổng ngân sách.
+        </p>
+        {lowestCap === 0 && (
+          <p className="error" role="alert">
+            Có thành viên đang để giới hạn 0 ₫{ownCap === 0 ? ' (là bạn)' : ''}.
+            Lịch có chi phí sẽ không lưu được cho tới khi người đó cập nhật.
+          </p>
+        )}
+      </section>
+
+      <section className="group-section">
         <h3>Thành viên ({group.members.length})</h3>
         <ul className="member-list">
           {group.members.map((m, index) => (
@@ -161,6 +188,9 @@ function GroupCard({
                   {index + 1}
                 </span>
                 Thành viên {index + 1}
+                {m.memberRef === group.selfMemberRef && (
+                  <span className="self-badge">Bạn</span>
+                )}
               </span>
               <span className="member-cap">{formatVnd(m.capVnd)}</span>
             </li>
@@ -540,6 +570,11 @@ export default function GroupsPage({
             groupId: group.id,
             accessToken: session.access_token,
             memberRefs: group.members.map((member) => member.memberRef),
+            budget: {
+              selfMemberRef: group.selfMemberRef,
+              totalBudgetVnd: group.totalBudgetVnd,
+              members: group.members,
+            },
           }
         : null,
     );

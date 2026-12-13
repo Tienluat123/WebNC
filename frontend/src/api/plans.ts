@@ -28,6 +28,13 @@ export interface PlannerSession {
   groupId: string;
   accessToken: string;
   memberRefs: string[];
+  budget?: GroupBudget;
+}
+
+export interface GroupBudget {
+  selfMemberRef: string;
+  totalBudgetVnd: number;
+  members: { memberRef: string; capVnd: number }[];
 }
 
 export interface PrivateDraft {

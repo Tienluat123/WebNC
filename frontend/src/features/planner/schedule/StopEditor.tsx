@@ -1,6 +1,7 @@
 import type { Plan, PlannerPlace } from '../../../api/plans';
 import type { PlacePreview } from '../../../api/places';
 import TimeField from './TimeField';
+import { memberLabel, useBudget } from '../budget';
 import { formatMoney } from '../review/SpendingReview';
 
 type Stop = Plan['days'][number]['stops'][number];
@@ -24,6 +25,7 @@ export default function StopEditor({
   onRemove,
 }: Props) {
   const place = details[stop.placeId];
+  const selfMemberRef = useBudget()?.selfMemberRef;
   function updateItem(
     itemIndex: number,
     patch: Partial<Stop['items'][number]>,
@@ -112,9 +114,9 @@ export default function StopEditor({
                   Thành viên không còn trong nhóm
                 </option>
               )}
-              {memberRefs.map((ref, memberIndex) => (
+              {memberRefs.map((ref) => (
                 <option key={ref} value={ref}>
-                  Thành viên {memberIndex + 1}
+                  {memberLabel(ref, memberRefs, selfMemberRef)}
                 </option>
               ))}
             </select>
