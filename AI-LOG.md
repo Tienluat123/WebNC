@@ -393,3 +393,19 @@ lazy planner, signed-out AI gate and desktop/mobile map expansion with no
 horizontal overflow or runtime exceptions. Inspected the mobile screenshot.
 No login, account creation, DB write, Save or model call was attempted; authenticated
 four-member/group/Save verification remains pending dedicated grading accounts.
+
+## 2026-12-13 — UI/UX fixes from team review
+
+Tool: Claude Sonnet 5.5 (Claude Code).
+Changed: ten listed items on `pa3/ui-fixes`: `openAt` date/time place filter;
+`GET /groups` and `GET /groups/:groupId/plans` with "my groups" and shared
+schedules; sign-in-then-return and one-link invitations; own/applied cap and
+remaining budget; searchable start place and narrow-filter warning; AI waiting,
+retry and manual fallback; re-timing with undo and jump-to-violation; consistent
+Vietnamese action names; credited Wikimedia photos and open state.
+Verified: `npm run check` passed (190/190 at item 12, plus build) on Node 22.18.0,
+not the pinned 22.23.2. Browser probe with temporary local PostgreSQL 18 and a
+fake local Auth: invite/join, caps, auto-open group, deep link, confirm, manual
+schedule, re-time/undo, violation jump, Save, shared list reopen, AI-unavailable
+error and no horizontal overflow at 375px. No real model or cloud calls; the
+successful AI path and map basemap tiles were not checked.
