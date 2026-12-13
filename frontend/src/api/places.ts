@@ -37,6 +37,13 @@ export interface PlacePreview {
   };
   address?: string;
   typicalDurationMinutes?: number;
+  image?: {
+    url: string;
+    author: string;
+    license: string;
+    licenseUrl: string;
+    sourceUrl: string;
+  };
 }
 export interface PlaceDetail extends PlacePreview {
   menu: MenuItem[];

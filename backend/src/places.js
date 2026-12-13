@@ -13,8 +13,10 @@ const isSlug = (value) =>
 const validateLocation = new Ajv().compile(placeLocationSchema);
 
 // Project only map metadata supplied by the source; never invent coordinates.
-function publicMetadata(record) {
+function publicMetadata(record, images) {
   const metadata = {};
+  const image = images?.get(record.id);
+  if (image) metadata.image = image;
   if (record.location !== undefined) {
     if (
       !validateLocation(record.location) ||
@@ -126,7 +128,7 @@ function queryOptions(params) {
 }
 
 // Validate at the adapter boundary and project public fields explicitly.
-function catalogueRecords(records) {
+function catalogueRecords(records, images) {
   if (!Array.isArray(records)) throw new Error('Invalid catalogue');
   const ids = new Set();
   const summaries = [];
@@ -199,7 +201,7 @@ function catalogueRecords(records) {
       record;
     summaries.push({
       id,
-      ...publicMetadata(record),
+      ...publicMetadata(record, images),
       name,
       type,
       district,
@@ -255,7 +257,7 @@ function notFound(id) {
 
 const idPattern = /^[A-Za-z0-9_-]{1,64}$/;
 
-export function createGetPlace({ loadCatalogue }) {
+export function createGetPlace({ loadCatalogue, placeImages = undefined }) {
   if (typeof loadCatalogue !== 'function')
     throw new Error('A loader is required');
   return async function getPlace(id) {
@@ -290,7 +292,7 @@ export function createGetPlace({ loadCatalogue }) {
       throw notFound(id);
     return {
       id: record.id,
-      ...publicMetadata(record),
+      ...publicMetadata(record, placeImages),
       name: record.name,
       type: record.type,
       district: record.district,
@@ -317,6 +319,7 @@ export function createPlacesService({
   loadCatalogue,
   cursorSecret,
   now = Date.now,
+  placeImages = undefined,
 }) {
   if (
     typeof loadCatalogue !== 'function' ||
@@ -377,7 +380,7 @@ export function createPlacesService({
     if (params.has('cursor')) {
       state = decode(params.get('cursor'), options, time);
     } else {
-      const records = catalogueRecords(await loadCatalogue());
+      const records = catalogueRecords(await loadCatalogue(), placeImages);
       const revision = createHash('sha256')
         .update(JSON.stringify(records))
         .digest('hex');

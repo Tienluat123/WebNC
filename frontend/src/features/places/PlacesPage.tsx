@@ -8,6 +8,8 @@ import {
   type PlacePreview,
 } from '../../api/places';
 import PlaceDetailView from './PlaceDetailView';
+import PlacePhoto from '../../utils/PlacePhoto';
+import { isOpenAt } from '../../utils/openNow';
 import {
   districtLabel,
   typeLabel,
@@ -156,6 +158,7 @@ function PlaceCard({
   place: PlacePreview;
   onClick: () => void;
 }) {
+  const open = isOpenAt(place.openingHours);
   return (
     <li>
       <button
@@ -163,6 +166,7 @@ function PlaceCard({
         onClick={onClick}
         aria-label={`Xem chi tiết ${place.name}`}
       >
+        <PlacePhoto place={place} />
         <div className="place-card-top">
           <span className="place-type">{typeLabel(place.type)}</span>
           <span className="place-setting">
@@ -171,6 +175,14 @@ function PlaceCard({
         </div>
         <h3>{place.name}</h3>
         <p className="place-location">{districtLabel(place.district)}</p>
+        <p className="place-facts">
+          <span className={open ? 'open-badge' : 'open-badge closed'}>
+            {open ? 'Đang mở' : 'Đang đóng'}
+          </span>
+          {place.typicalDurationMinutes && (
+            <span>Ghé khoảng {place.typicalDurationMinutes} phút</span>
+          )}
+        </p>
         <div className="place-card-bottom">
           <div>
             <span className="price-caption">Mức chi tiêu</span>

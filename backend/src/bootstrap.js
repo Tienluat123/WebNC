@@ -1,3 +1,4 @@
+import { loadPlaceImages } from './data/place-images.js';
 import { randomBytes } from 'node:crypto';
 import { isIP } from 'node:net';
 import { readFileSync } from 'node:fs';
@@ -99,6 +100,9 @@ export function createBackend({
 
   const app = createApp({
     loadCatalogue: () => reader.listPlaces(),
+    placeImages: dataReader
+      ? undefined
+      : loadPlaceImages(env.CLASS_DATA_DIR || DEFAULT_CLASS_DATA_DIR),
     getTravelTime: (from, to) => reader.getTravelTime(from, to),
     cursorSecret,
     now,

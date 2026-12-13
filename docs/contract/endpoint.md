@@ -266,6 +266,11 @@ Accept: application/json, application/problem+json
 For a continuation request, keep those filters and `limit=2`, then append
 `&cursor=` followed by the URL-encoded returned cursor.
 
+**Optional image:** a `PlaceSummary` or place detail may carry `image`
+`{ url, author, license, licenseUrl, sourceUrl }` for a Wikimedia Commons photo
+listed in the dataset. It is omitted when the photo cannot be fully credited.
+Clients must show the author and license with the photo.
+
 ### GET /places/:id - fetch a single place with its menu
 
 **Role and ownership policy:** same as `GET /places`. The catalogue is public;

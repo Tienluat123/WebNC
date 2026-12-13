@@ -4,6 +4,8 @@ import {
   typeLabel,
   PRICE_LEVEL_LABEL,
 } from '../../utils/labels';
+import PlacePhoto from '../../utils/PlacePhoto';
+import { isOpenAt } from '../../utils/openNow';
 
 const DAY_NAMES = ['Thứ 2', 'Thứ 3', 'Thứ 4', 'Thứ 5', 'Thứ 6', 'Thứ 7', 'CN'];
 
@@ -28,12 +30,25 @@ export default function PlaceDetailView({ place, onBack }: Props) {
       </button>
 
       <div className="detail-header">
+        <PlacePhoto place={place} links />
         <span className="place-type">{typeLabel(place.type)}</span>
         <h2 id="detail-heading">{place.name}</h2>
         <p className="detail-meta">
           {districtLabel(place.district)} ·{' '}
           {place.indoor ? 'Trong nhà' : 'Ngoài trời'} ·{' '}
           {PRICE_LEVEL_LABEL[place.priceLevel]}
+        </p>
+        <p className="place-facts">
+          <span
+            className={
+              isOpenAt(place.openingHours) ? 'open-badge' : 'open-badge closed'
+            }
+          >
+            {isOpenAt(place.openingHours) ? 'Đang mở' : 'Đang đóng'}
+          </span>
+          {place.typicalDurationMinutes && (
+            <span>Ghé khoảng {place.typicalDurationMinutes} phút</span>
+          )}
         </p>
         {place.ticketPriceVnd > 0 && (
           <p className="ticket-price">

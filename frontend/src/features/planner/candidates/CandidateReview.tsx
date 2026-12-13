@@ -11,6 +11,7 @@ import {
   typeLabel,
   PRICE_LEVEL_LABEL,
 } from '../../../utils/labels';
+import PlacePhoto from '../../../utils/PlacePhoto';
 import { memberLabel, useBudget } from '../budget';
 
 interface Props {
@@ -110,6 +111,7 @@ export default function CandidateReview({
                 ↗
               </button>
             </div>
+            {place.image && <PlacePhoto place={place} links />}
             <h3>{place.name}</h3>
             <p>
               {districtLabel(place.district)} ·{' '}
