@@ -88,8 +88,8 @@ export default function SpendingReview({
       <h3 id="spending-heading">Chi phí và kiểm tra lịch</h3>
       {dirty || !reviewed ? (
         <p>
-          Lịch có thay đổi chưa được review. Bấm “Xem lại lịch và chi phí” trước
-          khi Save.
+          Lịch có thay đổi chưa được kiểm tra. Bấm “Kiểm tra lịch và chi phí”
+          trước khi lưu và chia sẻ.
         </p>
       ) : (
         <>
@@ -102,13 +102,10 @@ export default function SpendingReview({
           )}
           {blocked ? (
             <p className="error">
-              Kiểm tra cuối chưa đạt. Hãy cập nhật bản review trước khi Save
-              lại.
+              Kiểm tra cuối chưa đạt. Hãy bấm kiểm tra lại trước khi lưu.
             </p>
           ) : validation?.valid ? (
-            <p>
-              Lịch đã qua kiểm tra. Bạn có thể bấm Save để chia sẻ với nhóm.
-            </p>
+            <p>Lịch đã qua kiểm tra. Bạn có thể lưu và chia sẻ với nhóm.</p>
           ) : (
             <ul className="error">
               {validation?.violations.map((issue, index) => (
@@ -134,7 +131,7 @@ export default function SpendingReview({
         }
         onClick={onSave}
       >
-        Lưu và chia sẻ với nhóm
+        Lưu và chia sẻ
       </button>
     </section>
   );

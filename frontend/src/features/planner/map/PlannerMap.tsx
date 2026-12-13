@@ -328,7 +328,7 @@ export default function PlannerMap({
             <span className="legend-pin" aria-hidden="true">
               ★
             </span>
-            Điểm đã pin
+            Điểm ghim bắt buộc
           </li>
         </ul>
       </details>

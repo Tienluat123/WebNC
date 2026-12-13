@@ -270,7 +270,7 @@ export default function ScheduleEditor({
         )}
         {draft.pinnedPlaceIds.length > 0 && (
           <p className="pinned-note">
-            Đã pin: {draft.pinnedPlaceIds.map(nameOf).join(', ')}
+            Ghim bắt buộc: {draft.pinnedPlaceIds.map(nameOf).join(', ')}
           </p>
         )}
         {!ready && (
@@ -508,7 +508,7 @@ export default function ScheduleEditor({
                 plan.days.some((value) => !value.stops.length)
               }
             >
-              Xem lại lịch và chi phí
+              Kiểm tra lịch và chi phí
             </button>
           </fieldset>
         </form>

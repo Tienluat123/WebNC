@@ -309,3 +309,14 @@
 .sign-in-prompt p {
   margin: 0;
 }
+
+.plan-state {
+  padding: 4px 10px;
+  font-size: 0.8rem;
+  font-weight: 600;
+  background: #fbf0d9;
+  border-radius: 999px;
+}
+.plan-state.shared {
+  background: #eaf1e7;
+}

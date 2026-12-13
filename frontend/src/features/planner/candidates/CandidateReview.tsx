@@ -54,7 +54,7 @@ export default function CandidateReview({
             <span className="proposal-count">{places.length}/12</span>
           </h2>
           <p className="section-description">
-            Giữ lại nơi muốn đi. Pin những nơi lịch bắt buộc phải có.
+            Giữ lại nơi muốn đi. Ghim bắt buộc những nơi lịch phải có.
           </p>
         </div>
       </div>
@@ -160,7 +160,9 @@ export default function CandidateReview({
                 disabled={busy}
                 onClick={() => onPin(place.id)}
               >
-                {pinned.includes(place.id) ? 'Đã pin' : 'Pin'}
+                {pinned.includes(place.id)
+                  ? 'Đã ghim bắt buộc'
+                  : 'Ghim bắt buộc'}
               </button>
               {onRemoveProposal && (
                 <button
@@ -178,7 +180,7 @@ export default function CandidateReview({
       </ul>
       <div className="confirmation-bar">
         <p role="status">
-          Đã chọn {selected.length} nơi · Đã pin {pinned.length} nơi
+          Đã chọn {selected.length} nơi · Ghim bắt buộc {pinned.length} nơi
         </p>
         <button
           type="button"

@@ -172,7 +172,8 @@ function PlannerWorkspace({
         <p className="eyebrow">Từ ý tưởng đến hành trình</p>
         <h1>Lập lịch cùng nhóm</h1>
         <p className="intro">
-          Xác nhận địa điểm trước, sau đó xem lịch và chi phí trước khi Save.
+          Xác nhận địa điểm trước, sau đó xem lịch và chi phí trước khi lưu và
+          chia sẻ.
         </p>
         <ol className="planner-steps" aria-label="Các bước lập lịch">
           <li
@@ -218,7 +219,7 @@ function PlannerWorkspace({
         <div className="planner-panel error" role="alert">
           <p>
             {workflow.conflict
-              ? 'Lịch hoặc chi phí đã thay đổi. Cập nhật bản review hoặc tải lại bản đã lưu trước khi tiếp tục.'
+              ? 'Lịch hoặc chi phí đã thay đổi. Tải lại bản nháp hoặc kiểm tra lịch lại trước khi tiếp tục.'
               : error instanceof PlanApiError && error.status === 503
                 ? 'Chức năng này đang tạm thời chưa sẵn sàng. Bạn có thể thử lại sau.'
                 : error.message}
@@ -237,12 +238,18 @@ function PlannerWorkspace({
           )}
         </div>
       )}
-      {draft && (
+      {draft && draft.status !== 'saved' && (
         <div className="planner-actions">
+          <span className="plan-state">Bản nháp · chỉ bạn thấy</span>
           <button type="button" disabled={busy} onClick={workflow.reload}>
-            Tải lại bản đã lưu
+            Tải lại bản nháp
           </button>
-          <small>Thao tác này bỏ các chỉnh sửa chưa review.</small>
+          <small>Thao tác này bỏ các chỉnh sửa chưa kiểm tra.</small>
+        </div>
+      )}
+      {draft?.status === 'saved' && (
+        <div className="planner-actions">
+          <span className="plan-state shared">Đã chia sẻ với nhóm</span>
         </div>
       )}
       {(loadError || detailsError) && (
