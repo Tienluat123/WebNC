@@ -350,6 +350,7 @@ function PlannerWorkspace({
             busy={busy}
             ready={sessionReady}
             existing={proposal?.request}
+            mapPlace={allPlaces.find((place) => place.id === focusedId)}
             onPropose={workflow.propose}
           />
           <CandidateReview

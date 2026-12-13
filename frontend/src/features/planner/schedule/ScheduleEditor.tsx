@@ -12,6 +12,7 @@ import SpendingReview from '../review/SpendingReview';
 import TimeField, { formatTime } from './TimeField';
 import { useTravelTimes } from './useTravelTimes';
 import UnscheduledPlaces from './UnscheduledPlaces';
+import StartPlaceField from './StartPlaceField';
 
 interface Props {
   draft: PrivateDraft;
@@ -305,23 +306,12 @@ export default function ScheduleEditor({
                         }
                       />
                     </label>
-                    <label>
-                      Điểm xuất phát
-                      <select
-                        required
-                        value={day.startPlaceId}
-                        onChange={(event) =>
-                          updateDay({ startPlaceId: event.target.value })
-                        }
-                      >
-                        <option value="">Chọn điểm xuất phát</option>
-                        {places.map((place) => (
-                          <option key={place.id} value={place.id}>
-                            {place.name}
-                          </option>
-                        ))}
-                      </select>
-                    </label>
+                    <StartPlaceField
+                      places={places}
+                      value={day.startPlaceId}
+                      onChange={(startPlaceId) => updateDay({ startPlaceId })}
+                      mapPlace={places.find((place) => place.id === focusedId)}
+                    />
                     <TimeField
                       label="Bắt đầu ngày"
                       value={day.startMinute}
