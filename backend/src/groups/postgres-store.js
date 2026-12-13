@@ -64,6 +64,21 @@ export function createPostgresGroupsStore(pool) {
         return readGroup(db, 'id', rows[0].id);
       });
     },
+    async listGroupsForUser(userId) {
+      try {
+        const { rows } = await pool.query(
+          `SELECT g.id FROM public.group_members m
+          JOIN public.groups g ON g.id = m.group_id
+          WHERE m.user_id = $1 ORDER BY m.joined_at DESC, g.id`,
+          [userId],
+        );
+        return await Promise.all(
+          rows.map((row) => readGroup(pool, 'id', row.id)),
+        );
+      } catch {
+        throw databaseUnavailable();
+      }
+    },
     findGroupById: (id) => find('id', id),
     findGroupByInviteToken: (token) => find('invite_token', token),
     addMember(groupId, { userId, capVnd }) {

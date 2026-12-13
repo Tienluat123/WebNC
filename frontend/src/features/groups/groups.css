@@ -246,3 +246,25 @@
     max-width: 100%;
   }
 }
+
+.my-groups {
+  display: grid;
+  gap: 10px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.my-groups button {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 4px;
+  width: 100%;
+  text-align: left;
+}
+.my-groups small {
+  color: var(--muted);
+}
+.groups-page > .create-join {
+  margin-top: 24px;
+}

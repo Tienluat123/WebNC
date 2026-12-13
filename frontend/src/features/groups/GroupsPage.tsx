@@ -6,6 +6,7 @@ import {
   createGroup,
   getGroup,
   joinGroup,
+  listGroups,
   updateCap,
   type GroupView,
 } from '../../api/groups';
@@ -361,6 +362,33 @@ function CreateOrJoinForm({
   );
 }
 
+function MyGroups({
+  groups,
+  onSelect,
+}: {
+  groups: GroupView[];
+  onSelect: (group: GroupView) => void;
+}) {
+  return (
+    <section className="group-card group-section" aria-label="Nhóm của tôi">
+      <h2>Nhóm của tôi</h2>
+      <ul className="my-groups">
+        {groups.map((group) => (
+          <li key={group.id}>
+            <button type="button" onClick={() => onSelect(group)}>
+              <strong>
+                Ngân sách {formatVnd(group.totalBudgetVnd)} ·{' '}
+                {group.members.length} thành viên
+              </strong>
+              <small>Mã nhóm {group.id.slice(0, 8)}</small>
+            </button>
+          </li>
+        ))}
+      </ul>
+    </section>
+  );
+}
+
 // --- Main page ---
 
 function GroupsHeading() {
@@ -388,6 +416,7 @@ export default function GroupsPage({
   const group =
     selection?.userId === session?.user.id ? selection?.group : null;
   const [groupError, setGroupError] = useState('');
+  const [myGroups, setMyGroups] = useState<GroupView[] | null>(null);
   const [authReady, setAuthReady] = useState(false);
 
   // Read invite params from URL on first load
@@ -426,11 +455,41 @@ export default function GroupsPage({
     [],
   );
 
-  // When session appears, try to load the group from URL params
+  // After sign-in: open the group from the link, else the only group, else
+  // let the user choose.
+  const signedInId = session?.user.id;
+  const signedInToken = session?.access_token;
   useEffect(() => {
-    if (!session || !urlGroupId) return;
-    refreshGroup(urlGroupId, session.access_token, session.user.id);
-  }, [session, urlGroupId, refreshGroup]);
+    if (!signedInId || !signedInToken) return;
+    let cancelled = false;
+    listGroups(signedInToken).then(
+      (groups) => {
+        if (cancelled) return;
+        setMyGroups(groups);
+        setGroupError('');
+        const wanted = urlGroupId
+          ? groups.find((entry) => entry.id === urlGroupId)
+          : groups.length === 1
+            ? groups[0]
+            : undefined;
+        if (wanted)
+          setSelection((current) =>
+            current?.userId === signedInId
+              ? current
+              : { userId: signedInId, group: wanted },
+          );
+      },
+      (err: unknown) => {
+        if (!cancelled)
+          setGroupError(
+            err instanceof Error ? err.message : 'Lỗi không xác định.',
+          );
+      },
+    );
+    return () => {
+      cancelled = true;
+    };
+  }, [signedInId, signedInToken, urlGroupId]);
 
   useEffect(() => {
     onContextChange?.(
@@ -482,6 +541,15 @@ export default function GroupsPage({
     await supabase!.auth.signOut();
     setSession(null);
     setSelection(null);
+    setMyGroups(null);
+  }
+
+  function choose(next: GroupView) {
+    setSelection({ userId, group: next });
+    setMyGroups((current) => [
+      next,
+      ...(current ?? []).filter((entry) => entry.id !== next.id),
+    ]);
   }
 
   return (
@@ -497,19 +565,33 @@ export default function GroupsPage({
         </button>
       </div>
 
+      {groupError && <p className="error">{groupError}</p>}
       {group ? (
-        <GroupCard
-          group={group}
-          token={accessToken}
-          userId={userId}
-          onRefresh={() => refreshGroup(group.id, accessToken, userId)}
-        />
+        <>
+          <button
+            type="button"
+            className="button-text"
+            onClick={() => setSelection(null)}
+          >
+            ← Nhóm của tôi
+          </button>
+          <GroupCard
+            group={group}
+            token={accessToken}
+            userId={userId}
+            onRefresh={() => refreshGroup(group.id, accessToken, userId)}
+          />
+        </>
+      ) : myGroups === null && !groupError ? (
+        <p role="status">Đang tải nhóm của bạn…</p>
       ) : (
         <>
-          {groupError && <p className="error">{groupError}</p>}
+          {!!myGroups?.length && (
+            <MyGroups groups={myGroups} onSelect={choose} />
+          )}
           <CreateOrJoinForm
             token={accessToken}
-            onGroup={(g) => setSelection({ userId, group: g })}
+            onGroup={choose}
             defaultGroupId={urlGroupId}
             defaultToken={urlToken}
           />

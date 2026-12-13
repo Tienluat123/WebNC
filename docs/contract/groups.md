@@ -1,6 +1,6 @@
 # Groups API contract — version 1
 
-Endpoints: `POST /groups`, `GET /groups/:groupId`,
+Endpoints: `POST /groups`, `GET /groups`, `GET /groups/:groupId`,
 `POST /groups/:groupId/join`, `PATCH /groups/:groupId/members/:userId/cap`.
 
 Status: adopted 2026-12-02 for PA3 prototype implementation.
@@ -46,6 +46,7 @@ Returned by all four operations on success. Never includes `userId` values.
 
 | Field            | Type and rule                                                                        |
 | ---------------- | ------------------------------------------------------------------------------------ |
+| `selfMemberRef`  | The `memberRef` of the signed-in user in this group.                                 |
 | `id`             | Group ID.                                                                            |
 | `totalBudgetVnd` | Non-negative integer VND. Shared ceiling for the whole group.                        |
 | `inviteToken`    | Opaque non-empty string. Share as `/join?token=<inviteToken>` to invite new members. |
@@ -74,6 +75,13 @@ The authenticated user becomes the first member.
 **Response:** 201 with `Content-Type: application/json` and a `GroupView` body.
 
 **Errors:** 400 for missing or invalid fields; 401 if unauthenticated.
+
+---
+
+### GET /groups — list my groups
+
+**Response:** 200 `{ groups: GroupView[] }`, only groups the signed-in user
+belongs to. A user with no group gets an empty array. **Errors:** 401, 500.
 
 ---
 
