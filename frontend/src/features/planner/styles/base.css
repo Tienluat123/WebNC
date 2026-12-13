@@ -330,3 +330,14 @@
 .start-place-field small {
   color: var(--muted);
 }
+
+.retime-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+}
+.retime-bar p {
+  flex-basis: 100%;
+  margin: 0;
+}

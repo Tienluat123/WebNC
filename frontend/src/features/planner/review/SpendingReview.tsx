@@ -1,3 +1,4 @@
+import { locateViolation } from '../schedule/retime';
 import { memberLabel, useBudget } from '../budget';
 import type { Cost, ValidationResult } from '../../../api/plans';
 
@@ -66,6 +67,7 @@ interface Props {
   ready: boolean;
   blocked: boolean;
   onSave: () => void;
+  onLocate?: (day: number, stop?: number) => void;
 }
 
 export default function SpendingReview({
@@ -78,6 +80,7 @@ export default function SpendingReview({
   ready,
   blocked,
   onSave,
+  onLocate,
 }: Props) {
   return (
     <section
@@ -108,11 +111,23 @@ export default function SpendingReview({
             <p>Lịch đã qua kiểm tra. Bạn có thể lưu và chia sẻ với nhóm.</p>
           ) : (
             <ul className="error">
-              {validation?.violations.map((issue, index) => (
-                <li key={index}>
-                  <strong>{ruleLabels[issue.rule]}:</strong> {issue.detail}
-                </li>
-              ))}
+              {validation?.violations.map((issue, index) => {
+                const found = locateViolation(issue.detail);
+                return (
+                  <li key={index}>
+                    <strong>{ruleLabels[issue.rule]}:</strong> {found.text}
+                    {found.day !== undefined && onLocate && (
+                      <button
+                        type="button"
+                        className="button-text"
+                        onClick={() => onLocate(found.day, found.stop)}
+                      >
+                        Tới chỗ cần sửa
+                      </button>
+                    )}
+                  </li>
+                );
+              })}
             </ul>
           )}
         </>
