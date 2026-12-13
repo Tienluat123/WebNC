@@ -17,8 +17,7 @@ import { proposeCandidates } from './proposal.js';
 
 const STOP_REASONS = {
   timeout: 'AI đã dừng vì quá 90 giây.',
-  'tool-limit':
-    'AI đã dừng vì hết 12 lần gọi công cụ. Lần sau hãy thử ít địa điểm hơn.',
+  'tool-limit': 'AI đã dừng vì hết 12 lần gọi công cụ.',
   'repair-limit': 'AI đã sửa lịch 2 lần nhưng vẫn chưa đạt kiểm tra.',
   'unusable-plan': 'AI không trả về được lịch dùng được.',
 };
@@ -298,6 +297,7 @@ export function createPlansService({
         }),
         initialState: draft.agentState,
         retimeFrame: true,
+        getTravelTime: (from, to) => dataReader.getTravelTime(from, to),
       });
     } catch {
       throw new Problem(

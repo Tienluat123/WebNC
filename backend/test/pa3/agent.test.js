@@ -315,3 +315,88 @@ test('resuming after candidate confirmation keeps the combined twelve-tool ceili
   assert.equal(result.toolCalls, 12);
   assert.equal(calls, 1);
 });
+
+test('scheduling keeps two calls back so a greedy model still gets a checked plan', async () => {
+  const reader = createMockDataReader();
+  const tools = createTools({ reader, session: mockSession });
+  let menuCalls = 0;
+  const getMenu = tools.get_menu;
+  tools.get_menu = async (args) => {
+    menuCalls++;
+    return getMenu(args);
+  };
+  const result = await runAgent({
+    tools,
+    model: {
+      generate: async (request) =>
+        request.tools.length
+          ? {
+              functionCalls: Array.from({ length: 14 }, () => ({
+                name: 'get_menu',
+                args: { placeId: 'mock-place-1' },
+              })),
+            }
+          : textResponse(JSON.stringify({ plan: createMockPlan() })),
+    },
+    request: {},
+    candidateConfirmation: true,
+    confirmedCandidates: await reader.listPlaces(),
+  });
+  assert.equal(menuCalls, 10);
+  assert.equal(result.toolCalls, 12);
+  assert.equal(result.status, 'ready-to-save');
+});
+
+test('backend travel times used for re-timing do not spend tool calls', async () => {
+  const reader = createMockDataReader();
+  const places = await reader.listPlaces();
+  let lookups = 0;
+  const result = await runAgent({
+    tools: createTools({ reader, session: mockSession }),
+    model: {
+      generate: async () =>
+        textResponse(JSON.stringify({ plan: createMockPlan() })),
+    },
+    request: {},
+    candidateConfirmation: true,
+    confirmedCandidates: places,
+    retimeFrame: true,
+    getTravelTime: (from, to) => {
+      lookups++;
+      return reader.getTravelTime(from, to);
+    },
+    initialState: {
+      toolCalls: 0,
+      repairRounds: 0,
+      elapsedMs: 0,
+      contents: [],
+      toolLog: [
+        { name: 'get_profile', result: {} },
+        { name: 'search_places', result: { places } },
+      ],
+    },
+  });
+  assert.ok(lookups > 0);
+  assert.equal(result.toolCalls, 2);
+  assert.ok(!result.toolLog.some(({ name }) => name === 'get_travel_time'));
+});
+
+test('a hand-picked selection reads profile and places before scheduling', async () => {
+  const reader = createMockDataReader();
+  const result = await runAgent({
+    tools: createTools({ reader, session: mockSession }),
+    model: {
+      generate: async () =>
+        textResponse(JSON.stringify({ plan: createMockPlan() })),
+    },
+    request: {},
+    candidateConfirmation: true,
+    confirmedCandidates: await reader.listPlaces(),
+    retimeFrame: true,
+    getTravelTime: (from, to) => reader.getTravelTime(from, to),
+  });
+  assert.deepEqual(
+    result.toolLog.slice(0, 2).map(({ name }) => name),
+    ['get_profile', 'search_places'],
+  );
+});

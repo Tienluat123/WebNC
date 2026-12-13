@@ -185,8 +185,12 @@ function systemPrompt(phase) {
     'Build a plan only from the candidate places confirmed by the user. They are an allowed pool: include pins and choose a realistic subset that fits the day. Respect request.maxStops when supplied.',
     'Use standard adult tickets unless the request/profile explicitly establishes concession eligibility.',
     'Return the final plan as JSON matching the Plan schema, either directly or as {"plan": ...}.',
+    'Plan shape, with exactly these keys and integer minutes after midnight: {"days":[{"date":"YYYY-MM-DD","startPlaceId":"...","startMinute":540,"endMinute":1080,"stops":[{"placeId":"...","startMinute":600,"endMinute":660,"items":[{"memberRef":"...","itemId":"...","quantity":1}]}]}]}.',
     'The backend calls compute_cost and validate_plan after your Plan JSON. Do not duplicate these calls; use returned validation violations to repair.',
     'Reuse profile and place tool results already in the conversation. Read only missing menus, travel times and weather through tools. Use opaque memberRef aliases from get_profile for allocations.',
+    'Tool calls are scarce: toolCallsLeft in the confirmation message is all you may still make. Choose the stops first, then call get_menu only for the chosen places, several calls in one reply.',
+    'Make a full day: about one stop every two hours of the day window, usually 4 to 6 stops per day, fewer only if the window, opening hours or budget do not allow. Across all days use at most toolCallsLeft different places.',
+    'If the confirmation message says travelTimes is backend, do not call get_travel_time: order stops by their coordinates and the backend adjusts start times.',
     'When request.days is supplied, keep exactly those dates, start locations and start/end times. Include every request.pinnedPlaceIds stop. Do not change day windows.',
     'If validation fails, repair the plan and try again, but never more than two repair rounds.',
   ].join('\n');
@@ -235,7 +239,7 @@ export function createGeminiToolDeclarations() {
 /**
  * Run one bounded agent interaction. The model must expose:
  * `generate({ system, contents, tools }) -> Promise<object>`.
- * @param {{ tools: Record<string, Function>, model: { generate: Function }, request: object, candidateConfirmation?: boolean, confirmedCandidateIds?: string[], confirmedCandidates?: import('../contracts/types.ts').PlaceSummary[], memberScoring?: boolean, retimeFrame?: boolean, initialState?: {toolCalls: number, repairRounds: number, elapsedMs: number, contents: any[], toolLog: any[]}, clock?: () => number, limits?: Partial<{ maxRepairRounds: number, maxToolCalls: number, timeoutMs: number }> }} options
+ * @param {{ tools: Record<string, Function>, model: { generate: Function }, request: object, candidateConfirmation?: boolean, confirmedCandidateIds?: string[], confirmedCandidates?: import('../contracts/types.ts').PlaceSummary[], memberScoring?: boolean, retimeFrame?: boolean, getTravelTime?: (from: string, to: string) => number | Promise<number>, initialState?: {toolCalls: number, repairRounds: number, elapsedMs: number, contents: any[], toolLog: any[]}, clock?: () => number, limits?: Partial<{ maxRepairRounds: number, maxToolCalls: number, timeoutMs: number }> }} options
  */
 export async function runAgent(options) {
   return withDeadline(options, runAgentLoop);
@@ -264,6 +268,9 @@ async function runAgentLoop(options) {
   options.onProgress({ toolCalls, repairRounds, toolLog });
   let bestPlan = null;
   const budgetReason = () => (clock() >= deadline ? 'timeout' : 'tool-limit');
+  // Lowered for scheduling so validate_plan and compute_cost can still run.
+  let scheduleToolCap = limits.maxToolCalls;
+  let toolBudgetSpent = false;
 
   const callTool = async (
     call,
@@ -347,21 +354,43 @@ async function runAgentLoop(options) {
     allowedTools,
     confirmedCandidateIds = null,
   ) => {
+    const cap = phase === 'schedule' ? scheduleToolCap : limits.maxToolCalls;
+    const reserved = cap < limits.maxToolCalls;
     for (;;) {
-      if (clock() >= deadline || toolCalls >= limits.maxToolCalls) {
+      const spent = toolCalls >= cap;
+      // With calls reserved, the model still gets one turn to write the plan.
+      if (clock() >= deadline || (spent && !reserved)) {
         return { limited: true, text: '' };
       }
+      if (spent) toolBudgetSpent = true;
       const response = await options.model.generate({
-        system: systemPrompt(phase),
+        system: spent
+          ? `${systemPrompt(phase)} No tool calls are left. Return the Plan JSON now, using only places whose menu you already read.`
+          : systemPrompt(phase),
         contents,
-        tools: createGeminiToolDeclarations(),
+        tools: spent ? [] : createGeminiToolDeclarations(),
       });
-      const calls = functionCallsFromModel(response);
+      const calls = spent ? [] : functionCallsFromModel(response);
       const text = textFromModel(response);
       if (!calls.length) return { limited: false, text };
 
       const functionParts = [];
       for (const call of calls) {
+        if (reserved && toolCalls >= cap) {
+          functionParts.push({
+            functionResponse: {
+              name: call.name,
+              ...(call.id ? { id: call.id } : {}),
+              response: {
+                error: {
+                  code: 'TOOL_BUDGET',
+                  message: 'No tool calls are left.',
+                },
+              },
+            },
+          });
+          continue;
+        }
         try {
           const result = await callTool(
             call,
@@ -539,6 +568,28 @@ async function runAgentLoop(options) {
     );
   }
 
+  if (toolCalls + 2 <= limits.maxToolCalls)
+    scheduleToolCap = limits.maxToolCalls - 2;
+  // A selection made by hand skips the proposal step, so the model has only IDs
+  // and re-timing has no opening hours. Read both once through the tools.
+  if (options.getTravelTime) {
+    for (const name of ['get_profile', 'search_places']) {
+      if (toolLog.some((entry) => entry.name === name && entry.result))
+        continue;
+      if (toolCalls >= scheduleToolCap) break;
+      const result = await callTool(
+        { name, args: {} },
+        new Set([name]),
+        null,
+        'backend',
+      );
+      if (result === null) break;
+      contents.push({
+        role: 'user',
+        parts: [{ text: JSON.stringify({ tool: name, result }) }],
+      });
+    }
+  }
   contents.push({
     role: 'user',
     parts: [
@@ -546,6 +597,8 @@ async function runAgentLoop(options) {
         text: JSON.stringify({
           candidateConfirmation: true,
           confirmedCandidateIds: [...confirmedCandidateIds],
+          toolCallsLeft: Math.max(0, scheduleToolCap - toolCalls),
+          ...(options.getTravelTime ? { travelTimes: 'backend' } : {}),
         }),
       },
     ],
@@ -591,13 +644,19 @@ async function runAgentLoop(options) {
     if (options.retimeFrame) {
       plan = await placeFrameWithinHours(plan, {
         toolLog,
-        call: (name, args) =>
-          callTool(
-            { name, args },
-            new Set(['get_travel_time']),
-            confirmedCandidateIds,
-            'backend',
-          ),
+        // The backend may read the matrix itself, as the validator does; the
+        // twelve calls are then left for what only the model can ask for.
+        call: options.getTravelTime
+          ? async (_name, { fromPlaceId, toPlaceId }) => ({
+              minutes: await options.getTravelTime(fromPlaceId, toPlaceId),
+            })
+          : (name, args) =>
+              callTool(
+                { name, args },
+                new Set(['get_travel_time']),
+                confirmedCandidateIds,
+                'backend',
+              ),
       });
       options.onProgress({ plan });
       if (toolCalls + 2 > limits.maxToolCalls || clock() >= deadline) {
@@ -676,7 +735,13 @@ async function runAgentLoop(options) {
     cost: null,
     validation: null,
     warning: limitWarning(clock(), deadline),
-    stopReason: stopReason ?? 'unusable-plan',
+    stopReason:
+      stopReason ??
+      (repairRounds >= limits.maxRepairRounds
+        ? 'repair-limit'
+        : toolBudgetSpent
+          ? 'tool-limit'
+          : 'unusable-plan'),
     toolCalls,
     repairRounds,
     toolLog,

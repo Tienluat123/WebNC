@@ -1,5 +1,5 @@
 /** The brief permits a greedy scheduler for the model's chosen frame. Preserve
- * places, allocations, durations and day windows; use checked JSON-tool data.
+ * places, allocations, durations, day windows and, where possible, start times.
  * @param {import('../contracts/types.ts').Plan} input
  * @param {{toolLog:any[], call:(name:string,args:object)=>Promise<any>}} context
  * @returns {Promise<import('../contracts/types.ts').Plan>} */
@@ -33,16 +33,21 @@ export async function placeFrameWithinHours(input, { toolLog, call }) {
       const intervals =
         place.openingHours.find((hours) => hours.weekday === weekday)
           ?.intervals ?? [];
-      const slot = intervals
-        .map((interval) => ({
-          start: Math.max(earliest, interval.startMinute),
-          end: interval.endMinute,
-        }))
-        .filter(
-          (interval) =>
-            interval.start + duration <= Math.min(interval.end, day.endMinute),
-        )
-        .sort((a, b) => a.start - b.start)[0];
+      const slotFrom = (from) =>
+        intervals
+          .map((interval) => ({
+            start: Math.max(from, interval.startMinute),
+            end: interval.endMinute,
+          }))
+          .filter(
+            (interval) =>
+              interval.start + duration <=
+              Math.min(interval.end, day.endMinute),
+          )
+          .sort((a, b) => a.start - b.start)[0];
+      // Keep the model's hour when it works, so meals stay spread over the day.
+      const slot =
+        slotFrom(Math.max(earliest, stop.startMinute)) ?? slotFrom(earliest);
       if (!slot) return input;
       stop.startMinute = slot.start;
       stop.endMinute = slot.start + duration;
