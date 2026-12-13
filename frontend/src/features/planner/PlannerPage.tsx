@@ -14,7 +14,7 @@ import PlannerBoard from './map/PlannerBoard';
 import ScheduleEditor from './schedule/ScheduleEditor';
 import SavedSchedule from './review/SavedSchedule';
 import { ruleLabels } from './review/SpendingReview';
-import { usePlanner } from './usePlanner';
+import { usePlanner, type PlannerAction } from './usePlanner';
 import './styles/index.css';
 import { BudgetContext } from './budget';
 import { planUrl } from '../../utils/links';
@@ -29,6 +29,19 @@ export interface PlannerPageProps {
   onSignIn?: () => void;
   signedIn?: boolean;
 }
+
+const BUSY_TEXT: Record<PlannerAction, string> = {
+  propose: 'AI đang tìm địa điểm phù hợp. Việc này có thể mất hơn một phút…',
+  confirm: 'Đang xác nhận địa điểm…',
+  review: 'Đang kiểm tra lịch và tính chi phí…',
+  generate: 'AI đang xếp lịch. Việc này có thể mất hơn một phút…',
+  save: 'Đang lưu và chia sẻ…',
+  reload: 'Đang tải lại…',
+};
+const AI_FAILED = {
+  propose: 'Chưa tạo được đề xuất. Bộ lọc và lựa chọn của bạn vẫn còn.',
+  generate: 'Chưa xếp được lịch. Địa điểm đã xác nhận vẫn còn.',
+};
 
 function PlannerWorkspace({
   session,
@@ -59,7 +72,7 @@ function PlannerWorkspace({
     initialDraftId,
     requestSchedule,
   );
-  const { draft, busy, error } = workflow;
+  const { draft, busy, error, failedAction } = workflow;
   const working = !!draft && draft.status !== 'saved';
   useEffect(() => onWorkingChange?.(working), [working, onWorkingChange]);
 
@@ -209,7 +222,11 @@ function PlannerWorkspace({
           </button>
         </div>
       )}
-      {busy && <p role="status">Đang xử lý yêu cầu…</p>}
+      {busy && (
+        <p role="status">
+          {workflow.action ? BUSY_TEXT[workflow.action] : 'Đang tải…'}
+        </p>
+      )}
       {workflow.agentWarning && (
         <p className="planner-panel error agent-warning" role="alert">
           {workflow.agentWarning}
@@ -217,12 +234,17 @@ function PlannerWorkspace({
       )}
       {error && (
         <div className="planner-panel error" role="alert">
+          {failedAction && <p>{AI_FAILED[failedAction]}</p>}
           <p>
             {workflow.conflict
               ? 'Lịch hoặc chi phí đã thay đổi. Tải lại bản nháp hoặc kiểm tra lịch lại trước khi tiếp tục.'
               : error instanceof PlanApiError && error.status === 503
                 ? 'Chức năng này đang tạm thời chưa sẵn sàng. Bạn có thể thử lại sau.'
-                : error.message}
+                : failedAction && error instanceof PlanApiError
+                  ? error.status === 422
+                    ? 'Không đủ địa điểm hoặc khung giờ chưa hợp lệ. Hãy nới bộ lọc hay đổi giờ.'
+                    : 'AI trả về kết quả chưa dùng được.'
+                  : error.message}
           </p>
           {error instanceof PlanApiError && error.issues.length > 0 && (
             <ul>
@@ -236,6 +258,25 @@ function PlannerWorkspace({
               ))}
             </ul>
           )}
+        </div>
+      )}
+      {failedAction && !busy && (
+        <div className="planner-actions">
+          <button
+            type="button"
+            className="button-primary"
+            onClick={workflow.retry}
+          >
+            Thử lại
+          </button>
+          <button type="button" onClick={workflow.continueManually}>
+            Tiếp tục thủ công
+          </button>
+          <small>
+            {failedAction === 'propose'
+              ? 'Thủ công: chọn 8–12 địa điểm trên bản đồ.'
+              : 'Thủ công: tự thêm điểm dừng vào từng ngày.'}
+          </small>
         </div>
       )}
       {draft && draft.status !== 'saved' && (
@@ -348,6 +389,7 @@ function PlannerWorkspace({
             key={draft?.id ?? 'new-proposal'}
             places={allPlaces}
             busy={busy}
+            proposing={workflow.action === 'propose'}
             ready={sessionReady}
             existing={proposal?.request}
             mapPlace={allPlaces.find((place) => place.id === focusedId)}

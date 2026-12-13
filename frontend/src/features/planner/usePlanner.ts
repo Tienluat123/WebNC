@@ -10,6 +10,12 @@ import {
   type ProposalRequest,
 } from '../../api/plans';
 
+export type PlannerAction =
+  'propose' | 'confirm' | 'review' | 'generate' | 'save' | 'reload';
+type Retry =
+  | { action: 'propose'; body: ProposalRequest }
+  | { action: 'generate'; days: ScheduleDays };
+
 // Workflow requests stay here; components render the server's current phase.
 export function usePlanner(
   session: PlannerSession | null,
@@ -21,6 +27,9 @@ export function usePlanner(
   const [selected, setSelected] = useState<string[]>([]);
   const [pinned, setPinned] = useState<string[]>([]);
   const [busy, setBusy] = useState(false);
+  // What is running, and what an AI failure can safely repeat.
+  const [action, setAction] = useState<PlannerAction | null>(null);
+  const [retryable, setRetryable] = useState<Retry | null>(null);
   const [error, setError] = useState<Error | null>(null);
   const [agentWarning, setAgentWarning] = useState<string | null>(null);
   const [generating, setGenerating] = useState(false);
@@ -51,14 +60,17 @@ export function usePlanner(
   }, [proposalKey, draft]);
 
   async function run(
-    action: (client: ReturnType<typeof createPlannerClient>) => Promise<void>,
+    name: PlannerAction,
+    task: (client: ReturnType<typeof createPlannerClient>) => Promise<void>,
   ) {
     if (!session || pending.current) return;
     pending.current = true;
     setBusy(true);
+    setAction(name);
     setError(null);
+    setRetryable(null);
     try {
-      await action(createPlannerClient(session));
+      await task(createPlannerClient(session));
     } catch (cause) {
       if (active.current)
         setError(
@@ -68,7 +80,10 @@ export function usePlanner(
         );
     } finally {
       pending.current = false;
-      if (active.current) setBusy(false);
+      if (active.current) {
+        setBusy(false);
+        setAction(null);
+      }
     }
   }
 
@@ -87,7 +102,7 @@ export function usePlanner(
   async function reload() {
     const id = draft?.id ?? initialDraftId;
     if (id)
-      await run(async (client) => {
+      await run('reload', async (client) => {
         accept(await client.get(id), true);
         setPreview(null);
         setAgentWarning(null);
@@ -143,7 +158,7 @@ export function usePlanner(
   async function confirm() {
     const selection = [...selected];
     const pins = [...pinned];
-    await run(async (client) => {
+    await run('confirm', async (client) => {
       let current = draft ?? (await client.create(candidateIds));
       accept(current);
       if (!active.current || current.status !== 'candidates') return;
@@ -180,10 +195,18 @@ export function usePlanner(
     });
   }
   async function propose(body: ProposalRequest) {
-    await run(async (client) => {
+    await run('propose', async (client) => {
       setAgentWarning(null);
-      const result = await client.propose(body);
+      let result;
+      try {
+        result = await client.propose(body);
+      } catch (cause) {
+        if (active.current) setRetryable({ action: 'propose', body });
+        throw cause;
+      }
       if (!active.current) return;
+      // A limit returns no draft; offer the same request again.
+      if (!result.draft) setRetryable({ action: 'propose', body });
       setAgentWarning(result.warning);
       if (result.draft) {
         setPreview(null);
@@ -193,7 +216,7 @@ export function usePlanner(
   }
   async function review(plan: Plan) {
     if (draft)
-      await run(async (client) => {
+      await run('review', async (client) => {
         accept(await client.review(draft.id, draft.revision, plan));
         setAgentWarning(null);
         setPreview(null);
@@ -205,9 +228,16 @@ export function usePlanner(
     days: ScheduleDays,
   ) {
     setGenerating(true);
+    setAction('generate');
     setAgentWarning(null);
     try {
-      const result = await client.generate(current.id, current.revision, days);
+      let result;
+      try {
+        result = await client.generate(current.id, current.revision, days);
+      } catch (cause) {
+        if (active.current) setRetryable({ action: 'generate', days });
+        throw cause;
+      }
       if (!active.current) return;
       setAgentWarning(result.warning);
       setPreview(result.preview);
@@ -219,11 +249,21 @@ export function usePlanner(
   }
   async function generate(days: ScheduleDays) {
     if (!draft || draft.status === 'saved') return;
-    await run((client) => generateWithClient(client, draft, days));
+    await run('generate', (client) => generateWithClient(client, draft, days));
+  }
+  async function retry() {
+    if (retryable?.action === 'propose') await propose(retryable.body);
+    else if (retryable?.action === 'generate') await generate(retryable.days);
+  }
+  // Keep every selection and edit; just close the AI error.
+  function continueManually() {
+    setRetryable(null);
+    setError(null);
+    setAgentWarning(null);
   }
   async function save() {
     if (draft?.status === 'review')
-      await run(async (client) =>
+      await run('save', async (client) =>
         accept(await client.save(draft.id, draft.revision)),
       );
   }
@@ -233,6 +273,10 @@ export function usePlanner(
     selected,
     pinned,
     busy,
+    action,
+    failedAction: retryable?.action ?? null,
+    retry,
+    continueManually,
     error,
     agentWarning,
     generating,

@@ -13,6 +13,7 @@ import { countEligible, MIN_CANDIDATES } from './eligibility';
 export default function ProposalForm({
   places,
   busy,
+  proposing = false,
   ready,
   existing,
   onPropose,
@@ -20,6 +21,7 @@ export default function ProposalForm({
 }: {
   places: PlacePreview[];
   busy: boolean;
+  proposing?: boolean;
   ready: boolean;
   existing?: ProposalRequest;
   onPropose: (request: ProposalRequest) => void;
@@ -163,7 +165,7 @@ export default function ProposalForm({
             className="button-primary"
             disabled={!ready || !places.length || tooNarrow}
           >
-            {busy
+            {proposing
               ? 'AI đang tìm điểm phù hợp…'
               : existing
                 ? 'Tạo lại đề xuất bằng AI'
