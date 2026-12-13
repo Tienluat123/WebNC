@@ -138,6 +138,7 @@ test('agent stops when the tool-call limit is reached', async () => {
   assert.equal(result.status, 'limited');
   assert.equal(result.toolCalls, 1);
   assert.match(result.warning, /tool-call/);
+  assert.equal(result.stopReason, 'tool-limit');
 });
 
 test('agent repairs a validation violation within the two-round limit', async () => {
@@ -207,6 +208,7 @@ test('agent stops after exactly two repair rounds', async () => {
   assert.equal(result.status, 'limited');
   assert.equal(result.repairRounds, 2);
   assert.match(result.warning, /repair limit/);
+  assert.equal(result.stopReason, 'repair-limit');
   assert.equal(calls, 5);
 });
 
@@ -232,6 +234,7 @@ test('agent stops at the 90-second timeout with a warning', async () => {
 
   assert.equal(result.status, 'limited');
   assert.match(result.warning, /90-second/);
+  assert.equal(result.stopReason, 'timeout');
   assert.equal(result.toolCalls, 0);
 });
 

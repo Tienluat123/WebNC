@@ -208,7 +208,7 @@ test('repair exhaustion returns a private invalid review and warning; Save reval
   });
   assert.equal(response.status, 200);
   const generated = await response.json();
-  assert.ok(generated.warning);
+  assert.match(generated.warning, /sửa lịch 2 lần/);
   assert.equal(generated.draft.validation.valid, false);
   assert.equal(api.modelCalls, 3);
   await problem(
@@ -219,6 +219,23 @@ test('repair exhaustion returns a private invalid review and warning; Save reval
     'plan-invalid',
   );
   assert.equal(api.store.savedPlans.size, 0);
+});
+
+test('an unreadable schedule is reported as such, not as a reached limit', async (t) => {
+  const api = await serve(t, {
+    generate: async () => ({ text: 'not a schedule' }),
+  });
+  const draft = await confirmedDraft(api);
+  const response = await api.request('POST', `/${draft.id}/generate`, {
+    revision: draft.revision,
+    days,
+  });
+  assert.equal(response.status, 200);
+  const generated = await response.json();
+  assert.match(generated.warning, /không trả về được lịch/);
+  assert.doesNotMatch(generated.warning, /90 giây|12 lần|bản nháp/);
+  assert.equal(generated.preview, null);
+  assert.equal(generated.draft.revision, draft.revision);
 });
 
 test('a limited draft missing a pin is an unreviewed private preview, not a stored schedule', async (t) => {

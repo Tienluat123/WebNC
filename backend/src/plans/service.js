@@ -15,6 +15,24 @@ import { createTools } from '../tools/index.js';
 import { parseProposal } from '../contracts/proposal.js';
 import { proposeCandidates } from './proposal.js';
 
+const STOP_REASONS = {
+  timeout: 'AI đã dừng vì quá 90 giây.',
+  'tool-limit':
+    'AI đã dừng vì hết 12 lần gọi công cụ. Lần sau hãy thử ít địa điểm hơn.',
+  'repair-limit': 'AI đã sửa lịch 2 lần nhưng vẫn chưa đạt kiểm tra.',
+  'unusable-plan': 'AI không trả về được lịch dùng được.',
+};
+
+/** @param {{ stopReason?: string, plan?: unknown }} result */
+function stopWarning({ stopReason, plan }) {
+  const reason =
+    STOP_REASONS[stopReason] ?? 'AI đã dừng trước khi xếp xong lịch.';
+  const next = plan
+    ? 'Hãy kiểm tra bản nháp trước khi lưu.'
+    : 'Bạn có thể thử lại hoặc xếp lịch thủ công.';
+  return `${reason} ${next}`;
+}
+
 const notFound = () =>
   new Problem(404, 'not-found', 'Not found', 'The plan is unavailable.');
 const conflict = (detail) => new Problem(409, 'conflict', 'Conflict', detail);
@@ -289,10 +307,7 @@ export function createPlansService({
         'The scheduling model or its data is temporarily unavailable.',
       );
     }
-    const warning =
-      result.status === 'limited'
-        ? 'AI đã dừng vì đạt giới hạn 90 giây, 12 lần gọi công cụ hoặc 2 lần sửa lịch. Hãy kiểm tra bản nháp trước khi lưu.'
-        : null;
+    const warning = result.status === 'limited' ? stopWarning(result) : null;
     if (!result.plan) {
       if (warning) return { draft: toPlanView(draft), warning, preview: null };
       throw new Problem(

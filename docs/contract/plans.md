@@ -69,7 +69,9 @@ the model to score/frame visits, then greedily fits the chosen visits using
 checked opening hours and directed travel. Backend tool calls count toward the
 same ceiling. Provider retries are bounded and remain inside the deadline. A usable plan is reviewed by the existing
 validator/cost path and stored with a fresh revision; generation never shares it.
-`warning` is null or a limit message. `preview` is normally null; a limited draft
+`warning` is null or a message naming why the agent stopped: the 90-second
+limit, the 12 tool calls, the 2 repair rounds, or a reply that was not a usable
+schedule. `preview` is normally null; a limited draft
 that cannot meet selection/pin/day-window requirements is returned as a private
 editor preview without changing the stored revision. A limit without any plan
 also preserves the existing draft. The UI shows a red warning, treats previews

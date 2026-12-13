@@ -409,3 +409,12 @@ fake local Auth: invite/join, caps, auto-open group, deep link, confirm, manual
 schedule, re-time/undo, violation jump, Save, shared list reopen, AI-unavailable
 error and no horizontal overflow at 375px. No real model or cloud calls; the
 successful AI path and map basemap tiles were not checked.
+
+## 2026-12-14 — AI stop reason
+
+Tool: Claude Sonnet 5.5 (Claude Code).
+Incident: the schedule warning listed all three limits at once, and also appeared
+when the model returned an unreadable plan without reaching any limit.
+Changed: agent results carry `stopReason`; the warning names that one reason.
+Verified: `npm run check` passed (191/191 plus build) on Node 22.18.0 with fake
+models. No real model call.

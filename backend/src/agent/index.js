@@ -263,6 +263,7 @@ async function runAgentLoop(options) {
   let repairRounds = options.initialState?.repairRounds ?? 0;
   options.onProgress({ toolCalls, repairRounds, toolLog });
   let bestPlan = null;
+  const budgetReason = () => (clock() >= deadline ? 'timeout' : 'tool-limit');
 
   const callTool = async (
     call,
@@ -480,6 +481,7 @@ async function runAgentLoop(options) {
         cost: null,
         validation: null,
         warning: limitWarning(clock(), deadline),
+        stopReason: budgetReason(),
         toolCalls,
         repairRounds,
         toolLog,
@@ -562,6 +564,7 @@ async function runAgentLoop(options) {
       cost: null,
       validation: null,
       warning: limitWarning(clock(), deadline),
+      stopReason: budgetReason(),
       toolCalls,
       repairRounds,
       toolLog,
@@ -578,8 +581,13 @@ async function runAgentLoop(options) {
     plan = null;
   }
   if (plan) options.onProgress({ plan });
+  // Stays null when the loop ends because there is no readable plan.
+  let stopReason = null;
   while (plan && repairRounds <= limits.maxRepairRounds) {
-    if (clock() >= deadline || toolCalls + 2 > limits.maxToolCalls) break;
+    if (clock() >= deadline || toolCalls + 2 > limits.maxToolCalls) {
+      stopReason = budgetReason();
+      break;
+    }
     if (options.retimeFrame) {
       plan = await placeFrameWithinHours(plan, {
         toolLog,
@@ -592,7 +600,10 @@ async function runAgentLoop(options) {
           ),
       });
       options.onProgress({ plan });
-      if (toolCalls + 2 > limits.maxToolCalls || clock() >= deadline) break;
+      if (toolCalls + 2 > limits.maxToolCalls || clock() >= deadline) {
+        stopReason = budgetReason();
+        break;
+      }
     }
     const validation = await callTool(
       { name: 'validate_plan', args: { plan } },
@@ -618,7 +629,10 @@ async function runAgentLoop(options) {
         toolLog,
       };
     }
-    if (repairRounds >= limits.maxRepairRounds) break;
+    if (repairRounds >= limits.maxRepairRounds) {
+      stopReason = 'repair-limit';
+      break;
+    }
     repairRounds += 1;
     options.onProgress({ repairRounds });
     contents.push({
@@ -638,7 +652,10 @@ async function runAgentLoop(options) {
       new Set(Object.keys(options.tools)),
       confirmedCandidateIds,
     );
-    if (repaired.limited) break;
+    if (repaired.limited) {
+      stopReason = budgetReason();
+      break;
+    }
     plan = planFromModel(repaired.text);
     if (
       plan &&
@@ -659,6 +676,7 @@ async function runAgentLoop(options) {
     cost: null,
     validation: null,
     warning: limitWarning(clock(), deadline),
+    stopReason: stopReason ?? 'unusable-plan',
     toolCalls,
     repairRounds,
     toolLog,
