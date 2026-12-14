@@ -95,3 +95,31 @@ export function locateViolation(detail: string): {
     text: prefix + body,
   };
 }
+
+const clock = (minute: number) =>
+  `${String(Math.floor(minute / 60)).padStart(2, '0')}:${String(minute % 60).padStart(2, '0')}`;
+
+/** Opening hours on the trip date, and whether the visit fits one period.
+ * Display only: the backend validator remains the check that counts. */
+export function openingOnDate(
+  openingHours: OpeningDay[],
+  date: string,
+  startMinute: number,
+  endMinute: number,
+): { text: string; fits: boolean } {
+  const weekday = new Date(`${date}T00:00:00Z`).getUTCDay() || 7;
+  const intervals =
+    openingHours.find((entry) => entry.weekday === weekday)?.intervals ?? [];
+  if (!intervals.length) return { text: 'Đóng cửa cả ngày', fits: false };
+  return {
+    text: `Mở cửa ${intervals
+      .map(
+        ({ startMinute: from, endMinute: to }) => `${clock(from)}–${clock(to)}`,
+      )
+      .join(', ')}`,
+    fits: intervals.some(
+      (interval) =>
+        startMinute >= interval.startMinute && endMinute <= interval.endMinute,
+    ),
+  };
+}

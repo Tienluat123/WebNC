@@ -11,7 +11,7 @@ import StopEditor from './StopEditor';
 import SpendingReview from '../review/SpendingReview';
 import TimeField, { formatTime } from './TimeField';
 import { useTravelTimes } from './useTravelTimes';
-import { retimeDay } from './retime';
+import { openingOnDate, retimeDay } from './retime';
 import UnscheduledPlaces from './UnscheduledPlaces';
 import StartPlaceField from './StartPlaceField';
 
@@ -403,6 +403,14 @@ export default function ScheduleEditor({
                               {formatTime(stop.endMinute)}
                             </span>
                             <h3>{nameOf(stop.placeId)}</h3>
+                            <StopHours
+                              place={places.find(
+                                (entry) => entry.id === stop.placeId,
+                              )}
+                              date={day.date}
+                              startMinute={stop.startMinute}
+                              endMinute={stop.endMinute}
+                            />
                           </div>
                           <span className="stop-expand-label">
                             {expandedStop === index ? 'Thu gọn' : 'Chỉnh sửa'}
@@ -560,5 +568,32 @@ export default function ScheduleEditor({
         />
       </section>
     </PlannerBoard>
+  );
+}
+
+/** The stop's opening hours on the trip date, flagged when the visit is outside. */
+function StopHours({
+  place,
+  date,
+  startMinute,
+  endMinute,
+}: {
+  place?: PlacePreview;
+  date: string;
+  startMinute: number;
+  endMinute: number;
+}) {
+  if (!place || !date) return null;
+  const { text, fits } = openingOnDate(
+    place.openingHours,
+    date,
+    startMinute,
+    endMinute,
+  );
+  return (
+    <span className={fits ? 'stop-hours' : 'stop-hours outside'}>
+      {text}
+      {!fits && ' · ngoài giờ mở cửa'}
+    </span>
   );
 }

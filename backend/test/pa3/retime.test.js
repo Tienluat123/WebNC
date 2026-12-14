@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import {
   retimeDay,
   locateViolation,
+  openingOnDate,
 } from '../../../frontend/src/features/planner/schedule/retime.ts';
 
 const allWeek = (intervals) =>
@@ -66,4 +67,34 @@ test('locateViolation translates the label and returns the position', () => {
   assert.deepEqual(locateViolation('Something else.'), {
     text: 'Something else.',
   });
+});
+
+test('opening hours are shown for the trip date and say when a stop is outside them', () => {
+  const split = [
+    {
+      weekday: 6,
+      intervals: [
+        { startMinute: 480, endMinute: 690 },
+        { startMinute: 810, endMinute: 1020 },
+      ],
+    },
+    { weekday: 7, intervals: [] },
+  ];
+  // 2026-12-19 is a Saturday, 2026-12-20 a Sunday.
+  assert.deepEqual(openingOnDate(split, '2026-12-19', 540, 600), {
+    text: 'Mở cửa 08:00–11:30, 13:30–17:00',
+    fits: true,
+  });
+  assert.equal(openingOnDate(split, '2026-12-19', 660, 720).fits, false);
+  assert.deepEqual(openingOnDate(split, '2026-12-20', 540, 600), {
+    text: 'Đóng cửa cả ngày',
+    fits: false,
+  });
+  const late = [
+    { weekday: 6, intervals: [{ startMinute: 1140, endMinute: 1440 }] },
+  ];
+  assert.equal(
+    openingOnDate(late, '2026-12-19', 1200, 1260).text,
+    'Mở cửa 19:00–24:00',
+  );
 });
