@@ -476,3 +476,13 @@ Incident: a plan dated yesterday said outdoor stops must be within seven days,
 and after Save the planner offered no way to start another schedule.
 Changed: the rain check names a past date separately; "Lập lịch mới" after Save.
 The rule's accept/reject result is unchanged.
+
+## 2026-12-14 — Merge UI/UX fixes into integration
+
+Tool: Claude Opus 5.5 (Claude Code).
+Changed: merged `pa3/ui-fixes` into `luat/pa3-integration` (`62aae35`); only the
+appended AI-LOG entries conflicted and both sides were kept in date order.
+Verified: on a clean checkout of `62aae35` with the pinned Node 22.23.2 / npm
+10.9.8, `npm run check` passed (lint, format, typecheck, 194/194 tests, build).
+In the working copy, lint also read an ignored IDE file under
+`.github/modernize/`; that file is not part of the repository or CI.
