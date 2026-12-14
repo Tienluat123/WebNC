@@ -407,6 +407,7 @@ async function runAgentLoop(options) {
   ) => {
     const cap = phase === 'schedule' ? scheduleToolCap : limits.maxToolCalls;
     const reserved = cap < limits.maxToolCalls;
+    let nudged = false;
     for (;;) {
       const spent = toolCalls >= cap;
       // With calls reserved, the model still gets one turn to write the plan.
@@ -421,8 +422,33 @@ async function runAgentLoop(options) {
         contents,
         tools: spent ? [] : createGeminiToolDeclarations(),
       });
-      const calls = spent ? [] : functionCallsFromModel(response);
       const text = textFromModel(response);
+      if (spent && !text.trim()) {
+        // With no tools offered the model may still answer with a call. A
+        // plan it meant to check is its answer; anything else gets one
+        // reminder, a model request that spends no tool call.
+        const offered = functionCallsFromModel(response).find(
+          (call) =>
+            ['validate_plan', 'compute_cost'].includes(call.name) &&
+            call.args?.plan,
+        );
+        if (offered)
+          return {
+            limited: false,
+            text: JSON.stringify({ plan: offered.args.plan }),
+          };
+        if (!nudged) {
+          nudged = true;
+          const reminder = {
+            text: 'No tool calls are left and none will run. Reply with only the Plan JSON now.',
+          };
+          const last = contents.at(-1);
+          if (last?.role === 'user') last.parts.push(reminder);
+          else contents.push({ role: 'user', parts: [reminder] });
+          continue;
+        }
+      }
+      const calls = spent ? [] : functionCallsFromModel(response);
       if (!calls.length) return { limited: false, text };
 
       const functionParts = [];

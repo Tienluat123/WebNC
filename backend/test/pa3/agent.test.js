@@ -509,3 +509,59 @@ test('a raw line break inside a JSON string does not make a plan unreadable', as
   });
   assert.equal(result.status, 'ready-to-save');
 });
+
+/** A model that reads menus until the tools run out, then answers the last,
+ * tool-less turn with the given responses in order. */
+function lastTurnModel(lastTurns) {
+  let index = 0;
+  return {
+    generate: async (request) =>
+      request.tools.length
+        ? {
+            functionCalls: Array.from({ length: 14 }, () => ({
+              name: 'get_menu',
+              args: { placeId: 'mock-place-1' },
+            })),
+          }
+        : lastTurns[Math.min(index++, lastTurns.length - 1)],
+  };
+}
+
+test('a plan sent as a validate_plan call on the last turn is still checked', async () => {
+  const reader = createMockDataReader();
+  const result = await runAgent({
+    tools: createTools({ reader, session: mockSession }),
+    model: lastTurnModel([
+      {
+        functionCalls: [
+          { name: 'validate_plan', args: { plan: createMockPlan() } },
+        ],
+      },
+    ]),
+    request: {},
+    candidateConfirmation: true,
+    confirmedCandidates: await reader.listPlaces(),
+  });
+  assert.equal(result.status, 'ready-to-save');
+  assert.equal(result.toolCalls, 11);
+});
+
+test('a last turn that asks for tools is asked once more for the plan', async () => {
+  const reader = createMockDataReader();
+  const result = await runAgent({
+    tools: createTools({ reader, session: mockSession }),
+    model: lastTurnModel([
+      {
+        functionCalls: [
+          { name: 'get_menu', args: { placeId: 'mock-place-1' } },
+        ],
+      },
+      textResponse(JSON.stringify({ plan: createMockPlan() })),
+    ]),
+    request: {},
+    candidateConfirmation: true,
+    confirmedCandidates: await reader.listPlaces(),
+  });
+  assert.equal(result.status, 'ready-to-save');
+  assert.equal(result.toolCalls, 11);
+});
