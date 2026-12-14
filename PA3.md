@@ -10,9 +10,7 @@ Asia/Ho_Chi_Minh, as stated in the updated class brief (section 7).
   Render reported a successful deployment of `d82445c` on 2026-12-10.
   Public HTTP checks and four-account browser/group/self-cap checks passed;
   authenticated draft/Save and real-model walkthrough remain pending.
-- Four dedicated grading accounts in one group: created and verified on the
-  deployed UI on 2026-12-10. Credentials and the shared-group entry link are kept
-  locally at the owner's request; private grading handoff is pending.
+- Four test accounts in one group: listed under [Grading access](#grading-access).
 - Recording, at most five minutes, from request through Save on deployment:
   pending an authenticated deployment walkthrough.
 - Repository: <https://github.com/Tienluat123/WebNC>.
@@ -21,17 +19,25 @@ Asia/Ho_Chi_Minh, as stated in the updated class brief (section 7).
 
 ## Grading access
 
-Four dedicated demo users in one group were verified on the deployed app. Group
-budget: 1,000,000 VND; member caps: 200,000 / 250,000 / 300,000 / 350,000 VND.
-They are ordinary authenticated users with individually confirmed emails. All
-four browser logins/logouts, shared-group/cap reads and planner context passed;
-cross-member cap updates returned 403.
+Four test accounts, all members of one group. They hold no real data: the
+addresses are synthetic `example.com` users and the group budget is small,
+because anyone who reads this public repository can use them.
 
-At the repository owner's request, login credentials and the group-entry link
-are kept in a local, Git-ignored handoff file. They are not published here.
-Private delivery of grading access remains pending. This does not claim that
-agent generation, draft privacy or repeat Save have passed their authenticated
-deployment walkthrough yet.
+Group: <https://ai-travel-planner-pa3.onrender.com/?group=03ed64fb-3eaa-48fe-aac3-d055645a1a08>
+(open it, sign in, choose **Nhóm**, then **Lập lịch**). Group total:
+1,000,000 VND.
+
+| Member | Email                     | Password                     | Own cap (VND) |
+| ------ | ------------------------- | ---------------------------- | ------------: |
+| 1      | `pa3-member1@example.com` | `Pa3-demo-vlqD20YO0IhstoNI!` |       200,000 |
+| 2      | `pa3-member2@example.com` | `Pa3-demo-K0fywiNaP4n7ZnOs!` |       250,000 |
+| 3      | `pa3-member3@example.com` | `Pa3-demo-8fzWWYht7X0GJuIm!` |       300,000 |
+| 4      | `pa3-member4@example.com` | `Pa3-demo-888cS3hRZtCOiSqV!` |       350,000 |
+
+Each member sets only their own cap; changing another member's cap returns 403.
+All four browser logins/logouts and shared-group/cap reads were verified on the
+deployment on 2026-12-10. This does not claim that agent generation, draft
+privacy or repeat Save have passed their deployment walkthrough yet.
 
 ## Runtime and data
 

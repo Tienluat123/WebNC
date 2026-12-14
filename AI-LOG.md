@@ -503,3 +503,13 @@ existed and passed after; `npm test` 200/200, typecheck, lint and build passed.
 The owner then tried it in a browser on a local production build against the real
 backend: cancel kept the schedule, OK returned to choosing places with the
 previous selection, and a new confirmation scheduled again.
+
+## 2026-12-14 — Publish the four grading accounts
+
+Tool: Claude Opus 5.5 (Claude Code).
+Changed: on the owner's decision, the four synthetic `example.com` demo logins and
+the shared-group link moved from the local handoff file into `PA3.md`, as the
+rubric requires ("anyone who reads your public repository can use them"). The
+group total stays 1,000,000 VND with caps of 200k-350k; no real data is stored.
+Reason: keeping them local (2026-12-10) left criterion 1 without the accounts
+the marker uses.

@@ -34,9 +34,8 @@ remain backend-only. `SERVE_FRONTEND=true` serves only `dist/`, never the worksp
 
 ## Verify on the public URL
 
-Four demo accounts are prepared and verified. The owner requested that login
-details and the shared-group entry link stay in a local, Git-ignored handoff;
-[PA3.md](../../PA3.md#grading-access) records availability without credentials.
+Four demo accounts are prepared and verified; their logins and the group link are
+published in [PA3.md](../../PA3.md#grading-access), as the rubric asks.
 Use these accounts to complete the remaining workflow checks, with different caps.
 For dedicated grading demos, an authorized project administrator can create four
 users with email/password and individually enable Auto Confirm User; this does
@@ -44,10 +43,8 @@ not require four real inboxes or disabling confirmation globally. Ordinary
 self-service signups require the project's normal email-confirmation flow.
 Create the group using the first account, then join from
 the other three using its invite link. Set a different self-cap in each account;
-verify every login before the handoff. The rubric asks for four working grading
-accounts in PA3.md; the owner explicitly chose to keep their credentials local.
-Private delivery to the lecturer remains to be arranged. Use dedicated demo
-accounts with synthetic data and appropriate caps. Database/model keys remain
+verify every login before publishing them in PA3.md. Use dedicated demo
+accounts with synthetic data and small caps, since the repository is public. Database/model keys remain
 backend secrets.
 
 - Search with combined filters, inspect menu/hours, and verify the source credits.
