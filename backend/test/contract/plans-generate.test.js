@@ -210,7 +210,8 @@ test('repair exhaustion returns a private invalid review and warning; Save reval
   const generated = await response.json();
   assert.match(generated.warning, /sửa lịch 2 lần/);
   assert.equal(generated.draft.validation.valid, false);
-  assert.equal(api.modelCalls, 3);
+  // Stops, then items, then two repairs: scheduling takes two model turns.
+  assert.equal(api.modelCalls, 4);
   await problem(
     await api.request('POST', `/${draft.id}/save`, {
       revision: generated.draft.revision,

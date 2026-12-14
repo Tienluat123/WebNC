@@ -181,6 +181,33 @@ function limitWarning(now, deadline) {
     : 'Agent stopped after reaching the tool-call or repair limit.';
 }
 
+/** Read the stops the model chose in the first scheduling step: per day,
+ * confirmed places with a positive visit. Returns null when nothing usable.
+ * @param {string} text @param {Set<string>} allowed @param {number} maxPlaces
+ * @returns {{date: string, stops: {placeId: string, startMinute: number, endMinute: number}[]}[] | null} */
+function stopFrameFromModel(text, allowed, maxPlaces) {
+  const parsed = jsonFromText(text);
+  const days = Array.isArray(parsed) ? parsed : (parsed?.plan ?? parsed)?.days;
+  if (!Array.isArray(days) || !days.length) return null;
+  const kept = new Set();
+  const frame = days.map((day) => ({
+    date: typeof day?.date === 'string' ? day.date : '',
+    stops: (Array.isArray(day?.stops) ? day.stops : []).filter((stop) => {
+      if (
+        !allowed.has(stop?.placeId) ||
+        !Number.isInteger(stop.startMinute) ||
+        !Number.isInteger(stop.endMinute) ||
+        stop.endMinute <= stop.startMinute
+      )
+        return false;
+      if (!kept.has(stop.placeId) && kept.size >= maxPlaces) return false;
+      kept.add(stop.placeId);
+      return true;
+    }),
+  }));
+  return frame.every((day) => day.date && day.stops.length) ? frame : null;
+}
+
 /** @param {string} phase */
 function systemPrompt(phase) {
   const common = [
@@ -683,11 +710,125 @@ async function runAgentLoop(options) {
       },
     ],
   });
-  const scheduleRun = await generateUntilText(
-    'schedule',
-    new Set(Object.keys(options.tools)),
-    confirmedCandidateIds,
-  );
+  /** Schedule in two model turns without tools, so menus never use up the
+   * calls: the model picks stops and times, the backend reads the menus of
+   * exactly those places (counted tool calls), then the model picks items.
+   * Returns null to fall back to the open tool loop. */
+  const framedSchedule = async () => {
+    const menuRead = (placeId) =>
+      toolLog.some(
+        (entry) =>
+          entry.name === 'get_menu' &&
+          entry.args?.placeId === placeId &&
+          entry.result,
+      );
+    const alreadyRead = [...confirmedCandidateIds].filter(menuRead).length;
+    const maxPlaces = Math.min(
+      confirmedCandidateIds.size,
+      alreadyRead + Math.max(0, scheduleToolCap - toolCalls),
+    );
+    if (maxPlaces < 1) return null;
+    const pickStops = [
+      systemPrompt('schedule'),
+      'This turn: choose the stops only; menus come next and no tools run now.',
+      `Use at most ${maxPlaces} different places in total. Every day needs at least one stop, and include every request.pinnedPlaceIds stop.`,
+      'Order stops so travel is short, keep visits inside opening hours, and leave a little time between stops for travel.',
+      'If a date may have no rain forecast (more than six days after asOf or today), prefer indoor places for that date.',
+      'Return ONLY JSON: {"days":[{"date":"YYYY-MM-DD","stops":[{"placeId":"...","startMinute":600,"endMinute":660}]}]}.',
+    ].join('\n');
+    let frame = null;
+    for (let attempt = 0; attempt < 2 && !frame; attempt++) {
+      if (clock() >= deadline) return null;
+      const response = await options.model.generate({
+        system:
+          attempt === 0
+            ? pickStops
+            : `${pickStops}\nThe previous answer was not usable. Reply with only that JSON, with at least one stop on every day.`,
+        contents,
+        tools: [],
+      });
+      frame = stopFrameFromModel(
+        textFromModel(response),
+        confirmedCandidateIds,
+        maxPlaces,
+      );
+    }
+    if (!frame) return null;
+    contents.push({
+      role: 'model',
+      parts: [{ text: JSON.stringify({ days: frame }) }],
+    });
+    const chosen = [
+      ...new Set(frame.flatMap((day) => day.stops.map((s) => s.placeId))),
+    ];
+    for (const placeId of chosen) {
+      if (menuRead(placeId)) continue;
+      if (toolCalls >= scheduleToolCap) break;
+      try {
+        const result = await callTool(
+          { name: 'get_menu', args: { placeId } },
+          new Set(['get_menu']),
+          confirmedCandidateIds,
+          'backend',
+        );
+        if (result === null) break;
+      } catch {
+        // The failed call is logged; the model is told the menu is missing.
+      }
+    }
+    const fillItems = [
+      systemPrompt('schedule'),
+      'This turn: the menus of the chosen stops are in the conversation and no tools run now.',
+      'Return the complete Plan JSON with those stops and times, keeping each day window from the request.',
+      "At every stop give every memberRef at least one item from that place's menu, preferring the entry ticket or a cheap item when the budget is tight. Leave out a stop whose menu is missing.",
+    ].join('\n');
+    for (let attempt = 0; attempt < 2; attempt++) {
+      if (clock() >= deadline) return null;
+      const response = await options.model.generate({
+        system:
+          attempt === 0
+            ? fillItems
+            : `${fillItems}\nThe previous answer was not a readable Plan JSON. Reply with only the Plan JSON.`,
+        contents,
+        tools: [],
+      });
+      const text = textFromModel(response);
+      if (planFromModel(text)) return { limited: false, text };
+    }
+    return null;
+  };
+  const repairWithoutTools = async () => {
+    const repair = [
+      systemPrompt('schedule'),
+      'Repair turn: no tools run now. Fix every violation in the validation result.',
+      'Spending over a cap or total: remove the most expensive stop or choose a cheaper item (a free entry costs 0 VND); keep at least one stop each day.',
+      'A closed stop: move it inside the opening hours or remove it. Travel time: leave a larger gap or remove a stop.',
+      'Use only places whose menu is in the conversation. Return only the complete Plan JSON.',
+    ].join('\n');
+    for (let attempt = 0; attempt < 2; attempt++) {
+      if (clock() >= deadline) return { limited: true, text: '' };
+      const response = await options.model.generate({
+        system:
+          attempt === 0
+            ? repair
+            : `${repair}\nThe previous answer was not a readable Plan JSON. Reply with only the Plan JSON.`,
+        contents,
+        tools: [],
+      });
+      const text = textFromModel(response);
+      if (planFromModel(text)) return { limited: false, text };
+    }
+    return { limited: false, text: '' };
+  };
+  const framedRun = options.getTravelTime ? await framedSchedule() : null;
+  const framed = Boolean(framedRun);
+  const scheduleRun =
+    framedRun ??
+    (await generateUntilText(
+      'schedule',
+      new Set(Object.keys(options.tools)),
+      confirmedCandidateIds,
+    ));
   if (scheduleRun.limited) {
     return {
       status: 'limited',
@@ -775,6 +916,12 @@ async function runAgentLoop(options) {
     }
     repairRounds += 1;
     options.onProgress({ repairRounds });
+    // The model repairs the plan that was checked, as re-timed by the backend.
+    if (framed)
+      contents.push({
+        role: 'model',
+        parts: [{ text: JSON.stringify({ plan }) }],
+      });
     contents.push({
       role: 'user',
       parts: [
@@ -787,11 +934,15 @@ async function runAgentLoop(options) {
         },
       ],
     });
-    const repaired = await generateUntilText(
-      'schedule',
-      new Set(Object.keys(options.tools)),
-      confirmedCandidateIds,
-    );
+    // After a two-step schedule the menus are all read, so the repair is a
+    // tool-less turn; the open tool loop made the model ask for tools instead.
+    const repaired = framed
+      ? await repairWithoutTools()
+      : await generateUntilText(
+          'schedule',
+          new Set(Object.keys(options.tools)),
+          confirmedCandidateIds,
+        );
     if (repaired.limited) {
       stopReason = budgetReason();
       break;

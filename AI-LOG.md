@@ -594,3 +594,22 @@ Rejected: replacing the committed run, which reports the same FAIL; deeper
 changes (fewer candidates per schedule, a different scheduling split) are left
 for PA4. The committed run stays `eval-output/dev-set-2026-12-14` from `b76a6a5`.
 Verified: `npm test` 218/218, typecheck and lint on Node 22.23.2.
+
+## 2026-12-15 — Two-step scheduling so menus no longer use up the calls
+
+Tool: Claude Opus 5.5 (Claude Code).
+Incident: after `758aafe` the main failure was still no plan after the menus: in
+the open tool loop the model read many menus and its last turn had no readable
+plan. Repairs in the same loop asked for tools instead of returning a plan.
+Changed: with backend travel times (web app and eval command), scheduling is two
+tool-less model turns: the model picks stops and times within the number of menus
+still affordable; the backend reads exactly those menus (counted, `by: backend`);
+the model then picks items. Repairs are a tool-less turn that sees the checked
+plan. An unusable stop choice falls back to the old loop. Two counting tests were
+updated because a schedule now takes one more model turn and reads the chosen
+stop's menu; two new tests cover the menu bound and the fallback.
+Verified: `npm run check` passed (220/220 plus build) on Node 22.18.0. Real
+dev-set runs, scored with the unchanged `eval.mjs`: run 1, 9 valid / 3 invalid,
+2 over a cap (repair replies unreadable); after the repair change, run 2, 9 valid,
+0 over a cap, 3 empty: d05 and d08 were provider HTTP 503 before scheduling and
+d04 timed out with three slow provider replies. Neither run is committed.

@@ -377,7 +377,12 @@ test('backend travel times used for re-timing do not spend tool calls', async ()
     },
   });
   assert.ok(lookups > 0);
-  assert.equal(result.toolCalls, 2);
+  // The chosen stop's menu, then validate_plan and compute_cost.
+  assert.deepEqual(
+    result.toolLog.slice(2).map(({ name }) => name),
+    ['get_menu', 'validate_plan', 'compute_cost'],
+  );
+  assert.equal(result.toolCalls, 3);
   assert.ok(!result.toolLog.some(({ name }) => name === 'get_travel_time'));
 });
 
@@ -564,4 +569,69 @@ test('a last turn that asks for tools is asked once more for the plan', async ()
   });
   assert.equal(result.status, 'ready-to-save');
   assert.equal(result.toolCalls, 11);
+});
+
+test('two-step scheduling reads menus for the chosen stops only, within the limit', async () => {
+  const reader = createMockDataReader();
+  const places = await reader.listPlaces();
+  const plan = createMockPlan();
+  const chosen = new Set(
+    plan.days.flatMap((d) => d.stops.map((s) => s.placeId)),
+  );
+  /** @type {any[]} */
+  const offered = [];
+  const result = await runAgent({
+    tools: createTools({ reader, session: mockSession }),
+    model: {
+      generate: async (request) => {
+        offered.push(request.tools.length);
+        return textResponse(JSON.stringify({ plan }));
+      },
+    },
+    request: {},
+    candidateConfirmation: true,
+    confirmedCandidates: places,
+    retimeFrame: true,
+    getTravelTime: (from, to) => reader.getTravelTime(from, to),
+    initialState: {
+      toolCalls: 9,
+      repairRounds: 0,
+      elapsedMs: 0,
+      contents: [],
+      toolLog: [
+        { name: 'get_profile', result: {} },
+        { name: 'search_places', result: { places } },
+      ],
+    },
+  });
+  const menus = result.toolLog
+    .filter(({ name }) => name === 'get_menu')
+    .map(({ args }) => args.placeId);
+  assert.ok(menus.every((id) => chosen.has(id)));
+  assert.ok(offered.every((count) => count === 0));
+  assert.ok(result.toolCalls <= 12);
+  assert.equal(result.status, 'ready-to-save');
+});
+
+test('an unusable stop choice falls back to the tool loop', async () => {
+  const reader = createMockDataReader();
+  let calls = 0;
+  const result = await runAgent({
+    tools: createTools({ reader, session: mockSession }),
+    model: {
+      generate: async () => {
+        calls++;
+        return textResponse(
+          calls <= 2 ? 'no stops' : JSON.stringify({ plan: createMockPlan() }),
+        );
+      },
+    },
+    request: {},
+    candidateConfirmation: true,
+    confirmedCandidates: await reader.listPlaces(),
+    retimeFrame: true,
+    getTravelTime: (from, to) => reader.getTravelTime(from, to),
+  });
+  assert.equal(result.status, 'ready-to-save');
+  assert.ok(!result.toolLog.some(({ name }) => name === 'get_menu'));
 });
