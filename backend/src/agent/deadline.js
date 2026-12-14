@@ -42,7 +42,11 @@ export async function withDeadline(options, execute) {
     return await bounded(() =>
       execute({
         ...options,
-        onProgress: (progress) => Object.assign(state, progress),
+        onProgress: (progress) => {
+          Object.assign(state, progress);
+          // The eval command keeps the calls made before a provider error.
+          options.onProgress?.(progress);
+        },
         model: {
           generate: (request) =>
             bounded(() =>

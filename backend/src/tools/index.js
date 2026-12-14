@@ -41,12 +41,14 @@ function publicPlace(place) {
 
 /**
  * Create the seven backend tools for an authenticated session.
- * @param {{ reader: import('../contracts/types.ts').DataReader, session: import('../contracts/types.ts').SessionContext, computeCost?: import('../validator/budget.js').ComputeCost }} dependencies
+ * `now` fixes "today" for the validator, e.g. a request's `asOf` in the eval command.
+ * @param {{ reader: import('../contracts/types.ts').DataReader, session: import('../contracts/types.ts').SessionContext, computeCost?: import('../validator/budget.js').ComputeCost, now?: () => number }} dependencies
  */
 export function createTools({
   reader,
   session,
   computeCost = (plan, context) => calculatePlanCost(reader, context, plan),
+  now = Date.now,
 }) {
   const safeSession = parseSession(session);
 
@@ -116,6 +118,7 @@ export function createTools({
       const validatePlan = createPlanValidator({
         dataReader: await withForecastSnapshot(reader, plan),
         computeCost,
+        now,
       });
       return parseToolResult(
         'validate_plan',
