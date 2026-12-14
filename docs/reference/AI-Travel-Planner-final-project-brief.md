@@ -150,7 +150,7 @@ The authors' own order for cutting when time runs short: promotional posts first
 
 - **Dev set.** Sample requests with known constraints, plus a scorer that applies the bar in section
 
-- The lecturer publishes it before session 9 (Friday, December 4). Add your own cases on top of it.
+- The lecturer publishes it on Thursday, December 10 (the earlier date, Monday, December 7, no longer applies). Add your own cases on top of it.
 
 - **Held-out set.** Different requests in the same format, kept by the lecturer. Your `PA#4` agent is run on it. Make your agent able to run from the command line on a file of requests. The exact format comes with the dev set.
 
@@ -161,10 +161,10 @@ The rubric for each checkpoint is attached to its own assignment when the assign
 | **Checkpoint**                                     | **Due, 22:00**                                             | **What it means for AI Travel Planner**                                                                                                                                                               |
 | -------------------------------------------------- | ---------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `PA#2`harness<br>and quality gate                  | Thu Nov 26                                                 | Convention file, lint, tests, and CI that really blocks a<br>merge. Plus the**contract of one endpoint**<br>(<br>`docs/contract/<endpoint>.md`) and contract tests that<br>run in CI.                 |
-| `PA#3`prototype<br>with the LLM<br>feature running | Thu Dec 10                                                 | Search over the shared data, a group with caps, and<br>the agent running for real through the tools. Both<br>confirmations and the validator work, and nothing is<br>shared before Save.              |
+| `PA#3`prototype<br>with the LLM<br>feature running | Tue Dec 15 (Sun Dec 13 no longer applies)                  | Search over the shared data, a group with caps, and<br>the agent running for real through the tools. Both<br>confirmations and the validator work, and nothing is<br>shared before Save. It runs on a **public deployment** from<br>here on, because in `PA#4` another team attacks it.              |
 | `PA#4`eval,<br>guardrail, human<br>gate, red-team  | Thu Dec 17                                                 | The eval on the dev set gates CI. The fixed rules of<br>section 3 hold under attack. You also write a red-team<br>report on another team's deployment; the lecturer<br>assigns the pairs.             |
-| `PA#5`final build,<br>running and<br>observed      | Thu Dec 24                                                 | The rest of the scope, logs/metrics/traces, a public<br>deployment, one incident post-mortem, and the<br>comparison with manual mode on 10 requests.                                                  |
-| `SEMINAR`                                          | Sun Nov 29<br>(study) · Dec 4,<br>Dec 11, Dec 18<br>(live) | Not part of AI Travel Planner: a measured study of a<br>topic your team chooses, and a recorded talk. The<br>teams chosen by a class vote present live in the<br>lecture. See the SEMINAR assignment. |
+| `PA#5`final build,<br>running and<br>observed      | Thu Dec 24                                                 | The rest of the scope, logs/metrics/traces, the public<br>deployment at `pa5`, one incident post-mortem, and the<br>comparison with manual mode on 10 requests.                                                  |
+| `SEMINAR`                                          | Any time up to Thu Dec 17<br>(study) · every Friday,<br>Nov 27 to Dec 18 (live) | Not part of AI Travel Planner: a measured study of a<br>topic your team chooses, and a recorded talk. The<br>teams chosen by a weekly class vote present live in the<br>lecture. See the SEMINAR assignment. |
 | `PA#6`individual<br>oral                           | announced on<br>Classroom                                  | On**your team's**code and decisions.                                                                                                                                                                  |
 
 ## **8. Product owners**

@@ -1,6 +1,6 @@
 # PA3 — Phân công
 
-**Hạn: 22:00 ngày 15/12/2026 (theo thông báo gia hạn).** Bấm vào mục rubric để đọc yêu cầu trong [README](README.md).
+**Hạn: 22:00 ngày 15/12/2026 (theo đề bài cập nhật, mục 7).** Bấm vào mục rubric để đọc yêu cầu trong [README](README.md).
 Đây là việc cần làm, chưa phải báo cáo hoàn thành.
 
 ## Nền tích hợp hiện tại

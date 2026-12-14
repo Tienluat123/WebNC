@@ -3,7 +3,7 @@
 **Hạn: 22:00 ngày 15/12/2026 · 100 điểm · 7% điểm môn.**
 Nguồn: [rubric gốc](<../reference/PA3 Rubric LLM Prototype.pdf>),
 [project brief, mục 3–7](<../reference/AI Travel Planner Project Brief.pdf>).
-Đây là tóm tắt yêu cầu, chưa phải báo cáo hoàn thành. Hạn 15/12 theo thông báo gia hạn của thầy do nhóm cung cấp; PDF gốc giữ nguyên.
+Đây là tóm tắt yêu cầu, chưa phải báo cáo hoàn thành. Hạn 15/12 theo đề bài cập nhật của thầy (mục 7, [brief](<../reference/AI Travel Planner Project Brief.pdf>)); dev set và scorer được phát ngày 10/12.
 
 ## Thầy chấm gì?
 
