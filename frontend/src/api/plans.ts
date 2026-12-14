@@ -276,6 +276,14 @@ export function createPlannerClient(session: PlannerSession) {
         { revision },
         'confirmed',
       ),
+    // Back to candidate review; the server drops the schedule and cost.
+    reopen: (id: string, revision: number) =>
+      request(
+        'POST',
+        `/${encodeURIComponent(id)}/reopen`,
+        { revision },
+        'candidates',
+      ),
     review: (id: string, revision: number, plan: Plan) =>
       request(
         'PUT',

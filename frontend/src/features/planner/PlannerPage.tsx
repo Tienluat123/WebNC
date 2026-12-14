@@ -35,6 +35,7 @@ export interface PlannerPageProps {
 const BUSY_TEXT: Record<PlannerAction, string> = {
   propose: 'AI đang tìm địa điểm phù hợp. Việc này có thể mất hơn một phút…',
   confirm: 'Đang xác nhận địa điểm…',
+  reopen: 'Đang quay lại bước chọn địa điểm…',
   review: 'Đang kiểm tra lịch và tính chi phí…',
   generate: 'AI đang xếp lịch. Việc này có thể mất hơn một phút…',
   save: 'Đang lưu và chia sẻ…',
@@ -285,6 +286,22 @@ function PlannerWorkspace({
       {draft && draft.status !== 'saved' && (
         <div className="planner-actions">
           <span className="plan-state">Bản nháp · chỉ bạn thấy</span>
+          {(draft.status === 'confirmed' || draft.status === 'review') && (
+            <button
+              type="button"
+              disabled={busy}
+              onClick={() => {
+                if (
+                  window.confirm(
+                    'Quay lại bước chọn địa điểm? Lịch và chi phí hiện tại sẽ bị xoá; bạn sẽ xác nhận lại địa điểm trước khi xếp lịch.',
+                  )
+                )
+                  void workflow.reopen();
+              }}
+            >
+              Chọn lại địa điểm
+            </button>
+          )}
           <button type="button" disabled={busy} onClick={workflow.reload}>
             Tải lại bản nháp
           </button>

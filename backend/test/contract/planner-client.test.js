@@ -135,3 +135,36 @@ test('planner detail client requires real matching menu/price data rather than i
     Response.json({ ...place, menu: [{ ...place.menu[0], priceVnd: -1 }] });
   await assert.rejects(getPlannerPlace('place-1', signal));
 });
+
+test('planner client reopens a reviewed draft back to candidate review', async (t) => {
+  const api = await servePlans(t);
+  const realFetch = globalThis.fetch;
+  globalThis.fetch = (url, options) =>
+    realFetch(new URL(String(url), api.base), options);
+  t.after(() => {
+    globalThis.fetch = realFetch;
+  });
+  const client = createPlannerClient(session);
+  const created = await client.create(
+    Array.from({ length: 8 }, (_, i) => `mock-place-${i + 1}`),
+  );
+  const confirmed = await client.confirm(created.id, created.revision);
+  const reviewed = await client.review(
+    confirmed.id,
+    confirmed.revision,
+    createMockPlan(),
+  );
+  const reopened = await client.reopen(reviewed.id, reviewed.revision);
+  assert.ok(reopened.status === 'candidates' && reviewed.status === 'review');
+  assert.equal(reopened.plan, null);
+  assert.deepEqual(reopened.selectedPlaceIds, reviewed.selectedPlaceIds);
+  await assert.rejects(
+    client.reopen(reopened.id, reopened.revision),
+    (error) => {
+      assert.ok(error instanceof PlanApiError);
+      assert.equal(error.status, 409);
+      return true;
+    },
+  );
+  assert.equal(api.store.savedPlans.size, 0);
+});

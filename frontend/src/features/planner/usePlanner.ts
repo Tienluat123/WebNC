@@ -11,7 +11,7 @@ import {
 } from '../../api/plans';
 
 export type PlannerAction =
-  'propose' | 'confirm' | 'review' | 'generate' | 'save' | 'reload';
+  'propose' | 'confirm' | 'reopen' | 'review' | 'generate' | 'save' | 'reload';
 type Retry =
   | { action: 'propose'; body: ProposalRequest }
   | { action: 'generate'; days: ScheduleDays };
@@ -261,6 +261,15 @@ export function usePlanner(
     setError(null);
     setAgentWarning(null);
   }
+  // Return to candidate review; the schedule is dropped until a new confirmation.
+  async function reopen() {
+    if (draft?.status === 'confirmed' || draft?.status === 'review')
+      await run('reopen', async (client) => {
+        accept(await client.reopen(draft.id, draft.revision), true);
+        setAgentWarning(null);
+        setPreview(null);
+      });
+  }
   async function save() {
     if (draft?.status === 'review')
       await run('save', async (client) =>
@@ -285,6 +294,7 @@ export function usePlanner(
     toggleSelected,
     togglePinned,
     confirm,
+    reopen,
     propose,
     review,
     generate,
