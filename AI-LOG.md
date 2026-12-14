@@ -527,3 +527,33 @@ with no item at a stop (a free 0 VND item counts). Tests landed first and failed
 `items: []` only to check another rule; under the new rule such a plan is
 invalid, so their fixtures now give each member one item. No rule was loosened.
 Verified: `npm test` 203/203, typecheck and lint passed on Node 22.23.2.
+
+## 2026-12-14 — Agent command in the class eval format and dev-set run
+
+Tool: Claude Opus 5.5 (Claude Code).
+Changed: the published `travel-eval/` bundle is copied byte-exact
+(`eval.mjs --check-data`: 150/150, PASS). The dev-set `weather.json` is now
+`backend/data/class/weather.json`. `npm run agent` reads the eval request format,
+writes `plans.jsonl`/`tool-log.jsonl`/`run-report.json`, and logs every counted
+call with the model's own arguments, a refused or malformed call included. Tests
+use a fake model and score its files with the original `eval.mjs`.
+Incidents, in run order (all real `gemini-3.5-flash-lite` on the 12 requests):
+
+1. Five requests failed with HTTP 429 (per-minute quota). Fixed by a 20 s pause
+   between requests, the provider status in the report, and a zero cost line
+   for a request with no plan.
+2. eval.mjs: 5 plans with violations, 1 over cap. d07 was "ready-to-save" but
+   began at p014 instead of the starting point p016 (`TRAVEL_TIME`). The web app
+   rejected a changed day frame; the eval command had skipped that guard. Fixed
+   with one shared `keepDayFrame` guard, plus tests.
+3. With the guard only, 10 of 12 stopped limited: one rejected validate_plan used
+   the last calls. Fixed by writing the requested start and window back before
+   re-timing (the request owns them). A test failed before the fix and passed after.
+4. Committed run (`eval-output/dev-set-2026-12-14`, commit `b76a6a5`): FAIL.
+   7 plans with violations (all `EMPTY_DAY`: no plan after the last no-tool
+   turn), 0 over a cap, structure 89.9% (the 12 misses are the backend's
+   `get_profile {}`), p90 14.6 s, 12 calls at most. USD 0.1834 for 12 requests.
+   A separate d01 run on the same commit was valid, so the empty plans vary by
+   run. We report this run and do not rerun to choose a better one.
+
+Verified: `npm test` 213/213, typecheck and lint on Node 22.23.2.

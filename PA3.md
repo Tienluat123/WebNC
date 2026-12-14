@@ -50,45 +50,73 @@ The raw published JSON is byte-exact; provenance and hashes are in
 [the dataset README](backend/data/class/README.md). Images/source metadata is
 retained in the raw data; UI credits include OpenStreetMap, Wikimedia and Open-Meteo.
 The app fetches a checked, cached seven-day Open-Meteo forecast. CLI runs use the
-frozen weather file and never fetch live weather during evaluation. The snapshot's
+frozen dev-set weather file and never fetch live weather during evaluation. The snapshot's
 `forecastIssuedAt` records retrieval; it is not a claimed provider model-run time.
 No holiday feed was supplied; the current snapshot contains no holiday records.
 
 ## Agent command and artifacts
 
 ```sh
-npm run eval:pa3 -- --data-dir backend/data/class --requests eval-inputs/pa3-own-2026-12-08.jsonl --weather-file eval-inputs/weather-2026-12-08.json --output-dir eval-output/pa3-own-2026-12-08-final
+npm run agent -- --data backend/data/class --requests travel-eval/dev-set/requests.jsonl --out eval-output/dev-set-2026-12-14
+node travel-eval/eval.mjs --data backend/data/class --requests travel-eval/dev-set/requests.jsonl --plans eval-output/dev-set-2026-12-14/plans.jsonl --tools eval-output/dev-set-2026-12-14/tool-log.jsonl
 ```
 
-The input uses the team's documented JSONL adapter: backend `session` and `group`,
-plus a public `request`. The classroom dev set/`travel-eval` format and original
-`eval.mjs` were not available to the team at this checkpoint. Adapter alignment
-and the original evaluator report remain pending; no homemade report is labelled
-as the lecturer's scorer.
+The command reads the class `travel-eval` request format and writes `plans.jsonl`,
+`tool-log.jsonl` and `run-report.json` (input hashes, status, stop reason and
+measured tokens per request). `travel-eval/` is the published bundle, byte-exact;
+`backend/data/class/weather.json` is the dev-set weather file. The command pauses
+20 seconds between requests (`--pause`) to stay under the per-minute quota.
 
-Five unchanged team requests cover different member caps, a split-hours museum,
-outdoor/rain, a Monday-closure date and a four-member lowest-cap case. Genuine
-runs are retained under `eval-output/pa3-own-2026-12-08*`: `plans.jsonl`,
-`tool-log.jsonl`, `usage-report.json`. Earlier provider errors and limited outputs
-remain visible. Backend validity results are not an original evaluator score.
+Committed run: [`eval-output/dev-set-2026-12-14/`](eval-output/dev-set-2026-12-14/),
+all 12 dev-set requests on 2026-12-14 from commit `b76a6a5`. The original
+`eval.mjs` report is [`eval-report.txt`](eval-output/dev-set-2026-12-14/eval-report.txt)
+(JSON: `eval-summary.json`). It says **FAIL**:
 
-Latest run (`pa3-own-2026-12-08-final`, started 2026-12-08 01:55:57 UTC):
+| Bar                                 | Result          | Target  |
+| ----------------------------------- | --------------- | ------- |
+| plans over a cap or the group total | 0               | 0       |
+| plans with any violation            | 7               | 0       |
+| tool calls with correct structure   | 89.9% (107/119) | >= 80%  |
+| time for one plan, p90              | 14.6 s          | < 60 s  |
+| slowest plan                        | 16.8 s          | <= 90 s |
+| most tool calls in a plan           | 12              | <= 12   |
 
-| Request                | Backend outcome | Tools | Result                         |
-| ---------------------- | --------------- | ----: | ------------------------------ |
-| museum-split-hours     | ready-to-save   |    10 | Valid; 360,000 VND             |
-| cafes-different-caps   | ready-to-save   |    12 | Valid; 134,000 VND             |
-| outdoor-rain-window    | provider error  |     — | HTTP 429 after bounded retries |
-| monday-closures        | provider error  |     — | HTTP 429 after bounded retries |
-| four-member-lowest-cap | provider error  |     — | HTTP 429 after bounded retries |
+d06, d09, d11 and d12 reached a backend-valid plan; d05 stopped limited with a
+plan that the evaluator found no violation in. The other seven stopped limited
+with no plan: the model used its calls on menus and its last turn, with no tools
+left, returned no readable Plan JSON. All nine violations are `EMPTY_DAY` for
+those seven. The same request does not fail every time: a separate d01 run on the
+same commit reached a valid plan with 12 calls, so the failures are the model's,
+run to run, and are reported as they came.
 
-This run attempted 28 physical provider requests including retries. Successful
-responses reported 96,053 input and 6,511 output tokens (zero thinking tokens),
-equivalent to USD 0.0450934 at the comparison rates below. Errors can lack usage
-metadata; these are observed tokens, not a complete billing statement. The first
-retained run produced a valid outdoor plan; it does not replace this run's errors.
-Quota remains a deployment readiness issue; no further model retries are needed
-until the owner checks the project's limits.
+Things the report counts that we accept rather than hide:
+
+- The 12 wrong-structure calls are the backend's own `get_profile {}` at the start
+  of each request. Tools read the member from the session, never from arguments,
+  so the call has no `member`. Every model call had the correct structure.
+- The tool log renames arguments to the eval names (`placeId` → `place`,
+  `fromPlaceId`/`toPlaceId` → `from`/`to`, `plan` → `stops`) and marks each call
+  `by: backend` or `by: model`; a refused or malformed call is logged as sent.
+- No person is at the keyboard: the command keeps every proposed candidate in
+  place of the web app's candidate confirmation.
+- A limited request still writes the plan line the agent had, with its status in
+  `run-report.json`; no limited draft is ever shared in the app.
+
+Earlier runs on 2026-12-14 are not committed, and their numbers are in
+[AI-LOG.md](AI-LOG.md). The first had five HTTP 429 provider errors (fixed with
+the pause). The second showed that the eval command did not hold the model to the
+request's starting point (d07 started at p014 instead of p016). The third
+rejected such plans but spent the last call on the rejection. The committed run
+is the first after both fixes.
+
+Measured cost of one generated plan, d09 in the committed `run-report.json`:
+46,984 input and 1,150 output tokens, zero thinking tokens, four provider
+requests: `(46984 * 0.30 + 1150 * 2.50) / 1000000 = USD 0.0169702`. All twelve
+requests together: 453,983 input and 18,896 output tokens, USD 0.1834349.
+
+The team's own five-request run with the older `eval:pa3` adapter (backend
+`session`/`group` in each input line) is retained as history in
+`eval-output/pa3-own-2026-12-08*`; it is not an `eval.mjs` result.
 
 Model: Google Gemini `gemini-3.5-flash-lite`, backend-only. The brief-approved
 fallback calls the first three JSON tools in code, lets the model score/frame

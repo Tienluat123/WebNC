@@ -31,7 +31,7 @@ Model đã chọn **Google Gemini `gemini-3.5-flash-lite`**, chỉ gọi từ ba
 Ninh's historical PA3 run and separate provider-usage measurement are preserved
 in `eval-output/ninh-real-2026-12-07-complete-4/` from commit `fde7f9e`. They precede
 the ticket normalization fix; their stored trip cost is historical, not current
-evaluator evidence. The original class-evaluator report remains pending.
+evaluator evidence. The original `eval.mjs` report on the dev set is in PA3.md.
 
 ## Setup and verification
 
@@ -89,23 +89,26 @@ can supply a shared-schema snapshot instead. CLI runs require a weather file
 and never substitute synthetic weather.
 
 ```sh
-npm run eval:pa3 -- --data-dir backend/data/class --requests requests.jsonl --weather-file weather.json --output-dir eval-output/new-run
+npm run agent -- --data backend/data/class --requests travel-eval/dev-set/requests.jsonl --out eval-output/new-run
+node travel-eval/eval.mjs --data backend/data/class --requests travel-eval/dev-set/requests.jsonl --plans eval-output/new-run/plans.jsonl --tools eval-output/new-run/tool-log.jsonl
 ```
 
-The CLI reads backend-only session/group context from each JSONL input and sends
-only public request fields/tool results to the model. It writes `plans.jsonl`,
-`tool-log.jsonl` and `usage-report.json` with input hashes and token estimates.
-Five own cases and genuine failures are retained under
-`eval-output/pa3-own-2026-12-08*`; the original Classroom evaluator is still pending. This command calls the real provider when configured; checks use
-fake models and never make real model calls. See `backend/src/agent/cli.js` for the
-input shape and `npm run eval:pa3 -- --help` for options.
+The agent command reads the class `travel-eval` request format (see
+`travel-eval/README.md`) and writes `plans.jsonl`, `tool-log.jsonl` and
+`run-report.json` with input hashes, status and measured tokens per request.
+It sends only public request fields and tool results to the model; members are
+the request's own ids. It calls the real provider when `GEMINI_API_KEY` is set;
+checks use fake models and never make real model calls. Options:
+`npm run agent -- --help`. The committed dev-set run and its original `eval.mjs`
+report are in [`eval-output/dev-set-2026-12-14/`](eval-output/dev-set-2026-12-14/)
+and summarized in [PA3.md](PA3.md). The older `eval:pa3` adapter and its
+`eval-output/pa3-own-2026-12-08*` runs are kept as history.
 
-Measured example for one request-to-plan run: `museum-split-hours` in
-[`pa3-own-2026-12-08-final`](eval-output/pa3-own-2026-12-08-final/usage-report.json)
-used 33,551 input and 1,908 output tokens, with zero thinking tokens and six
-physical provider attempts including retries. At the comparison rates recorded
-for that run (USD 0.30/million input and 2.50/million output),
-`(33551 * 0.30 + 1908 * 2.50) / 1000000 = USD 0.0148353` per generated plan.
+Measured example for one request-to-plan run: d09 in
+[`dev-set-2026-12-14/run-report.json`](eval-output/dev-set-2026-12-14/run-report.json)
+used 46,984 input and 1,150 output tokens, with zero thinking tokens and four
+provider requests. At USD 0.30/million input and 2.50/million output,
+`(46984 * 0.30 + 1150 * 2.50) / 1000000 = USD 0.0169702` per generated plan.
 This is the paid-tier equivalent of reported usage, not a verified invoice;
 failed responses can omit usage metadata. The model is `gemini-3.5-flash-lite`.
 

@@ -18,3 +18,6 @@ backend/data/class/
 
 # The lecturer's published eval bundle must stay byte-for-byte.
 travel-eval/
+
+# Evaluator output is kept exactly as eval.mjs wrote it.
+eval-output/**/eval-summary.json
