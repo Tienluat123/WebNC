@@ -246,3 +246,67 @@
     max-width: 100%;
   }
 }
+
+.my-groups {
+  display: grid;
+  gap: 10px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.my-groups button {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 4px;
+  width: 100%;
+  text-align: left;
+}
+.my-groups small {
+  color: var(--muted);
+}
+.groups-page > .create-join {
+  margin-top: 24px;
+}
+
+.shared-plan {
+  flex-wrap: wrap;
+  gap: 10px;
+}
+.shared-plan small {
+  display: block;
+  color: var(--muted);
+}
+.shared-plan-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.invite-card {
+  margin-bottom: 24px;
+}
+
+.budget-facts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 24px;
+  margin: 0;
+}
+.budget-facts dt,
+.budget-note {
+  color: var(--muted);
+  font-size: 0.8rem;
+}
+.budget-facts dd {
+  margin: 4px 0 0;
+  font-weight: 700;
+}
+.self-badge {
+  margin-left: 8px;
+  padding: 2px 8px;
+  font-size: 0.72rem;
+  font-weight: 600;
+  background: #eaf1e7;
+  border-radius: 999px;
+}

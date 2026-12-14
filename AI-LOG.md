@@ -429,3 +429,50 @@ reachable through branches/tags/remotes contain none of these demo credentials
 or group-access values. Remote head remains d6de146. Local IDE checkpoint refs
 retain private snapshots on this computer; they are outside a normal branch push.
 Submission instructions require a fresh full clone to exclude those local objects.
+
+## 2026-12-13 — UI/UX fixes from team review
+
+Tool: Claude Sonnet 5.5 (Claude Code).
+Changed: ten listed items on `pa3/ui-fixes`: `openAt` date/time place filter;
+`GET /groups` and `GET /groups/:groupId/plans` with "my groups" and shared
+schedules; sign-in-then-return and one-link invitations; own/applied cap and
+remaining budget; searchable start place and narrow-filter warning; AI waiting,
+retry and manual fallback; re-timing with undo and jump-to-violation; consistent
+Vietnamese action names; credited Wikimedia photos and open state.
+Verified: `npm run check` passed (190/190 at item 12, plus build) on Node 22.18.0,
+not the pinned 22.23.2. Browser probe with temporary local PostgreSQL 18 and a
+fake local Auth: invite/join, caps, auto-open group, deep link, confirm, manual
+schedule, re-time/undo, violation jump, Save, shared list reopen, AI-unavailable
+error and no horizontal overflow at 375px. No real model or cloud calls; the
+successful AI path and map basemap tiles were not checked.
+
+## 2026-12-14 — AI stop reason
+
+Tool: Claude Sonnet 5.5 (Claude Code).
+Incident: the schedule warning listed all three limits at once, and also appeared
+when the model returned an unreadable plan without reaching any limit.
+Changed: agent results carry `stopReason`; the warning names that one reason.
+Verified: `npm run check` passed (191/191 plus build) on Node 22.18.0 with fake
+models. No real model call.
+
+## 2026-12-14 — Scheduling ran out of tool calls
+
+Tool: Claude Sonnet 5.5 (Claude Code).
+Incident: with eight confirmed places the agent spent the twelve calls on menus and
+travel times and returned no checked schedule. A hand-picked selection also gave
+the model only place IDs, and the plan format was never written in the prompt.
+Changed: two calls kept for validate/cost with a final no-tools reply; re-timing
+reads travel times in backend code and keeps chosen start times; hand-picked
+selections read profile and places first; plan shape added to the prompt.
+Verified: `npm run check` passed (194/194 plus build). Real `gemini-3.5-flash-lite`
+trials with a synthetic group: valid 6, 5 and 5 stop days (two hand-picked, one
+suggested), 4-5 s each. A date outside the seven-day forecast with outdoor places
+stayed invalid. Multi-day trips and the CLI evaluation were not re-run.
+
+## 2026-12-14 — Past dates and a second schedule
+
+Tool: Claude Sonnet 5.5 (Claude Code).
+Incident: a plan dated yesterday said outdoor stops must be within seven days,
+and after Save the planner offered no way to start another schedule.
+Changed: the rain check names a past date separately; "Lập lịch mới" after Save.
+The rule's accept/reject result is unchanged.

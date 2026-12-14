@@ -7,19 +7,25 @@ import {
   PRICE_LEVEL_LABEL,
 } from '../../../utils/labels';
 import TimeField from '../schedule/TimeField';
+import StartPlaceField from '../schedule/StartPlaceField';
+import { countEligible, MIN_CANDIDATES } from './eligibility';
 
 export default function ProposalForm({
   places,
   busy,
+  proposing = false,
   ready,
   existing,
   onPropose,
+  mapPlace,
 }: {
   places: PlacePreview[];
   busy: boolean;
+  proposing?: boolean;
   ready: boolean;
   existing?: ProposalRequest;
   onPropose: (request: ProposalRequest) => void;
+  mapPlace?: PlacePreview;
 }) {
   const [date, setDate] = useState(
     existing?.date ??
@@ -38,6 +44,17 @@ export default function ProposalForm({
   const [error, setError] = useState('');
   const types = [...new Set(places.map((place) => place.type))].sort();
   const districts = [...new Set(places.map((place) => place.district))].sort();
+  const eligible = countEligible(places, {
+    date,
+    startMinute,
+    endMinute,
+    type: type || undefined,
+    district: district || undefined,
+    priceLevel: priceLevel ? Number(priceLevel) : undefined,
+  });
+  // An invalid time is reported by the time fields, not as a narrow filter.
+  const tooNarrow =
+    !!places.length && startMinute < endMinute && eligible < MIN_CANDIDATES;
   function submit(event: FormEvent) {
     event.preventDefault();
     if (startMinute >= endMinute) {
@@ -60,8 +77,8 @@ export default function ProposalForm({
       <summary>{existing ? 'Yêu cầu chuyến đi' : 'Bạn muốn đi đâu?'}</summary>
       <form className="proposal-form" onSubmit={submit}>
         <p>
-          Chọn ngày và sở thích chung. AI gợi ý 8–12 điểm cùng lý do, rồi bạn
-          chọn nơi muốn giữ lại.
+          Chọn ngày và bộ lọc. AI gợi ý 8–12 điểm cùng lý do, rồi bạn chọn nơi
+          muốn giữ lại.
         </p>
         <fieldset disabled={busy}>
           <legend className="sr-only">Yêu cầu chuyến đi</legend>
@@ -75,20 +92,12 @@ export default function ProposalForm({
                 onChange={(event) => setDate(event.target.value)}
               />
             </label>
-            <label>
-              Điểm xuất phát
-              <select
-                required
-                value={startPlaceId}
-                onChange={(event) => setStartPlaceId(event.target.value)}
-              >
-                {places.map((place) => (
-                  <option key={place.id} value={place.id}>
-                    {place.name}
-                  </option>
-                ))}
-              </select>
-            </label>
+            <StartPlaceField
+              places={places}
+              value={startPlaceId}
+              onChange={setStartPlaceId}
+              mapPlace={mapPlace}
+            />
             <TimeField
               label="Bắt đầu"
               value={startMinute}
@@ -101,12 +110,12 @@ export default function ProposalForm({
               onChange={setEndMinute}
             />
             <label>
-              Ưu tiên loại địa điểm
+              Chỉ chọn loại địa điểm
               <select
                 value={type}
                 onChange={(event) => setType(event.target.value)}
               >
-                <option value="">Khám phá tất cả</option>
+                <option value="">Tất cả loại</option>
                 {types.map((value) => (
                   <option key={value} value={value}>
                     {typeLabel(value)}
@@ -144,12 +153,19 @@ export default function ProposalForm({
             </label>
           </div>
           {error && <p role="alert">{error}</p>}
+          {!!places.length && startMinute < endMinute && (
+            <p role="status" className={tooNarrow ? 'error' : 'planner-note'}>
+              {tooNarrow
+                ? `Chỉ có ${eligible} địa điểm khớp, cần ít nhất ${MIN_CANDIDATES}. Hãy nới bộ lọc, đổi ngày hoặc giờ.`
+                : `${eligible} địa điểm khớp bộ lọc, ngày và giờ đã chọn.`}
+            </p>
+          )}
           <button
             type="submit"
             className="button-primary"
-            disabled={!ready || !places.length}
+            disabled={!ready || !places.length || tooNarrow}
           >
-            {busy
+            {proposing
               ? 'AI đang tìm điểm phù hợp…'
               : existing
                 ? 'Tạo lại đề xuất bằng AI'

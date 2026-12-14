@@ -1,4 +1,4 @@
-import { lazy, Suspense, useState } from 'react';
+import { lazy, Suspense, useCallback, useRef, useState } from 'react';
 import PlacesPage from './features/places/PlacesPage';
 import GroupsPage from './features/groups/GroupsPage';
 import type { PlannerPageProps } from './features/planner/PlannerPage';
@@ -18,13 +18,69 @@ export default function App({
   initialPlan?: Plan;
   requestSchedule?: PlannerPageProps['requestSchedule'];
 }) {
-  const [tab, setTab] = useState<'places' | 'groups' | 'planner'>('places');
-  const [plannerOpened, setPlannerOpened] = useState(false);
-  const [groupSession, setGroupSession] = useState<PlannerSession | null>(null);
-  const [initialDraftId] = useState(
-    () => new URLSearchParams(window.location.search).get('plan') ?? undefined,
+  // Links: ?group&plan opens a shared schedule, ?group&token is an invitation.
+  const [link] = useState(() => new URLSearchParams(window.location.search));
+  // `version` remounts the planner; an empty `planId` means a new plan.
+  const [openPlan, setOpenPlan] = useState<{
+    planId?: string;
+    groupId: string | null;
+    version: number;
+  } | null>(() => {
+    const planId = link.get('plan');
+    return planId ? { planId, groupId: link.get('group'), version: 0 } : null;
+  });
+  const [tab, setTab] = useState<'places' | 'groups' | 'planner'>(() =>
+    openPlan ? 'planner' : link.get('token') ? 'groups' : 'places',
   );
+  const [plannerOpened, setPlannerOpened] = useState(() => !!openPlan);
+  const [working, setWorking] = useState(false);
+  const [groupSession, setGroupSession] = useState<PlannerSession | null>(null);
+  const [signedIn, setSignedIn] = useState(false);
   const session = plannerSession === undefined ? groupSession : plannerSession;
+  // Where to go back to once sign-in and group selection are done.
+  const returnToPlanner = useRef(false);
+  const handleContext = useCallback((next: PlannerSession | null) => {
+    setGroupSession(next);
+    if (next && returnToPlanner.current) {
+      returnToPlanner.current = false;
+      setTab('planner');
+    }
+  }, []);
+  function signIn() {
+    returnToPlanner.current = true;
+    setTab('groups');
+  }
+  const initialDraftId =
+    openPlan?.planId &&
+    (!session || !openPlan.groupId || session.groupId === openPlan.groupId)
+      ? openPlan.planId
+      : undefined;
+
+  function showSharedPlan(groupId: string, planId: string) {
+    if (
+      working &&
+      !window.confirm(
+        'Mở lịch này sẽ đóng lịch đang lập trên màn hình. Tiếp tục?',
+      )
+    )
+      return;
+    setOpenPlan((current) => ({
+      planId,
+      groupId,
+      version: (current?.version ?? 0) + 1,
+    }));
+    setWorking(false);
+    setPlannerOpened(true);
+    setTab('planner');
+  }
+  function startNewPlan() {
+    setOpenPlan((current) => ({
+      groupId: null,
+      version: (current?.version ?? 0) + 1,
+    }));
+    // A reload must not reopen the plan that was just left.
+    window.history.replaceState(null, '', window.location.pathname);
+  }
   return (
     <>
       <a className="skip-link" href="#main-content">
@@ -53,7 +109,10 @@ export default function App({
             <button
               type="button"
               aria-pressed={tab === 'places'}
-              onClick={() => setTab('places')}
+              onClick={() => {
+                returnToPlanner.current = false;
+                setTab('places');
+              }}
             >
               Địa điểm
             </button>
@@ -84,7 +143,11 @@ export default function App({
               className={session ? 'status-dot connected' : 'status-dot'}
               aria-hidden="true"
             />
-            {session ? 'Đã chọn nhóm' : 'Chọn nhóm của bạn'}
+            {session
+              ? 'Đã chọn nhóm'
+              : signedIn
+                ? 'Chọn nhóm của bạn'
+                : 'Đăng nhập'}
           </button>
         </div>
       </header>
@@ -102,6 +165,11 @@ export default function App({
               }
             >
               <PlannerPage
+                key={openPlan?.version ?? 0}
+                onWorkingChange={setWorking}
+                onSignIn={signIn}
+                onNewPlan={startNewPlan}
+                signedIn={signedIn}
                 session={session}
                 proposedPlaces={proposedPlaces}
                 initialPlan={initialPlan}
@@ -112,7 +180,12 @@ export default function App({
           )}
         </div>
         <div hidden={tab !== 'groups'}>
-          <GroupsPage onContextChange={setGroupSession} />
+          <GroupsPage
+            onContextChange={handleContext}
+            onAuthChange={setSignedIn}
+            active={tab === 'groups'}
+            onOpenPlan={showSharedPlan}
+          />
         </div>
       </div>
     </>

@@ -23,7 +23,14 @@ export async function checkRain({
   const today = localDateNumber(time);
   // Conservative implementation choice: require verifiable forecast coverage.
   // The brief specifies >60% rain within seven days, not behavior beyond them.
-  if (dayTime < today || dayTime >= today + 7 * DAY_MS)
+  if (dayTime < today)
+    return [
+      {
+        rule: 'rain',
+        detail: `${label}: the date has already passed for this outdoor stop.`,
+      },
+    ];
+  if (dayTime >= today + 7 * DAY_MS)
     return [
       {
         rule: 'rain',

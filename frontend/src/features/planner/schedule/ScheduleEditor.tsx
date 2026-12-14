@@ -11,7 +11,9 @@ import StopEditor from './StopEditor';
 import SpendingReview from '../review/SpendingReview';
 import TimeField, { formatTime } from './TimeField';
 import { useTravelTimes } from './useTravelTimes';
+import { retimeDay } from './retime';
 import UnscheduledPlaces from './UnscheduledPlaces';
+import StartPlaceField from './StartPlaceField';
 
 interface Props {
   draft: PrivateDraft;
@@ -93,7 +95,11 @@ export default function ScheduleEditor({
   const nameOf = (id: string) =>
     places.find((place) => place.id === id)?.name ?? 'Chưa tải được địa điểm';
 
+  // One-step undo for the automatic re-timing.
+  const [undo, setUndo] = useState<Plan | null>(null);
+
   function change(next: Plan) {
+    setUndo(null);
     setPlan(next);
     setDirty(true);
     setEditError('');
@@ -170,6 +176,25 @@ export default function ScheduleEditor({
     } finally {
       setAddingId(null);
     }
+  }
+  function retime() {
+    if (!day) return;
+    const result = retimeDay(day, travel, details);
+    if (!result.stops) {
+      setEditError(result.error ?? '');
+      return;
+    }
+    const previous = plan;
+    updateDay({ stops: result.stops });
+    setUndo(previous);
+  }
+  function locate(dayIndex: number, stopIndex?: number) {
+    if (!plan.days[dayIndex]) return;
+    setActiveDay(dayIndex);
+    setExpandedStop(stopIndex ?? null);
+    document
+      .getElementById('schedule-review-heading')
+      ?.scrollIntoView({ behavior: 'smooth' });
   }
   function submit(event: FormEvent) {
     event.preventDefault();
@@ -270,7 +295,7 @@ export default function ScheduleEditor({
         )}
         {draft.pinnedPlaceIds.length > 0 && (
           <p className="pinned-note">
-            Đã pin: {draft.pinnedPlaceIds.map(nameOf).join(', ')}
+            Ghim bắt buộc: {draft.pinnedPlaceIds.map(nameOf).join(', ')}
           </p>
         )}
         {!ready && (
@@ -305,23 +330,12 @@ export default function ScheduleEditor({
                         }
                       />
                     </label>
-                    <label>
-                      Điểm xuất phát
-                      <select
-                        required
-                        value={day.startPlaceId}
-                        onChange={(event) =>
-                          updateDay({ startPlaceId: event.target.value })
-                        }
-                      >
-                        <option value="">Chọn điểm xuất phát</option>
-                        {places.map((place) => (
-                          <option key={place.id} value={place.id}>
-                            {place.name}
-                          </option>
-                        ))}
-                      </select>
-                    </label>
+                    <StartPlaceField
+                      places={places}
+                      value={day.startPlaceId}
+                      onChange={(startPlaceId) => updateDay({ startPlaceId })}
+                      mapPlace={places.find((place) => place.id === focusedId)}
+                    />
                     <TimeField
                       label="Bắt đầu ngày"
                       value={day.startMinute}
@@ -462,11 +476,31 @@ export default function ScheduleEditor({
                     </li>
                   ))}
                 </ol>
-                {day.stops.length > 1 && (
-                  <p className="timeline-hint">
-                    Kéo hoặc dùng ↑ ↓ để đổi thứ tự. Kiểm tra lại giờ dừng trước
-                    khi lưu.
-                  </p>
+                {day.stops.length > 0 && (
+                  <div className="retime-bar">
+                    <button
+                      type="button"
+                      disabled={travel.some((value) => value === undefined)}
+                      onClick={retime}
+                    >
+                      Xếp lại giờ theo thứ tự này
+                    </button>
+                    {undo && (
+                      <button
+                        type="button"
+                        onClick={() => {
+                          change(undo);
+                        }}
+                      >
+                        Hoàn tác
+                      </button>
+                    )}
+                    <p className="timeline-hint">
+                      {undo
+                        ? 'Đã tính lại giờ theo thời gian ở mỗi điểm, di chuyển và giờ mở cửa.'
+                        : 'Đổi thứ tự bằng ↑ ↓ hoặc kéo, rồi xếp lại giờ.'}
+                    </p>
+                  </div>
                 )}
                 <UnscheduledPlaces
                   places={unscheduledPlaces}
@@ -508,7 +542,7 @@ export default function ScheduleEditor({
                 plan.days.some((value) => !value.stops.length)
               }
             >
-              Xem lại lịch và chi phí
+              Kiểm tra lịch và chi phí
             </button>
           </fieldset>
         </form>
@@ -522,6 +556,7 @@ export default function ScheduleEditor({
           ready={ready}
           blocked={saveBlocked}
           onSave={onSave}
+          onLocate={locate}
         />
       </section>
     </PlannerBoard>

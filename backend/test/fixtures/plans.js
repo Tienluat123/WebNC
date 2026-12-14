@@ -20,6 +20,11 @@ export function createTestPlansStore() {
     async get(id) {
       return drafts.has(id) ? structuredClone(drafts.get(id)) : null;
     },
+    async listSaved(groupId) {
+      return structuredClone(
+        [...savedPlans.values()].filter((record) => record.groupId === groupId),
+      );
+    },
     async compareAndSwap(record, expectedRevision) {
       const current = drafts.get(record.id);
       if (

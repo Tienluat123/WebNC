@@ -7,6 +7,7 @@ export interface GroupView {
   id: string;
   totalBudgetVnd: number;
   inviteToken: string;
+  selfMemberRef: string;
   members: MemberView[];
 }
 
@@ -40,6 +41,30 @@ export async function createGroup(
     body: JSON.stringify(body),
   });
   return handleResponse<GroupView>(res);
+}
+
+export async function listGroups(token: string): Promise<GroupView[]> {
+  const res = await fetch('/groups', { headers: bearer(token) });
+  return (await handleResponse<{ groups: GroupView[] }>(res)).groups;
+}
+
+export interface SharedPlan {
+  id: string;
+  savedAt: string;
+  dates: string[];
+  stopCount: number;
+  totalVnd: number;
+}
+
+export async function listSharedPlans(
+  token: string,
+  groupId: string,
+): Promise<SharedPlan[]> {
+  const res = await fetch(`/groups/${encodeURIComponent(groupId)}/plans`, {
+    headers: bearer(token),
+    cache: 'no-store',
+  });
+  return (await handleResponse<{ plans: SharedPlan[] }>(res)).plans;
 }
 
 export async function getGroup(

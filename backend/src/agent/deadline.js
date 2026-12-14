@@ -18,6 +18,7 @@ export async function withDeadline(options, execute) {
     repairRounds: options.initialState?.repairRounds ?? 0,
     toolLog: [],
     warning: 'Agent stopped after the 90-second time limit.',
+    stopReason: 'timeout',
   };
   const error = new Error('Agent deadline reached.');
   error.name = 'AgentTimeout';

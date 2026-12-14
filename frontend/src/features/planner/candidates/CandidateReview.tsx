@@ -11,6 +11,8 @@ import {
   typeLabel,
   PRICE_LEVEL_LABEL,
 } from '../../../utils/labels';
+import PlacePhoto from '../../../utils/PlacePhoto';
+import { memberLabel, useBudget } from '../budget';
 
 interface Props {
   places: PlacePreview[];
@@ -43,6 +45,7 @@ export default function CandidateReview({
   proposal,
   memberRefs = [],
 }: Props) {
+  const selfMemberRef = useBudget()?.selfMemberRef;
   return (
     <section aria-labelledby="candidate-review-heading" aria-busy={busy}>
       <div className="section-heading">
@@ -52,7 +55,7 @@ export default function CandidateReview({
             <span className="proposal-count">{places.length}/12</span>
           </h2>
           <p className="section-description">
-            Giữ lại nơi muốn đi. Pin những nơi lịch bắt buộc phải có.
+            Giữ lại nơi muốn đi. Ghim bắt buộc những nơi lịch phải có.
           </p>
         </div>
       </div>
@@ -108,6 +111,7 @@ export default function CandidateReview({
                 ↗
               </button>
             </div>
+            {place.image && <PlacePhoto place={place} links />}
             <h3>{place.name}</h3>
             <p>
               {districtLabel(place.district)} ·{' '}
@@ -128,9 +132,12 @@ export default function CandidateReview({
                       {candidate.memberScores.map((member) => (
                         <li key={member.memberRef}>
                           <strong>
-                            Thành viên{' '}
-                            {memberRefs.indexOf(member.memberRef) + 1} ·{' '}
-                            {member.score}/10
+                            {memberLabel(
+                              member.memberRef,
+                              memberRefs,
+                              selfMemberRef,
+                            )}{' '}
+                            · {member.score}/10
                           </strong>
                           <p>{member.reason}</p>
                         </li>
@@ -155,7 +162,9 @@ export default function CandidateReview({
                 disabled={busy}
                 onClick={() => onPin(place.id)}
               >
-                {pinned.includes(place.id) ? 'Đã pin' : 'Pin'}
+                {pinned.includes(place.id)
+                  ? 'Đã ghim bắt buộc'
+                  : 'Ghim bắt buộc'}
               </button>
               {onRemoveProposal && (
                 <button
@@ -173,7 +182,7 @@ export default function CandidateReview({
       </ul>
       <div className="confirmation-bar">
         <p role="status">
-          Đã chọn {selected.length} nơi · Đã pin {pinned.length} nơi
+          Đã chọn {selected.length} nơi · Ghim bắt buộc {pinned.length} nơi
         </p>
         <button
           type="button"

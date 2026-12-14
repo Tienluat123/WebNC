@@ -201,6 +201,7 @@ export async function runEvaluation(options) {
         model: measuredModel,
         memberScoring: true,
         retimeFrame: true,
+        getTravelTime: (from, to) => reader.getTravelTime(from, to),
         request: entry.request,
         candidateConfirmation: true,
         confirmedCandidateIds: entry.confirmedCandidateIds,

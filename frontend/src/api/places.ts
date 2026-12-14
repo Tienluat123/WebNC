@@ -37,6 +37,13 @@ export interface PlacePreview {
   };
   address?: string;
   typicalDurationMinutes?: number;
+  image?: {
+    url: string;
+    author: string;
+    license: string;
+    licenseUrl: string;
+    sourceUrl: string;
+  };
 }
 export interface PlaceDetail extends PlacePreview {
   menu: MenuItem[];
@@ -46,6 +53,7 @@ export interface PlaceFilters {
   district?: string;
   priceLevel?: 1 | 2 | 3 | 4;
   openNow?: boolean;
+  openAt?: string;
 }
 
 function isPlacePreview(v: unknown): v is PlacePreview {
@@ -103,6 +111,7 @@ export async function listPlaces(
   if (filters.priceLevel != null)
     params.set('priceLevel', String(filters.priceLevel));
   if (filters.openNow) params.set('openNow', 'true');
+  if (filters.openAt) params.set('openAt', filters.openAt);
 
   const places: PlacePreview[] = [];
   const cursors = new Set<string>();

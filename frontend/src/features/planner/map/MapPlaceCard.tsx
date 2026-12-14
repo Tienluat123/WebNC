@@ -2,6 +2,8 @@ import type { ReactNode } from 'react';
 import type { PlacePreview } from '../../../api/places';
 import type { PlannerPlace } from '../../../api/plans';
 import { districtLabel, typeLabel } from '../../../utils/labels';
+import PlacePhoto from '../../../utils/PlacePhoto';
+import { isOpenAt } from '../../../utils/openNow';
 
 export default function MapPlaceCard({
   place,
@@ -36,7 +38,15 @@ export default function MapPlaceCard({
         <span>{districtLabel(place.district)}</span>
       </div>
       <h2 aria-live="polite">{place.name}</h2>
+      {place.image && <PlacePhoto key={place.id} place={place} links />}
       <div className="map-place-facts">
+        <span
+          className={
+            isOpenAt(place.openingHours) ? 'open-badge' : 'open-badge closed'
+          }
+        >
+          {isOpenAt(place.openingHours) ? 'Đang mở' : 'Đang đóng'}
+        </span>
         <span>Vé: {place.ticketPriceVnd.toLocaleString('vi-VN')} ₫</span>
         {place.typicalDurationMinutes && (
           <span>Ghé khoảng {place.typicalDurationMinutes} phút</span>

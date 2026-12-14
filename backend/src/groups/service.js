@@ -41,6 +41,11 @@ export function createInMemoryGroupsStore(options = {}) {
       const groupId = byToken.get(inviteToken);
       return groupId ? (byId.get(groupId) ?? null) : null;
     },
+    listGroupsForUser(userId) {
+      return [...byId.values()].filter((group) =>
+        group.members.some((m) => m.userId === userId),
+      );
+    },
     addMember(groupId, { userId, capVnd }) {
       const group = byId.get(groupId);
       if (!group) return null;
@@ -80,8 +85,9 @@ export function seedMockGroup(store) {
 
 // --- View projection ---
 
-function toGroupView(group) {
+function toGroupView(group, userId) {
   return {
+    selfMemberRef: group.members.find((m) => m.userId === userId)?.memberRef,
     id: group.id,
     totalBudgetVnd: group.totalBudgetVnd,
     inviteToken: group.inviteToken,
@@ -116,7 +122,12 @@ export function createGroupsService({ store }) {
     requireNonNegativeInt(totalBudgetVnd, 'totalBudgetVnd');
     requireNonNegativeInt(capVnd, 'capVnd');
     const group = await store.createGroup({ totalBudgetVnd, userId, capVnd });
-    return toGroupView(group);
+    return toGroupView(group, userId);
+  }
+
+  async function listGroups({ userId }) {
+    const groups = await store.listGroupsForUser(userId);
+    return { groups: groups.map((group) => toGroupView(group, userId)) };
   }
 
   async function getGroup({ userId, groupId }) {
@@ -135,7 +146,7 @@ export function createGroupsService({ store }) {
         'Forbidden',
         'You are not a member of this group.',
       );
-    return toGroupView(group);
+    return toGroupView(group, userId);
   }
 
   async function joinGroup({ userId, groupId, inviteToken }) {
@@ -163,7 +174,7 @@ export function createGroupsService({ store }) {
         'You are already a member of this group.',
       );
     const updated = await store.addMember(group.id, { userId, capVnd: 0 });
-    return toGroupView(updated);
+    return toGroupView(updated, userId);
   }
 
   async function updateCap({ requesterId, groupId, targetUserId, capVnd }) {
@@ -196,5 +207,5 @@ export function createGroupsService({ store }) {
     };
   }
 
-  return { createGroup, getGroup, joinGroup, updateCap };
+  return { createGroup, listGroups, getGroup, joinGroup, updateCap };
 }

@@ -26,6 +26,7 @@ UUIDs. `revision` is a positive safe integer, starting at 1.
 | Method/path             | Body                                                                            | Success                                                                       |
 | ----------------------- | ------------------------------------------------------------------------------- | ----------------------------------------------------------------------------- |
 | `POST /propose`         | `{ date, startPlaceId, startMinute, endMinute, type?, district?, priceLevel? }` | 201 `{ draft, warning: null }`, or 200 `{ draft: null, warning }` on a limit. |
+| `GET /`                 | None                                                                            | 200 `{ plans }`: saved schedules of the group, newest first, members only.    |
 | `POST /`                | `{ candidatePlaceIds: string[8..12] }`                                          | 201 private draft; every candidate must be complete and checked.              |
 | `GET /:id`              | None                                                                            | 200 private draft for creator, or saved view for group members.               |
 | `PATCH /:id/candidates` | `{ revision, selectedPlaceIds, pinnedPlaceIds }`                                | 200 updated candidate review.                                                 |
@@ -68,7 +69,12 @@ the model to score/frame visits, then greedily fits the chosen visits using
 checked opening hours and directed travel. Backend tool calls count toward the
 same ceiling. Provider retries are bounded and remain inside the deadline. A usable plan is reviewed by the existing
 validator/cost path and stored with a fresh revision; generation never shares it.
-`warning` is null or a limit message. `preview` is normally null; a limited draft
+Scheduling keeps two of the twelve calls for `validate_plan` and
+`compute_cost`. Travel times used to adjust start times are read by backend code,
+like the validator does, and are not model tool calls.
+`warning` is null or a message naming why the agent stopped: the 90-second
+limit, the 12 tool calls, the 2 repair rounds, or a reply that was not a usable
+schedule. `preview` is normally null; a limited draft
 that cannot meet selection/pin/day-window requirements is returned as a private
 editor preview without changing the stored revision. A limit without any plan
 also preserves the existing draft. The UI shows a red warning, treats previews

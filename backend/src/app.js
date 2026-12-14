@@ -114,6 +114,11 @@ export function createApp(options) {
       res.status(201).set('Cache-Control', 'no-store').json(view);
     });
 
+    app.get('/groups', requireAuth, async (req, res) => {
+      const view = await groups.listGroups({ userId: req.auth.userId });
+      res.set('Cache-Control', 'no-store').json(view);
+    });
+
     app.get('/groups/:groupId', requireAuth, async (req, res) => {
       const view = await groups.getGroup({
         userId: req.auth.userId,

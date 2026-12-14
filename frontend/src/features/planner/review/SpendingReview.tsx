@@ -1,3 +1,5 @@
+import { locateViolation } from '../schedule/retime';
+import { memberLabel, useBudget } from '../budget';
 import type { Cost, ValidationResult } from '../../../api/plans';
 
 export const ruleLabels: Record<string, string> = {
@@ -9,6 +11,8 @@ export const ruleLabels: Record<string, string> = {
 };
 export const formatMoney = (amount: number) =>
   `${amount.toLocaleString('vi-VN')} ₫`;
+const remaining = (amount: number) =>
+  amount >= 0 ? `còn ${formatMoney(amount)}` : `vượt ${formatMoney(-amount)}`;
 
 export function CostSummary({
   cost,
@@ -17,20 +21,35 @@ export function CostSummary({
   cost: Cost;
   memberRefs: string[];
 }) {
+  const budget = useBudget();
+  const lowestCap = budget
+    ? Math.min(...budget.members.map((member) => member.capVnd))
+    : null;
   return (
     <div className="spending-summary">
       <div className="spending-total">
         <span>Tổng chi phí dự kiến</span>
         <strong>{formatMoney(cost.totalVnd)}</strong>
       </div>
+      {budget && (
+        <p>
+          Ngân sách nhóm {formatMoney(budget.totalBudgetVnd)} ·{' '}
+          {remaining(budget.totalBudgetVnd - cost.totalVnd)}
+        </p>
+      )}
+      {lowestCap !== null && (
+        <p>
+          Giới hạn đang áp dụng cho mỗi người: {formatMoney(lowestCap)} (thấp
+          nhất trong nhóm).
+        </p>
+      )}
       <ul>
-        {cost.perMember.map((member, index) => (
+        {cost.perMember.map((member) => (
           <li key={member.memberRef}>
-            Thành viên{' '}
-            {memberRefs.includes(member.memberRef)
-              ? memberRefs.indexOf(member.memberRef) + 1
-              : index + 1}
-            : {formatMoney(member.amountVnd)}
+            {memberLabel(member.memberRef, memberRefs, budget?.selfMemberRef)}:{' '}
+            {formatMoney(member.amountVnd)}
+            {lowestCap !== null &&
+              ` · ${remaining(lowestCap - member.amountVnd)}`}
           </li>
         ))}
       </ul>
@@ -48,6 +67,7 @@ interface Props {
   ready: boolean;
   blocked: boolean;
   onSave: () => void;
+  onLocate?: (day: number, stop?: number) => void;
 }
 
 export default function SpendingReview({
@@ -60,6 +80,7 @@ export default function SpendingReview({
   ready,
   blocked,
   onSave,
+  onLocate,
 }: Props) {
   return (
     <section
@@ -70,8 +91,8 @@ export default function SpendingReview({
       <h3 id="spending-heading">Chi phí và kiểm tra lịch</h3>
       {dirty || !reviewed ? (
         <p>
-          Lịch có thay đổi chưa được review. Bấm “Xem lại lịch và chi phí” trước
-          khi Save.
+          Lịch có thay đổi chưa được kiểm tra. Bấm “Kiểm tra lịch và chi phí”
+          trước khi lưu và chia sẻ.
         </p>
       ) : (
         <>
@@ -84,20 +105,29 @@ export default function SpendingReview({
           )}
           {blocked ? (
             <p className="error">
-              Kiểm tra cuối chưa đạt. Hãy cập nhật bản review trước khi Save
-              lại.
+              Kiểm tra cuối chưa đạt. Hãy bấm kiểm tra lại trước khi lưu.
             </p>
           ) : validation?.valid ? (
-            <p>
-              Lịch đã qua kiểm tra. Bạn có thể bấm Save để chia sẻ với nhóm.
-            </p>
+            <p>Lịch đã qua kiểm tra. Bạn có thể lưu và chia sẻ với nhóm.</p>
           ) : (
             <ul className="error">
-              {validation?.violations.map((issue, index) => (
-                <li key={index}>
-                  <strong>{ruleLabels[issue.rule]}:</strong> {issue.detail}
-                </li>
-              ))}
+              {validation?.violations.map((issue, index) => {
+                const found = locateViolation(issue.detail);
+                return (
+                  <li key={index}>
+                    <strong>{ruleLabels[issue.rule]}:</strong> {found.text}
+                    {found.day !== undefined && onLocate && (
+                      <button
+                        type="button"
+                        className="button-text"
+                        onClick={() => onLocate(found.day, found.stop)}
+                      >
+                        Tới chỗ cần sửa
+                      </button>
+                    )}
+                  </li>
+                );
+              })}
             </ul>
           )}
         </>
@@ -116,7 +146,7 @@ export default function SpendingReview({
         }
         onClick={onSave}
       >
-        Lưu và chia sẻ với nhóm
+        Lưu và chia sẻ
       </button>
     </section>
   );
