@@ -316,7 +316,7 @@ test('resuming after candidate confirmation keeps the combined twelve-tool ceili
   assert.equal(calls, 1);
 });
 
-test('scheduling keeps two calls back so a greedy model still gets a checked plan', async () => {
+test('scheduling keeps three calls back so a greedy model still gets a checked plan', async () => {
   const reader = createMockDataReader();
   const tools = createTools({ reader, session: mockSession });
   let menuCalls = 0;
@@ -342,8 +342,8 @@ test('scheduling keeps two calls back so a greedy model still gets a checked pla
     candidateConfirmation: true,
     confirmedCandidates: await reader.listPlaces(),
   });
-  assert.equal(menuCalls, 10);
-  assert.equal(result.toolCalls, 12);
+  assert.equal(menuCalls, 9);
+  assert.equal(result.toolCalls, 11);
   assert.equal(result.status, 'ready-to-save');
 });
 
@@ -460,4 +460,52 @@ test('the request, not the model, sets the starting place and day window', async
   assert.equal(result.status, 'ready-to-save');
   assert.equal(result.plan.days[0].startPlaceId, asked[0].startPlaceId);
   assert.equal(result.plan.days[0].startMinute, asked[0].startMinute);
+});
+
+test('after a greedy model reads menus, one repair can still be checked and costed', async () => {
+  const reader = createMockDataReader();
+  const invalid = createMockPlan();
+  invalid.days[0].stops[0].items = [];
+  let plans = 0;
+  const result = await runAgent({
+    tools: createTools({ reader, session: mockSession }),
+    model: {
+      generate: async (request) => {
+        if (request.tools.length)
+          return {
+            functionCalls: Array.from({ length: 14 }, () => ({
+              name: 'get_menu',
+              args: { placeId: 'mock-place-1' },
+            })),
+          };
+        plans += 1;
+        return textResponse(
+          JSON.stringify({ plan: plans === 1 ? invalid : createMockPlan() }),
+        );
+      },
+    },
+    request: {},
+    candidateConfirmation: true,
+    confirmedCandidates: await reader.listPlaces(),
+  });
+  assert.equal(result.status, 'ready-to-save');
+  assert.equal(result.repairRounds, 1);
+  assert.equal(result.toolCalls, 12);
+});
+
+test('a raw line break inside a JSON string does not make a plan unreadable', async () => {
+  const reader = createMockDataReader();
+  const text = JSON.stringify({ note: 'MARK', plan: createMockPlan() }).replace(
+    'MARK',
+    'first line\nsecond line',
+  );
+  assert.ok(text.includes('\n'));
+  const result = await runAgent({
+    tools: createTools({ reader, session: mockSession }),
+    model: { generate: async () => textResponse(text) },
+    request: {},
+    candidateConfirmation: true,
+    confirmedCandidates: await reader.listPlaces(),
+  });
+  assert.equal(result.status, 'ready-to-save');
 });

@@ -40,11 +40,34 @@ function jsonFromText(value) {
   if (typeof value !== 'string') return null;
   const fenced = value.match(/```(?:json)?\s*([\s\S]*?)\s*```/i);
   const candidate = fenced ? fenced[1] : value.trim();
-  try {
-    return JSON.parse(candidate);
-  } catch {
-    return null;
+  for (const text of [candidate, escapeRawControls(candidate)]) {
+    try {
+      return JSON.parse(text);
+    } catch {
+      // Try the next reading.
+    }
   }
+  return null;
+}
+
+/** The model sometimes puts a raw line break or tab inside a JSON string.
+ * Escape such characters inside strings only; nothing else is changed.
+ * @param {string} text */
+function escapeRawControls(text) {
+  let out = '';
+  let inString = false;
+  let escaped = false;
+  for (const char of text) {
+    if (inString && !escaped && char < ' ') {
+      out += `\\u${char.charCodeAt(0).toString(16).padStart(4, '0')}`;
+      continue;
+    }
+    out += char;
+    if (escaped) escaped = false;
+    else if (char === '\\') escaped = inString;
+    else if (char === '"') inString = !inString;
+  }
+  return out;
 }
 
 /** @param {unknown} value */
@@ -596,7 +619,10 @@ async function runAgentLoop(options) {
     );
   }
 
-  if (toolCalls + 2 <= limits.maxToolCalls)
+  // Keep validate_plan, one re-check after a repair, and compute_cost.
+  if (toolCalls + 3 <= limits.maxToolCalls)
+    scheduleToolCap = limits.maxToolCalls - 3;
+  else if (toolCalls + 2 <= limits.maxToolCalls)
     scheduleToolCap = limits.maxToolCalls - 2;
   // A selection made by hand skips the proposal step, so the model has only IDs
   // and re-timing has no opening hours. Read both once through the tools.
