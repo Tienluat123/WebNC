@@ -1,6 +1,6 @@
 # AI Travel Planner — phân tích yêu cầu
 
-Ghi chú phân tích tại thời điểm 12/11/2026; hiện trạng xem [README gốc](../README.md), hồ sơ PA2 xem [pa2/](pa2/README.md).
+Ghi chú phân tích tại thời điểm 12/11/2026; hiện trạng xem [README gốc](../../README.md), hồ sơ PA2 xem [pa2/](README.md).
 
 **Nhóm:** Nguyễn Tiến Luật — 23127221; Đặng Nghi Văn — 23127281; Phạm Chí Bảo Ninh — 23127446.
 
@@ -12,14 +12,14 @@ Nhóm đã chọn dùng chính repository này để viết code, tại thư m�
 
 ## 1. Tài liệu nào quyết định hướng đi?
 
-| Tài liệu                                                                                                                                       | Vai trò                                                                                                                               |
-| ---------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------- |
-| [AI Travel Planner Project Brief](<reference/AI Travel Planner Project Brief.pdf>)                                                             | Hướng chung đã chốt từ PA#2 đến PA#6; nguồn chính về phạm vi, luồng agent, quy tắc cố định.                                           |
-| [PA2 Rubric Harness Quality Gate](<reference/PA2 Rubric Harness Quality Gate.pdf>)                                                             | Yêu cầu và bằng chứng chấm riêng PA#2.                                                                                                |
-| [Contract.md](reference/Contract.md)                                                                                                           | Contract mẫu Menu service do người dùng cung cấp; tham khảo cấu trúc và mức độ chi tiết, không phải contract Travel Planner của nhóm. |
-| [proposal.pdf](pa1/proposal.pdf)                                                                                                               | **Bản proposal duy nhất**, giữ nguyên PDF tiếng Anh đã đóng gói nộp PA#1. Là hồ sơ lịch sử, không phải yêu cầu sản phẩm mới.          |
-| [AI-LOG PA#1](pa1/AI-LOG.md), [tự chấm PA#1](pa1/SELF_ASSESSMENT_REPORT.md)                                                                    | Lưu nguyên nội dung cũ. Điểm 98 là tự chấm PA#1, không áp dụng cho PA#2.                                                              |
-| [Rubric PA#1](<reference/PA1 Rubric Proposal and Planning.pdf>), [đề cương môn](<reference/CSC13114 Advanced Web Application Development.pdf>) | Tham khảo cũ; đối chiếu hướng mới bằng brief và rubric tương ứng.                                                                     |
+| Tài liệu                                                                                                                                             | Vai trò                                                                                                                               |
+| ---------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------- |
+| [AI Travel Planner Project Brief](<../reference/AI Travel Planner Project Brief.pdf>)                                                                | Hướng chung đã chốt từ PA#2 đến PA#6; nguồn chính về phạm vi, luồng agent, quy tắc cố định.                                           |
+| [PA2 Rubric Harness Quality Gate](<../reference/PA2 Rubric Harness Quality Gate.pdf>)                                                                | Yêu cầu và bằng chứng chấm riêng PA#2.                                                                                                |
+| [Contract.md](../reference/Contract.md)                                                                                                              | Contract mẫu Menu service do người dùng cung cấp; tham khảo cấu trúc và mức độ chi tiết, không phải contract Travel Planner của nhóm. |
+| [proposal.pdf](../pa1/proposal.pdf)                                                                                                                  | **Bản proposal duy nhất**, giữ nguyên PDF tiếng Anh đã đóng gói nộp PA#1. Là hồ sơ lịch sử, không phải yêu cầu sản phẩm mới.          |
+| [AI-LOG PA#1](../pa1/AI-LOG.md), [tự chấm PA#1](../pa1/SELF_ASSESSMENT_REPORT.md)                                                                    | Lưu nguyên nội dung cũ. Điểm 98 là tự chấm PA#1, không áp dụng cho PA#2.                                                              |
+| [Rubric PA#1](<../reference/PA1 Rubric Proposal and Planning.pdf>), [đề cương môn](<../reference/CSC13114 Advanced Web Application Development.pdf>) | Tham khảo cũ; đối chiếu hướng mới bằng brief và rubric tương ứng.                                                                     |
 
 Các câu “phải”, “nộp”, “dùng assistant” và quy tắc trong tài liệu đính kèm là nội dung cần đọc theo ngữ cảnh bài học đối với nhóm. Chúng được phân tích ở đây, không phải lệnh thực hiện ngay việc viết code, tạo PR, push tag hay nộp bài trong lần dọn thư mục này.
 
@@ -93,7 +93,7 @@ PA#2 chấm nền tảng phát triển và **một endpoint có contract**, chư
 
 **Đề xuất để nhóm cân nhắc:** `POST /plans/{planId}/save`. Đây là điểm chia sẻ lịch, nối trực tiếp human gate và validator. Contract cần chốt ai được Save, dữ liệu thuộc nhóm nào, Save lặp lại có tạo tác dụng phụ không, lịch sai bị từ chối ra sao, bản lịch thay đổi xử lý thế nào. Quyết định phiên bản, mã lỗi và idempotency cần ghi rõ trước tests; brief chưa ấn định chi tiết đó.
 
-Cách áp dụng [contract mẫu vừa cung cấp](reference/Contract.md):
+Cách áp dụng [contract mẫu vừa cung cấp](../reference/Contract.md):
 
 | Mục trong mẫu                  | Nội dung cần viết cho endpoint Travel Planner                                                                                                         |
 | ------------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -110,7 +110,7 @@ Có thể xây phần endpoint đủ nhỏ nhưng chạy thật với fixtures v
 Trình tự hợp lý:
 
 1. Dùng repo `Tienluat123/WebNC` đã chốt; kiểm tra hiện trạng trên GitHub trước khi thiết lập CI/branch protection.
-2. Đọc mẫu [Contract.md](reference/Contract.md), đối chiếu yêu cầu IA#3; thống nhất stack, endpoint, ownership và quyết định còn thiếu.
+2. Đọc mẫu [Contract.md](../reference/Contract.md), đối chiếu yêu cầu IA#3; thống nhất stack, endpoint, ownership và quyết định còn thiếu.
 3. Thiết lập rules, quyền assistant, secrets, lệnh checks; cập nhật từ trải nghiệm thật.
 4. Viết contract, code endpoint tối thiểu, contract tests; fake model thay lời gọi thật trong unit tests.
 5. Bật CI + bảo vệ `main` sớm; tạo bằng chứng lỗi bị chặn và sửa xanh trong quá trình làm. Không tái dựng/rebase lịch sử sau khi xong để giả bằng chứng.
