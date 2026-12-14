@@ -434,3 +434,30 @@ test('a malformed or refused tool call is still logged with the model arguments'
   assert.equal(result.toolLog[2].name, 'book_ticket');
   assert.ok(result.toolLog[2].error);
 });
+
+test('the request, not the model, sets the starting place and day window', async () => {
+  const reader = createMockDataReader();
+  const plan = createMockPlan();
+  const asked = structuredClone(plan.days);
+  plan.days[0].startPlaceId = plan.days[0].stops[0].placeId;
+  plan.days[0].startMinute = plan.days[0].stops[0].startMinute;
+  const result = await runAgent({
+    tools: createTools({ reader, session: mockSession }),
+    model: { generate: async () => textResponse(JSON.stringify({ plan })) },
+    request: {
+      days: asked.map((day) => ({
+        date: day.date,
+        startPlaceId: day.startPlaceId,
+        startMinute: day.startMinute,
+        endMinute: day.endMinute,
+      })),
+    },
+    candidateConfirmation: true,
+    confirmedCandidates: await reader.listPlaces(),
+    retimeFrame: true,
+    getTravelTime: (from, to) => reader.getTravelTime(from, to),
+  });
+  assert.equal(result.status, 'ready-to-save');
+  assert.equal(result.plan.days[0].startPlaceId, asked[0].startPlaceId);
+  assert.equal(result.plan.days[0].startMinute, asked[0].startMinute);
+});

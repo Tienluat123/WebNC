@@ -237,6 +237,23 @@ export function createGeminiToolDeclarations() {
   }));
 }
 
+/** The starting place and day window come from the request, never from the
+ * model: on a day whose date matches, the backend writes them back before it
+ * re-times the stops. A day with another date is left for the validator.
+ * @param {import('../contracts/types.ts').Plan} plan @param {any} days */
+function withRequestedFrame(plan, days) {
+  if (!Array.isArray(days)) return plan;
+  return {
+    ...plan,
+    days: plan.days.map((day, index) => {
+      const asked = days[index];
+      if (!asked || asked.date !== day.date) return day;
+      const { startPlaceId, startMinute, endMinute } = asked;
+      return { ...day, startPlaceId, startMinute, endMinute };
+    }),
+  };
+}
+
 /**
  * Run one bounded agent interaction. The model must expose:
  * `generate({ system, contents, tools }) -> Promise<object>`.
@@ -653,6 +670,7 @@ async function runAgentLoop(options) {
       break;
     }
     if (options.retimeFrame) {
+      plan = withRequestedFrame(plan, options.request?.days);
       plan = await placeFrameWithinHours(plan, {
         toolLog,
         // The backend may read the matrix itself, as the validator does; the
