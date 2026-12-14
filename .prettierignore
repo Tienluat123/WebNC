@@ -15,3 +15,6 @@ docs/pa1/
 
 # Published class data must remain byte-for-byte; normalize only in the adapter.
 backend/data/class/
+
+# The lecturer's published eval bundle must stay byte-for-byte.
+travel-eval/

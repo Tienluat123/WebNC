@@ -18,3 +18,10 @@ verification metadata and source-note changes; ticket prices, opening-hour
 intervals, menu values and travel matrix values match the previous local copy.
 The app currently projects its existing public fields and category icons rather
 than embedding the publisher's image files.
+
+## Dev-set weather
+
+`weather.json` is the lecturer's frozen dev-set forecast (`travel-eval/dev-set/weather.json`,
+December 14–22, 2026), copied byte-for-byte as `travel-eval/README.md` instructs so that
+`eval.mjs --data backend/data/class` and the agent command read the same weather. The web app
+does not read it; it uses the live Open-Meteo forecast.
