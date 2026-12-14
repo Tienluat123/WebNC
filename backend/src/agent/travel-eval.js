@@ -7,6 +7,7 @@ import { join } from 'node:path';
 import { runAgent } from './index.js';
 import { createClassDataReader } from '../data/class-dataset.js';
 import { createTools } from '../tools/index.js';
+import { keepDayFrame } from '../tools/day-frame.js';
 import { eligibleCandidates } from '../plans/proposal.js';
 import { calculatePlanCost } from '../cost/index.js';
 
@@ -350,11 +351,15 @@ export async function runTravelEval(options) {
     try {
       const shortlist = await shortlistFor(reader, context.days);
       result = await runAgent({
-        tools: createTools({
-          reader: { ...reader, listPlaces: async () => shortlist },
-          session: context.session,
-          now: () => context.now,
-        }),
+        // As in the web app, the request owns the day frame and start.
+        tools: keepDayFrame(
+          createTools({
+            reader: { ...reader, listPlaces: async () => shortlist },
+            session: context.session,
+            now: () => context.now,
+          }),
+          context.days,
+        ),
         model,
         request: context.publicRequest,
         memberScoring: true,

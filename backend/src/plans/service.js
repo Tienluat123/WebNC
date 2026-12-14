@@ -1,9 +1,5 @@
 import { randomUUID } from 'node:crypto';
-import {
-  parseSession,
-  parseToolArgs,
-  parseToolResult,
-} from '../contracts/validate.js';
+import { parseSession } from '../contracts/validate.js';
 import { Problem } from '../places.js';
 import { readGroup, readPlace } from '../validator/existence.js';
 import { usableHours } from '../validator/opening-hours.js';
@@ -12,6 +8,7 @@ import { checkSelection, costFingerprint, reviewPlan } from './review.js';
 import { toPlanView } from './views.js';
 import { runAgent } from '../agent/index.js';
 import { createTools } from '../tools/index.js';
+import { keepDayFrame, sameDayFrame } from '../tools/day-frame.js';
 import { parseProposal } from '../contracts/proposal.js';
 import { proposeCandidates } from './proposal.js';
 
@@ -270,35 +267,7 @@ export function createPlansService({
       session,
       computeCost,
     });
-    const matchesDays = (plan) =>
-      plan.days.length === input.days.length &&
-      plan.days.every((day, index) =>
-        ['date', 'startPlaceId', 'startMinute', 'endMinute'].every(
-          (key) => day[key] === input.days[index][key],
-        ),
-      );
-    const validate = tools.validate_plan;
-    tools.validate_plan = async (args) => {
-      const { plan } = parseToolArgs('validate_plan', args);
-      const stops = new Set(
-        plan.days.flatMap((day) => day.stops.map((stop) => stop.placeId)),
-      );
-      if (
-        !matchesDays(plan) ||
-        draft.pinnedPlaceIds.some((placeId) => !stops.has(placeId))
-      )
-        return parseToolResult('validate_plan', {
-          valid: false,
-          violations: [
-            {
-              rule: 'existence',
-              detail:
-                'Keep the requested day windows and include every pinned place.',
-            },
-          ],
-        });
-      return validate(args);
-    };
+    keepDayFrame(tools, input.days, draft.pinnedPlaceIds);
     let result;
     try {
       result = await runAgent({
@@ -336,7 +305,8 @@ export function createPlansService({
     }
     try {
       checkSelection(result.plan, draft);
-      if (!matchesDays(result.plan)) throw new Error('Changed day windows');
+      if (!sameDayFrame(result.plan, input.days))
+        throw new Error('Changed day windows');
     } catch {
       if (warning)
         return { draft: toPlanView(draft), warning, preview: result.plan };
