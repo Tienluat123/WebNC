@@ -486,3 +486,20 @@ Verified: on a clean checkout of `62aae35` with the pinned Node 22.23.2 / npm
 10.9.8, `npm run check` passed (lint, format, typecheck, 194/194 tests, build).
 In the working copy, lint also read an ignored IDE file under
 `.github/modernize/`; that file is not part of the repository or CI.
+
+## 2026-12-14 — Go back from schedule review to choosing places
+
+Tool: Claude Opus 5.5 (Claude Code).
+Incident: in a local run against the real backend, the owner reached schedule and
+spending review and could not return to choosing places; candidate edits are only
+allowed in `candidates`, so the only way out was a new draft and a new model call.
+Changed: `POST /:id/reopen` (creator only, `confirmed`/`review` → `candidates`,
+schedule/cost/validation cleared) with contract and HTTP tests in the same
+commit; "Chọn lại địa điểm" in the planner asks before discarding the schedule.
+Scheduling and Save still require a fresh confirmation. Deadline in PA3 docs set
+to 15 December after the lecturer's further extension reported by the owner.
+Verified: on Node 22.23.2 the reopen contract tests failed before the endpoint
+existed and passed after; `npm test` 200/200, typecheck, lint and build passed.
+The owner then tried it in a browser on a local production build against the real
+backend: cancel kept the schedule, OK returned to choosing places with the
+previous selection, and a new confirmation scheduled again.

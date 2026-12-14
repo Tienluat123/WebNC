@@ -1,7 +1,7 @@
 # PA3 — AI Travel Planner
 
 **Status: deployment/submission handoff in progress; this is not a claim that all
-rubric items are complete.** Deadline: Sunday, 13 December 2026, 22:00
+rubric items are complete.** Deadline: Tuesday, 15 December 2026, 22:00
 Asia/Ho_Chi_Minh, according to the lecturer's extension supplied by the team.
 
 ## Access and recording
