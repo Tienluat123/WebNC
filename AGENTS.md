@@ -96,3 +96,10 @@ Rules that trace to something that actually went wrong:
 - Never let the model calculate money, bypass the tool boundary, or use
   unverified places in a schedule.
 - Never send names or email addresses to the model.
+- Never edit `eval.mjs` or the published place data; keep both byte-for-byte as
+  published.
+- Never let a tool take the user, member or group from the model's arguments;
+  tools read them from the backend session only.
+- Never write `toolCalls` or `seconds` in `plans.jsonl` that differ from the
+  tool log, and never let a limit warning be the only guard: a limited draft is
+  never shared.

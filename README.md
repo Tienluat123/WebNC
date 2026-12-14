@@ -10,6 +10,12 @@ Repository: <https://github.com/Tienluat123/WebNC>.
 - [Bản đồ, lịch theo ngày và cách ghép planner](frontend/src/features/planner/README.md).
 
 Nhánh tích hợp dùng React → Express qua data reader với 150 địa điểm từ data lớp.
+
+**Place data version:** the product owners' published set, version
+`class-data-2026-11-24` (publisher verification date), copied byte-for-byte from
+upstream commit `2d9d136` into [backend/data/class/](backend/data/class/README.md):
+`places.json`, `menu_items.json`, `travel_time_matrix.json`, with SHA-256 hashes
+in that README.
 Đã có module validator, API draft/confirm/Save và UI hai confirmation.
 Đã ghép đăng nhập Supabase, UI/API nhóm và lưu nhóm/draft/lịch vào PostgreSQL.
 The integration includes Ninh's backend cost, seven tools, Gemini agent and CLI.
