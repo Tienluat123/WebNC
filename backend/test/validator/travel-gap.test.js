@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { setup, hasRule } from '../fixtures/validator.js';
+import { setup, hasRule, everyoneChooses } from '../fixtures/validator.js';
 import { createMockPlan, mockSession } from '../../src/data/mock/dataset.js';
 import { DataReaderError } from '../../src/data/reader.js';
 
@@ -29,7 +29,7 @@ test('travel uses directed consecutive legs and counts the previous stop end', a
     placeId: 'mock-place-2',
     startMinute: 581,
     endMinute: 640,
-    items: [],
+    items: everyoneChooses('mock-place-2'),
   });
   assert.equal((await validate(plan, mockSession)).valid, true);
   assert.deepEqual(calls, [

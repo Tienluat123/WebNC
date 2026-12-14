@@ -9,7 +9,7 @@ import {
   createDraft,
   problem,
 } from '../fixtures/plans.js';
-import { costFor } from '../fixtures/validator.js';
+import { costFor, everyoneChooses } from '../fixtures/validator.js';
 
 test('review is private; Save shares exactly the reviewed schedule/cost with current group members', async (t) => {
   let calls = 0;
@@ -277,7 +277,10 @@ test('fresh rain forecast is rechecked at Save for an outdoor schedule', async (
     })
   ).json();
   const plan = createMockPlan();
-  Object.assign(plan.days[0].stops[0], { placeId: 'mock-place-3', items: [] });
+  Object.assign(plan.days[0].stops[0], {
+    placeId: 'mock-place-3',
+    items: everyoneChooses('mock-place-3'),
+  });
   const review = await (
     await api.request('PUT', `/${draft.id}/schedule`, {
       revision: confirmed.revision,

@@ -513,3 +513,17 @@ rubric requires ("anyone who reads your public repository can use them"). The
 group total stays 1,000,000 VND with caps of 200k-350k; no real data is stored.
 Reason: keeping them local (2026-12-10) left criterion 1 without the accounts
 the marker uses.
+
+## 2026-12-14 — Cost and NO_ITEM follow the class eval
+
+Tool: Claude Opus 5.5 (Claude Code).
+Incident: the published `eval.mjs` (2026-12-10) counts only the chosen menu items
+and requires every member to choose one at every stop (`NO_ITEM`); our cost
+function added `ticketPriceVnd` to members without a ticket item, so its figures
+would fail `COST_MISMATCH`, and the validator accepted stops with no items.
+Changed: cost no longer adds `ticketPriceVnd`; the existence rule reports a member
+with no item at a stop (a free 0 VND item counts). Tests landed first and failed
+(2 new), then passed. Seven older validator/contract tests built stops with
+`items: []` only to check another rule; under the new rule such a plan is
+invalid, so their fixtures now give each member one item. No rule was loosened.
+Verified: `npm test` 203/203, typecheck and lint passed on Node 22.23.2.

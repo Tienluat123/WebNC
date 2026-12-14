@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { costFor, setup } from '../fixtures/validator.js';
+import { costFor, setup, everyoneChooses } from '../fixtures/validator.js';
 import { createMockPlan, mockSession } from '../../src/data/mock/dataset.js';
 import { ValidatorDependencyError } from '../../src/validator/index.js';
 import { SchemaValidationError } from '../../src/contracts/validate.js';
@@ -75,7 +75,7 @@ test('unexpected reader/cost failures and invalid travel values fail closed with
     const plan = createMockPlan();
     Object.assign(plan.days[0].stops[0], {
       placeId: 'mock-place-3',
-      items: [],
+      items: everyoneChooses('mock-place-3'),
     });
     const options =
       name === 'computeCost'

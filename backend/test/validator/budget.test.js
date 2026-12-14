@@ -1,6 +1,11 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { costFor, setup, hasRule } from '../fixtures/validator.js';
+import {
+  costFor,
+  setup,
+  hasRule,
+  everyoneChooses,
+} from '../fixtures/validator.js';
 import { createMockPlan, mockSession } from '../../src/data/mock/dataset.js';
 import { createMockDataReader } from '../../src/data/mock.js';
 import { ValidatorDependencyError } from '../../src/validator/index.js';
@@ -53,7 +58,12 @@ test('single-person groups use that member cap and reject a one-dong excess', as
           days: [
             {
               ...createMockPlan().days[0],
-              stops: [{ ...createMockPlan().days[0].stops[0], items: [] }],
+              stops: [
+                {
+                  ...createMockPlan().days[0].stops[0],
+                  items: everyoneChooses('mock-place-1', ['member-1']),
+                },
+              ],
             },
           ],
         },
@@ -69,7 +79,12 @@ test('single-person groups use that member cap and reject a one-dong excess', as
         days: [
           {
             ...createMockPlan().days[0],
-            stops: [{ ...createMockPlan().days[0].stops[0], items: [] }],
+            stops: [
+              {
+                ...createMockPlan().days[0].stops[0],
+                items: everyoneChooses('mock-place-1', ['member-1']),
+              },
+            ],
           },
         ],
       },

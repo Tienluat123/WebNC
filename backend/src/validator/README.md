@@ -9,14 +9,14 @@ Kiểm tra schema trước, rồi áp dụng 5 rule của rubric. Dùng chung ch
 Bắt đầu từ [index.js](index.js), theo năm comment đánh số:
 schema → đọc nhóm/place → kiểm tra từng stop → kiểm tra budget → trả kết quả.
 
-| File                   | Trách nhiệm                                                              |
-| ---------------------- | ------------------------------------------------------------------------ |
-| `existence.js`         | Place/menu đã checked; món thuộc place; alias thuộc nhóm.                |
-| `opening-hours.js`     | Toàn bộ stop nằm trong ca mở cửa đúng weekday.                           |
-| `travel-gap.js`        | Lịch đúng thứ tự, trong khung ngày và đủ thời gian đi từ matrix.         |
-| `budget.js`            | Gọi cost backend, so từng người với cap thấp nhất và tổng với ngân sách. |
-| `rain.js`              | Kiểm tra mọi giờ dự báo trùng stop ngoài trời; chặn mưa >60%.            |
-| `time.js`, `errors.js` | Ngày/giờ dùng chung và lỗi khi không thể kiểm tra dữ liệu.               |
+| File                   | Trách nhiệm                                                                                                                |
+| ---------------------- | -------------------------------------------------------------------------------------------------------------------------- |
+| `existence.js`         | Place/menu đã checked; món thuộc place; alias thuộc nhóm; mỗi thành viên chọn ≥1 món ở mọi điểm dừng (`NO_ITEM` của eval). |
+| `opening-hours.js`     | Toàn bộ stop nằm trong ca mở cửa đúng weekday.                                                                             |
+| `travel-gap.js`        | Lịch đúng thứ tự, trong khung ngày và đủ thời gian đi từ matrix.                                                           |
+| `budget.js`            | Gọi cost backend, so từng người với cap thấp nhất và tổng với ngân sách.                                                   |
+| `rain.js`              | Kiểm tra mọi giờ dự báo trùng stop ngoài trời; chặn mưa >60%.                                                              |
+| `time.js`, `errors.js` | Ngày/giờ dùng chung và lỗi khi không thể kiểm tra dữ liệu.                                                                 |
 
 Ví dụ: A kết thúc 10:00, matrix A → B là 20 phút. B bắt đầu 10:15 thì vi phạm
 `travel-gap`; bắt đầu 10:20 thì đủ. Các rule khác vẫn kiểm tra B độc lập.

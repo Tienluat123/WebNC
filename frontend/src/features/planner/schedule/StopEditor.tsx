@@ -76,7 +76,12 @@ export default function StopEditor({
           onChange={(value) => onChange({ ...stop, endMinute: value })}
         />
       </div>
-      {place && <p>Vé vào cửa: {formatMoney(place.ticketPriceVnd)} / người</p>}
+      {place && (
+        <p>
+          Mỗi thành viên chọn ít nhất một món; vé vào cửa là món “Vé” trong danh
+          sách (giá niêm yết: {formatMoney(place.ticketPriceVnd)} / người).
+        </p>
+      )}
       {stop.items.map((item, itemIndex) => (
         <div className="planner-item" key={itemIndex}>
           <label>

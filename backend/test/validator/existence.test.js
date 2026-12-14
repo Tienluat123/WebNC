@@ -59,3 +59,28 @@ test('reader output with one checked ticket/menu item is supported without chang
     true,
   );
 });
+
+test('every member must choose at least one item at every stop (eval NO_ITEM)', async () => {
+  const { validate } = setup();
+  const plan = createMockPlan();
+  plan.days[0].stops[0].items = plan.days[0].stops[0].items.filter(
+    (item) => item.memberRef !== 'member-4',
+  );
+  const result = await validate(plan, mockSession);
+  hasRule(result, 'existence');
+  assert.ok(
+    result.violations.some((violation) =>
+      /member-4.*at least one item/.test(violation.detail),
+    ),
+  );
+});
+
+test('a free item still counts as the member choosing something', async () => {
+  const reader = await placeReader((place) => {
+    place.menu[0].priceVnd = 0;
+  });
+  assert.equal(
+    (await setup({ reader }).validate(createMockPlan(), mockSession)).valid,
+    true,
+  );
+});

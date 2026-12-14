@@ -105,5 +105,15 @@ export function checkExistence(stop, place, memberRefs, label) {
         detail: `${label}: an allocation refers to a non-member.`,
       });
   }
+  // Everyone goes to every stop, and spending is only the items chosen, so a
+  // member with no item would hide their spending (the class eval's NO_ITEM).
+  // A free item such as a 0 VND entry counts.
+  const chose = new Set(stop.items.map((item) => item.memberRef));
+  for (const memberRef of memberRefs)
+    if (!chose.has(memberRef))
+      violations.push({
+        rule: 'existence',
+        detail: `${label}: ${memberRef} must choose at least one item, a free entry included.`,
+      });
   return violations;
 }

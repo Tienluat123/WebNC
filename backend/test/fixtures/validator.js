@@ -59,7 +59,7 @@ export async function validateRain({
   const stop = plan.days[0].stops[0];
   plan.days[0].date = date;
   stop.placeId = 'mock-place-3';
-  stop.items = [];
+  stop.items = everyoneChooses('mock-place-3');
   stop.startMinute = start;
   stop.endMinute = end;
   const base = createMockDataReader();
@@ -70,4 +70,18 @@ export async function validateRain({
     clock,
   });
   return validate(plan, mockSession);
+}
+
+/** Each member chooses the place's first item: a complete stop under the eval's
+ * NO_ITEM rule, for tests that check another rule.
+ * @param {string} placeId @param {string[]} [memberRefs] */
+export function everyoneChooses(
+  placeId,
+  memberRefs = ['member-1', 'member-2', 'member-3', 'member-4'],
+) {
+  return memberRefs.map((memberRef) => ({
+    memberRef,
+    itemId: `${placeId}-item-1`,
+    quantity: 1,
+  }));
 }
