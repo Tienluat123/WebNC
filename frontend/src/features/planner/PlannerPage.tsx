@@ -231,8 +231,8 @@ function PlannerWorkspace({
           {workflow.action ? BUSY_TEXT[workflow.action] : 'Đang tải…'}
         </p>
       )}
-      {workflow.agentWarning && (
-        <p className="planner-panel error agent-warning" role="alert">
+      {workflow.agentWarning && (!draft || draft.status === 'saved') && (
+        <p className="agent-warning" role="alert">
           {workflow.agentWarning}
         </p>
       )}
@@ -284,8 +284,13 @@ function PlannerWorkspace({
         </div>
       )}
       {draft && draft.status !== 'saved' && (
-        <div className="planner-actions">
+        <div className="planner-actions draft-bar">
           <span className="plan-state">Bản nháp · chỉ bạn thấy</span>
+          {workflow.agentWarning && (
+            <p className="agent-warning" role="alert">
+              {workflow.agentWarning}
+            </p>
+          )}
           {(draft.status === 'confirmed' || draft.status === 'review') && (
             <button
               type="button"
@@ -302,10 +307,14 @@ function PlannerWorkspace({
               Chọn lại địa điểm
             </button>
           )}
-          <button type="button" disabled={busy} onClick={workflow.reload}>
+          <button
+            type="button"
+            disabled={busy}
+            title="Bỏ các chỉnh sửa chưa kiểm tra"
+            onClick={workflow.reload}
+          >
             Tải lại bản nháp
           </button>
-          <small>Thao tác này bỏ các chỉnh sửa chưa kiểm tra.</small>
         </div>
       )}
       {draft?.status === 'saved' && (

@@ -14,7 +14,8 @@ import { proposeCandidates } from './proposal.js';
 
 const STOP_REASONS = {
   timeout: 'AI đã dừng vì quá 90 giây.',
-  'tool-limit': 'AI đã dừng vì hết 12 lần gọi công cụ.',
+  'tool-limit':
+    'AI đã dùng hết 12 lượt tra cứu dữ liệu (giới hạn an toàn) trước khi xếp xong lịch.',
   'repair-limit': 'AI đã sửa lịch 2 lần nhưng vẫn chưa đạt kiểm tra.',
   'unusable-plan': 'AI không trả về được lịch dùng được.',
 };

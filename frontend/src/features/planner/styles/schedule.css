@@ -56,10 +56,31 @@
   line-height: 1.5;
   color: var(--muted);
 }
+/* The limit warning stays red but takes one line beside the draft actions,
+   so the board below is not pushed down. */
 .agent-warning {
+  flex: 1 1 260px;
+  margin: 0 0 12px;
+  padding: 6px 12px;
   color: #9b3832;
   border: 1px solid #d8a09a;
+  border-radius: 8px;
   background: #fff2ef;
+  font-size: 0.8rem;
+  line-height: 1.4;
+}
+.agent-warning::before {
+  content: '⚠ ';
+}
+.draft-bar .agent-warning {
+  margin: 0;
+}
+.map-planner-page > .draft-bar {
+  gap: 8px 12px;
+}
+.draft-bar button {
+  padding: 6px 12px;
+  font-size: 0.8rem;
 }
 .day-settings {
   margin-bottom: 18px;
@@ -175,6 +196,16 @@
 .timeline-card h3 {
   margin: 5px 0 0;
   font-size: 0.95rem;
+}
+.stop-hours {
+  display: block;
+  margin-top: 3px;
+  color: var(--muted);
+  font-size: 0.72rem;
+}
+.stop-hours.outside {
+  color: #9b3832;
+  font-weight: 600;
 }
 .timeline-tools {
   display: flex;

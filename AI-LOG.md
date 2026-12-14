@@ -557,3 +557,17 @@ Incidents, in run order (all real `gemini-3.5-flash-lite` on the 12 requests):
    run. We report this run and do not rerun to choose a better one.
 
 Verified: `npm test` 213/213, typecheck and lint on Node 22.23.2.
+
+## 2026-12-14 — Opening hours on each stop and a compact limit warning
+
+Tool: Claude Opus 5.5 (Claude Code).
+Changed: each stop in the schedule review shows its opening hours on the trip
+date and turns red when the visit is outside them (display only; Save still
+runs the backend validator). The red limit warning now sits on one line with the
+draft actions instead of a separate panel that pushed the board down, and the
+tool-limit text says the AI used its 12 data look-ups before finishing.
+Reason: during deployment testing the owner could not see opening hours while
+editing a stop, and the warning panel moved the place selection off screen.
+Verified: the `openingOnDate` test failed before the helper existed and passed
+after; `npm test` 214/214, typecheck, lint, format and build passed on Node
+22.23.2. The owner checked both changes in a browser on a local run.
