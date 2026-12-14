@@ -44,13 +44,14 @@ path/keyword; lỗi data reader có code cụ thể, không tự bịa dữ li�
 
 [Mock](../data/mock/dataset.js): 12 nơi, 2 ca/ngày, một ca đóng Chủ nhật, matrix có
 `mock-start`, forecast cố định 01–07/12/2026 (02/12 lúc 15:00 mưa 80%), 4 người khác caps
-và một plan mẫu. Menu mock là đồ ăn/uống; vé vào cửa nằm riêng ở `ticketPriceVnd`.
-Khi nối data lớp, adapter phải chuẩn hóa món/vé để cost không tính vé hai lần.
+và một plan mẫu. Menu mock là đồ ăn/uống; `ticketPriceVnd` chỉ để hiển thị, không cộng vào
+chi phí (chi phí chỉ là các món được chọn).
 
 Class menu items retain optional `kind` (`ticket`, `food`, `drink`, `service`)
-inside the reader and `get_menu` tool. A member's explicit ticket allocations
-replace the default admission charge, including reduced/free tickets. Members
-with non-ticket allocations receive the default admission once per stop.
+inside the reader and `get_menu` tool. As in the class `eval.mjs`, a stop costs
+only the items chosen: the entry ticket is a menu item of kind `ticket` (0 VND
+when free), `ticketPriceVnd` is never added on top, and every member chooses at
+least one item at every stop.
 The public place-detail menu keeps its existing id/name/price projection.
 
 Schema chỉ kiểm tra cấu trúc; [5 rule validator](../validator/README.md) và

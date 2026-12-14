@@ -11,7 +11,9 @@ export class CostDataError extends Error {
 
 /**
  * Calculate a plan using checked backend data. The model never supplies a
- * total; ticket and menu prices are read from the selected places.
+ * total; menu prices are read from the selected places. As in the class eval,
+ * a stop costs only the items chosen: the entry ticket is a menu item of kind
+ * `ticket`, so `ticketPriceVnd` is never added on top of it.
  *
  * @param {{ getGroup(session: object): Promise<object>, getPlace(placeId: string): Promise<object> }} reader
  * @param {{ userId: string, groupId: string }} session
@@ -31,8 +33,6 @@ export async function calculatePlanCost(reader, session, plan) {
     for (const stop of day.stops) {
       const place = await reader.getPlace(stop.placeId);
       const itemById = new Map(place.menu.map((item) => [item.id, item]));
-      const participants = new Set();
-      const explicitTickets = new Set();
 
       for (const allocation of stop.items) {
         const member = members.get(allocation.memberRef);
@@ -51,19 +51,9 @@ export async function calculatePlanCost(reader, session, plan) {
           );
           throw error;
         }
-        participants.add(member.memberRef);
-        if (item.kind === 'ticket') explicitTickets.add(member.memberRef);
         perMember.set(
           member.memberRef,
           perMember.get(member.memberRef) + item.priceVnd * allocation.quantity,
-        );
-      }
-
-      for (const memberRef of participants) {
-        if (explicitTickets.has(memberRef)) continue;
-        perMember.set(
-          memberRef,
-          perMember.get(memberRef) + place.ticketPriceVnd,
         );
       }
     }

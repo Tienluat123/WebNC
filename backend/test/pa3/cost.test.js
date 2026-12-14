@@ -57,3 +57,26 @@ test('class ticket allocations replace admission once per member, including redu
     [60000, 30000, 0, 0],
   );
 });
+
+test('ticket_price_vnd is never added on top: a stop costs only the chosen items', async () => {
+  // mock-place-2 lists ticketPriceVnd 20,000, but only menu items are spending.
+  const plan = createMockPlan();
+  Object.assign(plan.days[0].stops[0], {
+    placeId: 'mock-place-2',
+    items: [1, 2, 3, 4].map((i) => ({
+      itemId: 'mock-place-2-item-1',
+      memberRef: `member-${i}`,
+      quantity: 1,
+    })),
+  });
+  const cost = await calculatePlanCost(
+    createMockDataReader(),
+    mockSession,
+    plan,
+  );
+  assert.equal(cost.totalVnd, 40000);
+  assert.deepEqual(
+    cost.perMember.map((member) => member.amountVnd),
+    [10000, 10000, 10000, 10000],
+  );
+});
