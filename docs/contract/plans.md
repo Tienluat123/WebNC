@@ -31,6 +31,7 @@ UUIDs. `revision` is a positive safe integer, starting at 1.
 | `GET /:id`              | None                                                                            | 200 private draft for creator, or saved view for group members.               |
 | `PATCH /:id/candidates` | `{ revision, selectedPlaceIds, pinnedPlaceIds }`                                | 200 updated candidate review.                                                 |
 | `POST /:id/confirm`     | `{ revision }`                                                                  | 200 first confirmation; at least one candidate must be selected.              |
+| `POST /:id/reopen`      | `{ revision }`                                                                  | 200 back to `candidates`; schedule, cost and validation are cleared.          |
 | `PUT /:id/schedule`     | `{ revision, plan }`                                                            | 200 schedule/spending review, including validation violations.                |
 | `POST /:id/save`        | `{ revision }`                                                                  | 200 saved schedule, after fresh backend validation.                           |
 | `POST /:id/generate`    | `{ revision, days }`                                                            | 200 `{ draft, warning, preview }`; private generation/review only.            |
@@ -52,6 +53,12 @@ place metadata. Selection must be a subset of the proposal; pins must be selecte
 Only the candidate phase permits selection changes. A schedule may use selected
 places only and must include every pin. No schedule can be submitted before the
 first confirmation. Every mutation increments the revision.
+
+Only the creator may reopen a `confirmed` or `review` draft, using its current
+revision. The draft returns to `candidates` with the same proposal, selection and
+pins; `plan`, `cost` and `validation` become null. Scheduling, review and Save are
+then refused (409) until the user confirms again. A `candidates` or saved draft
+cannot be reopened (409); another member receives 404 as for any private draft.
 
 Generation accepts 1–14 strict day windows, each with `date`, `startPlaceId`,
 `startMinute`, `endMinute` from the shared Plan shape, without `stops` or personal

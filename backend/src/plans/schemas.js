@@ -28,6 +28,7 @@ const validators = {
     object({ revision, selectedPlaceIds: ids(), pinnedPlaceIds: ids() }),
   ),
   confirm: ajv.compile(object({ revision })),
+  reopen: ajv.compile(object({ revision })),
   schedule: ajv.compile(object({ revision, plan: planSchema })),
   generate: ajv.compile(
     object({

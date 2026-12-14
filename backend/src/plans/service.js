@@ -184,6 +184,23 @@ export function createPlansService({
     return updateDraft(draft, { status: 'confirmed' });
   }
 
+  /** Go back to candidate review. The schedule is dropped, so the user must
+   * confirm the selection again before anything is scheduled or saved.
+   * @param {string} id @param {{ revision: number }} body @param {import('../contracts/types.ts').SessionContext} context */
+  async function reopen(id, body, context) {
+    parseBody('reopen', body);
+    const revision = body.revision;
+    const { draft, session } = await loadAccessibleDraft(id, context);
+    if (draft.creatorId !== session.userId) throw notFound();
+    requireRevisionAndStatus(draft, revision, ['confirmed', 'review']);
+    return updateDraft(draft, {
+      status: 'candidates',
+      plan: null,
+      cost: null,
+      validation: null,
+    });
+  }
+
   /** Review a new or manually edited schedule with its cost and violations.
    * @param {string} id @param {{ revision: number, plan: import('../contracts/types.ts').Plan }} body
    * @param {import('../contracts/types.ts').SessionContext} context */
@@ -480,6 +497,7 @@ export function createPlansService({
     propose,
     updateCandidates,
     confirm,
+    reopen,
     updateSchedule,
     generate,
     save,

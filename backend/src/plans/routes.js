@@ -99,6 +99,9 @@ export function createPlansRouter({ service, verifyToken } = {}) {
       await service.confirm(req.params.id, req.body, res.locals.session),
     ),
   );
+  router.post('/:id/reopen', async (req, res) =>
+    res.json(await service.reopen(req.params.id, req.body, res.locals.session)),
+  );
   router.put('/:id/schedule', async (req, res) =>
     res.json(
       await service.updateSchedule(req.params.id, req.body, res.locals.session),
