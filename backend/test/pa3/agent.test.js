@@ -400,3 +400,37 @@ test('a hand-picked selection reads profile and places before scheduling', async
     ['get_profile', 'search_places'],
   );
 });
+
+test('a malformed or refused tool call is still logged with the model arguments', async () => {
+  const tools = createTools({
+    reader: createMockDataReader(),
+    session: mockSession,
+  });
+  const plan = createMockPlan();
+  const call = (name, args) => ({
+    candidates: [{ content: { parts: [{ functionCall: { name, args } }] } }],
+  });
+  let calls = 0;
+  const model = {
+    async generate() {
+      calls += 1;
+      if (calls === 1) return candidateCall();
+      if (calls === 2) return candidateReviewResponse();
+      if (calls === 3) return call('get_menu', { place: 'mock-place-1' });
+      if (calls === 4) return call('book_ticket', { placeId: 'mock-place-1' });
+      return textResponse(JSON.stringify({ plan }));
+    },
+  };
+  const result = await runAgent({
+    tools,
+    model,
+    request: { date: '2026-12-01', budgetVnd: 300000 },
+    candidateConfirmation: true,
+  });
+  assert.equal(result.status, 'ready-to-save');
+  assert.equal(result.toolLog.length, result.toolCalls);
+  assert.deepEqual(result.toolLog[1].args, { place: 'mock-place-1' });
+  assert.ok(result.toolLog[1].error);
+  assert.equal(result.toolLog[2].name, 'book_ticket');
+  assert.ok(result.toolLog[2].error);
+});

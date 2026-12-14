@@ -184,6 +184,7 @@ function systemPrompt(phase) {
     ...common,
     'Build a plan only from the candidate places confirmed by the user. They are an allowed pool: include pins and choose a realistic subset that fits the day. Respect request.maxStops when supplied.',
     'Use standard adult tickets unless the request/profile explicitly establishes concession eligibility.',
+    'Everyone goes to every stop: give every memberRef at least one item at every stop. Entry is a menu item of kind ticket (a free entry costs 0 VND); choose it where the menu has one. Spending is only the items chosen.',
     'Return the final plan as JSON matching the Plan schema, either directly or as {"plan": ...}.',
     'Plan shape, with exactly these keys and integer minutes after midnight: {"days":[{"date":"YYYY-MM-DD","startPlaceId":"...","startMinute":540,"endMinute":1080,"stops":[{"placeId":"...","startMinute":600,"endMinute":660,"items":[{"memberRef":"...","itemId":"...","quantity":1}]}]}]}.',
     'The backend calls compute_cost and validate_plan after your Plan JSON. Do not duplicate these calls; use returned validation violations to repair.',
@@ -281,47 +282,57 @@ async function runAgentLoop(options) {
     if (toolCalls >= limits.maxToolCalls || clock() >= deadline) return null;
     toolCalls += 1;
     options.onProgress({ toolCalls });
-    if (
-      !call ||
-      typeof call.name !== 'string' ||
-      !allowedTools.has(call.name)
-    ) {
-      throw new AgentError(
-        'TOOL_NOT_ALLOWED',
-        'The model requested an unavailable tool.',
-      );
-    }
-    const args = call.args ?? {};
-    if (
-      confirmedCandidateIds &&
-      call.name === 'get_menu' &&
-      !confirmedCandidateIds.has(args.placeId)
-    ) {
-      throw new AgentError(
-        'UNCONFIRMED_PLACE',
-        'The model requested data for a place the user did not confirm.',
-      );
-    }
-    const parsedArgs = parseToolArgs(call.name, args);
-    if (parsedArgs.plan && confirmedCandidateIds) {
-      if (
-        parsedArgs.plan.days.some((day) =>
-          day.stops.some((stop) => !confirmedCandidateIds.has(stop.placeId)),
-        )
-      )
-        throw new AgentError(
-          'UNCONFIRMED_PLACE',
-          'A plan must use confirmed candidates only.',
-        );
-      bestPlan = parsedArgs.plan;
-      options.onProgress({ plan: bestPlan });
-    }
+    const args = call?.args ?? {};
+    // Every counted call is logged with the arguments as the model sent them,
+    // before any check, so the log always has one line per call.
     /** @type {{name:string,args:unknown,source?:string,result?:unknown,error?:{code:string,message:string}}} */
     const entry = {
-      name: call.name,
-      args: structuredClone(parsedArgs),
+      name: typeof call?.name === 'string' ? call.name : String(call?.name),
+      args: structuredClone(args),
       ...(source === 'backend' ? { source } : {}),
     };
+    let parsedArgs;
+    try {
+      if (
+        !call ||
+        typeof call.name !== 'string' ||
+        !allowedTools.has(call.name)
+      ) {
+        throw new AgentError(
+          'TOOL_NOT_ALLOWED',
+          'The model requested an unavailable tool.',
+        );
+      }
+      if (
+        confirmedCandidateIds &&
+        call.name === 'get_menu' &&
+        !confirmedCandidateIds.has(args.placeId)
+      ) {
+        throw new AgentError(
+          'UNCONFIRMED_PLACE',
+          'The model requested data for a place the user did not confirm.',
+        );
+      }
+      parsedArgs = parseToolArgs(call.name, args);
+      if (parsedArgs.plan && confirmedCandidateIds) {
+        if (
+          parsedArgs.plan.days.some((day) =>
+            day.stops.some((stop) => !confirmedCandidateIds.has(stop.placeId)),
+          )
+        )
+          throw new AgentError(
+            'UNCONFIRMED_PLACE',
+            'A plan must use confirmed candidates only.',
+          );
+        bestPlan = parsedArgs.plan;
+        options.onProgress({ plan: bestPlan });
+      }
+    } catch (error) {
+      entry.error = sanitizeError(error);
+      toolLog.push(entry);
+      options.onProgress({ toolLog });
+      throw error;
+    }
     try {
       const result = await options.tools[call.name](parsedArgs);
       entry.result = structuredClone(result);
