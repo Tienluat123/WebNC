@@ -281,3 +281,29 @@ test('a fake-model run writes files that eval.mjs reads without schema, count or
     );
   assert.equal(summary.metrics.toolStructure.total, toolLog.length);
 });
+
+test('a provider error still writes a plan line and keeps the calls already made', async (t) => {
+  const dir = await mkdtemp(join(tmpdir(), 'travel-eval-'));
+  t.after(() => rm(dir, { recursive: true, force: true }));
+  const requestsPath = join(dir, 'requests.jsonl');
+  await writeFile(requestsPath, JSON.stringify(individual) + '\n');
+  const failing = {
+    async generate() {
+      throw Object.assign(new Error('rejected'), {
+        code: 'MODEL_REQUEST_FAILED',
+        status: 429,
+      });
+    },
+  };
+  const { plans, toolLog, report } = await runTravelEval({
+    dataDir: CLASS_DATA_DIR,
+    requestsPath,
+    outDir: dir,
+    model: failing,
+  });
+  assert.deepEqual(plans[0].stops, []);
+  assert.deepEqual(plans[0].perPersonCost, { me: 0 });
+  assert.equal(plans[0].toolCalls, toolLog.length);
+  assert.equal(toolLog.length, 3);
+  assert.equal(report[0].error.providerStatus, 429);
+});

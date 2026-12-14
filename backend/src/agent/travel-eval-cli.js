@@ -10,6 +10,7 @@ const USAGE = [
   '  --requests <file>  one request per line, travel-eval format',
   '  --out <dir>        writes plans.jsonl, tool-log.jsonl and run-report.json',
   '  --model <name>     Gemini model (default: GEMINI_MODEL or gemini-3.5-flash-lite)',
+  "  --pause <seconds>  wait between requests, not counted in a plan's seconds (default 20)",
   '',
   'Score the run with:',
   '  node travel-eval/eval.mjs --data <dir> --requests <file> --plans <out>/plans.jsonl --tools <out>/tool-log.jsonl',
@@ -22,7 +23,7 @@ export function parseArgs(argv) {
     const arg = argv[i];
     if (arg === '--help') return { help: true };
     if (
-      !['--data', '--requests', '--out', '--model'].includes(arg) ||
+      !['--data', '--requests', '--out', '--model', '--pause'].includes(arg) ||
       i + 1 >= argv.length
     )
       throw new Error(`Unknown or incomplete argument: ${arg}`);
@@ -30,11 +31,15 @@ export function parseArgs(argv) {
   }
   if (!values.data || !values.requests || !values.out)
     throw new Error('--data, --requests and --out are required.');
+  const pause = Number(values.pause ?? 20);
+  if (!Number.isFinite(pause) || pause < 0)
+    throw new Error('--pause must be a number of seconds >= 0.');
   return {
     help: false,
     dataDir: resolve(values.data),
     requestsPath: resolve(values.requests),
     outDir: resolve(values.out),
+    pauseMs: pause * 1000,
     modelName:
       values.model ?? process.env.GEMINI_MODEL ?? 'gemini-3.5-flash-lite',
   };
@@ -46,7 +51,7 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
     if (parsed.help) console.log(USAGE);
     else {
       const args =
-        /** @type {{ dataDir: string, requestsPath: string, outDir: string, modelName: string }} */ (
+        /** @type {{ dataDir: string, requestsPath: string, outDir: string, modelName: string, pauseMs: number }} */ (
           parsed
         );
       const { report } = await runTravelEval({

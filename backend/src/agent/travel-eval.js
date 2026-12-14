@@ -269,10 +269,14 @@ async function shortlistFor(reader, days) {
 
 /** @param {unknown} value */
 function publicError(value) {
-  const error = /** @type {{ code?: string, message?: string }} */ (value);
+  const error =
+    /** @type {{ code?: string, message?: string, status?: number }} */ (value);
   return {
     code: error?.code || 'EVALUATION_ERROR',
     message: error?.message || 'The request failed.',
+    ...(Number.isInteger(error?.status)
+      ? { providerStatus: error.status }
+      : {}),
   };
 }
 
@@ -280,7 +284,9 @@ function publicError(value) {
  * Run every request through the agent and write plans.jsonl, tool-log.jsonl
  * and run-report.json in `outDir`. A failed request still gets a plan line
  * (with no stops) and its logged calls, so nothing is hidden from the eval.
- * @param {{ dataDir: string, requestsPath: string, outDir: string, model: { generate: Function }, modelName?: string, clock?: () => number, limits?: object }} options
+ * `pauseMs` waits between requests, outside every plan's own `seconds`, so a
+ * provider's per-minute quota is not spent by one burst.
+ * @param {{ dataDir: string, requestsPath: string, outDir: string, model: { generate: Function }, modelName?: string, clock?: () => number, limits?: object, pauseMs?: number }} options
  */
 export async function runTravelEval(options) {
   const clock = options.clock ?? Date.now;
@@ -304,7 +310,9 @@ export async function runTravelEval(options) {
   const plans = [];
   const toolLog = [];
   const report = [];
-  for (const request of requests) {
+  for (const [index, request] of requests.entries()) {
+    if (index > 0 && options.pauseMs)
+      await new Promise((done) => setTimeout(done, options.pauseMs));
     const context = evalContext(request);
     const started = clock();
     let progress = { toolCalls: 0, toolLog: [] };
@@ -367,7 +375,10 @@ export async function runTravelEval(options) {
     const calls = result?.toolLog ?? progress.toolLog ?? [];
     const toolCalls = result?.toolCalls ?? progress.toolCalls ?? calls.length;
     const plan = result?.plan ?? null;
-    let perPersonCost = {};
+    // With no plan the stated cost is that of no stops: 0 for everyone.
+    let perPersonCost = Object.fromEntries(
+      context.memberIds.map((id) => [id, 0]),
+    );
     if (plan) {
       try {
         const cost =
