@@ -571,3 +571,26 @@ editing a stop, and the warning panel moved the place selection off screen.
 Verified: the `openingOnDate` test failed before the helper existed and passed
 after; `npm test` 214/214, typecheck, lint, format and build passed on Node
 22.23.2. The owner checked both changes in a browser on a local run.
+
+## 2026-12-14 — Fewer empty plans attempted; committed eval run kept
+
+Tool: Claude Opus 5.5 (Claude Code).
+Incident: the committed dev-set run had 7 `EMPTY_DAY` plans. Recorded model
+turns showed three causes: (1) after reading many menus the agent had no call
+left to re-check its one repair (d03, d07, d08); (2) the model put raw line
+breaks inside JSON strings, so a written plan or candidate review was unreadable
+(d04, d10); (3) on the last, tool-less turn the model answered with tool calls
+and no text.
+Changed: `4f751d4` keeps three scheduling calls (validate, one re-check, cost)
+instead of two and escapes raw control characters inside JSON strings only;
+`758aafe` reads a plan sent as a `validate_plan`/`compute_cost` call on the last
+turn, otherwise reminds the model once (a model request, not a tool call). The
+greedy-model test now expects 9 menu calls, as the reserve grew by design; new
+tests failed first and passed after.
+Result: two full real runs after the changes (not committed) gave 4 valid / 8
+with violations (one HTTP 503) and 5 valid / 7 with violations. Which requests
+fail changes from run to run; the main failure, no plan after the menus, remains.
+Rejected: replacing the committed run, which reports the same FAIL; deeper
+changes (fewer candidates per schedule, a different scheduling split) are left
+for PA4. The committed run stays `eval-output/dev-set-2026-12-14` from `b76a6a5`.
+Verified: `npm test` 218/218, typecheck and lint on Node 22.23.2.
