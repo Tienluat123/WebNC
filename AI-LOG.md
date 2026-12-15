@@ -499,3 +499,24 @@ dev-set runs, scored with the unchanged `eval.mjs`: run 1, 9 valid / 3 invalid,
 2 over a cap (repair replies unreadable); after the repair change, run 2, 9 valid,
 0 over a cap, 3 empty: d05 and d08 were provider HTTP 503 before scheduling and
 d04 timed out with three slow provider replies. Neither run is committed.
+
+## 2026-12-15 — Deployment walkthrough by direct requests
+
+Tool: Claude Opus 5.5 (Claude Code).
+Verified on the deployment of `ea7b121`, in a separate test group of the four demo
+accounts: invite, own caps, 403 on another member's cap, filters and detail; 409
+for scheduling before confirmation, with a removed place or without a pinned one;
+404 for a second member reading or saving the draft; 422 naming the rule at Save
+for a closed place, a member over the lowest cap, a short gap and an invented
+item; three Saves returned 200 and shared one schedule. These used a manual
+schedule.
+Incident: all four AI proposals returned 503. The local key intermittently got
+HTTP 429 for the free tier's 500 requests per day; the deployed key was not
+visible, so the same cause there is likely but not confirmed. AI generation on
+the deployment is therefore not verified.
+Found: an invented place was refused with a 409 selection conflict that did not
+name a rule. Changed: it now returns 422 with rule `existence` and leaves the
+draft unchanged; a real but unselected place stays 409.
+Verified: the new contract test failed before the change and passed after;
+`npm test` 221/221, typecheck and lint on Node 22.23.2. The fix itself has not
+been checked on the deployment yet.

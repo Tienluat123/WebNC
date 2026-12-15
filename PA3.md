@@ -7,9 +7,10 @@ Asia/Ho_Chi_Minh, as stated in the updated class brief (section 7).
 ## Access and recording
 
 - Public application/API URL: <https://ai-travel-planner-pa3.onrender.com>.
-  Render reported a successful deployment of `d82445c` on 2026-12-10.
-  Public HTTP checks and four-account browser/group/self-cap checks passed;
-  authenticated draft/Save and real-model walkthrough remain pending.
+  Render reported a successful deployment of `ea7b121` on 2026-12-15. Direct
+  requests with the four accounts passed for groups, caps, both confirmations,
+  draft privacy, refused schedules and repeated Save (manual schedule). The AI
+  proposal returned 503 in that check; its walkthrough remains pending.
 - Four test accounts in one group: listed under [Grading access](#grading-access).
 - Recording, at most five minutes, from request through Save on deployment:
   pending an authenticated deployment walkthrough.
@@ -36,8 +37,8 @@ Group: <https://ai-travel-planner-pa3.onrender.com/?group=03ed64fb-3eaa-48fe-aac
 
 Each member sets only their own cap; changing another member's cap returns 403.
 All four browser logins/logouts and shared-group/cap reads were verified on the
-deployment on 2026-12-10. This does not claim that agent generation, draft
-privacy or repeat Save have passed their deployment walkthrough yet.
+deployment on 2026-12-10; draft privacy and repeated Save were verified there on
+2026-12-15. Agent generation has not passed its deployment walkthrough yet.
 
 ## Runtime and data
 
