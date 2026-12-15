@@ -1,6 +1,34 @@
 import { createPlanValidator } from '../validator/index.js';
 import { Problem } from '../places.js';
 import { withForecastSnapshot } from '../data/weather.js';
+import { readPlace } from '../validator/existence.js';
+
+/** An invented place can never be selected, so name the existence rule instead
+ * of reporting only a selection conflict.
+ * @param {import('../contracts/types.ts').Plan} plan
+ * @param {import('./types.ts').DraftRecord} draft
+ * @param {import('../contracts/types.ts').DataReader} dataReader */
+export async function checkPlacesExist(plan, draft, dataReader) {
+  const errors = [];
+  for (const [dayIndex, day] of plan.days.entries())
+    for (const [stopIndex, stop] of day.stops.entries())
+      if (
+        !draft.selectedPlaceIds.includes(stop.placeId) &&
+        !(await readPlace(dataReader, stop.placeId))
+      )
+        errors.push({
+          rule: 'existence',
+          detail: `Day ${dayIndex + 1}, stop ${stopIndex + 1}: the place does not exist in the checked data.`,
+        });
+  if (errors.length)
+    throw new Problem(
+      422,
+      'plan-invalid',
+      'Invalid plan',
+      'The plan violates backend rules.',
+      errors,
+    );
+}
 
 /** @param {import('../contracts/types.ts').Plan} plan @param {import('./types.ts').DraftRecord} draft */
 export function checkSelection(plan, draft) {

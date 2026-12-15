@@ -4,7 +4,12 @@ import { Problem } from '../places.js';
 import { readGroup, readPlace } from '../validator/existence.js';
 import { usableHours } from '../validator/opening-hours.js';
 import { parseBody, parseDraftId } from './schemas.js';
-import { checkSelection, costFingerprint, reviewPlan } from './review.js';
+import {
+  checkPlacesExist,
+  checkSelection,
+  costFingerprint,
+  reviewPlan,
+} from './review.js';
 import { toPlanView } from './views.js';
 import { runAgent } from '../agent/index.js';
 import { createTools } from '../tools/index.js';
@@ -207,6 +212,7 @@ export function createPlansService({
     const { revision, plan } = structuredClone(body);
     const { draft, session } = await loadAccessibleDraft(id, context);
     requireRevisionAndStatus(draft, revision, ['confirmed', 'review']);
+    await checkPlacesExist(plan, draft, dataReader);
     checkSelection(plan, draft);
     const review = await reviewPlan(plan, session, {
       dataReader,

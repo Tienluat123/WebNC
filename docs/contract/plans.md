@@ -92,7 +92,9 @@ The shared `Plan` schema is reused. A schedule update in `confirmed` or `review`
 phase stores the edited plan and recomputes validation/cost in backend code.
 Invalid business rules may remain in a **private** review draft so the user can
 repair them; cost is null when invalid references prevent calculation. Malformed
-plan shape is 400 and is not stored.
+plan shape is 400 and is not stored. A place ID that does not exist in the checked
+data is refused at once with 422 and rule `existence`; a real but unselected
+place stays a 409 selection conflict. Neither changes the stored draft.
 
 Save accepts only the last reviewed revision, not a replacement plan, caller
 totals or a caller-supplied validation result. It checks selection/pins again,
@@ -121,18 +123,18 @@ with `{ pointer, detail }` (schema issues) or `{ parameter, detail }` (queries).
 Plan-invalid errors add `{ rule, detail }` entries from the five-rule validator.
 No error echoes input values, tokens, raw database errors or stack traces.
 
-| Type                          | Status | Condition                                                                    |
-| ----------------------------- | -----: | ---------------------------------------------------------------------------- |
-| `/problems/validation`        |    400 | Invalid body, path, query or malformed JSON.                                 |
-| `/problems/unauthorized`      |    401 | Missing/invalid/expired bearer token.                                        |
-| `/problems/not-found`         |    404 | Hidden/nonexistent draft or no access to the selected group.                 |
-| `/problems/conflict`          |    409 | Stale revision, wrong phase, pin/selection mismatch, changed spending.       |
-| `/problems/content-too-large` |    413 | JSON body exceeds 256 KiB.                                                   |
-| `/problems/unsupported-media` |    415 | A mutation body is not `application/json`.                                   |
-| `/problems/plan-invalid`      |    422 | Final validation found one or more business violations.                      |
-| `/problems/unavailable`       |    503 | Required auth/store/cost/model is unconfigured or a known dependency failed. |
-| `/problems/agent-result`      |    502 | The provider returned no usable schedule or changed confirmed constraints.   |
-| `/problems/internal`          |    500 | Unexpected failure; detail is `The request could not be completed.`          |
+| Type                          | Status | Condition                                                                          |
+| ----------------------------- | -----: | ---------------------------------------------------------------------------------- |
+| `/problems/validation`        |    400 | Invalid body, path, query or malformed JSON.                                       |
+| `/problems/unauthorized`      |    401 | Missing/invalid/expired bearer token.                                              |
+| `/problems/not-found`         |    404 | Hidden/nonexistent draft or no access to the selected group.                       |
+| `/problems/conflict`          |    409 | Stale revision, wrong phase, pin/selection mismatch, changed spending.             |
+| `/problems/content-too-large` |    413 | JSON body exceeds 256 KiB.                                                         |
+| `/problems/unsupported-media` |    415 | A mutation body is not `application/json`.                                         |
+| `/problems/plan-invalid`      |    422 | Final validation found business violations, or a schedule named an invented place. |
+| `/problems/unavailable`       |    503 | Required auth/store/cost/model is unconfigured or a known dependency failed.       |
+| `/problems/agent-result`      |    502 | The provider returned no usable schedule or changed confirmed constraints.         |
+| `/problems/internal`          |    500 | Unexpected failure; detail is `The request could not be completed.`                |
 
 ## Concurrency and idempotency
 

@@ -274,6 +274,30 @@ test('schedules must honor removed candidates and every pin', async (t) => {
   assert.equal(api.store.savedPlans.size, 0);
 });
 
+test('an invented place is refused by name of the rule and leaves the draft unchanged', async (t) => {
+  const api = await servePlans(t);
+  const draft = await confirmedDraft(api);
+  const plan = createMockPlan();
+  plan.days[0].stops[0].placeId = 'invented-place';
+  const rejected = await problem(
+    await api.request('PUT', `/${draft.id}/schedule`, {
+      revision: draft.revision,
+      plan,
+    }),
+    422,
+    'plan-invalid',
+  );
+  assert.deepEqual(
+    rejected.errors.map(({ rule }) => rule),
+    ['existence'],
+  );
+  assert.doesNotMatch(JSON.stringify(rejected), /invented-place/);
+  const current = await (await api.request('GET', `/${draft.id}`)).json();
+  assert.equal(current.revision, draft.revision);
+  assert.equal(current.status, 'confirmed');
+  assert.equal(api.store.savedPlans.size, 0);
+});
+
 test('twelve candidates are accepted; malformed schedule/revision updates leave the current draft intact', async (t) => {
   const api = await servePlans(t);
   const response = await api.request('POST', '', {
