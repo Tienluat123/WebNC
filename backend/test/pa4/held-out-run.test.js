@@ -231,3 +231,60 @@ test(
     assert.ok(JSON.parse(plan).stops.length);
   },
 );
+
+test('a model request that hangs is dropped and asked again', async () => {
+  const run = async (hangs) => {
+    let calls = 0;
+    const model = createGeminiModel({
+      apiKey: 'synthetic-provider-key',
+      attemptTimeoutMs: 30,
+      fetchImpl: (_url, { signal }) => {
+        calls += 1;
+        return calls > hangs
+          ? Promise.resolve(Response.json({ candidates: [] }))
+          : new Promise((_, reject) => {
+              signal.addEventListener('abort', () => reject(signal.reason));
+            });
+      },
+    });
+    const value = await model
+      .generate({ system: '', contents: [], tools: [], signal: undefined })
+      .catch((error) => error);
+    return { calls, value };
+  };
+  const recovered = await run(1);
+  assert.deepEqual(recovered.value.candidates, []);
+  assert.equal(recovered.value.providerRequestAttempts, 2);
+
+  const down = await run(Infinity);
+  assert.equal(down.calls, 3);
+  assert.equal(down.value.code, 'MODEL_REQUEST_FAILED');
+  assert.equal(down.value.providerRequestAttempts, 3);
+});
+
+test('a reply that stops halfway is dropped and asked again', async () => {
+  let calls = 0;
+  const model = createGeminiModel({
+    apiKey: 'synthetic-provider-key',
+    attemptTimeoutMs: 30,
+    fetchImpl: async (_url, { signal }) => {
+      calls += 1;
+      if (calls > 1) return Response.json({ candidates: [] });
+      return new Response(
+        new ReadableStream({
+          start(stream) {
+            stream.enqueue(new TextEncoder().encode('{"candidates":'));
+            signal.addEventListener('abort', () => stream.error(signal.reason));
+          },
+        }),
+      );
+    },
+  });
+  const value = await model.generate({
+    system: '',
+    contents: [],
+    tools: [],
+    signal: undefined,
+  });
+  assert.equal(value.providerRequestAttempts, 2);
+});
