@@ -1,9 +1,11 @@
 # Groups API contract — version 1
 
 Endpoints: `POST /groups`, `GET /groups`, `GET /groups/:groupId`,
-`POST /groups/:groupId/join`, `PATCH /groups/:groupId/members/:userId/cap`.
+`POST /groups/:groupId/join`, `PATCH /groups/:groupId/members/:userId/cap`,
+`PATCH /groups/:groupId/members/:userId/interests`.
 
-Status: adopted 2026-12-02 for PA3 prototype implementation.
+Status: adopted 2026-12-02 for PA3 prototype implementation; own interests added
+2026-12-15 for PA4.
 Sources: PA3 rubric (mục 1 — groups, invite link, total, self-cap; mục 3 — draft
 privacy), project brief section 4, and
 [`docs/contract/endpoint.md`](endpoint.md) conventions.
@@ -12,14 +14,14 @@ privacy), project brief section 4, and
 
 - Conventions from `endpoint.md` section 1 apply (UTF-8 JSON, slug format,
   integer VND, RFC 3339 timestamps, opaque IDs).
-- All four operations require authentication. An `Authorization: Bearer <jwt>`
+- All operations require authentication. An `Authorization: Bearer <jwt>`
   header with a valid Supabase JWT is required. Missing or invalid tokens return
   401 before any other check.
 - `userId` values are Supabase Auth UUIDs. They are never returned in API
   responses and never sent to the model. `memberRef` is the opaque per-group
   alias used in plan JSON and tool calls.
 - Amounts are integer VND from 0 to 2147483647, matching PostgreSQL integer columns.
-- Groups and caps persist in PostgreSQL through the backend-only `DATABASE_URL`.
+- Groups, caps and interests persist in PostgreSQL through the backend-only `DATABASE_URL`.
   Database failure returns 503 without connection details.
 - Request bodies are JSON (`Content-Type: application/json`). A missing or
   unparseable body returns 400 validation.
@@ -42,15 +44,16 @@ All application errors follow the problem shape from `endpoint.md` section 2
 
 ### GroupView
 
-Returned by all four operations on success. Never includes `userId` values.
+Returned by the create, list, fetch and join operations on success. Never includes `userId` values.
 
-| Field            | Type and rule                                                                        |
-| ---------------- | ------------------------------------------------------------------------------------ |
-| `selfMemberRef`  | The `memberRef` of the signed-in user in this group.                                 |
-| `id`             | Group ID.                                                                            |
-| `totalBudgetVnd` | Non-negative integer VND. Shared ceiling for the whole group.                        |
-| `inviteToken`    | Opaque non-empty string. Share as `/join?token=<inviteToken>` to invite new members. |
-| `members`        | Array of `MemberView`, length ≥ 1, ordered by `joinedAt` ascending.                  |
+| Field            | Type and rule                                                                                         |
+| ---------------- | ----------------------------------------------------------------------------------------------------- |
+| `selfMemberRef`  | The `memberRef` of the signed-in user in this group.                                                  |
+| `selfInterests`  | The signed-in user's own interests, an array of strings. Other members' interests are never returned. |
+| `id`             | Group ID.                                                                                             |
+| `totalBudgetVnd` | Non-negative integer VND. Shared ceiling for the whole group.                                         |
+| `inviteToken`    | Opaque non-empty string. Share as `/join?token=<inviteToken>` to invite new members.                  |
+| `members`        | Array of `MemberView`, length ≥ 1, ordered by `joinedAt` ascending.                                   |
 
 `MemberView`:
 
@@ -134,8 +137,33 @@ returns 403 regardless of group membership.
 **Errors:** 400 for bad body; 401; 403 if `:userId ≠ req.auth.userId` or user is
 not a member; 404 if group not found; 500.
 
+---
+
+### PATCH /groups/:groupId/members/:userId/interests — set own interests
+
+Replaces the whole list. A user may only change their own interests.
+
+**Auth:** `req.auth.userId` must equal `:userId`, else 403.
+
+**Request body:**
+
+| Field       | Rule                                                                                                                                           |
+| ----------- | ---------------------------------------------------------------------------------------------------------------------------------------------- |
+| `interests` | Array of 0 to 10 strings. Outer spaces are removed; each string must then have 1 to 200 characters, no control character and no email address. |
+
+**Response:** 200 `{ interests: string[] }`, the stored list.
+
+**Errors:** 400 for bad body; 401; 403 if `:userId ≠ req.auth.userId` or user is
+not a member; 404 if group not found; 500; 503.
+
+Interests are free text that a member writes, and the agent sends them to the model
+under the member's opaque `memberRef`. They are never instructions: caps, totals and
+profile access are enforced by backend code whatever the text says. Wording is not
+filtered. An email address is refused because email addresses never go to the model.
+
 ## 5. Ownership and privacy
 
+- A member sees only their own interests through this API, not those of others.
 - A draft plan is not visible to other group members via this API (enforced
   separately in the plans endpoints).
 - `userId` values are never included in any response from this API.
