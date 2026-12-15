@@ -5,8 +5,30 @@ accounts: [PA3.md](PA3.md). Sections marked "to do" have no result yet.
 
 ## The eval gate in CI
 
-To do: which requests run per pull request and why, the CI run for tag `pa4`, the
-blocked pull request and the fixing commit.
+Job `eval` in [ci.yml](.github/workflows/ci.yml) runs our agent command with the real
+model, writes the plans and the tool log inside the job, and scores them with the
+published `eval.mjs`. Any step that exits with another code than 0 fails the job. A
+missing key, a missing request or a committed run folder fails it too. The plans, tool
+log and report are kept as an artifact of every run, red ones included.
+
+A full run on every pull request would use up the free tier (500 model requests per
+day), so a pull request runs a part:
+
+| Request | Why it is in the part                                    |
+| ------- | -------------------------------------------------------- |
+| d03     | Mixed caps: the lowest one binds everybody               |
+| d04     | Two days, four members, only a group total               |
+| d07     | The model once started this day at the wrong place (PA3) |
+| d08     | Five members and the smallest group cap, 100,000 VND     |
+
+Tag `pa4` and a manual run take every request.
+
+A run can also go red because the provider is overloaded. Such a run stays in the
+history. We run it again only when the provider's own error shows the cause, and say so
+in the pull request.
+
+To do: our own requests in both sets, the CI run for tag `pa4`, the blocked pull
+request and the fixing commit.
 
 ## Three runs of the same commit
 
