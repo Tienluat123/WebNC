@@ -71,20 +71,22 @@ tests, fixtures or validators solely to make a failing check pass.
   tiers: Allowed, Ask first, Never. Assistants must follow those tiers within the
   user's authorized task.
 
-Rules that trace to something that actually went wrong:
+Rules that trace to something that actually went wrong in PA3 (details in
+[AI-LOG.md](AI-LOG.md)):
 
-- "Run `npm run check` before every commit you push" (Commands). Commit
-  [`868f505`](https://github.com/Tienluat123/WebNC/commit/868f505) was pushed with a
-  formatting error in `package.json`; the required `format:check` step failed
-  ([run](https://github.com/Tienluat123/WebNC/actions/runs/44906808477)) and blocked
-  PR #1 until [`2b3c61c`](https://github.com/Tienluat123/WebNC/commit/2b3c61c)
-  restored the formatting.
-- "Run `npm test` after changing `GET /places`" and "Document endpoint changes in
-  `docs/contract/` ... and update contract tests in the same change" (Conventions).
-  Commit [`297d44d`](https://github.com/Tienluat123/WebNC/commit/297d44d) changed the
-  success status from 200 to 201 without touching the contract, and the contract
-  tests failed; [`531967f`](https://github.com/Tienluat123/WebNC/commit/531967f)
-  restored the contracted status. Full PA2 record in [docs/pa2/AI-LOG.md](docs/pa2/AI-LOG.md).
+- The request owns each day's date, start place and hours; the backend writes them
+  back over the model's plan. In a dev-set run the model started d07 at p014 instead
+  of p016 and the command still called the plan ready
+  ([`ef2fc42`](https://github.com/Tienluat123/WebNC/commit/ef2fc42), [`b76a6a5`](https://github.com/Tienluat123/WebNC/commit/b76a6a5)).
+- Reserve tool calls for `validate_plan` and `compute_cost` before reading menus.
+  The model spent its calls on menus and returned no plan
+  ([`f421c2d`](https://github.com/Tienluat123/WebNC/commit/f421c2d), [`ea7b121`](https://github.com/Tienluat123/WebNC/commit/ea7b121)).
+- Money rules follow the published `eval.mjs`, not our own reading. Our cost code
+  added the listed ticket price on top of the chosen items.
+- Every refused schedule names the rule it breaks. An invented place was refused with
+  a 409 that named none ([`b082466`](https://github.com/Tienluat123/WebNC/commit/b082466)).
+- Never open or select `.env` content in a chat with an assistant. An IDE selection
+  sent a database password and the cursor secret into the chat.
 
 ## Never
 

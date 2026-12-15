@@ -531,3 +531,15 @@ Verified: one direct member1 proposal on `09abba1` returned 201 with 10 places i
 26.8 s. The assistant's AI scheduling check was stopped before its result was read;
 the user reported that their own browser test of the full flow passed.
 Evidence: recording link in [PA3.md](PA3.md).
+
+## 2026-12-15 — Lessons from the PA2 feedback
+
+Tool: Claude Code.
+Feedback: the two "traced" rules in AGENTS.md pointed to failures staged for PA2, and
+Rejected entries mostly listed what the assistant chose not to do.
+Changed: those two entries were replaced with five PA3 incidents from this log; the
+commands they mentioned stay required under Commands and Conventions.
+Rejected: the assistant's return-date field with hours per day in the request form.
+The team stopped the change before any existing file was edited and had its two new
+files deleted; the one-date form is listed as a gap in the self-assessment.
+Verified: documentation only, no application code changed.
