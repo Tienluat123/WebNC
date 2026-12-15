@@ -526,6 +526,11 @@ export default function GroupsPage({
       try {
         const g = await getGroup(token, groupId);
         setSelection({ userId, group: g });
+        // The list keeps the same version, or reopening shows old values.
+        setMyGroups(
+          (current) =>
+            current?.map((entry) => (entry.id === g.id ? g : entry)) ?? null,
+        );
         setGroupError('');
       } catch (err) {
         setGroupError(
