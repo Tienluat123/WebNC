@@ -1,3 +1,4 @@
+import { spawnSync } from 'node:child_process';
 import { resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { createGeminiModel } from './gemini.js';
@@ -58,7 +59,25 @@ export function parseArgs(argv) {
   };
 }
 
-if (process.argv[1] === fileURLToPath(import.meta.url)) {
+/** Node's fetch ignores HTTPS_PROXY unless NODE_USE_ENV_PROXY is set when the
+ * process starts. Where only a proxy leads out, start once more with it set. */
+function rerunThroughProxy() {
+  const { env } = process;
+  if (!(env.HTTPS_PROXY || env.https_proxy) || env.NODE_USE_ENV_PROXY)
+    return false;
+  const { status } = spawnSync(
+    process.execPath,
+    [...process.execArgv, ...process.argv.slice(1)],
+    { stdio: 'inherit', env: { ...env, NODE_USE_ENV_PROXY: '1' } },
+  );
+  process.exitCode = status ?? 1;
+  return true;
+}
+
+if (
+  process.argv[1] === fileURLToPath(import.meta.url) &&
+  !rerunThroughProxy()
+) {
   try {
     const parsed = parseArgs(process.argv.slice(2));
     if (parsed.help) console.log(USAGE);
