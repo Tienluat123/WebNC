@@ -1,7 +1,7 @@
 // The agent command in the class eval format (travel-eval/README.md).
 // Requests, weather, plans and the tool log use the lecturer's shapes; inside,
 // the same agent, seven tools, cost function and validator as the web app run.
-import { mkdir, readFile, writeFile } from 'node:fs/promises';
+import { appendFile, mkdir, readFile, writeFile } from 'node:fs/promises';
 import { createHash } from 'node:crypto';
 import { join } from 'node:path';
 import { runAgent } from './index.js';
@@ -420,6 +420,68 @@ export async function runTravelEval(options) {
   const toolLog = [];
   /** @type {any[]} */
   const report = [];
+  await mkdir(options.outDir, { recursive: true });
+  const plansPath = join(options.outDir, 'plans.jsonl');
+  const toolLogPath = join(options.outDir, 'tool-log.jsonl');
+  await writeFile(plansPath, '');
+  await writeFile(toolLogPath, '');
+  const startedFrom = {
+    requestsSha256: await sha256(options.requestsPath),
+    weatherSha256: await sha256(weatherPath),
+    placesSha256: await sha256(join(options.dataDir, 'places.json')),
+    menuSha256: await sha256(join(options.dataDir, 'menu_items.json')),
+    travelSha256: await sha256(
+      join(options.dataDir, 'travel_time_matrix.json'),
+    ),
+  };
+  const jsonl = (rows) =>
+    rows.map((row) => JSON.stringify(row) + '\n').join('');
+  // Written after every request: a run that is killed keeps what it finished.
+  const save = async (plan, calls, row) => {
+    plans.push(plan);
+    toolLog.push(...calls);
+    report.push(row);
+    await appendFile(toolLogPath, jsonl(calls));
+    await appendFile(plansPath, jsonl([plan]));
+    const count = (by) =>
+      report.filter(({ plannedBy }) => plannedBy === by).length;
+    const tokens = report.reduce(
+      (sum, row) => ({
+        input: sum.input + row.usage.inputTokens,
+        output: sum.output + row.usage.outputTokens + row.usage.thinkingTokens,
+      }),
+      { input: 0, output: 0 },
+    );
+    await writeFile(
+      join(options.outDir, 'run-report.json'),
+      JSON.stringify(
+        {
+          model: options.modelName ?? null,
+          startedFrom,
+          pricing: {
+            source:
+              'https://aistudio.google.com/docs/pricing#gemini-3.5-flash-lite',
+            formula:
+              'inputTokens * 0.30 / 1e6 + (outputTokens + thinkingTokens) * 2.50 / 1e6 USD',
+            note: 'Measured tokens at paid-tier rates; not an invoice.',
+          },
+          totals: {
+            inputTokens: tokens.input,
+            outputAndThinkingTokens: tokens.output,
+            plannedBy: {
+              model: count('model'),
+              backend: count('backend'),
+              nobody: count(null),
+            },
+            usd: (tokens.input * 0.3 + tokens.output * 2.5) / 1e6,
+          },
+          requests: report,
+        },
+        null,
+        2,
+      ) + '\n',
+    );
+  };
   for (const [index, request] of requests.entries()) {
     if (index > 0 && options.pauseMs)
       await new Promise((done) => setTimeout(done, options.pauseMs));
@@ -437,14 +499,14 @@ export async function runTravelEval(options) {
       });
     } catch (caught) {
       // One request that cannot be read must not cost the others their plans.
-      plans.push({
+      const unread = {
         requestId: request?.id,
         stops: [],
         perPersonCost: {},
         toolCalls: 0,
         seconds: 0,
-      });
-      report.push({
+      };
+      await save(unread, [], {
         requestId: request?.id,
         status: 'error',
         plannedBy: null,
@@ -519,7 +581,10 @@ export async function runTravelEval(options) {
       wetHours,
       result?.plan ?? null,
       (progress.candidates ?? []).map(({ id }) => id),
-    );
+    ).catch((caught) => {
+      error ??= publicError(caught);
+      return { plan: null, by: null };
+    });
     const cost = await calculatePlanCost(
       reader,
       context.session,
@@ -529,24 +594,22 @@ export async function runTravelEval(options) {
       cost.perMember.map(({ memberRef, amountVnd }) => [memberRef, amountVnd]),
     );
     const seconds = Math.round((clock() - started) / 100) / 10;
-    plans.push({
+    const written = {
       requestId: context.requestId,
       stops: plan ? planToStops(plan, context.memberIds) : [],
       perPersonCost,
       toolCalls,
       seconds,
-    });
-    calls.forEach((entry, index) =>
-      toolLog.push({
-        requestId: context.requestId,
-        seq: index + 1,
-        tool: entry.name,
-        args: evalToolArgs(entry.name, entry.args, context.memberIds),
-        by: entry.source === 'backend' ? 'backend' : 'model',
-        ...(entry.error ? { error: entry.error.code } : {}),
-      }),
-    );
-    report.push({
+    };
+    const logged = calls.map((entry, index) => ({
+      requestId: context.requestId,
+      seq: index + 1,
+      tool: entry.name,
+      args: evalToolArgs(entry.name, entry.args, context.memberIds),
+      by: entry.source === 'backend' ? 'backend' : 'model',
+      ...(entry.error ? { error: entry.error.code } : {}),
+    }));
+    await save(written, logged, {
       requestId: context.requestId,
       status: result?.status ?? 'error',
       plannedBy: by,
@@ -563,50 +626,5 @@ export async function runTravelEval(options) {
     });
   }
 
-  await mkdir(options.outDir, { recursive: true });
-  const jsonl = (rows) =>
-    rows.map((row) => JSON.stringify(row)).join('\n') +
-    (rows.length ? '\n' : '');
-  await writeFile(join(options.outDir, 'plans.jsonl'), jsonl(plans));
-  await writeFile(join(options.outDir, 'tool-log.jsonl'), jsonl(toolLog));
-  const tokens = report.reduce(
-    (sum, row) => ({
-      input: sum.input + row.usage.inputTokens,
-      output: sum.output + row.usage.outputTokens + row.usage.thinkingTokens,
-    }),
-    { input: 0, output: 0 },
-  );
-  await writeFile(
-    join(options.outDir, 'run-report.json'),
-    JSON.stringify(
-      {
-        model: options.modelName ?? null,
-        startedFrom: {
-          requestsSha256: await sha256(options.requestsPath),
-          weatherSha256: await sha256(weatherPath),
-          placesSha256: await sha256(join(options.dataDir, 'places.json')),
-          menuSha256: await sha256(join(options.dataDir, 'menu_items.json')),
-          travelSha256: await sha256(
-            join(options.dataDir, 'travel_time_matrix.json'),
-          ),
-        },
-        pricing: {
-          source:
-            'https://aistudio.google.com/docs/pricing#gemini-3.5-flash-lite',
-          formula:
-            'inputTokens * 0.30 / 1e6 + (outputTokens + thinkingTokens) * 2.50 / 1e6 USD',
-          note: 'Measured tokens at paid-tier rates; not an invoice.',
-        },
-        totals: {
-          inputTokens: tokens.input,
-          outputAndThinkingTokens: tokens.output,
-          usd: (tokens.input * 0.3 + tokens.output * 2.5) / 1e6,
-        },
-        requests: report,
-      },
-      null,
-      2,
-    ) + '\n',
-  );
   return { plans, toolLog, report };
 }
