@@ -12,3 +12,24 @@ Changed: split the PA4 work into issues #5–#18, wrote the branch and
 commit rules, moved the PA3
 log and self-assessment to `docs/pa3/`, ignored `marking.env`, and added the `pa4`
 tag to CI. `PA3.md` stays at the root because it holds the test accounts.
+
+## 2026-12-15 — A held-out run that always gives plans (#10)
+
+Tool: Claude Code, for the tests, the code and for trying to break the command.
+Detected: one interest longer than 200 characters, one missing rain figure or one bad
+request stopped the whole run before any file was written. Node `fetch` also ignored
+`HTTPS_PROXY`, so in a container with only a proxy no model call could have worked.
+Changed: when the model fails or its plan is refused, the backend builds a simple plan
+that passes the same validator, and `run-report.json` names who made each plan. Outdoor
+stops are kept out of hours above 60% rain. Plans are written after every request.
+Changed: dropped the 20-second pause that `seconds` left out; model requests are spaced
+inside the plan's own time. A PA3 test expected no stops after a provider error and was
+changed in its own commit, before the code, because issue #10 asks for a plan there.
+Rejected: sharing the 60% limit by editing the validator. It was only a rename, but the
+validator should not change in a commit that fixes the agent.
+Rejected: logging the final backend check as `validate_plan`. The agent did not make that
+call, so the tool log would not be honest.
+Verified: 300 random requests with rain and caps from 0 VND, with the model always failing:
+300 plans and no violation in `eval.mjs`. 13 new safeguards removed one at a time; a test
+went red each time, after one test was added for missing rain figures, which had counted as
+dry. 251/251 tests on Node 22.23.2, including a real local proxy. No real model run yet.
