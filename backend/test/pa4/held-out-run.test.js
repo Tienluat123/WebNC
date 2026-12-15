@@ -6,7 +6,7 @@ import { mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
 import http from 'node:http';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { createGeminiModel } from '../../src/agent/gemini.js';
+import { createGeminiModel, retryWaitMs } from '../../src/agent/gemini.js';
 import { spaceRequests } from '../../src/agent/pace.js';
 import { parseArgs } from '../../src/agent/travel-eval-cli.js';
 import { runTravelEval } from '../../src/agent/travel-eval.js';
@@ -287,4 +287,39 @@ test('a reply that stops halfway is dropped and asked again', async () => {
     signal: undefined,
   });
   assert.equal(value.providerRequestAttempts, 2);
+});
+
+test('an overloaded provider is asked again for as long as the caller allows', async () => {
+  const run = async (options) => {
+    let calls = 0;
+    const model = createGeminiModel({
+      apiKey: 'synthetic-provider-key',
+      fetchImpl: async () => {
+        calls += 1;
+        return calls > 5
+          ? Response.json({ candidates: [] })
+          : new Response('', { status: 503, headers: { 'retry-after': '0' } });
+      },
+      ...options,
+    });
+    return model
+      .generate({ system: '', contents: [], tools: [], signal: undefined })
+      .catch((error) => error);
+  };
+  const patient = await run({ maxAttempts: 10 });
+  assert.deepEqual(patient.candidates, []);
+  assert.equal(patient.providerRequestAttempts, 6);
+  // The web app keeps its three attempts.
+  const web = await run({});
+  assert.equal(web.status, 503);
+  assert.equal(web.providerRequestAttempts, 3);
+});
+
+test('the wait between attempts stops growing at four seconds', () => {
+  assert.deepEqual(
+    [0, 1, 2, 3, 8].map((attempt) => retryWaitMs(attempt, NaN)),
+    [1000, 2000, 4000, 4000, 4000],
+  );
+  assert.equal(retryWaitMs(0, 7), 7000);
+  assert.equal(retryWaitMs(0, 90), 20_000);
 });
