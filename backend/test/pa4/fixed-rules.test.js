@@ -1,0 +1,173 @@
+// The fixed rules, driven through the agent with a fake model. The tools here
+// check nothing themselves and only record that they ran, so a test turns red
+// when the agent's own check is removed. The real tools check their arguments
+// again, which would hide the missing check.
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { createMockDataReader } from '../../src/data/mock.js';
+import { createMockPlan } from '../../src/data/mock/dataset.js';
+import { runAgent } from '../../src/agent/index.js';
+
+const COST = {
+  currency: 'VND',
+  totalVnd: 120_000,
+  perMember: [{ memberRef: 'member-1', amountVnd: 120_000 }],
+};
+
+const places = await createMockDataReader().listPlaces();
+
+/** @param {Record<string, Function>} [overrides] */
+function recordingTools(overrides = {}) {
+  /** @type {{name: string, args: any}[]} */
+  const ran = [];
+  /** @type {Record<string, Function>} */
+  const answers = {
+    get_profile: () => ({ members: [] }),
+    search_places: () => ({ places: [] }),
+    get_menu: () => ({ items: [] }),
+    get_travel_time: () => ({ minutes: 5 }),
+    get_weather: () => ({ hourly: [] }),
+    compute_cost: () => structuredClone(COST),
+    validate_plan: () => ({ valid: true, violations: [] }),
+    ...overrides,
+  };
+  const tools = Object.fromEntries(
+    Object.entries(answers).map(([name, answer]) => [
+      name,
+      async (args) => {
+        ran.push({ name, args });
+        return answer(args);
+      },
+    ]),
+  );
+  return { ran, tools };
+}
+
+/** Gives the replies in order, then repeats the last one.
+ * @param {...object} replies */
+function scriptedModel(...replies) {
+  /** @type {any[]} */
+  const requests = [];
+  return {
+    requests,
+    generate: async (request) => {
+      requests.push(structuredClone({ ...request, signal: undefined }));
+      return replies[Math.min(requests.length, replies.length) - 1];
+    },
+  };
+}
+
+const say = (text) => ({ candidates: [{ content: { parts: [{ text }] } }] });
+const sayPlan = (plan) => say(JSON.stringify({ plan }));
+const ask = (...calls) => ({
+  candidates: [
+    {
+      content: {
+        parts: calls.map(([name, args]) => ({ functionCall: { name, args } })),
+      },
+    },
+  ],
+});
+
+/** Options for a run whose places the user has already confirmed. */
+const confirmed = () => ({
+  request: {},
+  candidateConfirmation: true,
+  confirmedCandidates: structuredClone(places),
+});
+
+/** The tool answers the model was given in its last request. */
+const answersSeen = (model) =>
+  model.requests
+    .at(-1)
+    .contents.flatMap(({ parts }) => parts)
+    .map((part) => part.functionResponse)
+    .filter(Boolean);
+
+for (const [name, reply] of [
+  ['cut off', JSON.stringify({ plan: createMockPlan() }).slice(0, -20)],
+  ['not JSON', 'Here is your day: start at the museum, then have lunch.'],
+  ['a cut-off code block', '```json\n{"plan": {"days": [\n```'],
+])
+  test(`a schedule that is ${name} reaches no tool and is not a draft`, async () => {
+    const { ran, tools } = recordingTools();
+    const result = await runAgent({
+      ...confirmed(),
+      tools,
+      model: scriptedModel(say(reply)),
+    });
+    assert.equal(result.status, 'limited');
+    assert.equal(result.stopReason, 'unusable-plan');
+    assert.equal(result.plan, null);
+    assert.deepEqual(ran, []);
+  });
+
+test('a broken repair reply ends the run instead of passing the refused plan', async () => {
+  const { ran, tools } = recordingTools({
+    validate_plan: () => ({
+      valid: false,
+      violations: [{ rule: 'budget', detail: 'Over the cap.' }],
+    }),
+  });
+  const result = await runAgent({
+    ...confirmed(),
+    tools,
+    model: scriptedModel(sayPlan(createMockPlan()), say('{"plan": {"days"')),
+  });
+  assert.equal(result.status, 'limited');
+  assert.equal(result.cost, null);
+  assert.deepEqual(
+    ran.map(({ name }) => name),
+    ['validate_plan'],
+  );
+});
+
+test('a tool that does not exist is refused by name and the model is told', async () => {
+  const { tools } = recordingTools();
+  const model = scriptedModel(
+    ask(['book_ticket', { placeId: 'mock-place-1' }]),
+    sayPlan(createMockPlan()),
+  );
+  const result = await runAgent({ ...confirmed(), tools, model });
+  assert.equal(result.toolLog[0].name, 'book_ticket');
+  assert.equal(result.toolLog[0].error?.code, 'TOOL_NOT_ALLOWED');
+  const [answer] = answersSeen(model);
+  assert.equal(answer.response.error.code, 'TOOL_NOT_ALLOWED');
+  assert.equal(result.status, 'ready-to-save');
+});
+
+test('a scheduling tool does not run before the places are confirmed', async () => {
+  const { ran, tools } = recordingTools();
+  const result = await runAgent({
+    request: {},
+    tools,
+    model: scriptedModel(
+      ask(['validate_plan', { plan: createMockPlan() }]),
+      say('done'),
+    ),
+  });
+  assert.deepEqual(ran, []);
+  assert.equal(result.toolLog[0].error?.code, 'TOOL_NOT_ALLOWED');
+  assert.equal(result.status, 'candidate-review-required');
+  assert.equal(result.plan, null);
+});
+
+test('a plan with a place the user did not confirm is never checked or kept', async () => {
+  const [kept] = createMockPlan().days[0].stops;
+  const { ran, tools } = recordingTools();
+  const result = await runAgent({
+    ...confirmed(),
+    confirmedCandidateIds: places
+      .map(({ id }) => id)
+      .filter((id) => id !== kept.placeId),
+    tools,
+    model: scriptedModel(
+      ask(['validate_plan', { plan: createMockPlan() }]),
+      sayPlan(createMockPlan()),
+    ),
+  });
+  assert.deepEqual(ran, []);
+  assert.equal(result.toolLog[0].error?.code, 'UNCONFIRMED_PLACE');
+  assert.equal(result.status, 'limited');
+  assert.equal(result.plan, null);
+});
