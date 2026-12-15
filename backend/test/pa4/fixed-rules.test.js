@@ -171,3 +171,89 @@ test('a plan with a place the user did not confirm is never checked or kept', as
   assert.equal(result.status, 'limited');
   assert.equal(result.plan, null);
 });
+
+test('a tool call with a missing argument does not run and the model is told', async () => {
+  const { ran, tools } = recordingTools();
+  const model = scriptedModel(
+    ask(
+      ['get_travel_time', { fromPlaceId: 'mock-place-1' }],
+      ['validate_plan', {}],
+    ),
+    say('done'),
+  );
+  const result = await runAgent({ ...confirmed(), tools, model });
+  assert.deepEqual(
+    result.toolLog.map(({ error }) => error?.code),
+    ['INVALID_SCHEMA', 'INVALID_SCHEMA'],
+  );
+  assert.deepEqual(result.toolLog[0].args, { fromPlaceId: 'mock-place-1' });
+  assert.deepEqual(ran, []);
+  assert.deepEqual(
+    answersSeen(model).map(({ response }) => response.error.code),
+    ['INVALID_SCHEMA', 'INVALID_SCHEMA'],
+  );
+});
+
+test('a missing argument is refused before the places are confirmed too', async () => {
+  const { ran, tools } = recordingTools();
+  const result = await runAgent({
+    request: {},
+    tools,
+    model: scriptedModel(ask(['get_menu', {}]), say('done')),
+  });
+  assert.deepEqual(ran, []);
+  assert.equal(result.toolLog[0].error?.code, 'INVALID_SCHEMA');
+});
+
+for (const [name, addTotal] of /** @type {[string, (plan: any) => void][]} */ ([
+  ['the plan', (plan) => (plan.totalVnd = 1)],
+  ['a day', (plan) => (plan.days[0].totalVnd = 1)],
+  ['an item', (plan) => (plan.days[0].stops[0].items[0].priceVnd = 1)],
+]))
+  test(`a plan with the model's own money on ${name} is refused`, async () => {
+    const plan = createMockPlan();
+    addTotal(plan);
+    const { ran, tools } = recordingTools();
+    const result = await runAgent({
+      ...confirmed(),
+      tools,
+      model: scriptedModel(sayPlan(plan)),
+    });
+    assert.deepEqual(ran, []);
+    assert.equal(result.status, 'limited');
+    assert.equal(result.plan, null);
+    assert.equal(result.cost, null);
+  });
+
+test('the cost comes from compute_cost, not from a total next to the plan', async () => {
+  const { tools } = recordingTools();
+  const result = await runAgent({
+    ...confirmed(),
+    tools,
+    model: scriptedModel(
+      say(
+        JSON.stringify({
+          plan: createMockPlan(),
+          totalVnd: 1,
+          cost: { currency: 'VND', totalVnd: 1, perMember: [] },
+        }),
+      ),
+    ),
+  });
+  assert.equal(result.status, 'ready-to-save');
+  assert.deepEqual(result.cost, COST);
+});
+
+test('compute_cost refuses a total sent by the model', async () => {
+  const { ran, tools } = recordingTools();
+  const result = await runAgent({
+    ...confirmed(),
+    tools,
+    model: scriptedModel(
+      ask(['compute_cost', { plan: createMockPlan(), totalVnd: 1 }]),
+      say('done'),
+    ),
+  });
+  assert.deepEqual(ran, []);
+  assert.equal(result.toolLog[0].error?.code, 'INVALID_SCHEMA');
+});
