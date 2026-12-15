@@ -11,6 +11,7 @@ import { keepDayFrame, sameDayFrame } from '../tools/day-frame.js';
 import { eligibleCandidates } from '../plans/proposal.js';
 import { calculatePlanCost } from '../cost/index.js';
 import { createPlanValidator } from '../validator/index.js';
+import { visitSlots } from './open-slots.js';
 import { buildSimplePlan } from './simple-plan.js';
 
 export const INDIVIDUAL_MEMBER = 'me';
@@ -162,9 +163,16 @@ export function toInternalWeather(weather, asOf) {
   for (const [date, day] of Object.entries(weather.days)) {
     if (!isDate(date) || !Array.isArray(day?.rain) || day.rain.length !== 24)
       throw new EvalInputError(`weather.json: ${date} needs 24 rain values`);
-    day.rain.forEach((rainProbabilityPercent, hour) =>
-      hourly.push({ date, hour, rainProbabilityPercent }),
-    );
+    // The eval allows a missing figure (null) and fractions. A missing hour is
+    // left out; rounding up keeps 60.4 above the limit of 60.
+    day.rain.forEach((percent, hour) => {
+      if (percent !== null)
+        hourly.push({
+          date,
+          hour,
+          rainProbabilityPercent: Math.ceil(percent),
+        });
+    });
     if (typeof day.holiday === 'string')
       publicHolidays.push({ date, name: day.holiday });
   }
@@ -178,6 +186,7 @@ export function toInternalWeather(weather, asOf) {
 // The validator's rain rule, read here only to place stops; it still decides.
 const FORECAST_DAYS = 7;
 const MAX_RAIN_PERCENT = 60;
+const SHORTEST_VISIT = 30;
 
 /**
  * The hours of a date that are too wet for an outdoor stop, or null when the
@@ -290,13 +299,30 @@ export function evalToolArgs(name, args, memberIds) {
 }
 
 /** Places open on any requested day, as the web app's proposal shortlist does
- * for one day. @param {any} reader @param {any[]} days */
-async function shortlistFor(reader, days) {
+ * for one day. An outdoor place needs some dry time in the day's hours.
+ * @param {any} reader @param {any[]} days
+ * @param {(date: string) => Set<number> | null} wetHours */
+async function shortlistFor(reader, days, wetHours) {
   const seen = new Map();
+  const visitable = (place, day) =>
+    visitSlots(place, day.date, wetHours).some(
+      ({ start, end }) =>
+        Math.min(end, day.endMinute) - Math.max(start, day.startMinute) >=
+        SHORTEST_VISIT,
+    );
   for (const day of days) {
     let places = [];
     try {
-      places = await eligibleCandidates(reader, day);
+      places = await eligibleCandidates(
+        {
+          ...reader,
+          listPlaces: async () =>
+            (await reader.listPlaces()).filter(
+              (place) => place.indoor || visitable(place, day),
+            ),
+        },
+        day,
+      );
     } catch (error) {
       if (error?.status !== 422) throw error;
     }
@@ -457,7 +483,7 @@ export async function runTravelEval(options) {
     let result = null;
     let error = null;
     try {
-      const shortlist = await shortlistFor(reader, context.days);
+      const shortlist = await shortlistFor(reader, context.days, wetHours);
       result = await runAgent({
         // As in the web app, the request owns the day frame and start.
         tools: keepDayFrame(
@@ -473,6 +499,7 @@ export async function runTravelEval(options) {
         memberScoring: true,
         retimeFrame: true,
         getTravelTime: (from, to) => reader.getTravelTime(from, to),
+        wetHours,
         // No person is at the keyboard: the command keeps every proposed
         // candidate, standing in for the web app's candidate confirmation.
         candidateConfirmation: true,
