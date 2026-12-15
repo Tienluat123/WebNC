@@ -7,12 +7,18 @@ import { join } from 'node:path';
 import { runAgent } from './index.js';
 import { createClassDataReader } from '../data/class-dataset.js';
 import { createTools } from '../tools/index.js';
-import { keepDayFrame } from '../tools/day-frame.js';
+import { keepDayFrame, sameDayFrame } from '../tools/day-frame.js';
 import { eligibleCandidates } from '../plans/proposal.js';
 import { calculatePlanCost } from '../cost/index.js';
+import { createPlanValidator } from '../validator/index.js';
+import { buildSimplePlan } from './simple-plan.js';
 
 export const INDIVIDUAL_MEMBER = 'me';
 const ID = /^[A-Za-z0-9_-]{1,64}$/;
+// The model's share of the 90 seconds. The rest is for the backend's own plan.
+const MODEL_TIMEOUT_MS = 50_000;
+// The profile tool accepts at most this many characters per interest.
+const INTEREST_LENGTH = 200;
 const MONEY = (value) => Number.isSafeInteger(value) && value >= 0;
 
 export class EvalInputError extends Error {
@@ -108,12 +114,14 @@ export function evalContext(request) {
       memberRef: member.id,
       capVnd: member.cap ?? lowestCapVnd ?? totalVnd,
       interests: Array.isArray(request.interests?.[member.id])
-        ? request.interests[member.id].filter((x) => typeof x === 'string')
+        ? request.interests[member.id]
+            .filter((x) => typeof x === 'string' && x.length > 0)
+            .map((x) => x.slice(0, INTEREST_LENGTH))
         : [],
       visitedPlaceIds: [],
     })),
   };
-  const days = request.dates.map((date) => ({
+  const days = [...new Set(request.dates)].sort().map((date) => ({
     date,
     startPlaceId: request.startingPoint,
     startMinute: from,
@@ -164,6 +172,36 @@ export function toInternalWeather(weather, asOf) {
     forecastIssuedAt: `${asOf}T00:00:00+07:00`,
     hourly,
     publicHolidays,
+  };
+}
+
+// The validator's rain rule, read here only to place stops; it still decides.
+const FORECAST_DAYS = 7;
+const MAX_RAIN_PERCENT = 60;
+
+/**
+ * The hours of a date that are too wet for an outdoor stop, or null when the
+ * date is outside the forecast and no outdoor stop can be checked.
+ * @param {import('../contracts/types.ts').Weather} weather @param {string} asOf
+ * @returns {(date: string) => Set<number> | null}
+ */
+export function wetHoursOf(weather, asOf) {
+  return (date) => {
+    const ahead = (Date.parse(date) - Date.parse(asOf)) / 86_400_000;
+    if (ahead < 0 || ahead >= FORECAST_DAYS) return null;
+    const dry = new Set(
+      weather.hourly
+        .filter(
+          (entry) =>
+            entry.date === date &&
+            entry.rainProbabilityPercent <= MAX_RAIN_PERCENT,
+        )
+        .map(({ hour }) => hour),
+    );
+    // An hour with no figure counts as wet, as it does in the validator.
+    return new Set(
+      Array.from({ length: 24 }, (_, hour) => hour).filter((h) => !dry.has(h)),
+    );
   };
 }
 
@@ -268,6 +306,13 @@ async function shortlistFor(reader, days) {
   return [...seen.values()].slice(0, 40);
 }
 
+const NO_USAGE = Object.freeze({
+  providerRequests: 0,
+  inputTokens: 0,
+  outputTokens: 0,
+  thinkingTokens: 0,
+});
+
 /** @param {unknown} value */
 function publicError(value) {
   const error =
@@ -282,12 +327,48 @@ function publicError(value) {
 }
 
 /**
+ * The plan to write for one request. The agent's plan is kept only when the
+ * backend validator accepts it, also when the agent stopped at a limit before
+ * checking it. Otherwise backend code builds a simple plan, held to the same
+ * validator. With neither, there is no plan: a draft over a cap is not written.
+ * These checks are the backend's own, like the ones at Save, and not tool calls
+ * of the agent, so they are not in the tool log.
+ * @param {any} context @param {any} reader
+ * @param {(date: string) => Set<number> | null} wetHours @param {any} agentPlan
+ * @param {string[]} preferredIds
+ */
+async function finishPlan(context, reader, wetHours, agentPlan, preferredIds) {
+  const validate = createPlanValidator({
+    dataReader: reader,
+    computeCost: (plan, session) => calculatePlanCost(reader, session, plan),
+    now: () => context.now,
+  });
+  const accepted = async (plan) =>
+    Boolean(plan) &&
+    sameDayFrame(plan, context.days) &&
+    (await validate(plan, context.session)).valid;
+  if (await accepted(agentPlan)) return { plan: agentPlan, by: 'model' };
+  const plan = await buildSimplePlan({
+    places: await reader.listPlaces(),
+    days: context.days,
+    group: context.group,
+    getTravelTime: reader.getTravelTime,
+    wetHours,
+    preferredIds,
+  });
+  return (await accepted(plan))
+    ? { plan, by: 'backend' }
+    : { plan: null, by: null };
+}
+
+/**
  * Run every request through the agent and write plans.jsonl, tool-log.jsonl
- * and run-report.json in `outDir`. A failed request still gets a plan line
- * (with no stops) and its logged calls, so nothing is hidden from the eval.
+ * and run-report.json in `outDir`. When the model fails, the plan comes from
+ * the backend and the report says so in `plannedBy`. Every request gets a plan
+ * line and its logged calls, so nothing is hidden from the eval.
  * `pauseMs` waits between requests, outside every plan's own `seconds`, so a
  * provider's per-minute quota is not spent by one burst.
- * @param {{ dataDir: string, requestsPath: string, outDir: string, model: { generate: Function }, modelName?: string, clock?: () => number, limits?: object, pauseMs?: number }} options
+ * @param {{ dataDir: string, requestsPath: string, outDir: string, model: { generate: Function }, modelName?: string, clock?: () => number, limits?: { timeoutMs?: number, maxToolCalls?: number, maxRepairRounds?: number }, pauseMs?: number }} options
  */
 export async function runTravelEval(options) {
   const clock = options.clock ?? Date.now;
@@ -308,21 +389,52 @@ export async function runTravelEval(options) {
       .update(await readFile(path))
       .digest('hex');
 
+  const limits = { timeoutMs: MODEL_TIMEOUT_MS, ...options.limits };
   const plans = [];
   const toolLog = [];
+  /** @type {any[]} */
   const report = [];
   for (const [index, request] of requests.entries()) {
     if (index > 0 && options.pauseMs)
       await new Promise((done) => setTimeout(done, options.pauseMs));
-    const context = evalContext(request);
     const started = clock();
+    let context;
+    let reader;
+    let wetHours;
+    try {
+      context = evalContext(request);
+      const weather = toInternalWeather(weatherFile, context.asOf);
+      wetHours = wetHoursOf(weather, context.asOf);
+      reader = createClassDataReader(options.dataDir, {
+        groups: [context.group],
+        weather,
+      });
+    } catch (caught) {
+      // One request that cannot be read must not cost the others their plans.
+      plans.push({
+        requestId: request?.id,
+        stops: [],
+        perPersonCost: {},
+        toolCalls: 0,
+        seconds: 0,
+      });
+      report.push({
+        requestId: request?.id,
+        status: 'error',
+        plannedBy: null,
+        warning: null,
+        stopReason: null,
+        repairRounds: null,
+        toolCalls: 0,
+        seconds: 0,
+        error: publicError(caught),
+        usage: { ...NO_USAGE },
+      });
+      continue;
+    }
+    /** @type {{ toolCalls: number, toolLog: any[], candidates?: any[] }} */
     let progress = { toolCalls: 0, toolLog: [] };
-    const usage = {
-      providerRequests: 0,
-      inputTokens: 0,
-      outputTokens: 0,
-      thinkingTokens: 0,
-    };
+    const usage = { ...NO_USAGE };
     const model = {
       generate: async (input) => {
         let response;
@@ -342,10 +454,6 @@ export async function runTravelEval(options) {
         return response;
       },
     };
-    const reader = createClassDataReader(options.dataDir, {
-      groups: [context.group],
-      weather: toInternalWeather(weatherFile, context.asOf),
-    });
     let result = null;
     let error = null;
     try {
@@ -371,34 +479,29 @@ export async function runTravelEval(options) {
         onProgress: (update) => {
           progress = { ...progress, ...update };
         },
-        ...(options.limits ? { limits: options.limits } : {}),
+        limits,
       });
     } catch (caught) {
       error = publicError(caught);
     }
-    const seconds = Math.round((clock() - started) / 100) / 10;
     const calls = result?.toolLog ?? progress.toolLog ?? [];
     const toolCalls = result?.toolCalls ?? progress.toolCalls ?? calls.length;
-    const plan = result?.plan ?? null;
-    // With no plan the stated cost is that of no stops: 0 for everyone.
-    let perPersonCost = Object.fromEntries(
-      context.memberIds.map((id) => [id, 0]),
+    const { plan, by } = await finishPlan(
+      context,
+      reader,
+      wetHours,
+      result?.plan ?? null,
+      (progress.candidates ?? []).map(({ id }) => id),
     );
-    if (plan) {
-      try {
-        const cost =
-          result?.cost ??
-          (await calculatePlanCost(reader, context.session, plan));
-        perPersonCost = Object.fromEntries(
-          cost.perMember.map(({ memberRef, amountVnd }) => [
-            memberRef,
-            amountVnd,
-          ]),
-        );
-      } catch {
-        perPersonCost = {};
-      }
-    }
+    const cost = await calculatePlanCost(
+      reader,
+      context.session,
+      plan ?? { days: [] },
+    );
+    const perPersonCost = Object.fromEntries(
+      cost.perMember.map(({ memberRef, amountVnd }) => [memberRef, amountVnd]),
+    );
+    const seconds = Math.round((clock() - started) / 100) / 10;
     plans.push({
       requestId: context.requestId,
       stops: plan ? planToStops(plan, context.memberIds) : [],
@@ -419,7 +522,11 @@ export async function runTravelEval(options) {
     report.push({
       requestId: context.requestId,
       status: result?.status ?? 'error',
-      warning: result?.warning ?? null,
+      plannedBy: by,
+      warning:
+        result?.stopReason === 'timeout'
+          ? `Agent stopped after ${limits.timeoutMs / 1000} seconds.`
+          : (result?.warning ?? null),
       stopReason: result?.stopReason ?? null,
       repairRounds: result?.repairRounds ?? null,
       toolCalls,
