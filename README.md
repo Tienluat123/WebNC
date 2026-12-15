@@ -112,6 +112,12 @@ provider requests. At USD 0.30/million input and 2.50/million output,
 This is the paid-tier equivalent of reported usage, not a verified invoice;
 failed responses can omit usage metadata. The model is `gemini-3.5-flash-lite`.
 
+Spending limit: the Gemini key is on the free tier with no billing account, so it
+cannot be charged; the USD figures are paid-tier estimates for comparison. On
+2026-12-15 the provider's quota error reported 500 requests per day for this model.
+When the quota is used up the AI steps return 503 and the manual flow still works.
+Set a real spending cap, and state it here, before switching to a paid key.
+
 ## Cấu trúc
 
 ```text
