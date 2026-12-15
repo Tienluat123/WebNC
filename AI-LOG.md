@@ -520,3 +520,14 @@ draft unchanged; a real but unselected place stays 409.
 Verified: the new contract test failed before the change and passed after;
 `npm test` 221/221, typecheck and lint on Node 22.23.2. The fix itself has not
 been checked on the deployment yet.
+
+## 2026-12-15 — AI proposal works again on the deployment
+
+Tool: Claude Code.
+Diagnosis: with the same code, the deployment returned 503 in 4.3 s while the local
+key produced a valid plan, which pointed to the key configured on Render. The user
+then updated the Render configuration; no code changed.
+Verified: one direct member1 proposal on `09abba1` returned 201 with 10 places in
+26.8 s. The assistant's AI scheduling check was stopped before its result was read;
+the user reported that their own browser test of the full flow passed.
+Evidence: recording link in [PA3.md](PA3.md).

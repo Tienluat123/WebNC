@@ -1,7 +1,7 @@
 # PA3 — AI Travel Planner
 
-**Status: deployment/submission handoff in progress; this is not a claim that all
-rubric items are complete.** Deadline: Tuesday, 15 December 2026, 22:00
+Claimed marks and known gaps: [SELF_ASSESSMENT_REPORT.md](SELF_ASSESSMENT_REPORT.md).
+Deadline: Tuesday, 15 December 2026, 22:00
 Asia/Ho_Chi_Minh, as stated in the updated class brief (section 7).
 
 ## Access and recording
@@ -10,12 +10,15 @@ Asia/Ho_Chi_Minh, as stated in the updated class brief (section 7).
   Render reported a successful deployment of `ea7b121` on 2026-12-15. Direct
   requests with the four accounts passed for groups, caps, both confirmations,
   draft privacy, refused schedules and repeated Save (manual schedule). The AI
-  proposal returned 503 in that check; its walkthrough remains pending.
+  proposal returned 503 in that check. After the Render configuration was
+  updated the same day, a direct AI proposal on `09abba1` returned 201 with 10
+  places in 26.8 s, and the team reported that its own browser walkthrough passed.
 - Four test accounts in one group: listed under [Grading access](#grading-access).
-- Recording, at most five minutes, from request through Save on deployment:
-  pending an authenticated deployment walkthrough.
+- Recording, from request through Save on deployment:
+  [pa3_video_demo.mp4](https://drive.google.com/file/d/1NsckiwxXL2i7yDDo6ErZhxFzOf2GC5_N/view?usp=sharing)
+  (Google Drive, opens without signing in).
 - Repository: <https://github.com/Tienluat123/WebNC>.
-- Prepared branch: `luat/pa3-integration`; submission tag `pa3`: not created yet.
+- Submitted commit: tag `pa3`, from branch `luat/pa3-integration`.
 - Deployment preparation: [Render Free instructions](docs/pa3/DEPLOYMENT.md).
 
 ## Grading access
@@ -38,7 +41,7 @@ Group: <https://ai-travel-planner-pa3.onrender.com/?group=03ed64fb-3eaa-48fe-aac
 Each member sets only their own cap; changing another member's cap returns 403.
 All four browser logins/logouts and shared-group/cap reads were verified on the
 deployment on 2026-12-10; draft privacy and repeated Save were verified there on
-2026-12-15. Agent generation has not passed its deployment walkthrough yet.
+2026-12-15. AI results are listed under [Access and recording](#access-and-recording).
 
 ## Runtime and data
 
@@ -145,13 +148,3 @@ Save. No private preview is shared before Save.
 Contracts: [plans](docs/contract/plans.md), [groups](docs/contract/groups.md),
 [public places](docs/contract/endpoint.md). Actual verification history is in
 [AI-LOG.md](AI-LOG.md).
-
-## Final submission still required
-
-Verify the public deployment using four accounts and direct invalid API requests;
-attach the original scorer report when supplied; add the recording/access details;
-assign evidence-backed self-assessment points; run CI; create/push tag `pa3` and
-package the committed repository including `.git`. The ZIP name and score must
-match `SELF_ASSESSMENT_REPORT.md`. This draft must be completed before submission.
-Build the submission archive from a fresh full clone of published refs, excluding
-local ignored credentials and IDE checkpoint/stash data from this working copy.

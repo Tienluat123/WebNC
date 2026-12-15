@@ -11,8 +11,7 @@ The integration branch uses the real class catalogue and Supabase DB/Auth. The o
 - **Host DB/Auth:** Supabase PostgreSQL + Supabase Auth. Người chuẩn bị nền tạo/quản lý project chung; Nghi Văn làm bảng/migrations trong [supabase/](../../supabase/README.md) và nối DB/Auth vào app. The app uses the class adapter, database group reader and live/file forecasts.
 - **Cách dùng theo từng người:** [format và API nội bộ dùng chung](../../backend/src/contracts/README.md).
 - **Kiểm tra bản nền:** `npm ci`, `npm run dev`, `npm run check`; hướng dẫn ở [README gốc](../../README.md#setup-and-verification).
-- **Integration branch:** `luat/pa3-integration`; Render Free configuration is prepared, while public deployment is pending.
-- Remaining external verification: four grading accounts, original evaluator report and public deployment/video.
+- **Integration branch:** `luat/pa3-integration`; deployed on Render Free. Accounts, evaluator report and recording are in [PA3.md](../../PA3.md).
 
 ## Chia việc — task → thư mục → rubric
 
