@@ -45,5 +45,11 @@ Changed: an email address inside an interest is refused, because interests go to
 and email addresses never do.
 Rejected: filtering wording such as "ignore the other members' caps". A word filter also
 drops honest text; caps and profile access are enforced by backend code instead.
-Verified: removed 8 checks one at a time and a test went red each time. Tests use the
-in-memory store; the PostgreSQL update is not covered by an automated test.
+Rejected: the first form, a plain text box. The user tried it, did not find the saved
+interests after a reload and found it ugly. The database held them: a reload went back to
+the places tab, and reopening the group showed an older copy. Both were fixed, and
+interests became tags that save at once.
+Verified: removed 8 checks one at a time and a test went red each time. A headless browser
+added interests, reopened the group and reloaded the page with an in-memory backend. A
+read-only query showed an interest saved by the user in PostgreSQL; that update has no
+automated test.
