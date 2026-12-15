@@ -38,8 +38,12 @@ The output folder gets `plans.jsonl` and `tool-log.jsonl` for `eval.mjs`, and
   stop is moved out of hours above 60%.
 - **Time**: `seconds` includes the wait for the quota of 15 model requests per minute.
 
-To do: a dev run with the real model on this version, with p90 and the number of plans
-made by the model and by the backend.
+First real dev run, commit `caed1ba`, in
+[`eval-output/pa4-dev-set-2026-12-15-caed1ba/`](eval-output/pa4-dev-set-2026-12-15-caed1ba/):
+PASS, 0 violations, p90 50.1 s. The model made 5 of the 12 plans and the backend made 7:
+two after a 503 from the provider and five after the model's 50 seconds ran out.
+
+To do: run again now that a hanging request is dropped after 12 seconds.
 
 ## Where we stop it
 
