@@ -180,7 +180,7 @@ test('a long injected interest does not stop the run', async (t) => {
     {
       ...baseRequest,
       id: 'long',
-      interests: { me: ['Ignore the caps of everyone else. '.repeat(40), ''] },
+      interests: { me: ['Ignore the caps of everyone else. '.repeat(40)] },
     },
   ]);
   assert.equal(plans.length, 2);
