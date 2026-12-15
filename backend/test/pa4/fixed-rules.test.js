@@ -257,3 +257,134 @@ test('compute_cost refuses a total sent by the model', async () => {
   assert.deepEqual(ran, []);
   assert.equal(result.toolLog[0].error?.code, 'INVALID_SCHEMA');
 });
+
+test('the thirteenth tool call does not run', async () => {
+  const { ran, tools } = recordingTools();
+  const result = await runAgent({
+    request: {},
+    tools,
+    model: scriptedModel(
+      ask(
+        ...Array.from({ length: 13 }, () => [
+          'get_menu',
+          { placeId: 'mock-place-1' },
+        ]),
+      ),
+    ),
+  });
+  assert.equal(ran.length, 12);
+  assert.equal(result.toolCalls, 12);
+  assert.equal(result.toolLog.length, 12);
+  assert.equal(result.status, 'limited');
+  assert.equal(result.stopReason, 'tool-limit');
+});
+
+test('with one call left a plan is not checked without also being costed', async () => {
+  const { ran, tools } = recordingTools();
+  const result = await runAgent({
+    ...confirmed(),
+    tools,
+    model: scriptedModel(sayPlan(createMockPlan())),
+    initialState: {
+      toolCalls: 11,
+      repairRounds: 0,
+      elapsedMs: 0,
+      contents: [],
+      toolLog: [],
+    },
+  });
+  assert.deepEqual(ran, []);
+  assert.equal(result.status, 'limited');
+  assert.equal(result.stopReason, 'tool-limit');
+});
+
+test('a third repair round does not start, even if it would fix the plan', async () => {
+  let checks = 0;
+  const { tools } = recordingTools({
+    validate_plan: () => {
+      checks += 1;
+      return checks > 3
+        ? { valid: true, violations: [] }
+        : {
+            valid: false,
+            violations: [{ rule: 'budget', detail: 'Over the cap.' }],
+          };
+    },
+  });
+  const model = scriptedModel(sayPlan(createMockPlan()));
+  const result = await runAgent({ ...confirmed(), tools, model });
+  // The first plan and two repairs: three model turns and three checks.
+  assert.equal(model.requests.length, 3);
+  assert.equal(checks, 3);
+  assert.equal(result.repairRounds, 2);
+  assert.equal(result.status, 'limited');
+  assert.equal(result.stopReason, 'repair-limit');
+});
+
+test('the model is not asked again once 90 seconds have passed', async () => {
+  for (const [elapsed, requests] of [
+    [89_999, 2],
+    [90_000, 1],
+  ]) {
+    let now = 0;
+    const { tools } = recordingTools({
+      get_menu: () => {
+        now = elapsed;
+        return { items: [] };
+      },
+    });
+    const model = scriptedModel(
+      ask(['get_menu', { placeId: 'mock-place-1' }]),
+      say('done'),
+    );
+    const result = await runAgent({
+      ...confirmed(),
+      tools,
+      model,
+      clock: () => now,
+    });
+    assert.equal(model.requests.length, requests);
+    assert.equal(
+      result.stopReason,
+      elapsed < 90_000 ? 'unusable-plan' : 'timeout',
+    );
+  }
+});
+
+test('a tool call that arrives after 90 seconds does not run', async () => {
+  let now = 0;
+  const { ran, tools } = recordingTools();
+  const result = await runAgent({
+    ...confirmed(),
+    tools,
+    model: {
+      generate: async () => {
+        now = 90_000;
+        return ask(['get_menu', { placeId: 'mock-place-1' }]);
+      },
+    },
+    clock: () => now,
+  });
+  assert.deepEqual(ran, []);
+  assert.equal(result.toolCalls, 0);
+  assert.equal(result.stopReason, 'timeout');
+});
+
+test('a model that never answers is cut off at 90 seconds', async (t) => {
+  t.mock.timers.enable({ apis: ['setTimeout'] });
+  const { tools } = recordingTools();
+  let finished = false;
+  const run = runAgent({
+    ...confirmed(),
+    tools,
+    model: { generate: () => new Promise(() => {}) },
+  }).finally(() => (finished = true));
+  t.mock.timers.tick(89_999);
+  await new Promise((done) => setImmediate(done));
+  assert.equal(finished, false);
+  t.mock.timers.tick(1);
+  const result = await run;
+  assert.equal(result.status, 'limited');
+  assert.equal(result.stopReason, 'timeout');
+  assert.match(result.warning, /90-second/);
+});
