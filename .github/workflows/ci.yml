@@ -36,7 +36,8 @@ jobs:
   # eval.mjs scores that run. Any step that fails fails the job.
   eval:
     name: eval
-    if: github.event_name == 'pull_request'
+    # Pull requests run a part; tag pa4 and a manual run take every request.
+    if: github.event_name != 'push' || github.ref == 'refs/tags/pa4'
     runs-on: ubuntu-latest
     timeout-minutes: 45
     defaults:
@@ -44,6 +45,7 @@ jobs:
         shell: bash # with pipefail, so the exit code of eval.mjs is kept
     env:
       RUN: eval-output/ci-run
+      ONLY: ${{ github.event_name == 'pull_request' && 'd03,d04,d07,d08' || '' }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -55,7 +57,7 @@ jobs:
         run: |
           mkdir "$RUN" # fails if somebody committed a run under this name
           node scripts/eval-requests.mjs --out "$RUN/requests.jsonl" \
-            --only d03,d04,d07,d08 \
+            ${ONLY:+--only "$ONLY"} \
             travel-eval/dev-set/requests.jsonl
       - name: Run the agent with the real model
         env:
