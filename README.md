@@ -119,6 +119,19 @@ cannot be charged; the USD figures are paid-tier estimates for comparison. On
 When the quota is used up the AI steps return 503 and the manual flow still works.
 Set a real spending cap, and state it here, before switching to a paid key.
 
+The model key is read from `GEMINI_API_KEY` in three places, each with its own key:
+
+| Where                                     | Used by                     |
+| ----------------------------------------- | --------------------------- |
+| `.env` locally and the Render environment | the app and local runs      |
+| the GitHub Actions repository secret      | the CI eval job             |
+| `marking.env`, handed in beside the ZIP   | the lecturer's held-out run |
+
+`marking.env` holds only `GEMINI_API_KEY`, is ignored by git and is never inside the
+ZIP. Its key is revoked once the PA4 mark is out. [Limits are counted per
+Google project](https://ai.google.dev/gemini-api/docs/rate-limits), so keys in one project share the same 500 requests per day. The
+committed 12-request dev run made 46 provider requests.
+
 ## Cấu trúc
 
 ```text
