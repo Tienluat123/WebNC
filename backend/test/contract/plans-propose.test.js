@@ -194,6 +194,35 @@ test('proposal auth/body/filter failures call no model and create no draft', asy
   assert.equal(api.store.savedPlans.size, 0);
 });
 
+test('a proposal may cover several days and keeps the end date', async (t) => {
+  const api = await serve(t);
+  const response = await api.call('POST', '/propose', {
+    ...request,
+    endDate: '2026-12-03',
+  });
+  assert.equal(response.status, 201);
+  const { draft } = await response.json();
+  assert.equal(draft.proposal.request.endDate, '2026-12-03');
+  assert.equal(draft.proposal.request.date, request.date);
+});
+
+test('an end date before the start or over seven days is refused before any model call', async (t) => {
+  const api = await serve(t);
+  for (const endDate of ['2026-11-30', '2026-12-08'])
+    await problem(
+      await api.call('POST', '/propose', { ...request, endDate }),
+      422,
+      'plan-invalid',
+    );
+  await problem(
+    await api.call('POST', '/propose', { ...request, endDate: 'tomorrow' }),
+    400,
+    'validation',
+  );
+  assert.equal(api.calls, 0);
+  assert.equal(api.store.savedPlans.size, 0);
+});
+
 test('duplicate or incomplete member scoring is rejected without silently inventing scores', async (t) => {
   for (const mutate of [
     (c) => {

@@ -13,6 +13,7 @@ const reason = { type: 'string', minLength: 1, maxLength: 500 };
 export const proposalRequestSchema = object(
   {
     date: { type: 'string', format: 'date' },
+    endDate: { type: 'string', format: 'date' },
     startPlaceId: id,
     startMinute: { type: 'integer', minimum: 0, maximum: 1439 },
     endMinute: { type: 'integer', minimum: 1, maximum: 1440 },

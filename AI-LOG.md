@@ -520,3 +520,21 @@ draft unchanged; a real but unselected place stays 409.
 Verified: the new contract test failed before the change and passed after;
 `npm test` 221/221, typecheck and lint on Node 22.23.2. The fix itself has not
 been checked on the deployment yet.
+
+## 2026-12-15 — Proposals for several days
+
+Tool: Claude Sonnet 5.5 (Claude Code).
+Found: the proposal form and `POST /propose` took one `date`, so a trip of several
+days could only be started by adding days after the proposal, and the shortlist
+was filtered by the first day's weekday alone. The eval's multi-day requests (d04,
+d10) were already read from `dates` by the command, but not by the web app.
+Changed: `POST /propose` takes an optional `endDate` (up to seven days; an earlier
+end or a longer trip is 422). A place is a candidate when it is open on any trip
+day, and places open on more days come first. The form has an optional "Đến ngày"
+field, and the schedule step starts with one empty day per trip date. Limits are
+unchanged: 8–12 candidates and twelve tool calls for proposal and scheduling
+together, so one plan reads the menus of about seven different places in all.
+Verified: new unit and contract tests for date ranges and refused ranges;
+`npm run check` 228/228 on Node 22.18.0. No real model call, no run on the
+deployment, and no new eval run: a multi-day plan from the real model is not
+checked.

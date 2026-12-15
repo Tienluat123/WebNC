@@ -224,6 +224,7 @@ function systemPrompt(phase) {
       'Collect candidate places with get_profile, search_places and get_menu only.',
       'Read get_profile first. Score each proposed place against every member using only opaque memberRef aliases, interests and checked data.',
       'For every candidate also include memberScores:[{memberRef,score,reason}] for every profile member, and timeOfDay:morning|afternoon|evening. Do not output an exact schedule before confirmation.',
+      'The request covers one day, or every day from request.date to request.endDate when endDate is present. Propose places that together can fill every one of those days, and spread timeOfDay across the places.',
       'Stop after candidate collection. Do not build a final schedule yet.',
       'Return ONLY JSON in this exact shape: {"candidates":[{"placeId":"...","score":0,"reason":"...","memberScores":[{"memberRef":"...","score":0,"reason":"..."}],"timeOfDay":"morning"}]}.',
       'Include 8 to 12 candidates. Every candidate must have an integer score from 0 to 10 and a non-empty reason.',

@@ -2,6 +2,7 @@ import type { Cost, Plan, ValidationResult } from '../contracts/types';
 
 export interface ProposalRequest {
   date: string;
+  endDate?: string;
   startPlaceId: string;
   startMinute: number;
   endMinute: number;

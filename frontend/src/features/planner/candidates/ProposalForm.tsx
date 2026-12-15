@@ -8,7 +8,18 @@ import {
 } from '../../../utils/labels';
 import TimeField from '../schedule/TimeField';
 import StartPlaceField from '../schedule/StartPlaceField';
-import { countEligible, MIN_CANDIDATES } from './eligibility';
+import {
+  countEligible,
+  MAX_TRIP_DAYS,
+  MIN_CANDIDATES,
+  tripDates,
+} from './eligibility';
+
+function addDay(date: string, days: number) {
+  const value = new Date(`${date}T00:00:00Z`);
+  value.setUTCDate(value.getUTCDate() + days);
+  return value.toISOString().slice(0, 10);
+}
 
 export default function ProposalForm({
   places,
@@ -31,6 +42,7 @@ export default function ProposalForm({
     existing?.date ??
       new Date().toLocaleDateString('en-CA', { timeZone: 'Asia/Ho_Chi_Minh' }),
   );
+  const [endDate, setEndDate] = useState(existing?.endDate ?? '');
   const [startPlaceId, setStartPlaceId] = useState(
     existing?.startPlaceId ?? places[0]?.id ?? '',
   );
@@ -44,8 +56,14 @@ export default function ProposalForm({
   const [error, setError] = useState('');
   const types = [...new Set(places.map((place) => place.type))].sort();
   const districts = [...new Set(places.map((place) => place.district))].sort();
+  const dates = tripDates({ date, endDate: endDate || undefined });
+  const lastAllowed = tripDates({
+    date,
+    endDate: addDay(date, MAX_TRIP_DAYS - 1),
+  }).at(-1);
   const eligible = countEligible(places, {
     date,
+    endDate: endDate || undefined,
     startMinute,
     endMinute,
     type: type || undefined,
@@ -61,9 +79,16 @@ export default function ProposalForm({
       setError('Giờ bắt đầu phải trước giờ kết thúc.');
       return;
     }
+    if (!dates.length) {
+      setError(
+        `Ngày kết thúc phải từ ngày đi đến tối đa ${MAX_TRIP_DAYS} ngày liên tiếp.`,
+      );
+      return;
+    }
     setError('');
     onPropose({
       date,
+      ...(endDate && endDate !== date ? { endDate } : {}),
       startPlaceId,
       startMinute,
       endMinute,
@@ -77,8 +102,8 @@ export default function ProposalForm({
       <summary>{existing ? 'Yêu cầu chuyến đi' : 'Bạn muốn đi đâu?'}</summary>
       <form className="proposal-form" onSubmit={submit}>
         <p>
-          Chọn ngày và bộ lọc. AI gợi ý 8–12 điểm cùng lý do, rồi bạn chọn nơi
-          muốn giữ lại.
+          Chọn ngày và bộ lọc. Có thể chọn một ngày hoặc nhiều ngày liên tiếp.
+          AI gợi ý 8–12 điểm cùng lý do, rồi bạn chọn nơi muốn giữ lại.
         </p>
         <fieldset disabled={busy}>
           <legend className="sr-only">Yêu cầu chuyến đi</legend>
@@ -90,6 +115,16 @@ export default function ProposalForm({
                 required
                 value={date}
                 onChange={(event) => setDate(event.target.value)}
+              />
+            </label>
+            <label>
+              Đến ngày (không bắt buộc)
+              <input
+                type="date"
+                value={endDate}
+                min={date}
+                max={lastAllowed}
+                onChange={(event) => setEndDate(event.target.value)}
               />
             </label>
             <StartPlaceField

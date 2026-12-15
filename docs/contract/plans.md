@@ -23,23 +23,28 @@ All bodies are strict JSON objects: unknown fields, repeated IDs, coercion and
 invalid revisions are rejected. No query parameters are accepted. Draft IDs are
 UUIDs. `revision` is a positive safe integer, starting at 1.
 
-| Method/path             | Body                                                                            | Success                                                                       |
-| ----------------------- | ------------------------------------------------------------------------------- | ----------------------------------------------------------------------------- |
-| `POST /propose`         | `{ date, startPlaceId, startMinute, endMinute, type?, district?, priceLevel? }` | 201 `{ draft, warning: null }`, or 200 `{ draft: null, warning }` on a limit. |
-| `GET /`                 | None                                                                            | 200 `{ plans }`: saved schedules of the group, newest first, members only.    |
-| `POST /`                | `{ candidatePlaceIds: string[8..12] }`                                          | 201 private draft; every candidate must be complete and checked.              |
-| `GET /:id`              | None                                                                            | 200 private draft for creator, or saved view for group members.               |
-| `PATCH /:id/candidates` | `{ revision, selectedPlaceIds, pinnedPlaceIds }`                                | 200 updated candidate review.                                                 |
-| `POST /:id/confirm`     | `{ revision }`                                                                  | 200 first confirmation; at least one candidate must be selected.              |
-| `POST /:id/reopen`      | `{ revision }`                                                                  | 200 back to `candidates`; schedule, cost and validation are cleared.          |
-| `PUT /:id/schedule`     | `{ revision, plan }`                                                            | 200 schedule/spending review, including validation violations.                |
-| `POST /:id/save`        | `{ revision }`                                                                  | 200 saved schedule, after fresh backend validation.                           |
-| `POST /:id/generate`    | `{ revision, days }`                                                            | 200 `{ draft, warning, preview }`; private generation/review only.            |
+| Method/path             | Body                                                                                      | Success                                                                       |
+| ----------------------- | ----------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------- |
+| `POST /propose`         | `{ date, endDate?, startPlaceId, startMinute, endMinute, type?, district?, priceLevel? }` | 201 `{ draft, warning: null }`, or 200 `{ draft: null, warning }` on a limit. |
+| `GET /`                 | None                                                                                      | 200 `{ plans }`: saved schedules of the group, newest first, members only.    |
+| `POST /`                | `{ candidatePlaceIds: string[8..12] }`                                                    | 201 private draft; every candidate must be complete and checked.              |
+| `GET /:id`              | None                                                                                      | 200 private draft for creator, or saved view for group members.               |
+| `PATCH /:id/candidates` | `{ revision, selectedPlaceIds, pinnedPlaceIds }`                                          | 200 updated candidate review.                                                 |
+| `POST /:id/confirm`     | `{ revision }`                                                                            | 200 first confirmation; at least one candidate must be selected.              |
+| `POST /:id/reopen`      | `{ revision }`                                                                            | 200 back to `candidates`; schedule, cost and validation are cleared.          |
+| `PUT /:id/schedule`     | `{ revision, plan }`                                                                      | 200 schedule/spending review, including validation violations.                |
+| `POST /:id/save`        | `{ revision }`                                                                            | 200 saved schedule, after fresh backend validation.                           |
+| `POST /:id/generate`    | `{ revision, days }`                                                                      | 200 `{ draft, warning, preview }`; private generation/review only.            |
 
 Proposal requires backend model configuration and group membership. The strict
-request has an ISO date, 0–1439 start minute, 1–1440 end minute (start < end),
+request has an ISO date, an optional ISO `endDate`, 0–1439 start minute, 1–1440 end minute (start < end),
 public place ID, optional type/district slugs and price level 1–4. Eligible checked
-places must have menu/prices and overlapping opening hours for that weekday.
+places must have menu/prices and overlapping opening hours on at least one trip
+day. The trip is `date` alone, or every day from `date` to `endDate`; an end
+date before the start, or a trip over seven days, is 422. Places open on more of
+the days are shortlisted first. The 8–12 proposed places are shared by all the
+days, and the twelve-tool-call ceiling still covers proposal and scheduling
+together.
 Filters combine with AND; fewer than eight matches returns 422. A bounded,
 type-diverse shortlist is scored through the seven-tool boundary. The model must
 return 8–12 unique places with integer scores 0–10, reasons, exact opaque member
