@@ -7,18 +7,21 @@ Asia/Ho_Chi_Minh, as stated in the updated class brief (section 7).
 ## Access and recording
 
 - Public application/API URL: <https://ai-travel-planner-pa3.onrender.com>.
-  Render reported a successful deployment of `ea7b121` on 2026-12-15. Direct
+  It runs `2965a00`, deployed on 2026-12-15: health is 200, and its JavaScript holds
+  no Gemini key and shows the three data credits. Earlier that day, on `ea7b121`, direct
   requests with the four accounts passed for groups, caps, both confirmations,
   draft privacy, refused schedules and repeated Save (manual schedule). The AI
   proposal returned 503 in that check. After the Render configuration was
   updated the same day, a direct AI proposal on `09abba1` returned 201 with 10
   places in 26.8 s, and the team reported that its own browser walkthrough passed.
+  The recording predates the return-date field added in `2965a00`.
 - Four test accounts in one group: listed under [Grading access](#grading-access).
 - Recording, from request through Save on deployment:
   [pa3_video_demo.mp4](https://drive.google.com/file/d/1NsckiwxXL2i7yDDo6ErZhxFzOf2GC5_N/view?usp=sharing)
   (Google Drive, opens without signing in).
 - Repository: <https://github.com/Tienluat123/WebNC>.
-- Submitted commit: tag `pa3`, from branch `luat/pa3-integration`.
+- Submitted commit: tag `pa3`. The work reached `main` through the required checks in
+  [PR #3](https://github.com/Tienluat123/WebNC/pull/3).
 - Deployment preparation: [Render Free instructions](docs/pa3/DEPLOYMENT.md).
 
 ## Grading access
@@ -126,14 +129,15 @@ The team's own five-request run with the older `eval:pa3` adapter (backend
 `eval-output/pa3-own-2026-12-08*`; it is not an `eval.mjs` result.
 
 Model: Google Gemini `gemini-3.5-flash-lite`, backend-only. The brief-approved
-fallback calls the first three JSON tools in code, lets the model score/frame
-places, and greedily places its chosen visits using checked hours/travel. Backend
-orchestrated tool calls are labelled `source: backend`. Across proposal and
+fallback calls the first three JSON tools in code and lets the model score places
+and frame the day. For the schedule the model picks stops and times, the backend
+reads their menus, the model picks the items, and the backend re-times the visits
+from checked travel times. Calls made by the backend are logged `by: backend`. Across proposal and
 scheduling, the run retains the twelve-tool ceiling and ninety seconds of active
 runtime; user review time is excluded. Plan repair remains limited to two rounds.
 Names/emails/credentials are not model inputs; group members use opaque aliases.
 
-`usage-report.json` records measured input, output and thinking tokens. Paid-tier
+`run-report.json` records measured input, output and thinking tokens. Paid-tier
 comparison: `input * 0.30 / 1e6 + (output + thinking) * 2.50 / 1e6` USD, at the
 [official Standard rates](https://aistudio.google.com/docs/pricing#gemini-3.5-flash-lite)
 checked on 2026-12-08. This estimate is not a verified invoice or billing-tier claim.

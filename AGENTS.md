@@ -15,9 +15,8 @@ entries short; omit routine documentation, task-assignment and scheduling edits.
   the user. Express remains responsible for application authorization and Save validation.
 - The model provider/model is Google Gemini `gemini-3.5-flash-lite`; no model key
   or real model call belongs in browser code or unit/contract tests.
-- The current PA2 endpoint is `GET /places`. It uses synthetic public catalogue data;
-  it is not evidence that real places are checked or owned. Contract behavior is
-  defined in `docs/contract/endpoint.md`.
+- `GET /places` serves the class's 150 checked places (`backend/data/class/`); tests use
+  synthetic data. Contract behavior is defined in `docs/contract/endpoint.md`.
 
 ## Commands
 

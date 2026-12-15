@@ -594,3 +594,14 @@ Corrected: PA3.md called the committed run the first after the two-step change; 
 earlier uncommitted runs are now mentioned.
 Verified: two new tests; `npm test` 230/230 and typecheck. Not checked with the real
 model or on the deployment yet.
+
+## 2026-12-15 — Review before submission
+
+Tool: Claude Code.
+Verified: with outside network access blocked, `npm run check` passed on `main`
+(230/230 plus build); `travel-eval/` matches the published ZIP file by file; the
+JavaScript served by the deployment of `2965a00` holds no Gemini key and shows the
+three data credits; relative links and cited commits in the documents resolve.
+Changed: corrected outdated text (synthetic catalogue, deployed commit, how the
+schedule is built, report file name). No application code changed.
+Not done: a several-day trip with the real model on the deployment.
