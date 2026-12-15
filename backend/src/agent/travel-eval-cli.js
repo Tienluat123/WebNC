@@ -5,6 +5,10 @@ import { createGeminiModel } from './gemini.js';
 import { spaceRequests } from './pace.js';
 import { runTravelEval } from './travel-eval.js';
 
+// A normal answer takes a few seconds. In the run of 15 December some requests
+// got no answer for the 40 seconds that were left.
+const ATTEMPT_TIMEOUT_MS = 12_000;
+
 const USAGE = [
   'Usage: npm run agent -- --data <dir> --requests <file> --out <dir> [--model <name>]',
   '',
@@ -88,9 +92,15 @@ if (
         );
       const { report } = await runTravelEval({
         ...args,
-        model: spaceRequests(createGeminiModel({ model: args.modelName }), {
-          perMinute: args.perMinute,
-        }),
+        model: spaceRequests(
+          createGeminiModel({
+            model: args.modelName,
+            attemptTimeoutMs: ATTEMPT_TIMEOUT_MS,
+          }),
+          {
+            perMinute: args.perMinute,
+          },
+        ),
       });
       for (const row of report)
         console.log(

@@ -28,9 +28,29 @@ async function quotaAdvice(response) {
   };
 }
 
+/** A signal that also aborts after `ms`, so one request that hangs does not
+ * use up the whole run. Without `ms` only the run's own signal counts.
+ * @param {AbortSignal | undefined} signal @param {number | undefined} ms */
+function attemptLimit(signal, ms) {
+  if (!ms) return { signal, timedOut: () => false, clear: () => {} };
+  const controller = new AbortController();
+  const timer = setTimeout(
+    () => controller.abort(new Error('The model request took too long.')),
+    ms,
+  );
+  return {
+    signal: signal
+      ? AbortSignal.any([signal, controller.signal])
+      : controller.signal,
+    timedOut: () => controller.signal.aborted && !signal?.aborted,
+    clear: () => clearTimeout(timer),
+  };
+}
+
 /**
  * Backend-only Gemini REST adapter. Tests should inject a fake model instead.
- * @param {{ apiKey?: string, model?: string, fetchImpl?: typeof fetch }} options
+ * `attemptTimeoutMs` drops a request that takes longer and asks again.
+ * @param {{ apiKey?: string, model?: string, fetchImpl?: typeof fetch, attemptTimeoutMs?: number }} options
  */
 export function createGeminiModel(options = {}) {
   const apiKey = options.apiKey || process.env.GEMINI_API_KEY;
@@ -56,21 +76,26 @@ export function createGeminiModel(options = {}) {
           : { toolConfig: { functionCallingConfig: { mode: 'NONE' } } }),
       };
       let response;
+      let body = '';
       let attempts = 0;
       for (; attempts < 3; attempts++) {
         signal?.throwIfAborted();
+        const limit = attemptLimit(signal, options.attemptTimeoutMs);
         try {
           response = await fetchImpl(
             `${API_ROOT}/${encodeURIComponent(model)}:generateContent?key=${encodeURIComponent(apiKey)}`,
             {
               method: 'POST',
-              signal,
+              signal: limit.signal,
               headers: { 'content-type': 'application/json' },
               body: JSON.stringify(request),
             },
           );
+          // The body can hang as well as the headers.
+          if (response.ok) body = await response.text();
         } catch {
           if (signal?.aborted) throw signal.reason;
+          if (limit.timedOut() && attempts < 2) continue;
           throw Object.assign(
             new AgentError(
               'MODEL_REQUEST_FAILED',
@@ -78,6 +103,8 @@ export function createGeminiModel(options = {}) {
             ),
             { providerRequestAttempts: attempts + 1 },
           );
+        } finally {
+          limit.clear();
         }
 
         if (
@@ -118,7 +145,7 @@ export function createGeminiModel(options = {}) {
         );
       let payload;
       try {
-        payload = await response.json();
+        payload = JSON.parse(body);
       } catch {
         throw new AgentError(
           'MODEL_RESPONSE_INVALID',
