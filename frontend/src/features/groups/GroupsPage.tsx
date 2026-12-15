@@ -199,40 +199,45 @@ function GroupCard({
         </ul>
       </section>
 
-      <section className="group-section">
-        <h3>Cập nhật giới hạn chi tiêu của bạn</h3>
-        <form className="cap-form" onSubmit={handleCapSubmit}>
-          <div className="filter-group">
-            <label htmlFor="cap-input">Giới hạn mới (VND)</label>
+      <div className="own-settings group-section">
+        <section className="own-panel">
+          <h3>Giới hạn chi tiêu của bạn</h3>
+          <p className="budget-note">
+            Số tiền tối đa bạn muốn chi cho chuyến đi.
+          </p>
+          <p className="own-value">
+            {ownCap === undefined ? '—' : formatVnd(ownCap)}
+          </p>
+          <form className="inline-form" onSubmit={handleCapSubmit}>
             <input
               id="cap-input"
+              aria-label="Giới hạn mới (VND)"
               type="number"
               min="0"
               step="1000"
               value={capInput}
               onChange={(e) => setCapInput(e.target.value)}
-              placeholder="ví dụ: 150000"
+              placeholder="Số mới, ví dụ 150000"
             />
-          </div>
+            <button
+              className="button-primary"
+              type="submit"
+              disabled={capBusy || !capInput}
+            >
+              {capBusy ? 'Đang lưu…' : 'Lưu'}
+            </button>
+          </form>
           {capError && <p className="error">{capError}</p>}
-          <button
-            className="button-primary"
-            type="submit"
-            disabled={capBusy || !capInput}
-          >
-            {capBusy ? 'Đang lưu…' : 'Lưu'}
-          </button>
-        </form>
-      </section>
-
-      <InterestsForm
-        key={group.id}
-        groupId={group.id}
-        token={token}
-        userId={userId}
-        saved={group.selfInterests}
-        onSaved={onRefresh}
-      />
+        </section>
+        <InterestsForm
+          key={group.id}
+          groupId={group.id}
+          token={token}
+          userId={userId}
+          saved={group.selfInterests}
+          onSaved={onRefresh}
+        />
+      </div>
 
       <SharedPlans
         groupId={group.id}

@@ -4,16 +4,16 @@ import { updateInterests } from '../../api/groups';
 // Same limits as docs/contract/groups.md; the backend checks them again.
 const MAX_INTERESTS = 10;
 const MAX_LENGTH = 200;
-
-function problemIn(interests: string[]) {
-  if (interests.length > MAX_INTERESTS)
-    return `Tối đa ${MAX_INTERESTS} sở thích, mỗi dòng một sở thích.`;
-  if (interests.some((item) => item.length > MAX_LENGTH))
-    return `Mỗi sở thích tối đa ${MAX_LENGTH} ký tự.`;
-  if (interests.some((item) => /[^\s@]@[^\s@]+\.[^\s@]/.test(item)))
-    return 'Đừng ghi email vào sở thích, vì nội dung này được gửi cho AI.';
-  return '';
-}
+const SUGGESTIONS = [
+  'Cà phê',
+  'Bảo tàng',
+  'Món ăn đường phố',
+  'Công viên',
+  'Nghệ thuật',
+  'Mua sắm',
+  'Lịch sử',
+  'Đi chơi buổi tối',
+];
 
 export default function InterestsForm({
   groupId,
@@ -28,66 +28,114 @@ export default function InterestsForm({
   saved: string[];
   onSaved: () => void;
 }) {
-  const [text, setText] = useState(saved.join('\n'));
+  const [interests, setInterests] = useState(saved);
+  const [text, setText] = useState('');
   const [error, setError] = useState('');
   const [done, setDone] = useState(false);
   const [busy, setBusy] = useState(false);
+  const full = interests.length >= MAX_INTERESTS;
+  const unused = SUGGESTIONS.filter((item) => !interests.includes(item));
 
-  async function handleSubmit(e: React.FormEvent) {
-    e.preventDefault();
-    const interests = text
-      .split('\n')
-      .map((line) => line.trim())
-      .filter(Boolean);
-    const problem = problemIn(interests);
-    setDone(false);
-    setError(problem);
-    if (problem) return;
+  // Every change is stored at once, so nothing is lost on reload.
+  async function save(next: string[]) {
     setBusy(true);
+    setError('');
+    setDone(false);
     try {
-      const stored = await updateInterests(token, groupId, userId, interests);
-      setText(stored.interests.join('\n'));
+      const stored = await updateInterests(token, groupId, userId, next);
+      setInterests(stored.interests);
       setDone(true);
       onSaved();
+      return true;
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Lỗi không xác định.');
+      return false;
     } finally {
       setBusy(false);
     }
   }
 
+  async function handleAdd(e: React.FormEvent) {
+    e.preventDefault();
+    const item = text.trim();
+    if (!item) return;
+    if (interests.includes(item)) {
+      setError('Bạn đã có sở thích này rồi.');
+      return;
+    }
+    if (/[^\s@]@[^\s@]+\.[^\s@]/.test(item)) {
+      setError('Đừng ghi email, vì sở thích được gửi cho AI.');
+      return;
+    }
+    if (await save([...interests, item])) setText('');
+  }
+
   return (
-    <section className="group-section">
+    <section className="own-panel">
       <h3>Sở thích của bạn</h3>
-      <form className="interests-form" onSubmit={handleSubmit}>
-        <label htmlFor="interests-input">Mỗi dòng một sở thích</label>
-        <textarea
-          id="interests-input"
-          rows={4}
+      <p className="budget-note">
+        AI dựa vào đây để gợi ý địa điểm, nên đừng ghi tên hay email. Chỉ bạn
+        thấy danh sách này.
+      </p>
+      {interests.length > 0 ? (
+        <ul className="interest-list" aria-label="Sở thích đã lưu">
+          {interests.map((item, index) => (
+            <li key={item}>
+              <span>{item}</span>
+              <button
+                type="button"
+                aria-label={`Xoá ${item}`}
+                disabled={busy}
+                onClick={() => save(interests.filter((_, i) => i !== index))}
+              >
+                ×
+              </button>
+            </li>
+          ))}
+        </ul>
+      ) : (
+        <p className="interest-empty">Chưa có sở thích nào.</p>
+      )}
+      <form className="inline-form" onSubmit={handleAdd}>
+        <input
+          type="text"
+          aria-label="Thêm sở thích"
           value={text}
-          onChange={(e) => {
-            setText(e.target.value);
-            setDone(false);
-          }}
-          placeholder={'cà phê yên tĩnh\nbảo tàng\nmón ăn đường phố'}
-          aria-describedby="interests-note"
+          maxLength={MAX_LENGTH}
+          disabled={full}
+          onChange={(e) => setText(e.target.value)}
+          placeholder={full ? 'Đã đủ 10 sở thích' : 'Thêm sở thích khác…'}
         />
-        <p id="interests-note" className="budget-note">
-          AI đọc sở thích để gợi ý địa điểm. Thành viên khác không thấy danh
-          sách này. Đừng ghi tên hay email.
-        </p>
-        {error && (
-          <p className="error" role="alert">
-            {error}
-          </p>
-        )}
-        {done && (
-          <p role="status">Đã lưu. Lần tạo đề xuất sau sẽ dùng sở thích này.</p>
-        )}
-        <button className="button-primary" type="submit" disabled={busy}>
-          {busy ? 'Đang lưu…' : 'Lưu sở thích'}
+        <button
+          className="button-primary"
+          type="submit"
+          disabled={busy || full || !text.trim()}
+        >
+          Thêm
         </button>
       </form>
+      {!full && unused.length > 0 && (
+        <div className="interest-suggestions" aria-label="Gợi ý">
+          {unused.map((item) => (
+            <button
+              key={item}
+              type="button"
+              disabled={busy}
+              onClick={() => save([...interests, item])}
+            >
+              + {item}
+            </button>
+          ))}
+        </div>
+      )}
+      {error && (
+        <p className="error" role="alert">
+          {error}
+        </p>
+      )}
+      <p className="interest-status" role="status">
+        {busy ? 'Đang lưu…' : done ? '✓ Đã lưu' : ''}
+      </p>
     </section>
   );
 }
