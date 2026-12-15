@@ -1,4 +1,7 @@
-# PA3 — hiểu rubric và chuẩn bị nộp
+# PA3 — hồ sơ lưu trữ
+
+**Đã nộp ngày 15/12/2026.** Bản nộp gốc ở tag `pa3`. Hồ sơ: [PA3.md](../../PA3.md) (giữ ở root vì có
+tài khoản test), [tự chấm](SELF_ASSESSMENT_REPORT.md), [AI-LOG](AI-LOG.md). Việc hiện tại: [PA4](../pa4/README.md).
 
 **Hạn: 22:00 ngày 15/12/2026 · 100 điểm · 7% điểm môn.**
 Nguồn: [rubric gốc](<../reference/PA3 Rubric LLM Prototype.pdf>),

@@ -1,6 +1,9 @@
 # PA3 — AI Travel Planner
 
-Claimed marks and known gaps: [SELF_ASSESSMENT_REPORT.md](SELF_ASSESSMENT_REPORT.md).
+This file stays at the repository root after PA3: it holds the deployment address and
+test accounts. The submitted version is at tag `pa3`.
+
+Claimed marks and known gaps: [SELF_ASSESSMENT_REPORT.md](docs/pa3/SELF_ASSESSMENT_REPORT.md).
 Deadline: Tuesday, 15 December 2026, 22:00
 Asia/Ho_Chi_Minh, as stated in the updated class brief (section 7).
 
@@ -78,7 +81,7 @@ measured tokens per request). `travel-eval/` is the published bundle, byte-exact
 Committed run: [`eval-output/dev-set-2026-12-15/`](eval-output/dev-set-2026-12-15/),
 all 12 dev-set requests on 2026-12-15 from commit `83613d4`. Two earlier runs, made
 while the two-step scheduling was being written and not committed, each gave 9 of
-12 valid plans ([AI-LOG.md](AI-LOG.md)); results vary from run to run.
+12 valid plans ([AI-LOG.md](docs/pa3/AI-LOG.md)); results vary from run to run.
 The original `eval.mjs` report is
 [`eval-report.txt`](eval-output/dev-set-2026-12-15/eval-report.txt) (JSON:
 `eval-summary.json`). It says **PASS**:
@@ -114,7 +117,7 @@ Things the report counts that we accept rather than hide:
   `run-report.json`; no limited draft is ever shared in the app.
 
 Other runs on 2026-12-14 are not committed, and their numbers are in
-[AI-LOG.md](AI-LOG.md). The first had five HTTP 429 provider errors (fixed with
+[AI-LOG.md](docs/pa3/AI-LOG.md). The first had five HTTP 429 provider errors (fixed with
 the pause). The second showed that the eval command did not hold the model to the
 request's starting point (d07 started at p014 instead of p016). The third
 rejected such plans but spent the last call on the rejection. The `b76a6a5` run
@@ -155,4 +158,4 @@ Save. No private preview is shared before Save.
 
 Contracts: [plans](docs/contract/plans.md), [groups](docs/contract/groups.md),
 [public places](docs/contract/endpoint.md). Actual verification history is in
-[AI-LOG.md](AI-LOG.md).
+[AI-LOG.md](docs/pa3/AI-LOG.md).

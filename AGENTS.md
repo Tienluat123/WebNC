@@ -74,7 +74,7 @@ tests, fixtures or validators solely to make a failing check pass.
   merged by PR with a merge commit. Full rules: [docs/pa4/README.md](docs/pa4/README.md).
 
 Rules that trace to something that actually went wrong in PA3 (details in
-[AI-LOG.md](AI-LOG.md)):
+[docs/pa3/AI-LOG.md](docs/pa3/AI-LOG.md)):
 
 - The request owns each day's date, start place and hours; the backend writes them
   back over the model's plan. In a dev-set run the model started d07 at p014 instead

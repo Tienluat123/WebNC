@@ -7,7 +7,7 @@ now includes the public URL <https://ai-travel-planner-pa3.onrender.com>.
 Render reported deployment success for `d82445c` on 2026-12-10. Public HTTP smoke
 checks passed. Four dedicated demo accounts now pass deployed browser login,
 shared group/cap reads and cross-member cap rejection. Later draft/Save and
-real-model checks are recorded in [AI-LOG.md](../../AI-LOG.md).
+real-model checks are recorded in [AI-LOG.md](AI-LOG.md).
 
 ## Create the service
 

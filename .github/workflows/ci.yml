@@ -4,7 +4,7 @@ on:
   pull_request:
   push:
     branches: [main, setup/pa3, luat/pa3-integration]
-    tags: [pa2, pa3]
+    tags: [pa2, pa3, pa4]
   workflow_dispatch:
 
 permissions:

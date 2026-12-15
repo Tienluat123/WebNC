@@ -171,4 +171,4 @@ plans. Groups/caps come from the same PostgreSQL store as the Groups API.
 Browser roles have no direct table writes, so sharing goes through Express.
 `GEMINI_API_KEY` enables generation; manual review/Save needs no model key.
 HTTP tests use a test-only store; actual PostgreSQL verification is recorded
-separately in `AI-LOG.md`.
+separately in `docs/pa3/AI-LOG.md`.
