@@ -149,6 +149,20 @@ export function createApp(options) {
         res.set('Cache-Control', 'no-store').json(result);
       },
     );
+
+    app.patch(
+      '/groups/:groupId/members/:userId/interests',
+      requireAuth,
+      async (req, res) => {
+        const result = await groups.updateInterests({
+          requesterId: req.auth.userId,
+          groupId: req.params.groupId,
+          targetUserId: req.params.userId,
+          interests: req.body?.interests,
+        });
+        res.set('Cache-Control', 'no-store').json(result);
+      },
+    );
   }
 
   if (options.frontendDir) {
