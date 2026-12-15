@@ -53,3 +53,18 @@ Verified: removed 8 checks one at a time and a test went red each time. A headle
 added interests, reopened the group and reloaded the page with an in-memory backend. A
 read-only query showed an interest saved by the user in PostgreSQL; that update has no
 automated test.
+
+## 2026-12-15 — The eval job in CI (#7)
+
+Tool: Claude Code, for the job, the request selector and its tests.
+Changed: job `eval` runs the agent with the real model on every pull request and scores
+that run with the published `eval.mjs`. A named request that is missing is an error, so
+the gate cannot shrink unnoticed.
+Rejected: the assistant's first draft put the run folder in `runner.temp` at job level,
+where GitHub does not offer that value. It is now a new folder in the checkout.
+Detected: the first local run of the job's own steps was red. d04 reached 90 seconds and
+had no plan; the other three took 59–70 seconds, against 5–16 seconds for the 12 requests
+in the run committed earlier that day. Right after it, 7 of 8 small test calls returned
+503 "high demand" from the provider. The agent has no fallback plan for this yet (#10).
+Verified: the job's steps also fail without a key and when the run folder already exists.
+The job has not run on GitHub yet.
