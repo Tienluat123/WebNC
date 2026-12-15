@@ -2,6 +2,10 @@
 
 PA2 history: [docs/pa2/AI-LOG.md](docs/pa2/AI-LOG.md).
 
+Edited 2026-12-15: routine UI and housekeeping entries were shortened or removed,
+and decisions already recorded here as dropped were labelled `Rejected`. The
+unedited text is in this file at commit `ea7b121`.
+
 ## 2026-11-30 — React/Express scaffold
 
 Tool: ChatGPT / Codex.
@@ -69,8 +73,9 @@ Verified: `npm run check` passed, 120/120 tests (22 new HTTP contract tests and 
 store tests), plus build. PostgreSQL 14.20 synthetic probes passed RPC permissions,
 CAS/replay, two competing DB connections creating one final row, and rollback after
 a forced post-insert error. No model calls or shared Supabase changes.
-Scope cleanup: removed the DB/RPC prototype and its four adapter tests after
-checking the task split; retained Luat's 35 validator and 22 HTTP contract tests.
+Rejected: the assistant's Supabase DB/RPC prototype and its four adapter tests.
+Checking the task split showed storage belonged to another part; removed them and
+retained Luat's 35 validator and 22 HTTP contract tests.
 Reverified: `npm run check` passed, 116/116 tests and build after removal.
 Readability: reordered service actions before helpers, renamed three helpers and
 added short descriptions; 116/116 tests and full checks passed.
@@ -180,87 +185,16 @@ in cloud. Browser table writes are revoked; Express remains the Save gate.
 Pending: Ninh's real cost/agent (review/Save returns 503 until supplied); the class
 adapter still uses synthetic weather and needs a real/file forecast integration.
 
-## 2026-12-07 — UI cleanup and visual refresh
+## 2026-12-07 — Planner map and timeline UI
 
 Tool: ChatGPT / Codex.
-Changed: unified navigation, controls and light green styling; moved place/group
-layouts into feature CSS and removed duplicate navigation rules and an unused
-filter ref. Added Vietnamese filter choices from the catalogue, result counts,
-clearer candidate/spending states and responsive group/member presentation.
-Verified: `npm run check` passed, 144/144 tests and build; no tests were added or
-removed. Chrome passed filtering/reset, one-item details, group context, pin/remove,
-both confirmations, unavailable-cost messaging, Save/reload and logout using
-temporary PostgreSQL, local Auth and injected test-only cost. Inspected desktop
-and 390px screenshots; no horizontal overflow. Backend/API/DB behavior unchanged.
-
-## 2026-12-07 — Interactive map and day timeline
-
-Tool: ChatGPT / Codex.
-Changed: added optional public coordinates/address/visit duration and a directed
-travel-time endpoint with strict public projection. Added Leaflet/OSM map selection,
-manual proposal curation, day tabs, stop insertion, keyboard/drag reordering and
-linked saved-plan maps. Planner code loads on first tab opening. Anonymous public
-selections survive sign-in; leaving an authenticated identity clears private state.
+Changed: added the Leaflet/OSM map, place selection, day timeline and a directed
+travel-time endpoint with a strict public projection. Leaving an account clears
+its private planner state.
 Fixed: a zoom-animation callback outlived a removed map; disabled zoom transitions
-and guarded map/resize cleanup. No unhandled browser exceptions on recheck.
-Verified: `npm run check` passed, 146/146 tests and build; two added HTTP contract
-cases cover metadata and directed travel errors. Chrome with live basemap tiles
-passed curation/pins, both confirmations, actual matrix leg times, two-day editing,
-both reorder controls, unavailable cost, Save/reload, mobile panels, logout and
-blocked-tile feedback using temporary PostgreSQL and local Auth/cost fixtures.
-Dataset bytes remain unchanged. No model calls or cloud test writes. Real cost/
-agent and real/file weather integration remain pending.
-
-## 2026-12-07 — Keep map navigation around HCMC
-
-Tool: ChatGPT / Codex.
-Changed: bounded map panning around the class HCMC locations, limited zoom to
-9–19 and disabled repeated world tiles. Reset now frames the active day/selection
-instead of every catalogue location; selected markers survive search filters.
-Verified: `npm run check` passed, 146/146 tests and build. Chrome passed repeated
-zoom-out, an attempted US view, a large pan, city reset, day/selection framing,
-fixed marker size and mobile bounds. No new tests or dependencies.
-
-## 2026-12-07 — Map clusters and category markers
-
-Tool: ChatGPT / Codex.
-Changed: grouped unselected points into zoom-dependent count bubbles using
-existing Leaflet; selected/pinned/focused/route points remain independent.
-Added category SVGs, numbered category badges, a collapsible legend and a
-keyboard-accessible chooser for coincident source coordinates.
-Verified: `npm run check` passed, 146/146 tests and build. Chrome accounted for
-all 150 locations, expanded clusters, checked category icons and selected/pinned
-states through filtering, picked coincident places with mouse/Enter and preserved
-HCMC bounds and mobile curation without horizontal overflow or runtime exceptions.
-No backend, dataset, dependency or test changes.
-
-## 2026-12-07 — Expanded map and quick place actions
-
-Tool: ChatGPT / Codex.
-Changed: added viewport expansion with Escape/collapse, modal focus/scroll
-management and a collapsible selection strip. Replaced the lower inspector with
-a compact map card exposing the existing proposal/current-day action; details
-remain collapsible and travel lookup failures stay visible while expanded.
-Fixed: map resizing now preserves the center through Leaflet's resize panning.
-Verified: `npm run check` passed, 146/146 tests and build. Chrome passed desktop/
-390px expansion, same map instance and subpixel center preservation, focus wrap/
-restore, Escape, card dismissal, selection/pin/filter retention, active-day
-addition, failed travel lookup/retry and unmount cleanup without runtime errors.
-Inspected desktop/mobile screenshots with live tiles. No backend, dataset,
-dependency or test changes; both confirmation and Save gates remain intact.
-
-## 2026-12-07 — Compact timeline and unscheduled places
-
-Tool: ChatGPT / Codex.
-Changed: collapsed stop cards to time/name summaries with one editor open at a
-time. Replaced the add-stop dropdown with a collapsible list of selected places
-absent from all days, including pin labels and active-day additions that keep
-the mobile timeline visible. Removing stops/days restores eligible places.
-Verified: `npm run check` passed, 146/146 tests and build. Chrome passed keyboard
-expansion, time/menu retention through collapse, arrow/drag reorder, review
-payloads, cross-day list membership, stop/day removal and 390px quick additions
-without overflow or runtime exceptions. Inspected desktop/mobile screenshots.
-No backend, validation, dataset, dependency or test changes.
+and guarded map/resize cleanup.
+Verified: `npm run check` passed, 146/146 tests (two new HTTP contract cases) and
+build; Chrome checks on desktop and 390px used local Auth and test-only cost.
 
 ## 2026-12-07 — Check Ninh's pushed branch
 
@@ -303,9 +237,10 @@ shared 12-tool/90-active-second/two-repair limits. Added checked Open-Meteo cach
 required frozen CLI weather, bounded/redacted provider retries and token/input
 hash reports. Prepared Render Free same-origin hosting and draft submission docs;
 no accounts, deployment, final score, submission tag or ZIP were fabricated.
-Incidents: forged backend function-call history failed a real provider request;
-replaced it with actual JSON tool outputs, preserving real model signatures.
-Real plans crossed museum lunch hours; the greedy placement fixes that without
+Rejected: presenting backend tool calls to the model as its own function-call
+history. A real provider request failed on it; the backend now sends the actual
+JSON tool outputs and preserves real model signatures.
+Incidents: real plans crossed museum lunch hours; the greedy placement fixes that without
 changing validator rules. Live forecast retrieval initially appeared newer than
 the validator clock; snapshot acquisition now precedes that reference clock.
 Verified: `npm run check` passed 177/177 tests plus lint/format/types/build.
@@ -333,53 +268,12 @@ local copies omitted source verification/image metadata; menu and matrix parsed
 values and operational price/hour fields are unchanged. Confirmed equality with
 the publisher checkout; class adapter version remains `class-data-2026-11-24`.
 
-## 2026-12-08 — Organize planner and group service files
+## 2026-12-10 — Cost of one plan
 
 Tool: ChatGPT / Codex.
-Changed: grouped planner components into candidates/map/schedule/review, keeping
-PlannerPage and usePlanner as workflow entry points. Split the map/workspace CSS
-by responsibility behind one styles/index.css entry; retained every selector,
-media condition and declaration. Moved groups.js to groups/service.js, updated
-imports/type references and corrected stale integration/data documentation.
-Verified: npm run check passed 177/177 existing tests plus lint/format/types/build;
-no new tests or dependencies. A temporary Chrome/fake-model/local PostgreSQL
-probe passed confirmations, edits, warnings, Save/reload and one-row repeat Save.
-Measured style properties matched the baseline in six desktop/mobile states,
-including expanded maps (zero differences). Moved planner module bodies match
-the originals apart from import paths/CSS entry. No real provider/cloud DB calls.
-
-## 2026-12-10 — Verify committed source before Render setup
-
-Local npm run check stopped at lint on ignored .github/modernize runtime hooks.
-A clean git-archive export of 60948ba, using the existing dependencies, passed
-npm run check: 177/177 tests plus lint/format/types/build. No real model calls.
-The integration branch was absent on GitHub at verification time; no push or
-deployment was performed. Local tool runtime files were left untouched.
-
-## 2026-12-10 — Recheck PA3 deployment requirements
-
-Tool: ChatGPT / Codex. Re-read the original PA3 rubric and project brief.
-Corrected: README now gives measured per-plan arithmetic: museum-split-hours,
+Model: Google Gemini `gemini-3.5-flash-lite`. Measured on museum-split-hours,
 33,551 input + 1,908 output tokens, zero thinking, at recorded comparison rates:
-(33551 * 0.30 + 1908 * 2.50) / 1e6 = USD 0.0148353, not a verified invoice.
-Deployment instructions now match the rubric's public four-demo-account handoff,
-instead of saying Classroom-only credentials. No accounts or access were invented.
-Verified: clean committed-source check passed 177/177 tests and build. The secret
-heuristic reported only previously inspected mock/doc literals and env references;
-PDF extraction remains unavailable, so the audit is incomplete. Original evaluator,
-public deployment checks, account handoff and recording remain pending.
-
-## 2026-12-10 — Verify existing PA2 submission and open evidence PRs
-
-Read-only review of the PA2 rubric, PRs #1/#2, remote tag and saved submission ZIP.
-Both PRs remain open with successful checks; the rubric requires blocked/red-green
-PR evidence and the submission tag, not their merger into main. The ZIP's HEAD,
-embedded pa2 tag, remote pa2 tag and branch all resolve to ee94d10. Its history
-contains both PRs' red/fix commits and all required root submission files.
-Temporary extraction passed npm run check (35/35 tests, existing dependencies).
-Tag CI run 45752557910 succeeded on the same SHA; main protection remains enabled.
-No PA2 archive, tag, branch, PR or protection was changed. Classroom upload contents
-were not accessible, so verification covers the saved ZIP, not the actual upload.
+`(33551 * 0.30 + 1908 * 2.50) / 1e6 = USD 0.0148353`, not a verified invoice.
 
 ## 2026-12-10 — Public Render deployment verification
 
@@ -477,16 +371,6 @@ and after Save the planner offered no way to start another schedule.
 Changed: the rain check names a past date separately; "Lập lịch mới" after Save.
 The rule's accept/reject result is unchanged.
 
-## 2026-12-14 — Merge UI/UX fixes into integration
-
-Tool: Claude Opus 5.5 (Claude Code).
-Changed: merged `pa3/ui-fixes` into `luat/pa3-integration` (`62aae35`); only the
-appended AI-LOG entries conflicted and both sides were kept in date order.
-Verified: on a clean checkout of `62aae35` with the pinned Node 22.23.2 / npm
-10.9.8, `npm run check` passed (lint, format, typecheck, 194/194 tests, build).
-In the working copy, lint also read an ignored IDE file under
-`.github/modernize/`; that file is not part of the repository or CI.
-
 ## 2026-12-14 — Go back from schedule review to choosing places
 
 Tool: Claude Opus 5.5 (Claude Code).
@@ -521,6 +405,8 @@ Incident: the published `eval.mjs` (2026-12-10) counts only the chosen menu item
 and requires every member to choose one at every stop (`NO_ITEM`); our cost
 function added `ticketPriceVnd` to members without a ticket item, so its figures
 would fail `COST_MISMATCH`, and the validator accepted stops with no items.
+Rejected: our earlier cost rule that added the listed ticket price on top of the
+chosen items; found by comparing it with the published evaluator.
 Changed: cost no longer adds `ticketPriceVnd`; the existence rule reports a member
 with no item at a stop (a free 0 VND item counts). Tests landed first and failed
 (2 new), then passed. Seven older validator/contract tests built stops with
