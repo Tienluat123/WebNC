@@ -75,6 +75,7 @@ Task phải chờ đã xong thì người làm task sau kéo task của mình t�
 2. **Không push thẳng vào `main`.** Mọi thay đổi vào bằng PR, check bắt buộc phải xanh.
 3. Trước khi push: chạy `npm run check`.
 4. Mô tả PR ghi `Closes #<số issue>` để issue tự đóng khi merge. PR nhỏ, mỗi PR một phần.
+   Issue làm chung: các PR đầu ghi `Refs #<số issue>`, chỉ PR cuối ghi `Closes`.
 5. Merge bằng **Create a merge commit**. Không squash, rebase hay force-push nhánh đã push:
    rubric không tính lịch sử bị dựng lại làm bằng chứng.
 6. `main` có thay đổi mới thì merge `main` vào nhánh của mình, rồi mới merge PR.
