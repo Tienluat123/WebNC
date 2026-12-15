@@ -70,6 +70,9 @@ tests, fixtures or validators solely to make a failing check pass.
   tiers: Allowed, Ask first, Never. Assistants must follow those tiers within the
   user's authorized task.
 
+- PA4 branches: one per issue from the latest `main`, named `pa4/<issue>-<short-slug>`,
+  merged by PR with a merge commit. Full rules: [docs/pa4/README.md](docs/pa4/README.md).
+
 Rules that trace to something that actually went wrong in PA3 (details in
 [AI-LOG.md](AI-LOG.md)):
 
