@@ -34,3 +34,16 @@ dropped the stop first. Both were found by deleting the check.
 Verified: removed or loosened 28 checks and limits one at a time; a new test went red each
 time, and the code was restored. `npm run check` steps passed with 260/260 tests on
 Node 22.18.0 (Prettier with `--end-of-line auto`, because this Windows checkout has CRLF).
+
+## 2026-12-15 — Members set their own interests (#18)
+
+Tool: Claude Code, for the contract, tests, API and form.
+Changed: added `PATCH /groups/:groupId/members/:userId/interests` and a form on the group
+page. The agent already read interests, but the web app had no way to enter them. A member
+sees only their own list. The contract tests were committed red, before the code.
+Changed: an email address inside an interest is refused, because interests go to the model
+and email addresses never do.
+Rejected: filtering wording such as "ignore the other members' caps". A word filter also
+drops honest text; caps and profile access are enforced by backend code instead.
+Verified: removed 8 checks one at a time and a test went red each time. Tests use the
+in-memory store; the PostgreSQL update is not covered by an automated test.
