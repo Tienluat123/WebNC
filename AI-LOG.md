@@ -32,4 +32,9 @@ call, so the tool log would not be honest.
 Verified: 300 random requests with rain and caps from 0 VND, with the model always failing:
 300 plans and no violation in `eval.mjs`. 13 new safeguards removed one at a time; a test
 went red each time, after one test was added for missing rain figures, which had counted as
-dry. 251/251 tests on Node 22.23.2, including a real local proxy. No real model run yet.
+dry. 251/251 tests on Node 22.23.2, including a real local proxy.
+Detected in the first real dev run (`caed1ba`): PASS with 0 violations, but the model made
+only 5 of 12 plans. Two requests ended in a provider 503 and five ran out of time; d06 and
+d11 waited the whole 50 seconds for their only model request.
+Changed: a model request with no answer after 12 seconds is dropped and asked again.
+Verified with fake replies only, 253/253 tests; a second real run has not been made.
