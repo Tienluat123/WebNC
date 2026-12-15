@@ -1,0 +1,139 @@
+import { loadPlaceImages } from './data/place-images.js';
+import { randomBytes } from 'node:crypto';
+import { isIP } from 'node:net';
+import { readFileSync } from 'node:fs';
+import { fileURLToPath } from 'node:url';
+import { createClient } from '@supabase/supabase-js';
+import { createSupabaseVerifier } from './auth/middleware.js';
+import { createDatabase } from './database.js';
+import { createPostgresGroupsStore } from './groups/postgres-store.js';
+import { createPostgresPlansStore } from './plans/postgres-store.js';
+import { withGroupStore } from './data/group-reader.js';
+import { withLiveWeather } from './data/weather.js';
+import { calculatePlanCost } from './cost/index.js';
+import { createGeminiModel } from './agent/gemini.js';
+import { createApp } from './app.js';
+import { createPlansService } from './plans/service.js';
+import {
+  createClassDataReader,
+  CLASS_DATA_DIR as DEFAULT_CLASS_DATA_DIR,
+} from './data/class-dataset.js';
+
+/**
+ * Shared composition for dev and server; replace/inject the adapter here when ready.
+ * @param {{
+ *   env?: NodeJS.ProcessEnv,
+ *   development?: boolean,
+ *   dataReader?: import('./contracts/types.ts').DataReader,
+ *   planner?: {
+ *     verifyToken?: (token: string) => Promise<{ userId: string } | null>,
+ *     computeCost?: import('./validator/budget.js').ComputeCost,
+ *     model?: { generate: Function },
+ *     store?: import('./plans/types.ts').PlansStore
+ *   },
+ *   now?: () => number
+ * }} options
+ */
+export function createBackend({
+  env = process.env,
+  development = false,
+  planner,
+  dataReader,
+  now = Date.now,
+} = {}) {
+  const port = Number(env.PORT || 3000);
+  if (!Number.isInteger(port) || port < 1 || port > 65535) {
+    throw new Error('PORT must be 1-65535');
+  }
+  const host = env.HOST || '127.0.0.1';
+  if (host !== 'localhost' && !isIP(host)) {
+    throw new Error('HOST must be localhost or an IP address');
+  }
+  const temporaryCursorSecret = development && !env.CURSOR_SECRET;
+  const cursorSecret = temporaryCursorSecret
+    ? randomBytes(32).toString('hex')
+    : env.CURSOR_SECRET;
+  if (
+    typeof cursorSecret !== 'string' ||
+    Buffer.byteLength(cursorSecret) < 32
+  ) {
+    throw new Error('CURSOR_SECRET must contain at least 32 bytes');
+  }
+  const supabaseUrl = env.SUPABASE_URL;
+  const supabaseKey = env.SUPABASE_ANON_KEY || env.SUPABASE_PUBLISHABLE_KEY;
+  const verifyToken =
+    planner?.verifyToken ??
+    (supabaseUrl && supabaseKey
+      ? createSupabaseVerifier(createClient(supabaseUrl, supabaseKey))
+      : undefined);
+  const database = env.DATABASE_URL ? createDatabase(env.DATABASE_URL) : null;
+  const groupsStore = database ? createPostgresGroupsStore(database) : null;
+  const catalogue =
+    dataReader ??
+    createClassDataReader(env.CLASS_DATA_DIR || DEFAULT_CLASS_DATA_DIR, {
+      weather: env.WEATHER_FILE
+        ? JSON.parse(readFileSync(env.WEATHER_FILE, 'utf8'))
+        : undefined,
+    });
+  const weatherReader =
+    !dataReader && !env.WEATHER_FILE
+      ? withLiveWeather(catalogue, { now })
+      : catalogue;
+  const reader =
+    !dataReader && groupsStore
+      ? withGroupStore(weatherReader, groupsStore)
+      : weatherReader;
+  const planStore =
+    planner?.store ?? (database ? createPostgresPlansStore(database) : null);
+  const planVerifier = planner?.verifyToken ?? verifyToken;
+  const computeCost =
+    planner?.computeCost ??
+    ((plan, session) => calculatePlanCost(reader, session, plan));
+  const model =
+    planner?.model ??
+    (env.GEMINI_API_KEY
+      ? createGeminiModel({
+          apiKey: env.GEMINI_API_KEY,
+          model: env.GEMINI_MODEL,
+        })
+      : null);
+
+  const app = createApp({
+    loadCatalogue: () => reader.listPlaces(),
+    placeImages: dataReader
+      ? undefined
+      : loadPlaceImages(env.CLASS_DATA_DIR || DEFAULT_CLASS_DATA_DIR),
+    getTravelTime: (from, to) => reader.getTravelTime(from, to),
+    cursorSecret,
+    now,
+    verifyToken,
+    groupsStore,
+    frontendDir:
+      env.SERVE_FRONTEND === 'true'
+        ? fileURLToPath(new URL('../../dist/', import.meta.url))
+        : undefined,
+    planner:
+      planStore && planVerifier
+        ? {
+            verifyToken: planVerifier,
+            service: createPlansService({
+              dataReader: reader,
+              computeCost,
+              model,
+              store: planStore,
+              now,
+            }),
+          }
+        : undefined,
+  });
+  return {
+    app,
+    dataReader: reader,
+    close: async () => {
+      await database?.end();
+    },
+    supabaseConfigured: !!verifyToken,
+    // Startup metadata intentionally excludes the key.
+    config: { port, host, temporaryCursorSecret },
+  };
+}

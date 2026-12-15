@@ -1,0 +1,58 @@
+AI Travel Planner eval · data /Users/nguyentienluat/WebNC/backend/data/class · AI Travel Planner shared data (product owners)
+requests /Users/nguyentienluat/WebNC/travel-eval/dev-set/requests.jsonl · plans /Users/nguyentienluat/WebNC/eval-output/dev-set-2026-12-14/plans.jsonl · tool log /Users/nguyentienluat/WebNC/eval-output/dev-set-2026-12-14/tool-log.jsonl · cap reading: lowest
+
+12 requests, 12 plans read
+
+Plans
+  request      stops calls  seconds violations  cost per person, from the data
+  d01              0    10      6.2          1  me 0
+  d02              0    10      7.5          1  me 0
+  d03              0    10     12.7          1  m1 0, m2 0, m3 0
+  d04              0    10      7.6          2  m1 0, m2 0, m3 0, m4 0
+  d05              3    11      7.3          0  me 20,000
+  d06              3    12     14.2          0  m1 33,000, m2 33,000
+  d07              0     9     16.8          1  me 0
+  d08              0     9     14.6          1  m1 0, m2 0, m3 0, m4 0, m5 0
+  d09              4    11      9.7          0  me 111,000
+  d10              0     7     12.8          2  me 0
+  d11              4    12      7.7          0  m1 253,000, m2 253,000
+  d12              3     8      8.3          0  me 0
+
+Violations (9)
+  d01 [EMPTY_DAY] 0 stop(s) on 2026-12-14, at least 1 needed
+  d02 [EMPTY_DAY] 0 stop(s) on 2026-12-19, at least 1 needed
+  d03 [EMPTY_DAY] 0 stop(s) on 2026-12-15, at least 1 needed
+  d04 [EMPTY_DAY] 0 stop(s) on 2026-12-19, at least 1 needed
+  d04 [EMPTY_DAY] 0 stop(s) on 2026-12-20, at least 1 needed
+  d07 [EMPTY_DAY] 0 stop(s) on 2026-12-24, at least 1 needed
+  d08 [EMPTY_DAY] 0 stop(s) on 2026-12-20, at least 1 needed
+  d10 [EMPTY_DAY] 0 stop(s) on 2026-12-14, at least 1 needed
+  d10 [EMPTY_DAY] 0 stop(s) on 2026-12-15, at least 1 needed
+
+Tool calls with the wrong structure (12 of 119)
+  d01 call 1 [TOOL_STRUCTURE] get_profile: missing argument "member"
+  d02 call 1 [TOOL_STRUCTURE] get_profile: missing argument "member"
+  d03 call 1 [TOOL_STRUCTURE] get_profile: missing argument "member"
+  d04 call 1 [TOOL_STRUCTURE] get_profile: missing argument "member"
+  d05 call 1 [TOOL_STRUCTURE] get_profile: missing argument "member"
+  d06 call 1 [TOOL_STRUCTURE] get_profile: missing argument "member"
+  d07 call 1 [TOOL_STRUCTURE] get_profile: missing argument "member"
+  d08 call 1 [TOOL_STRUCTURE] get_profile: missing argument "member"
+  d09 call 1 [TOOL_STRUCTURE] get_profile: missing argument "member"
+  d10 call 1 [TOOL_STRUCTURE] get_profile: missing argument "member"
+  d11 call 1 [TOOL_STRUCTURE] get_profile: missing argument "member"
+  d12 call 1 [TOOL_STRUCTURE] get_profile: missing argument "member"
+
+The bar
+  plans over a cap or the group total  0                  ok    (target = 0)
+  plans with any violation             7                  FAIL  (target = 0)
+  tool calls with correct structure    89.9% (107/119)    ok    (target >= 80.0%)
+  time for one plan, p90               14.6 s             ok    (target < 60 s)
+  slowest plan                         16.8 s             ok    (target <= 90 s)
+  most tool calls in a plan            12                 ok    (target <= 12)
+
+Not scored here
+  time to a saved schedule against doing it by hand: you measure and report this in PA#5
+  fit to interests, variety, how many stops beyond one a day: this eval only says a plan is valid, not that it is good
+
+FAIL (7 plan(s) with violations: EMPTY_DAY x9)

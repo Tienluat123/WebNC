@@ -1,0 +1,23 @@
+node_modules/
+dist/
+coverage/
+package-lock.json
+.env
+.env.*
+!.env.example
+
+# Supplied references and archived PA1 submission.
+docs/reference/
+docs/pa1/
+
+# Local Supabase CLI state.
+/supabase/.temp/
+
+# Published class data must remain byte-for-byte; normalize only in the adapter.
+backend/data/class/
+
+# The lecturer's published eval bundle must stay byte-for-byte.
+travel-eval/
+
+# Evaluator output is kept exactly as eval.mjs wrote it.
+eval-output/**/eval-summary.json

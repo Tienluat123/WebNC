@@ -1,0 +1,182 @@
+import express from 'express';
+import { createPlansRouter } from './plans/routes.js';
+import { createPlacesService, createGetPlace, Problem } from './places.js';
+import { createAuthMiddleware } from './auth/middleware.js';
+import { createGroupsService } from './groups/service.js';
+import { parseToolArgs, SchemaValidationError } from './contracts/validate.js';
+
+export function createApp(options) {
+  const listPlaces = createPlacesService(options);
+  const getPlace = createGetPlace(options);
+  const requireAuth = options.verifyToken
+    ? createAuthMiddleware(options.verifyToken)
+    : null;
+  const groups = options.groupsStore
+    ? createGroupsService({ store: options.groupsStore })
+    : null;
+  const app = express();
+  app.disable('x-powered-by');
+  app.enable('case sensitive routing');
+  app.enable('strict routing');
+  app.use('/groups/:groupId/plans', createPlansRouter(options.planner));
+  app.use(express.json());
+  app.get('/health', (_req, res) =>
+    res.set('Cache-Control', 'no-store').json({ status: 'ok' }),
+  );
+  app.get('/places', async (req, res) => {
+    // URLSearchParams preserves duplicate names and does not interpret bracket notation.
+    const params = new URL(req.originalUrl, 'http://localhost').searchParams;
+    res.set('Cache-Control', 'no-store').json(await listPlaces(params));
+  });
+  app.get('/places/:id', async (req, res) => {
+    const params = new URL(req.originalUrl, 'http://localhost').searchParams;
+    const unknownParams = [...new Set(params.keys())].sort();
+    if (unknownParams.length > 0)
+      throw new Problem(
+        400,
+        'validation',
+        'Invalid request',
+        `${unknownParams.length} query parameter${unknownParams.length === 1 ? ' is' : 's are'} invalid.`,
+        unknownParams.map((parameter) => ({
+          parameter,
+          detail: 'is not a supported query parameter',
+        })),
+      );
+    res.set('Cache-Control', 'no-store').json(await getPlace(req.params.id));
+  });
+  app.get('/places/:from/travel-time/:to', async (req, res) => {
+    const query = new URL(req.originalUrl, 'http://localhost').searchParams;
+    if ([...query.keys()].length)
+      throw new Problem(
+        400,
+        'validation',
+        'Invalid request',
+        'Query parameters are not supported.',
+        [...new Set(query.keys())].map((parameter) => ({
+          parameter,
+          detail: 'is not supported',
+        })),
+      );
+    try {
+      parseToolArgs('get_travel_time', {
+        fromPlaceId: req.params.from,
+        toPlaceId: req.params.to,
+      });
+    } catch (error) {
+      if (!(error instanceof SchemaValidationError)) throw error;
+      throw new Problem(
+        400,
+        'validation',
+        'Invalid request',
+        'Place IDs are invalid.',
+        [
+          {
+            parameter: 'placeId',
+            detail:
+              'must be 1–64 ASCII letters, digits, underscores or hyphens',
+          },
+        ],
+      );
+    }
+    if (!options.getTravelTime)
+      throw new Problem(
+        503,
+        'unavailable',
+        'Unavailable',
+        'Travel times are unavailable.',
+      );
+    let minutes;
+    try {
+      await getPlace(req.params.from);
+      await getPlace(req.params.to);
+      minutes = await options.getTravelTime(req.params.from, req.params.to);
+    } catch (error) {
+      if (error?.code === 'TRAVEL_TIME_NOT_FOUND')
+        throw new Problem(
+          404,
+          'not-found',
+          'Not found',
+          'The travel-time pair is unavailable.',
+        );
+      throw error;
+    }
+    if (!Number.isSafeInteger(minutes) || minutes < 0)
+      throw new Error('Invalid travel time');
+    res.set('Cache-Control', 'no-store').json({ minutes });
+  });
+  if (groups && requireAuth) {
+    app.post('/groups', requireAuth, async (req, res) => {
+      const view = await groups.createGroup({
+        userId: req.auth.userId,
+        totalBudgetVnd: req.body?.totalBudgetVnd,
+        capVnd: req.body?.capVnd,
+      });
+      res.status(201).set('Cache-Control', 'no-store').json(view);
+    });
+
+    app.get('/groups', requireAuth, async (req, res) => {
+      const view = await groups.listGroups({ userId: req.auth.userId });
+      res.set('Cache-Control', 'no-store').json(view);
+    });
+
+    app.get('/groups/:groupId', requireAuth, async (req, res) => {
+      const view = await groups.getGroup({
+        userId: req.auth.userId,
+        groupId: req.params.groupId,
+      });
+      res.set('Cache-Control', 'no-store').json(view);
+    });
+
+    app.post('/groups/:groupId/join', requireAuth, async (req, res) => {
+      const view = await groups.joinGroup({
+        userId: req.auth.userId,
+        groupId: req.params.groupId,
+        inviteToken: req.body?.inviteToken,
+      });
+      res.set('Cache-Control', 'no-store').json(view);
+    });
+
+    app.patch(
+      '/groups/:groupId/members/:userId/cap',
+      requireAuth,
+      async (req, res) => {
+        const result = await groups.updateCap({
+          requesterId: req.auth.userId,
+          groupId: req.params.groupId,
+          targetUserId: req.params.userId,
+          capVnd: req.body?.capVnd,
+        });
+        res.set('Cache-Control', 'no-store').json(result);
+      },
+    );
+  }
+
+  if (options.frontendDir) {
+    app.use(
+      express.static(options.frontendDir, { index: false, dotfiles: 'deny' }),
+    );
+    app.get('/', (_req, res) =>
+      res
+        .set('Cache-Control', 'no-cache')
+        .sendFile('index.html', { root: options.frontendDir }),
+    );
+  }
+  app.use((err, req, res, next) => {
+    if (res.headersSent) return next(err);
+    const problem =
+      err instanceof Problem
+        ? err.body
+        : {
+            type: '/problems/internal',
+            title: 'Internal error',
+            status: 500,
+            detail: 'The request could not be completed.',
+          };
+    res
+      .set('Cache-Control', 'no-store')
+      .status(problem.status)
+      .type('application/problem+json')
+      .json(problem);
+  });
+  return app;
+}

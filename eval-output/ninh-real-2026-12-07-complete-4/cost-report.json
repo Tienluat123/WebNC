@@ -1,0 +1,26 @@
+{
+  "requestId": "ninh-real-plan-2026-12-07",
+  "datasetVersion": "class-data-2026-11-24",
+  "status": "ready-to-save",
+  "planCostVnd": 210000,
+  "validationValid": true,
+  "toolCalls": 12,
+  "repairRounds": 0,
+  "modelUsageMeasurement": {
+    "providerRequests": 6,
+    "inputTokens": 16950,
+    "outputTokens": 745,
+    "totalTokens": 17695,
+    "paidTierEquivalentUsd": 0.0069475,
+    "pricing": {
+      "inputUsdPerMillionTokens": 0.3,
+      "outputUsdPerMillionTokens": 2.5,
+      "formula": "inputTokens * 0.30 / 1000000 + outputTokens * 2.50 / 1000000"
+    }
+  },
+  "notes": [
+    "The plan cost is from the canonical successful CLI artifact in this folder.",
+    "The model usage measurement was a separate completed real run with the same dataset and request shape.",
+    "The configured provider project is Free tier; paidTierEquivalentUsd is the comparable rate calculation."
+  ]
+}

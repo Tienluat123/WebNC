@@ -1,0 +1,193 @@
+import { lazy, Suspense, useCallback, useRef, useState } from 'react';
+import PlacesPage from './features/places/PlacesPage';
+import GroupsPage from './features/groups/GroupsPage';
+import type { PlannerPageProps } from './features/planner/PlannerPage';
+import type { PlannerSession, Plan } from './api/plans';
+import type { PlacePreview } from './api/places';
+
+const PlannerPage = lazy(() => import('./features/planner/PlannerPage'));
+
+export default function App({
+  plannerSession,
+  proposedPlaces,
+  initialPlan,
+  requestSchedule,
+}: {
+  plannerSession?: PlannerSession | null;
+  proposedPlaces?: PlacePreview[];
+  initialPlan?: Plan;
+  requestSchedule?: PlannerPageProps['requestSchedule'];
+}) {
+  // Links: ?group&plan opens a shared schedule, ?group&token is an invitation.
+  const [link] = useState(() => new URLSearchParams(window.location.search));
+  // `version` remounts the planner; an empty `planId` means a new plan.
+  const [openPlan, setOpenPlan] = useState<{
+    planId?: string;
+    groupId: string | null;
+    version: number;
+  } | null>(() => {
+    const planId = link.get('plan');
+    return planId ? { planId, groupId: link.get('group'), version: 0 } : null;
+  });
+  const [tab, setTab] = useState<'places' | 'groups' | 'planner'>(() =>
+    openPlan ? 'planner' : link.get('token') ? 'groups' : 'places',
+  );
+  const [plannerOpened, setPlannerOpened] = useState(() => !!openPlan);
+  const [working, setWorking] = useState(false);
+  const [groupSession, setGroupSession] = useState<PlannerSession | null>(null);
+  const [signedIn, setSignedIn] = useState(false);
+  const session = plannerSession === undefined ? groupSession : plannerSession;
+  // Where to go back to once sign-in and group selection are done.
+  const returnToPlanner = useRef(false);
+  const handleContext = useCallback((next: PlannerSession | null) => {
+    setGroupSession(next);
+    if (next && returnToPlanner.current) {
+      returnToPlanner.current = false;
+      setTab('planner');
+    }
+  }, []);
+  function signIn() {
+    returnToPlanner.current = true;
+    setTab('groups');
+  }
+  const initialDraftId =
+    openPlan?.planId &&
+    (!session || !openPlan.groupId || session.groupId === openPlan.groupId)
+      ? openPlan.planId
+      : undefined;
+
+  function showSharedPlan(groupId: string, planId: string) {
+    if (
+      working &&
+      !window.confirm(
+        'Mở lịch này sẽ đóng lịch đang lập trên màn hình. Tiếp tục?',
+      )
+    )
+      return;
+    setOpenPlan((current) => ({
+      planId,
+      groupId,
+      version: (current?.version ?? 0) + 1,
+    }));
+    setWorking(false);
+    setPlannerOpened(true);
+    setTab('planner');
+  }
+  function startNewPlan() {
+    setOpenPlan((current) => ({
+      groupId: null,
+      version: (current?.version ?? 0) + 1,
+    }));
+    // A reload must not reopen the plan that was just left.
+    window.history.replaceState(null, '', window.location.pathname);
+  }
+  return (
+    <>
+      <a className="skip-link" href="#main-content">
+        Đến nội dung chính
+      </a>
+      <header className="app-header">
+        <div className="app-header-inner">
+          <div className="app-brand">
+            <span className="brand-mark" aria-hidden="true">
+              <svg
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="1.5"
+              >
+                <circle cx="12" cy="12" r="9" />
+                <path d="m16 8-2.5 5.5L8 16l2.5-5.5L16 8Z" />
+              </svg>
+            </span>
+            <div>
+              <strong>AI Travel Planner</strong>
+              <small>Khám phá cùng nhau</small>
+            </div>
+          </div>
+          <nav className="app-nav" aria-label="Điều hướng chính">
+            <button
+              type="button"
+              aria-pressed={tab === 'places'}
+              onClick={() => {
+                returnToPlanner.current = false;
+                setTab('places');
+              }}
+            >
+              Địa điểm
+            </button>
+            <button
+              type="button"
+              aria-pressed={tab === 'groups'}
+              onClick={() => setTab('groups')}
+            >
+              Nhóm
+            </button>
+            <button
+              type="button"
+              aria-pressed={tab === 'planner'}
+              onClick={() => {
+                setPlannerOpened(true);
+                setTab('planner');
+              }}
+            >
+              Lập lịch
+            </button>
+          </nav>
+          <button
+            className="workspace-status"
+            type="button"
+            onClick={() => setTab('groups')}
+          >
+            <span
+              className={session ? 'status-dot connected' : 'status-dot'}
+              aria-hidden="true"
+            />
+            {session
+              ? 'Đã chọn nhóm'
+              : signedIn
+                ? 'Chọn nhóm của bạn'
+                : 'Đăng nhập'}
+          </button>
+        </div>
+      </header>
+      <div id="main-content" tabIndex={-1}>
+        <div hidden={tab !== 'places'}>
+          <PlacesPage />
+        </div>
+        <div hidden={tab !== 'planner'}>
+          {plannerOpened && (
+            <Suspense
+              fallback={
+                <main>
+                  <p role="status">Đang mở không gian lập lịch…</p>
+                </main>
+              }
+            >
+              <PlannerPage
+                key={openPlan?.version ?? 0}
+                onWorkingChange={setWorking}
+                onSignIn={signIn}
+                onNewPlan={startNewPlan}
+                signedIn={signedIn}
+                session={session}
+                proposedPlaces={proposedPlaces}
+                initialPlan={initialPlan}
+                requestSchedule={requestSchedule}
+                initialDraftId={initialDraftId}
+              />
+            </Suspense>
+          )}
+        </div>
+        <div hidden={tab !== 'groups'}>
+          <GroupsPage
+            onContextChange={handleContext}
+            onAuthChange={setSignedIn}
+            active={tab === 'groups'}
+            onOpenPlan={showSharedPlan}
+          />
+        </div>
+      </div>
+    </>
+  );
+}

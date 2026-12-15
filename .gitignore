@@ -1,3 +1,14 @@
 .DS_Store
 ._*
 /dist/
+node_modules/
+coverage/
+.env
+.env.*
+!.env.example
+
+# Local PA2 submission archives.
+/docs/pa2/*.zip
+
+# Local Supabase CLI state.
+/supabase/.temp/

@@ -1,0 +1,63 @@
+{
+  "dataSha256": {
+    "places.json": "9c31f024671b567b65a8f541c1d0a5a3cd2efe9087b4117a7d7630207042fc2d",
+    "menu_items.json": "a230b0e51f1d59d7be6ec67123cc74960dff837198d6bcb8d4050b6937eb2e95",
+    "travel_time_matrix.json": "98d14d6369938a35e51482ca44207a649cb75052dfa5ca80a9ed8d59e751f535"
+  },
+  "requestsSha256": "201e0487f2335a6c463db2a3f9aa345819cee8b5860f8fa18cee8d2fa07371ee",
+  "weatherSha256": "c900b750a966dcdaac18c660f38561714fa3b8509ee4fe1d415162ae5d36c265",
+  "runStartedAt": "2026-12-08T01:55:57.839Z",
+  "model": "gemini-3.5-flash-lite",
+  "pricingSource": "https://aistudio.google.com/docs/pricing#gemini-3.5-flash-lite",
+  "inputUsdPerMillionTokens": 0.3,
+  "outputUsdPerMillionTokens": 2.5,
+  "formula": "inputTokens * 0.30 / 1000000 + (outputTokens + thinkingTokens) * 2.50 / 1000000",
+  "billedAmount": "Not verified; paid-tier equivalent is an estimate, not an invoice.",
+  "requests": [
+    {
+      "requestId": "museum-split-hours",
+      "providerRequests": 6,
+      "inputTokens": 33551,
+      "outputTokens": 1908,
+      "thinkingTokens": 0,
+      "measured": true,
+      "paidTierEquivalentUsd": 0.0148353
+    },
+    {
+      "requestId": "cafes-different-caps",
+      "providerRequests": 8,
+      "inputTokens": 44136,
+      "outputTokens": 2479,
+      "thinkingTokens": 0,
+      "measured": true,
+      "paidTierEquivalentUsd": 0.0194383
+    },
+    {
+      "requestId": "outdoor-rain-window",
+      "providerRequests": 7,
+      "inputTokens": 8369,
+      "outputTokens": 1430,
+      "thinkingTokens": 0,
+      "measured": true,
+      "paidTierEquivalentUsd": 0.0060856999999999994
+    },
+    {
+      "requestId": "monday-closures",
+      "providerRequests": 4,
+      "inputTokens": 9997,
+      "outputTokens": 694,
+      "thinkingTokens": 0,
+      "measured": true,
+      "paidTierEquivalentUsd": 0.004734100000000001
+    },
+    {
+      "requestId": "four-member-lowest-cap",
+      "providerRequests": 3,
+      "inputTokens": 0,
+      "outputTokens": 0,
+      "thinkingTokens": 0,
+      "measured": false,
+      "paidTierEquivalentUsd": null
+    }
+  ]
+}

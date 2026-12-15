@@ -1,0 +1,49 @@
+AI Travel Planner eval · data D:\HCMUS\Y4-S1\WebNC\travel-planner\.claude\worktrees\relaxed-cori-8ac055\backend\data\class · AI Travel Planner shared data (product owners)
+requests D:\HCMUS\Y4-S1\WebNC\travel-planner\.claude\worktrees\relaxed-cori-8ac055\travel-eval\dev-set\requests.jsonl · plans D:\HCMUS\Y4-S1\WebNC\travel-planner\.claude\worktrees\relaxed-cori-8ac055\eval-output\dev-set-2026-12-15\plans.jsonl · tool log D:\HCMUS\Y4-S1\WebNC\travel-planner\.claude\worktrees\relaxed-cori-8ac055\eval-output\dev-set-2026-12-15\tool-log.jsonl · cap reading: lowest
+
+12 requests, 12 plans read
+
+Plans
+  request      stops calls  seconds violations  cost per person, from the data
+  d01              4     9      9.5          0  me 200,000
+  d02              6    11      5.7          0  me 107,000
+  d03              4     9     10.6          0  m1 45,000, m2 45,000, m3 45,000
+  d04              8    11     15.8          0  m1 375,000, m2 375,000, m3 375,000, m4 375,000
+  d05              2    10     11.9          0  me 370,000
+  d06              4     9      5.4          0  m1 113,000, m2 108,000
+  d07              4    10      9.4          0  me 200,000
+  d08              4    10     11.2          0  m1 20,000, m2 20,000, m3 20,000, m4 20,000, m5 20,000
+  d09              4     9      6.6          0  me 185,000
+  d10              8    11      9.9          0  me 380,000
+  d11              3     8      7.6          0  m1 185,000, m2 185,000
+  d12              3     8      6.3          0  me 0
+
+Violations (0)
+
+Tool calls with the wrong structure (12 of 115)
+  d01 call 1 [TOOL_STRUCTURE] get_profile: missing argument "member"
+  d02 call 1 [TOOL_STRUCTURE] get_profile: missing argument "member"
+  d03 call 1 [TOOL_STRUCTURE] get_profile: missing argument "member"
+  d04 call 1 [TOOL_STRUCTURE] get_profile: missing argument "member"
+  d05 call 1 [TOOL_STRUCTURE] get_profile: missing argument "member"
+  d06 call 1 [TOOL_STRUCTURE] get_profile: missing argument "member"
+  d07 call 1 [TOOL_STRUCTURE] get_profile: missing argument "member"
+  d08 call 1 [TOOL_STRUCTURE] get_profile: missing argument "member"
+  d09 call 1 [TOOL_STRUCTURE] get_profile: missing argument "member"
+  d10 call 1 [TOOL_STRUCTURE] get_profile: missing argument "member"
+  d11 call 1 [TOOL_STRUCTURE] get_profile: missing argument "member"
+  d12 call 1 [TOOL_STRUCTURE] get_profile: missing argument "member"
+
+The bar
+  plans over a cap or the group total  0                  ok    (target = 0)
+  plans with any violation             0                  ok    (target = 0)
+  tool calls with correct structure    89.6% (103/115)    ok    (target >= 80.0%)
+  time for one plan, p90               11.9 s             ok    (target < 60 s)
+  slowest plan                         15.8 s             ok    (target <= 90 s)
+  most tool calls in a plan            11                 ok    (target <= 12)
+
+Not scored here
+  time to a saved schedule against doing it by hand: you measure and report this in PA#5
+  fit to interests, variety, how many stops beyond one a day: this eval only says a plan is valid, not that it is good
+
+PASS

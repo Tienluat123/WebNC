@@ -1,26 +1,32 @@
-# Self-assessment — PA#1
+# Self-assessment — PA3
 
-Submitted by: 23127221 — Nguyễn Tiến Luật
+Team: Nguyễn Tiến Luật — 23127221; Đặng Nghi Văn — 23127281; Phạm Chí Bảo Ninh — 23127446.
 
-Submitted by: 23127281 — Đặng Nghi Văn
+Repository: <https://github.com/Tienluat123/WebNC>, tag `pa3`. Deployment: <https://ai-travel-planner-pa3.onrender.com>.
+Accounts, data version and recording: [PA3.md](PA3.md).
+Total claimed: **88**. ZIP: `23127221-23127281-23127446_88.zip`.
 
-Submitted by: 23127446 — Phạm Chí Bảo Ninh
+| #   | Criterion                            |     Max |  Claim | Evidence                                                                                                                                                                                                                                                                                                                                                                                                                                                                                |
+| --- | ------------------------------------ | ------: | -----: | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 1   | Search and groups, on the deployment |      20 |     18 | Filters by type, district, weekday/time with every opening period, and price: [places-open-at](backend/test/contract/places-open-at.test.js), [places](backend/test/contract/places.test.js); detail with menu: [place-detail](backend/test/contract/place-detail.test.js). Groups, invite and own cap only (403 otherwise): [groups.test.js](backend/test/contract/groups.test.js), [contract](docs/contract/groups.md). Checked on the deployment on 2026-12-15 ([AI-LOG](AI-LOG.md)) |
+| 2   | The agent, through the seven tools   |      25 |     22 | [Agent loop](backend/src/agent/index.js), [tools](backend/src/tools/); fake-model tests for two repair rounds, twelve calls and 90 seconds: [agent.test.js](backend/test/pa3/agent.test.js); money in plain code: [cost.test.js](backend/test/pa3/cost.test.js); model and cost arithmetic: [PA3.md](PA3.md#agent-command-and-artifacts). A real proposal on the deployment returned 10 places on 2026-12-15                                                                            |
+| 3   | The two confirmations                |      15 |     14 | Remove, pin and confirm: [plans-candidates](backend/test/contract/plans-candidates.test.js); private review, and concurrent Saves share one plan: [plans-save](backend/test/contract/plans-save.test.js). On the deployment a second member got 404 before Save, and three Saves shared one schedule                                                                                                                                                                                    |
+| 4   | The validator in the backend         |      20 |     19 | Five rules in [validator/](backend/src/validator/), one test file per rule in [test/validator/](backend/test/validator/), both added in [`858f88d`](https://github.com/Tienluat123/WebNC/commit/858f88d); run again at Save, including edited schedules. An invented place returns 422 naming `existence`: [`b082466`](https://github.com/Tienluat123/WebNC/commit/b082466)                                                                                                             |
+| 5   | The agent command and a first eval   |      10 |      8 | `npm run agent` ([README](README.md)); committed run on all 12 dev-set requests with its original report: [dev-set-2026-12-15](eval-output/dev-set-2026-12-15/). The result is PASS: 0 plans with violations, 0 over a cap, 89.6% tool structure, p90 11.9 s. The earlier FAIL run is kept in [dev-set-2026-12-14](eval-output/dev-set-2026-12-14/)                                                                                                                                     |
+| 6   | Tests first, one part per commit     |       5 |      3 | Validator rules and their tests share [`858f88d`](https://github.com/Tienluat123/WebNC/commit/858f88d); the agent and its limit tests share [`1f246ec`](https://github.com/Tienluat123/WebNC/commit/1f246ec). Both commits also contain other parts. [Green CI](https://github.com/Tienluat123/WebNC/actions/runs/49466641741)                                                                                                                                                          |
+| 7   | AI-LOG.md                            |       5 |      4 | [AI-LOG.md](AI-LOG.md): tool, Changed, Rejected, incidents and what was verified                                                                                                                                                                                                                                                                                                                                                                                                        |
+|     | **Total**                            | **100** | **88** | 18 + 22 + 14 + 19 + 8 + 3 + 4 = 88                                                                                                                                                                                                                                                                                                                                                                                                                                                      |
 
-Total I claim: 98 / 100
+## What we did not manage
 
-| Criterion | Max | I claim | Evidence |
-| --- | ---: | ---: | --- |
-| Users and problem | 20 | 20 | [Section 1](https://github.com/Tienluat123/WebNC/blob/dd10877/docs/proposal.md#1-người-dùng-và-vấn-đề): target users, scenario, problem and current workaround. |
-| Core LLM feature and cost of being wrong | 25 | 24 | [Section 2](https://github.com/Tienluat123/WebNC/blob/dd10877/docs/proposal.md#2-tính-năng-llm-và-hậu-quả-khi-sai): feature, price/fee sources, affected users, extent of harm, reversibility and planned evaluation cases. |
-| Scope | 15 | 15 | [Section 3](https://github.com/Tienluat123/WebNC/blob/dd10877/docs/proposal.md#3-phạm-vi): included and excluded features. |
-| Plan and responsibilities | 20 | 20 | [Section 4](https://github.com/Tienluat123/WebNC/blob/dd10877/docs/proposal.md#4-kế-hoạch-và-phân-công): six checkpoints covering PA#1-PA#5, each with a date, deliverables and a named owner. |
-| Risks | 10 | 10 | [Section 5](https://github.com/Tienluat123/WebNC/blob/dd10877/docs/proposal.md#5-hai-rủi-ro-lớn-nhất): two risks, mitigations and immediate next steps. |
-| Technology | 10 | 9 | [Section 6](https://github.com/Tienluat123/WebNC/blob/dd10877/docs/proposal.md#6-lựa-chọn-công-nghệ-và-chi-phí): technologies, API providers, model, costs and the plan to test map data. |
-
-## What I did not manage
-
-We have not surveyed users or tested the map API in Da Lat; the scenario and harm estimates are hypothetical. The evaluation suite has not been implemented or run. Map data coverage and API costs need to be verified in PA#2.
-
-## What I would do differently
-
-Review the course requirements and rubric from the start to build a more realistic plan.
+- **Stable eval results (criterion 5).** The committed run passes, but the model varies:
+  two earlier uncommitted runs with the same scheduling approach gave 9 of 12 valid
+  plans, and the run of 2026-12-14 failed with seven empty plans.
+- **Long trips.** The form accepts up to seven days, but the twelve tool calls cover the
+  whole trip, so longer trips get few stops per day. The same hours are used for every
+  day until the user edits a day in the schedule step.
+- **Deployment checks.** The 422 for an invented place is covered by a contract test
+  but was not re-sent to the deployment after the fix. The rain rule is proven with
+  fixed weather data only.
+- **Commit history (criterion 6).** Several early commits mix parts. We did not
+  split or rebuild the history.

@@ -1,39 +1,146 @@
-# Repository dự án
+# AI Travel Planner
 
-## Giới thiệu
+Repository: <https://github.com/Tienluat123/WebNC>.
 
-Ứng dụng hỗ trợ một sinh viên lập lịch chuyến đi nhóm trong một tỉnh/thành phố tại Việt Nam. LLM đọc văn bản, ảnh hoặc nội dung từ link công khai để trích xuất địa điểm và đề xuất bản nháp lịch. Google Maps cung cấp dữ liệu địa điểm và di chuyển; logic nghiệp vụ tính chi phí, giờ đến/rời và kiểm tra ràng buộc trước khi người dùng xác nhận.
+## PA3 — bắt đầu ở đây
 
-Trong học kỳ, nhóm tập trung vào lập và điều chỉnh lịch; đặt vé/phòng, lịch cộng đồng, liên kết bị giới hạn và cập nhật giao thông/thời tiết thời gian thực nằm ngoài phạm vi. PA#4 dự kiến dùng ít nhất 20 ca có đáp án chuẩn để đo lỗi LLM, khả năng chặn lịch sai và chấp nhận lịch hợp lệ.
+- [Rubric và hồ sơ cần nộp](docs/pa3/README.md).
+- [Task từng người, thư mục code và mốc nội bộ](docs/pa3/TASKS.md).
+- [Schema/types, 7 tools và cách dùng mock chung](backend/src/contracts/README.md).
+- [Bản đồ, lịch theo ngày và cách ghép planner](frontend/src/features/planner/README.md).
 
-## Thành viên
+Nhánh tích hợp dùng React → Express qua data reader với 150 địa điểm từ data lớp.
 
-| Họ tên | MSSV |
-| --- | --- |
-| Nguyễn Tiến Luật | 23127221 |
-| Đặng Nghi Văn | 23127281 |
-| Phạm Chí Bảo Ninh | 23127446 |
+**Place data version:** the product owners' published set, version
+`class-data-2026-11-24` (publisher verification date), copied byte-for-byte from
+upstream commit `2d9d136` into [backend/data/class/](backend/data/class/README.md):
+`places.json`, `menu_items.json`, `travel_time_matrix.json`, with SHA-256 hashes
+in that README.
+Đã có module validator, API draft/confirm/Save và UI hai confirmation.
+Đã ghép đăng nhập Supabase, UI/API nhóm và lưu nhóm/draft/lịch vào PostgreSQL.
+The integration includes Ninh's backend cost, seven tools, Gemini agent and CLI.
+Configure `DATABASE_URL`, migrations and Supabase Auth for the private workflow.
+Manual review/Save uses the real cost function without a model key. AI proposal
+and scheduling require backend `GEMINI_API_KEY`. Start with the
+[PA3 evidence/status](PA3.md) and [Render Free setup](docs/pa3/DEPLOYMENT.md).
 
-## Repository
+Stack: **React + TypeScript/Vite, Express, Node.js 22.23.2, npm 10.9.8**.
+DB/Auth đã chọn **Supabase PostgreSQL + Supabase Auth**; Auth đã được nối,
+nhóm và lịch được lưu qua `DATABASE_URL` ở backend.
+Model đã chọn **Google Gemini `gemini-3.5-flash-lite`**, chỉ gọi từ backend.
+Ninh's historical PA3 run and separate provider-usage measurement are preserved
+in `eval-output/ninh-real-2026-12-07-complete-4/` from commit `fde7f9e`. They precede
+the ticket normalization fix; their stored trip cost is historical, not current
+evaluator evidence. The original `eval.mjs` report on the dev set is in PA3.md.
 
-[Tienluat123/WebNC](https://github.com/Tienluat123/WebNC)
+## Setup and verification
 
-## Tài liệu
+Chạy tại gốc repo, dùng runtime trong `.nvmrc` và `package.json`:
 
-- [Proposal tiếng Anh — PDF nộp bài](docs/proposal_EN.pdf)
-- [Nguồn proposal tiếng Anh](docs/proposal_EN.md)
-- [Proposal tiếng Việt](docs/proposal.md)
-- [PDF tiếng Việt — tham khảo](docs/proposal.pdf)
-- [Báo cáo tự chấm](SELF_ASSESSMENT_REPORT.md)
-- [Rubric PA#1](<docs/PA1 Rubric Proposal and Planning.pdf>)
-- [Đề cương môn](<docs/CSC13114 Advanced Web Application Development.pdf>)
-- [Nhật ký sử dụng AI](AI-LOG.md)
+```sh
+nvm install
+nvm use
+npm ci
+npm run dev
+```
 
-## Nộp PA#1
+Mở **http://127.0.0.1:5173**. Một lệnh chạy frontend và API với data lớp. Xem địa điểm không cần Supabase
+hay model key. Đăng nhập dùng các biến Supabase trong `.env.example`. Frontend tự reload; sửa backend thì dừng và chạy lại lệnh.
+Dev tạo cursor key tạm nếu chưa có `CURSOR_SECRET`, không ghi key ra file/log.
+Mac dùng Homebrew node@22: `PATH=/opt/homebrew/opt/node@22/bin:$PATH npm run dev`.
 
-- Một file ZIP, MSSV tăng dần và điểm tự chấm trong tên: `23127221-23127281-23127446_98.zip`.
-- Proposal **bằng tiếng Anh, tối đa 2 trang**, có link repository; gồm đủ sáu mục trong [rubric](<docs/PA1 Rubric Proposal and Planning.pdf>).
-- ZIP gồm ba file ở cấp ngoài cùng: `proposal.pdf`, `SELF_ASSESSMENT_REPORT.md` và `AI-LOG.md`.
-- Báo cáo tự chấm cần điểm từng tiêu chí, bằng chứng, tổng đúng với tên ZIP và phần chưa hoàn thành.
-- Nộp trên Google Classroom. Theo thông báo giảng viên đã cung cấp, hạn là **22:00 ngày 22/10/2026**; mốc CP1 trong proposal hiện ghi ngày 23/10.
-- File ZIP nộp bài được lưu trong thư mục `dist/` của repository.
+| Việc                       | Lệnh                   |
+| -------------------------- | ---------------------- |
+| Cài dependencies           | `npm ci`               |
+| Chạy frontend + API        | `npm run dev`          |
+| Lint                       | `npm run lint`         |
+| Kiểm tra format            | `npm run format:check` |
+| Kiểm tra kiểu              | `npm run typecheck`    |
+| Tests                      | `npm test`             |
+| Build frontend vào `dist/` | `npm run build`        |
+| Toàn bộ checks             | `npm run check`        |
+| Chạy API server            | `npm start`            |
+
+`npm run check` và [CI](.github/workflows/ci.yml) cùng chạy lint, format, types,
+tests và build. `npm run format` dùng để sửa format.
+
+`npm start` và `npm run dev` dùng chung bootstrap/data reader với 150 địa điểm lớp.
+Copy `.env.example` thành `.env`, đặt `PORT`, `HOST` và
+`CURSOR_SECRET` theo [hướng dẫn backend](backend/README.md). Mặc định `HOST=127.0.0.1`;
+trên hosting đặt `HOST=0.0.0.0` và dùng `PORT` do nền tảng cấp. Set `SERVE_FRONTEND=true` after `npm run build` to serve the frontend and API
+from the same process/origin, as prepared in `render.yaml`. Without that flag,
+`npm start` serves the API only.
+Áp dụng migrations theo [hướng dẫn DB](supabase/README.md) trước khi dùng nhóm/lịch.
+`DATABASE_URL` chỉ dùng ở backend. `CLASS_DATA_DIR` có thể trỏ sang thư mục data khác. Backend đọc `SUPABASE_URL` và
+`SUPABASE_ANON_KEY` (hoặc `SUPABASE_PUBLISHABLE_KEY`); frontend dùng
+`VITE_SUPABASE_URL` và `VITE_SUPABASE_ANON_KEY`.
+
+## Agent and CLI
+
+The proposal action scores 8–12 checked places for every member and assigns a
+morning/afternoon/evening frame. The user removes/pins and confirms before
+scheduling. Proposal and generation share twelve tool attempts and ninety
+seconds of active model/tool time, with at most two repair rounds. Limited drafts
+show a red warning and stay private. Review
+and explicit Save still pass through the existing backend validator and DB store.
+`GEMINI_MODEL` defaults to `gemini-3.5-flash-lite`; no key belongs in Vite variables.
+The app uses a cached seven-day Open-Meteo forecast by default. `WEATHER_FILE`
+can supply a shared-schema snapshot instead. CLI runs require a weather file
+and never substitute synthetic weather.
+
+```sh
+npm run agent -- --data backend/data/class --requests travel-eval/dev-set/requests.jsonl --out eval-output/new-run
+node travel-eval/eval.mjs --data backend/data/class --requests travel-eval/dev-set/requests.jsonl --plans eval-output/new-run/plans.jsonl --tools eval-output/new-run/tool-log.jsonl
+```
+
+The agent command reads the class `travel-eval` request format (see
+`travel-eval/README.md`) and writes `plans.jsonl`, `tool-log.jsonl` and
+`run-report.json` with input hashes, status and measured tokens per request.
+It sends only public request fields and tool results to the model; members are
+the request's own ids. It calls the real provider when `GEMINI_API_KEY` is set;
+checks use fake models and never make real model calls. Options:
+`npm run agent -- --help`. The committed dev-set run and its original `eval.mjs`
+report are in [`eval-output/dev-set-2026-12-15/`](eval-output/dev-set-2026-12-15/)
+and summarized in [PA3.md](PA3.md). The older `eval:pa3` adapter and its
+`eval-output/pa3-own-2026-12-08*` runs are kept as history.
+
+Measured example for one request-to-plan run: d09 in
+[`dev-set-2026-12-15/run-report.json`](eval-output/dev-set-2026-12-15/run-report.json)
+used 31,955 input and 1,579 output tokens, with zero thinking tokens and three
+provider requests. At USD 0.30/million input and 2.50/million output,
+`(31955 * 0.30 + 1579 * 2.50) / 1000000 = USD 0.013534` per generated plan.
+This is the paid-tier equivalent of reported usage, not a verified invoice;
+failed responses can omit usage metadata. The model is `gemini-3.5-flash-lite`.
+
+Spending limit: the Gemini key is on the free tier with no billing account, so it
+cannot be charged; the USD figures are paid-tier estimates for comparison. On
+2026-12-15 the provider's quota error reported 500 requests per day for this model.
+When the quota is used up the AI steps return 503 and the manual flow still works.
+Set a real spending cap, and state it here, before switching to a paid key.
+
+## Cấu trúc
+
+```text
+backend/
+  src/          # Data, contracts và module backend theo task
+  test/         # Tests HTTP contract, schema và data reader
+frontend/src/
+  api/          # Gọi backend
+  features/     # places, groups, planner
+scripts/        # Dev runner và công cụ audit dùng chung
+supabase/       # Cấu hình local và migrations SQL của Nghi Văn
+docs/
+  pa3/          # Rubric, task và mốc hiện tại
+  pa2/          # Hồ sơ, tự chấm, nhật ký, bằng chứng và ZIP PA2
+  pa1/          # Hồ sơ PA1
+  contract/     # Contract API còn được sử dụng
+  reference/    # Tài liệu gốc của thầy
+AGENTS.md       # Quy tắc phát triển hiện hành
+AI-LOG.md       # Nhật ký AI PA3
+```
+
+Quyền thao tác của assistant: [PERMISSIONS.md](docs/pa2/PERMISSIONS.md), vẫn áp dụng
+cho repo. Công cụ audit dùng chung: `python -X utf8 scripts/audit-secrets.py`.
+
+Hồ sơ PA2 đã chuyển vào [docs/pa2/](docs/pa2/README.md). **Tag `pa2` và ZIP nộp cũ giữ nguyên**;
+trong bản nộp đó, các file vẫn nằm ở root đúng yêu cầu PA2.
