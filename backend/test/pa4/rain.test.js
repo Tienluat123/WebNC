@@ -1,7 +1,10 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { createClassDataReader } from '../../src/data/class-dataset.js';
-import { CLASS_DATA_DIR } from '../../src/data/class-dataset.js';
+import { toInternalWeather, wetHoursOf } from '../../src/agent/travel-eval.js';
+import {
+  CLASS_DATA_DIR,
+  createClassDataReader,
+} from '../../src/data/class-dataset.js';
 import { baseRequest, runAndScore } from './eval-run.js';
 
 const outdoor = new Set(
@@ -139,4 +142,18 @@ test('missing and fractional rain figures do not stop the run', async (t) => {
   );
   assert.ok(plans.every(({ stops }) => stops.length));
   assert.deepEqual(violations, []);
+});
+
+test('an hour without a rain figure is wet, not dry', () => {
+  const figures = Array(24).fill(10);
+  figures[2] = null;
+  figures[9] = 60.4;
+  const weather = toInternalWeather(
+    { days: { '2026-12-14': { rain: figures } } },
+    '2026-12-14',
+  );
+  const wetHours = wetHoursOf(weather, '2026-12-14');
+  assert.deepEqual([...(wetHours('2026-12-14') ?? [])], [2, 9]);
+  // No forecast that far ahead: outdoor places cannot be checked at all.
+  assert.equal(wetHours('2026-12-21'), null);
 });
