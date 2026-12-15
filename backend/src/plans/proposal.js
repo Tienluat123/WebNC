@@ -4,19 +4,37 @@ import { parseProposal } from '../contracts/proposal.js';
 import { usableHours } from '../validator/opening-hours.js';
 import { Problem } from '../places.js';
 
-/** @param {import('../contracts/types.ts').DataReader} reader @param {import('./types.ts').ProposalRequest} request */
+export const MAX_TRIP_DAYS = 7;
+const DAY_MS = 86_400_000;
+
+/** The dates a proposal covers: `date`, or `date` to `endDate` inclusive.
+ * @param {{date: string, endDate?: string}} request */
+export function tripDates(request) {
+  const first = Date.parse(`${request.date}T00:00:00Z`);
+  if (request.endDate === undefined) return [request.date];
+  const last = Date.parse(`${request.endDate}T00:00:00Z`);
+  const count = Math.round((last - first) / DAY_MS) + 1;
+  if (count < 1 || count > MAX_TRIP_DAYS)
+    throw new Problem(
+      422,
+      'plan-invalid',
+      'Invalid request',
+      `The end date must be the start date or up to ${MAX_TRIP_DAYS - 1} days after it.`,
+    );
+  return Array.from({ length: count }, (_, index) =>
+    new Date(first + index * DAY_MS).toISOString().slice(0, 10),
+  );
+}
+
+/** Places open during the day window on at least one trip date; those open on
+ * more of the dates come first, so every day has places to choose from.
+ * @param {import('../contracts/types.ts').DataReader} reader @param {import('./types.ts').ProposalRequest} request */
 export async function eligibleCandidates(reader, request) {
-  const weekday = new Date(`${request.date}T00:00:00Z`).getUTCDay() || 7;
-  const eligible = (await reader.listPlaces()).filter(
-    (place) =>
-      place.checked === true &&
-      Number.isSafeInteger(place.ticketPriceVnd) &&
-      place.ticketPriceVnd >= 0 &&
-      place.menu?.length >= 1 &&
-      usableHours(place.openingHours) &&
-      (!request.type || place.type === request.type) &&
-      (!request.district || place.district === request.district) &&
-      (!request.priceLevel || place.priceLevel === request.priceLevel) &&
+  const weekdays = tripDates(request).map(
+    (date) => new Date(`${date}T00:00:00Z`).getUTCDay() || 7,
+  );
+  const openDays = (place) =>
+    weekdays.filter((weekday) =>
       place.openingHours.some(
         (day) =>
           day.weekday === weekday &&
@@ -26,7 +44,23 @@ export async function eligibleCandidates(reader, request) {
               interval.endMinute > request.startMinute,
           ),
       ),
-  );
+    ).length;
+  const eligible = (await reader.listPlaces())
+    .filter(
+      (place) =>
+        place.checked === true &&
+        Number.isSafeInteger(place.ticketPriceVnd) &&
+        place.ticketPriceVnd >= 0 &&
+        place.menu?.length >= 1 &&
+        usableHours(place.openingHours) &&
+        (!request.type || place.type === request.type) &&
+        (!request.district || place.district === request.district) &&
+        (!request.priceLevel || place.priceLevel === request.priceLevel) &&
+        openDays(place) > 0,
+    )
+    .map((place) => ({ place, open: openDays(place) }))
+    .sort((a, b) => b.open - a.open)
+    .map(({ place }) => place);
   if (eligible.length < 8)
     throw new Problem(
       422,

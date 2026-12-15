@@ -10,6 +10,7 @@ import {
 import { listPlaces, type PlacePreview } from '../../api/places';
 import CandidateReview from './candidates/CandidateReview';
 import ProposalForm from './candidates/ProposalForm';
+import { tripDates } from './candidates/eligibility';
 import PlannerBoard from './map/PlannerBoard';
 import ScheduleEditor from './schedule/ScheduleEditor';
 import SavedSchedule from './review/SavedSchedule';
@@ -173,14 +174,14 @@ function PlannerWorkspace({
     [401, 404, 409, 422].includes(error.status);
   const proposal =
     draft && draft.status !== 'saved' ? draft.proposal : undefined;
-  const proposalDay = proposal
-    ? {
-        date: proposal.request.date,
+  const proposalDays = proposal
+    ? tripDates(proposal.request).map((date) => ({
+        date,
         startPlaceId: proposal.request.startPlaceId,
         startMinute: proposal.request.startMinute,
         endMinute: proposal.request.endMinute,
         stops: [],
-      }
+      }))
     : null;
 
   return (
@@ -375,7 +376,7 @@ function PlannerWorkspace({
           key={`${draft.id}:${draft.revision}:${workflow.restoreVersion}`}
           draft={draft}
           initialPlan={
-            initialPlan ?? (proposalDay ? { days: [proposalDay] } : undefined)
+            initialPlan ?? (proposalDays ? { days: proposalDays } : undefined)
           }
           places={allPlaces}
           details={details}

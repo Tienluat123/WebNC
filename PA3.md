@@ -61,8 +61,8 @@ No holiday feed was supplied; the current snapshot contains no holiday records.
 ## Agent command and artifacts
 
 ```sh
-npm run agent -- --data backend/data/class --requests travel-eval/dev-set/requests.jsonl --out eval-output/dev-set-2026-12-14
-node travel-eval/eval.mjs --data backend/data/class --requests travel-eval/dev-set/requests.jsonl --plans eval-output/dev-set-2026-12-14/plans.jsonl --tools eval-output/dev-set-2026-12-14/tool-log.jsonl
+npm run agent -- --data backend/data/class --requests travel-eval/dev-set/requests.jsonl --out eval-output/dev-set-2026-12-15
+node travel-eval/eval.mjs --data backend/data/class --requests travel-eval/dev-set/requests.jsonl --plans eval-output/dev-set-2026-12-15/plans.jsonl --tools eval-output/dev-set-2026-12-15/tool-log.jsonl
 ```
 
 The command reads the class `travel-eval` request format and writes `plans.jsonl`,
@@ -71,27 +71,30 @@ measured tokens per request). `travel-eval/` is the published bundle, byte-exact
 `backend/data/class/weather.json` is the dev-set weather file. The command pauses
 20 seconds between requests (`--pause`) to stay under the per-minute quota.
 
-Committed run: [`eval-output/dev-set-2026-12-14/`](eval-output/dev-set-2026-12-14/),
-all 12 dev-set requests on 2026-12-14 from commit `b76a6a5`. The original
-`eval.mjs` report is [`eval-report.txt`](eval-output/dev-set-2026-12-14/eval-report.txt)
-(JSON: `eval-summary.json`). It says **FAIL**:
+Committed run: [`eval-output/dev-set-2026-12-15/`](eval-output/dev-set-2026-12-15/),
+all 12 dev-set requests on 2026-12-15 from commit `83613d4`. Two earlier runs, made
+while the two-step scheduling was being written and not committed, each gave 9 of
+12 valid plans ([AI-LOG.md](AI-LOG.md)); results vary from run to run.
+The original `eval.mjs` report is
+[`eval-report.txt`](eval-output/dev-set-2026-12-15/eval-report.txt) (JSON:
+`eval-summary.json`). It says **PASS**:
 
 | Bar                                 | Result          | Target  |
 | ----------------------------------- | --------------- | ------- |
 | plans over a cap or the group total | 0               | 0       |
-| plans with any violation            | 7               | 0       |
-| tool calls with correct structure   | 89.9% (107/119) | >= 80%  |
-| time for one plan, p90              | 14.6 s          | < 60 s  |
-| slowest plan                        | 16.8 s          | <= 90 s |
-| most tool calls in a plan           | 12              | <= 12   |
+| plans with any violation            | 0               | 0       |
+| tool calls with correct structure   | 89.6% (103/115) | >= 80%  |
+| time for one plan, p90              | 11.9 s          | < 60 s  |
+| slowest plan                        | 15.8 s          | <= 90 s |
+| most tool calls in a plan           | 11              | <= 12   |
 
-d06, d09, d11 and d12 reached a backend-valid plan; d05 stopped limited with a
-plan that the evaluator found no violation in. The other seven stopped limited
-with no plan: the model used its calls on menus and its last turn, with no tools
-left, returned no readable Plan JSON. All nine violations are `EMPTY_DAY` for
-those seven. The same request does not fail every time: a separate d01 run on the
-same commit reached a valid plan with 12 calls, so the failures are the model's,
-run to run, and are reported as they came.
+Eleven requests reached a backend-valid plan; d04 (two days, four members) stopped
+limited (`tool-limit`, after two repair rounds) with a plan that the evaluator
+found no violation in. The model's results differ from run to run: the earlier
+committed run, from `b76a6a5`, is kept as history in
+[`eval-output/dev-set-2026-12-14/`](eval-output/dev-set-2026-12-14/) and says
+**FAIL** (7 plans with violations, all `EMPTY_DAY`, before the two-step
+scheduling change).
 
 Things the report counts that we accept rather than hide:
 
@@ -106,17 +109,17 @@ Things the report counts that we accept rather than hide:
 - A limited request still writes the plan line the agent had, with its status in
   `run-report.json`; no limited draft is ever shared in the app.
 
-Earlier runs on 2026-12-14 are not committed, and their numbers are in
+Other runs on 2026-12-14 are not committed, and their numbers are in
 [AI-LOG.md](AI-LOG.md). The first had five HTTP 429 provider errors (fixed with
 the pause). The second showed that the eval command did not hold the model to the
 request's starting point (d07 started at p014 instead of p016). The third
-rejected such plans but spent the last call on the rejection. The committed run
+rejected such plans but spent the last call on the rejection. The `b76a6a5` run
 is the first after both fixes.
 
 Measured cost of one generated plan, d09 in the committed `run-report.json`:
-46,984 input and 1,150 output tokens, zero thinking tokens, four provider
-requests: `(46984 * 0.30 + 1150 * 2.50) / 1000000 = USD 0.0169702`. All twelve
-requests together: 453,983 input and 18,896 output tokens, USD 0.1834349.
+31,955 input and 1,579 output tokens, zero thinking tokens, three provider
+requests: `(31955 * 0.30 + 1579 * 2.50) / 1000000 = USD 0.013534`. All twelve
+requests together: 505,241 input and 26,411 output tokens, USD 0.2176.
 
 The team's own five-request run with the older `eval:pa3` adapter (backend
 `session`/`group` in each input line) is retained as history in

@@ -100,15 +100,15 @@ It sends only public request fields and tool results to the model; members are
 the request's own ids. It calls the real provider when `GEMINI_API_KEY` is set;
 checks use fake models and never make real model calls. Options:
 `npm run agent -- --help`. The committed dev-set run and its original `eval.mjs`
-report are in [`eval-output/dev-set-2026-12-14/`](eval-output/dev-set-2026-12-14/)
+report are in [`eval-output/dev-set-2026-12-15/`](eval-output/dev-set-2026-12-15/)
 and summarized in [PA3.md](PA3.md). The older `eval:pa3` adapter and its
 `eval-output/pa3-own-2026-12-08*` runs are kept as history.
 
 Measured example for one request-to-plan run: d09 in
-[`dev-set-2026-12-14/run-report.json`](eval-output/dev-set-2026-12-14/run-report.json)
-used 46,984 input and 1,150 output tokens, with zero thinking tokens and four
+[`dev-set-2026-12-15/run-report.json`](eval-output/dev-set-2026-12-15/run-report.json)
+used 31,955 input and 1,579 output tokens, with zero thinking tokens and three
 provider requests. At USD 0.30/million input and 2.50/million output,
-`(46984 * 0.30 + 1150 * 2.50) / 1000000 = USD 0.0169702` per generated plan.
+`(31955 * 0.30 + 1579 * 2.50) / 1000000 = USD 0.013534` per generated plan.
 This is the paid-tier equivalent of reported usage, not a verified invoice;
 failed responses can omit usage metadata. The model is `gemini-3.5-flash-lite`.
 

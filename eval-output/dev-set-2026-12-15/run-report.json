@@ -1,0 +1,202 @@
+{
+  "model": "gemini-3.5-flash-lite",
+  "startedFrom": {
+    "requestsSha256": "893a0b6957b89aee2af5a57bf3e08b389ff878e909ff0e771925f9fe1dd9a1ea",
+    "weatherSha256": "cc53fbc7231e155473d54e9ebecdb3c8b510e378043b3aa8d8774d365ea559b9",
+    "placesSha256": "9c31f024671b567b65a8f541c1d0a5a3cd2efe9087b4117a7d7630207042fc2d",
+    "menuSha256": "a230b0e51f1d59d7be6ec67123cc74960dff837198d6bcb8d4050b6937eb2e95",
+    "travelSha256": "98d14d6369938a35e51482ca44207a649cb75052dfa5ca80a9ed8d59e751f535"
+  },
+  "pricing": {
+    "source": "https://aistudio.google.com/docs/pricing#gemini-3.5-flash-lite",
+    "formula": "inputTokens * 0.30 / 1e6 + (outputTokens + thinkingTokens) * 2.50 / 1e6 USD",
+    "note": "Measured tokens at paid-tier rates; not an invoice."
+  },
+  "totals": {
+    "inputTokens": 505241,
+    "outputAndThinkingTokens": 26411,
+    "usd": 0.21759979999999998
+  },
+  "requests": [
+    {
+      "requestId": "d01",
+      "status": "ready-to-save",
+      "warning": null,
+      "stopReason": null,
+      "repairRounds": 0,
+      "toolCalls": 9,
+      "seconds": 9.5,
+      "usage": {
+        "providerRequests": 3,
+        "inputTokens": 31543,
+        "outputTokens": 1709,
+        "thinkingTokens": 0
+      }
+    },
+    {
+      "requestId": "d02",
+      "status": "ready-to-save",
+      "warning": null,
+      "stopReason": null,
+      "repairRounds": 0,
+      "toolCalls": 11,
+      "seconds": 5.7,
+      "usage": {
+        "providerRequests": 3,
+        "inputTokens": 32150,
+        "outputTokens": 1309,
+        "thinkingTokens": 0
+      }
+    },
+    {
+      "requestId": "d03",
+      "status": "ready-to-save",
+      "warning": null,
+      "stopReason": null,
+      "repairRounds": 1,
+      "toolCalls": 9,
+      "seconds": 10.6,
+      "usage": {
+        "providerRequests": 4,
+        "inputTokens": 43740,
+        "outputTokens": 2572,
+        "thinkingTokens": 0
+      }
+    },
+    {
+      "requestId": "d04",
+      "status": "limited",
+      "warning": "Agent stopped after reaching the tool-call or repair limit.",
+      "stopReason": "tool-limit",
+      "repairRounds": 2,
+      "toolCalls": 11,
+      "seconds": 15.8,
+      "usage": {
+        "providerRequests": 5,
+        "inputTokens": 59250,
+        "outputTokens": 5277,
+        "thinkingTokens": 0
+      }
+    },
+    {
+      "requestId": "d05",
+      "status": "ready-to-save",
+      "warning": null,
+      "stopReason": null,
+      "repairRounds": 2,
+      "toolCalls": 10,
+      "seconds": 11.9,
+      "usage": {
+        "providerRequests": 6,
+        "inputTokens": 65362,
+        "outputTokens": 1924,
+        "thinkingTokens": 0
+      }
+    },
+    {
+      "requestId": "d06",
+      "status": "ready-to-save",
+      "warning": null,
+      "stopReason": null,
+      "repairRounds": 0,
+      "toolCalls": 9,
+      "seconds": 5.4,
+      "usage": {
+        "providerRequests": 3,
+        "inputTokens": 31972,
+        "outputTokens": 1137,
+        "thinkingTokens": 0
+      }
+    },
+    {
+      "requestId": "d07",
+      "status": "ready-to-save",
+      "warning": null,
+      "stopReason": null,
+      "repairRounds": 2,
+      "toolCalls": 10,
+      "seconds": 9.4,
+      "usage": {
+        "providerRequests": 5,
+        "inputTokens": 54638,
+        "outputTokens": 2156,
+        "thinkingTokens": 0
+      }
+    },
+    {
+      "requestId": "d08",
+      "status": "ready-to-save",
+      "warning": null,
+      "stopReason": null,
+      "repairRounds": 1,
+      "toolCalls": 10,
+      "seconds": 11.2,
+      "usage": {
+        "providerRequests": 4,
+        "inputTokens": 43599,
+        "outputTokens": 2849,
+        "thinkingTokens": 0
+      }
+    },
+    {
+      "requestId": "d09",
+      "status": "ready-to-save",
+      "warning": null,
+      "stopReason": null,
+      "repairRounds": 0,
+      "toolCalls": 9,
+      "seconds": 6.6,
+      "usage": {
+        "providerRequests": 3,
+        "inputTokens": 31955,
+        "outputTokens": 1579,
+        "thinkingTokens": 0
+      }
+    },
+    {
+      "requestId": "d10",
+      "status": "ready-to-save",
+      "warning": null,
+      "stopReason": null,
+      "repairRounds": 0,
+      "toolCalls": 11,
+      "seconds": 9.9,
+      "usage": {
+        "providerRequests": 4,
+        "inputTokens": 48095,
+        "outputTokens": 2460,
+        "thinkingTokens": 0
+      }
+    },
+    {
+      "requestId": "d11",
+      "status": "ready-to-save",
+      "warning": null,
+      "stopReason": null,
+      "repairRounds": 0,
+      "toolCalls": 8,
+      "seconds": 7.6,
+      "usage": {
+        "providerRequests": 3,
+        "inputTokens": 31355,
+        "outputTokens": 1960,
+        "thinkingTokens": 0
+      }
+    },
+    {
+      "requestId": "d12",
+      "status": "ready-to-save",
+      "warning": null,
+      "stopReason": null,
+      "repairRounds": 0,
+      "toolCalls": 8,
+      "seconds": 6.3,
+      "usage": {
+        "providerRequests": 3,
+        "inputTokens": 31582,
+        "outputTokens": 1479,
+        "thinkingTokens": 0
+      }
+    }
+  ]
+}
