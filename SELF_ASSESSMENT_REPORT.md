@@ -26,9 +26,6 @@ Total claimed: **88**. ZIP: `23127221-23127281-23127446_88.zip`.
   schedule step, and the twelve tool calls cover the whole trip, so longer trips get
   few stops per day. Both two-day dev-set requests (d04, d10) are among the seven
   failures.
-- **AI availability.** On the morning of 2026-12-15 the deployed AI returned 503; it
-  answered again after the Render configuration was updated. It depends on the
-  provider's quota, and the manual flow stays available when the model is not.
 - **Deployment checks.** The 422 for an invented place is covered by a contract test
   but was not re-sent to the deployment after the fix. The rain rule is proven with
   fixed weather data only.
