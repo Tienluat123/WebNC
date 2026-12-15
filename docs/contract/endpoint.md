@@ -15,8 +15,8 @@ Sources: [PA2 rubric](<../reference/PA2 Rubric Harness Quality Gate.pdf>),
 [lecturer's contract example](../reference/Contract.md), and
 [RFC 9457](https://www.rfc-editor.org/rfc/rfc9457.html).
 
-PA3 startup note: dev and server use the same injected data reader with 12
-synthetic places. This changes the seed, not this endpoint contract or access policy.
+PA3 note: dev and server use the same injected data reader with the class's 150
+checked places. This changes the data, not this endpoint contract or access policy.
 
 ## 1. Conventions
 
