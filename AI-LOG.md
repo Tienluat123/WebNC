@@ -605,3 +605,13 @@ three data credits; relative links and cited commits in the documents resolve.
 Changed: corrected outdated text (synthetic catalogue, deployed commit, how the
 schedule is built, report file name). No application code changed.
 Not done: a several-day trip with the real model on the deployment.
+
+## 2026-12-15 — Two-day AI trip on the deployment
+
+Tool: Claude Code (read-only check of the stored result); the team ran the flow in a
+browser on `2965a00` and recorded it.
+Verified: the demo group's saved schedule covers 2026-12-19 and 2026-12-20 with 4 and
+3 stops. It came from a proposal with an end date, 10 candidates, 6 kept and 2
+pinned, and the stored validation is valid. This closes the item left open above.
+Changed: PA3.md links the new recording. The demo group's earlier test schedules were
+deleted before it, at the owner's request.

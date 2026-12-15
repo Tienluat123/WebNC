@@ -14,10 +14,11 @@ Asia/Ho_Chi_Minh, as stated in the updated class brief (section 7).
   proposal returned 503 in that check. After the Render configuration was
   updated the same day, a direct AI proposal on `09abba1` returned 201 with 10
   places in 26.8 s, and the team reported that its own browser walkthrough passed.
-  The recording predates the return-date field added in `2965a00`.
+  On `2965a00` the team then planned a two-day trip (19–20 December) with the AI and
+  saved it: 4 and 3 stops, accepted by the backend validator at Save.
 - Four test accounts in one group: listed under [Grading access](#grading-access).
 - Recording, from request through Save on deployment:
-  [pa3_video_demo.mp4](https://drive.google.com/file/d/1NsckiwxXL2i7yDDo6ErZhxFzOf2GC5_N/view?usp=sharing)
+  [pa3_videodemo.mp4](https://drive.google.com/file/d/18NVji_4xMVSkGwrcMRvyUOaOj1zSwYGv/view?usp=sharing)
   (Google Drive, opens without signing in).
 - Repository: <https://github.com/Tienluat123/WebNC>.
 - Submitted commit: tag `pa3`. The work reached `main` through the required checks in
