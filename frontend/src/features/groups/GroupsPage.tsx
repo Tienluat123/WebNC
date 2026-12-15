@@ -12,6 +12,7 @@ import {
 } from '../../api/groups';
 import CopyButton from '../../utils/CopyButton';
 import { inviteUrl, parseInviteLink } from '../../utils/links';
+import InterestsForm from './InterestsForm';
 import SharedPlans from './SharedPlans';
 
 // --- Supabase client ---
@@ -223,6 +224,15 @@ function GroupCard({
           </button>
         </form>
       </section>
+
+      <InterestsForm
+        key={group.id}
+        groupId={group.id}
+        token={token}
+        userId={userId}
+        saved={group.selfInterests}
+        onSaved={onRefresh}
+      />
 
       <SharedPlans
         groupId={group.id}

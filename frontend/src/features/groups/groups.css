@@ -169,6 +169,29 @@
 .cap-form .error {
   width: 100%;
 }
+.interests-form {
+  display: grid;
+  justify-items: start;
+  gap: 10px;
+}
+.interests-form label {
+  font-size: 0.8rem;
+  color: var(--muted);
+}
+.interests-form textarea {
+  width: 100%;
+  max-width: 480px;
+  padding: 10px 12px;
+  font: inherit;
+  color: inherit;
+  background: #fff;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  resize: vertical;
+}
+.interests-form p {
+  margin: 0;
+}
 .invite-row {
   display: flex;
   align-items: center;
