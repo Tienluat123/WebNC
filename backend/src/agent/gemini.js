@@ -3,6 +3,31 @@ import { AgentError, createGeminiToolDeclarations } from './index.js';
 const DEFAULT_MODEL = 'gemini-3.5-flash-lite';
 const API_ROOT = 'https://generativelanguage.googleapis.com/v1beta/models';
 
+/** What a 429 says about waiting: the delay it asks for, and whether the quota
+ * is per day, which no wait inside a run can fix. Nothing else is kept.
+ * @param {Response} response */
+async function quotaAdvice(response) {
+  let details;
+  try {
+    details = (await response.json())?.error?.details;
+  } catch {
+    // Not JSON: fall back to the default wait.
+  }
+  if (!Array.isArray(details)) return { seconds: NaN, perDay: false };
+  return {
+    seconds: Number.parseFloat(
+      details.find((detail) => detail?.retryDelay)?.retryDelay,
+    ),
+    perDay: details.some(
+      (detail) =>
+        Array.isArray(detail?.violations) &&
+        detail.violations.some((violation) =>
+          /PerDay/i.test(violation?.quotaId ?? ''),
+        ),
+    ),
+  };
+}
+
 /**
  * Backend-only Gemini REST adapter. Tests should inject a fake model instead.
  * @param {{ apiKey?: string, model?: string, fetchImpl?: typeof fetch }} options
@@ -62,7 +87,11 @@ export function createGeminiModel(options = {}) {
         )
           break;
         const retryAfter = response.headers.get('retry-after');
-        const seconds = retryAfter === null ? NaN : Number(retryAfter);
+        const advice =
+          response.status === 429 ? await quotaAdvice(response) : null;
+        if (advice?.perDay) break;
+        const seconds =
+          retryAfter === null ? (advice?.seconds ?? NaN) : Number(retryAfter);
         const wait = Number.isFinite(seconds)
           ? Math.min(20000, Math.max(0, seconds * 1000))
           : 1000 * 2 ** attempts;
