@@ -538,3 +538,23 @@ Verified: new unit and contract tests for date ranges and refused ranges;
 `npm run check` 228/228 on Node 22.18.0. No real model call, no run on the
 deployment, and no new eval run: a multi-day plan from the real model is not
 checked.
+
+## 2026-12-15 — Dev-set run after the two-step scheduling change: PASS
+
+Tool: Claude Sonnet 5.5 (Claude Code).
+Ran: `npm run agent` on the 12 dev-set requests with the real
+`gemini-3.5-flash-lite`, then the original `travel-eval/eval.mjs`, from commit
+`83613d4` (the two-step scheduling of `ea7b121` plus the multi-day proposal).
+One run, committed as it came: `eval-output/dev-set-2026-12-15/`.
+Result: PASS. 0 plans with violations, 0 over a cap, tool structure 89.6%
+(103/115; the 12 misses are the backend's `get_profile {}`), p90 11.9 s, slowest
+15.8 s, 11 calls at most. Eleven requests were ready to save; d04 (two days, four
+members) stopped limited with `tool-limit` after two repair rounds, with a plan
+the evaluator found valid. USD 0.2176 for the 12 requests (505,241 input, 26,411
+output tokens).
+Not claimed: the model varies from run to run. The earlier run from `b76a6a5`
+(`eval-output/dev-set-2026-12-14/`, FAIL, 7 empty plans) is kept as history, and
+its numbers above are unchanged. The web app's multi-day proposal is not used by
+this command, so this run does not test it.
+Verified: `npm run check` 228/228 before the run; no test, validator, data or
+eval.mjs was edited for it.
