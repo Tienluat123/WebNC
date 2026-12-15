@@ -2,10 +2,11 @@
 
 Repository: <https://github.com/Tienluat123/WebNC>.
 
-## PA3 — bắt đầu ở đây
+## PA4 — bắt đầu ở đây
 
-- [Rubric và hồ sơ cần nộp](docs/pa3/README.md).
-- [Task từng người, thư mục code và mốc nội bộ](docs/pa3/TASKS.md).
+- [Phân công, hạn và quy tắc nhánh PA4](docs/pa4/README.md).
+- [URL web, tài khoản test và kết quả PA3](PA3.md).
+- [Hồ sơ PA3 đã nộp](docs/pa3/README.md).
 - [Schema/types, 7 tools và cách dùng mock chung](backend/src/contracts/README.md).
 - [Bản đồ, lịch theo ngày và cách ghép planner](frontend/src/features/planner/README.md).
 
@@ -130,13 +131,14 @@ frontend/src/
 scripts/        # Dev runner và công cụ audit dùng chung
 supabase/       # Cấu hình local và migrations SQL của Nghi Văn
 docs/
-  pa3/          # Rubric, task và mốc hiện tại
+  pa4/          # Phân công và quy tắc nhánh hiện tại
+  pa3/          # Hồ sơ, tự chấm và nhật ký PA3
   pa2/          # Hồ sơ, tự chấm, nhật ký, bằng chứng và ZIP PA2
   pa1/          # Hồ sơ PA1
   contract/     # Contract API còn được sử dụng
   reference/    # Tài liệu gốc của thầy
 AGENTS.md       # Quy tắc phát triển hiện hành
-AI-LOG.md       # Nhật ký AI PA3
+AI-LOG.md       # Nhật ký AI PA4
 ```
 
 Quyền thao tác của assistant: [PERMISSIONS.md](docs/pa2/PERMISSIONS.md), vẫn áp dụng

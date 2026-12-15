@@ -50,4 +50,4 @@ The UI receives its authenticated group/session from the Groups tab.
 
 Tests HTTP của Luật: `backend/test/contract/plans-*.test.js`. Kho memory chỉ nằm
 trong fixture tests, không phải storage mặc định của app. Bằng chứng PostgreSQL
-thật (rollback, Save đồng thời, restart) nằm trong `AI-LOG.md`.
+thật (rollback, Save đồng thời, restart) nằm trong `docs/pa3/AI-LOG.md`.
