@@ -19,8 +19,27 @@ To do: tokens and arithmetic.
 
 ## The held-out run
 
-Model host the container must reach: `generativelanguage.googleapis.com`.
-To do: the command and the variables `marking.env` provides.
+Model host the container must reach: `generativelanguage.googleapis.com`, directly or
+through `HTTPS_PROXY`. `marking.env` provides one variable, `GEMINI_API_KEY`.
+
+```sh
+npm ci
+npm run agent -- --data <data folder> --requests <requests.jsonl> --out <output folder>
+```
+
+The output folder gets `plans.jsonl` and `tool-log.jsonl` for `eval.mjs`, and
+`run-report.json`. All three are updated after every request.
+
+- **When the model fails**, times out after 50 seconds or returns a plan the validator
+  refuses, backend code builds a simple plan and the same validator checks it. We say so
+  openly: `plannedBy` in `run-report.json` is `backend` for those plans. If that fails
+  too, the plan has no stops; a plan over a cap is never written.
+- **Rain**: outdoor places with no dry time are not offered to the model, and an outdoor
+  stop is moved out of hours above 60%.
+- **Time**: `seconds` includes the wait for the quota of 15 model requests per minute.
+
+To do: a dev run with the real model on this version, with p90 and the number of plans
+made by the model and by the backend.
 
 ## Where we stop it
 
