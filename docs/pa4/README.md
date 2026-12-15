@@ -17,7 +17,7 @@ Mở từng issue để xem ai làm bước nào, sửa file nào và commit the
 
 ## Thứ tự làm
 
-Issue ở dòng dưới chờ dòng trên merge xong.
+Bảng này là lịch theo giờ. Việc nào phải chờ việc nào thì xem phần Phụ thuộc bên dưới.
 
 | Hạn          | Ninh                     | Nghi Văn                     | Luật                                  |
 | ------------ | ------------------------ | ---------------------------- | ------------------------------------- |
@@ -32,6 +32,25 @@ Issue ở dòng dưới chờ dòng trên merge xong.
 - Request injection (#5) phải merge **trước** code xử lý nó (#12).
 - `backend/src/agent/index.js` do Nghi Văn giữ. Ninh cần sửa cho #8 thì báo trước.
 - Từ lúc Ninh bắt đầu #9, không ai sửa agent nữa.
+
+## Phụ thuộc
+
+GitHub cũng hiện quan hệ này ở mục **Blocked by** của từng issue.
+
+| Issue                 | Phải chờ                         |
+| --------------------- | -------------------------------- |
+| #5, #6, #11, #13, #18 | Không chờ, làm được ngay         |
+| #14 red-team          | Tên nhóm mục tiêu trên Classroom |
+| #7 job eval           | #5, #6                           |
+| #8 PR bị chặn         | #7                               |
+| #10 agent ổn định     | #6, chỉ phần chạy model thật     |
+| #12 test injection    | #5                               |
+| #9 chạy 3 lần         | #8, #10, #11, #12                |
+| #15 PA4.md            | #8, #9, #10, #14                 |
+| #16 deploy            | #8, #10, #11, #12, #13, #18      |
+| #17 nộp bài           | #9, #14, #15, #16                |
+
+Đường dài nhất: **#5 → #7 → #8 → #9 → #15 → #17**. Trễ một task ở đây là trễ cả nhóm.
 
 ## Quy tắc nhánh
 
