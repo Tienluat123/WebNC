@@ -10,16 +10,11 @@ import TimeField from '../schedule/TimeField';
 import StartPlaceField from '../schedule/StartPlaceField';
 import {
   countEligible,
+  lastTripDate,
   MAX_TRIP_DAYS,
   MIN_CANDIDATES,
   tripDates,
 } from './eligibility';
-
-function addDay(date: string, days: number) {
-  const value = new Date(`${date}T00:00:00Z`);
-  value.setUTCDate(value.getUTCDate() + days);
-  return value.toISOString().slice(0, 10);
-}
 
 export default function ProposalForm({
   places,
@@ -57,10 +52,6 @@ export default function ProposalForm({
   const types = [...new Set(places.map((place) => place.type))].sort();
   const districts = [...new Set(places.map((place) => place.district))].sort();
   const dates = tripDates({ date, endDate: endDate || undefined });
-  const lastAllowed = tripDates({
-    date,
-    endDate: addDay(date, MAX_TRIP_DAYS - 1),
-  }).at(-1);
   const eligible = countEligible(places, {
     date,
     endDate: endDate || undefined,
@@ -81,7 +72,7 @@ export default function ProposalForm({
     }
     if (!dates.length) {
       setError(
-        `Ngày kết thúc phải từ ngày đi đến tối đa ${MAX_TRIP_DAYS} ngày liên tiếp.`,
+        `Ngày về phải từ ngày đi trở đi, tối đa ${MAX_TRIP_DAYS} ngày liên tiếp.`,
       );
       return;
     }
@@ -118,12 +109,12 @@ export default function ProposalForm({
               />
             </label>
             <label>
-              Đến ngày (không bắt buộc)
+              Ngày về (không bắt buộc)
               <input
                 type="date"
                 value={endDate}
                 min={date}
-                max={lastAllowed}
+                max={lastTripDate(date)}
                 onChange={(event) => setEndDate(event.target.value)}
               />
             </label>

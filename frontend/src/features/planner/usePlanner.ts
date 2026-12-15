@@ -9,6 +9,7 @@ import {
   type ScheduleDays,
   type ProposalRequest,
 } from '../../api/plans';
+import { tripDays } from './candidates/eligibility';
 
 export type PlannerAction =
   'propose' | 'confirm' | 'reopen' | 'review' | 'generate' | 'save' | 'reload';
@@ -186,11 +187,11 @@ export function usePlanner(
         confirmed.status === 'confirmed' &&
         confirmed.proposal
       ) {
-        const { date, startPlaceId, startMinute, endMinute } =
-          confirmed.proposal.request;
-        await generateWithClient(client, confirmed, [
-          { date, startPlaceId, startMinute, endMinute },
-        ]);
+        await generateWithClient(
+          client,
+          confirmed,
+          tripDays(confirmed.proposal.request),
+        );
       }
     });
   }

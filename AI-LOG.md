@@ -581,3 +581,16 @@ its numbers above are unchanged. The web app's multi-day proposal is not used by
 this command, so this run does not test it.
 Verified: `npm run check` 228/228 before the run; no test, validator, data or
 eval.mjs was edited for it.
+
+## 2026-12-15 — Every trip day reaches the AI schedule
+
+Tool: Claude Code.
+Found while reviewing the merged branch: confirming the places still asked the AI for
+the first day only, so the chosen end date was ignored there; and clearing the start
+date made the form compute an invalid date, which throws while rendering.
+Changed: the confirmation sends one day per trip date, and the form has no end bound
+while the start date is empty. The field is now labelled "Ngày về".
+Corrected: PA3.md called the committed run the first after the two-step change; two
+earlier uncommitted runs are now mentioned.
+Verified: two new tests; `npm test` 230/230 and typecheck. Not checked with the real
+model or on the deployment yet.

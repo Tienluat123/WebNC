@@ -10,7 +10,7 @@ import {
 import { listPlaces, type PlacePreview } from '../../api/places';
 import CandidateReview from './candidates/CandidateReview';
 import ProposalForm from './candidates/ProposalForm';
-import { tripDates } from './candidates/eligibility';
+import { tripDays } from './candidates/eligibility';
 import PlannerBoard from './map/PlannerBoard';
 import ScheduleEditor from './schedule/ScheduleEditor';
 import SavedSchedule from './review/SavedSchedule';
@@ -175,13 +175,7 @@ function PlannerWorkspace({
   const proposal =
     draft && draft.status !== 'saved' ? draft.proposal : undefined;
   const proposalDays = proposal
-    ? tripDates(proposal.request).map((date) => ({
-        date,
-        startPlaceId: proposal.request.startPlaceId,
-        startMinute: proposal.request.startMinute,
-        endMinute: proposal.request.endMinute,
-        stops: [],
-      }))
+    ? tripDays(proposal.request).map((day) => ({ ...day, stops: [] }))
     : null;
 
   return (

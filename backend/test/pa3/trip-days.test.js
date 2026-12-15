@@ -5,6 +5,10 @@ import {
   tripDates,
   MAX_TRIP_DAYS,
 } from '../../src/plans/proposal.js';
+import {
+  lastTripDate,
+  tripDays,
+} from '../../../frontend/src/features/planner/candidates/eligibility.ts';
 
 // 2026-12-14 is a Monday (weekday 1), 2026-12-15 a Tuesday (weekday 2).
 const openOn = (...weekdays) =>
@@ -92,4 +96,19 @@ test('a one-day request keeps its old behaviour', async () => {
     ...frame,
   });
   assert.equal(shortlist.length, 9);
+});
+
+test('the web app schedules every day of the request, not only the first', () => {
+  assert.deepEqual(
+    tripDays({ date: '2026-12-19', endDate: '2026-12-20', ...frame }),
+    ['2026-12-19', '2026-12-20'].map((date) => ({ date, ...frame })),
+  );
+  assert.deepEqual(tripDays({ date: '2026-12-19', ...frame }), [
+    { date: '2026-12-19', ...frame },
+  ]);
+});
+
+test('a cleared start date gives no last allowed date instead of throwing', () => {
+  assert.equal(lastTripDate(''), undefined);
+  assert.equal(lastTripDate('2026-12-30'), '2027-01-05');
 });

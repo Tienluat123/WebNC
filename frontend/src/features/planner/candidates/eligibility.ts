@@ -1,5 +1,5 @@
 import type { PlacePreview } from '../../../api/places';
-import type { ProposalRequest } from '../../../api/plans';
+import type { ProposalRequest, ScheduleDays } from '../../../api/plans';
 
 export const MIN_CANDIDATES = 8;
 /** Same bound as the backend: a trip is at most this many days. */
@@ -18,6 +18,25 @@ export function tripDates(request: { date: string; endDate?: string }) {
   return Array.from({ length: count }, (_, index) =>
     new Date(first + index * DAY_MS).toISOString().slice(0, 10),
   );
+}
+
+/** One schedule day per trip date, all with the requested start and hours. */
+export function tripDays(request: ProposalRequest): ScheduleDays {
+  const { startPlaceId, startMinute, endMinute } = request;
+  return tripDates(request).map((date) => ({
+    date,
+    startPlaceId,
+    startMinute,
+    endMinute,
+  }));
+}
+
+/** The latest end date the form allows; undefined while the date is cleared. */
+export function lastTripDate(date: string) {
+  const first = Date.parse(`${date}T00:00:00Z`);
+  return Number.isNaN(first)
+    ? undefined
+    : new Date(first + (MAX_TRIP_DAYS - 1) * DAY_MS).toISOString().slice(0, 10);
 }
 
 /** Mirrors the backend proposal filters so a narrow search is visible before
