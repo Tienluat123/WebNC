@@ -38,3 +38,16 @@ only 5 of 12 plans. Two requests ended in a provider 503 and five ran out of tim
 d11 waited the whole 50 seconds for their only model request.
 Changed: a model request with no answer after 12 seconds is dropped and asked again.
 Verified with fake replies only, 253/253 tests; a second real run has not been made.
+
+## 2026-12-16 — Second real dev run: the model is overloaded (#10)
+
+Tool: Claude Code, to run the dev set with the real model, time each model request and fix
+what the times showed.
+Result at `228eb7a`: PASS, 0 violations, p90 50.1 s, but again only 5 of 12 plans by the
+model. Dropping requests after 12 seconds did not raise that number. 24 of 60 requests got
+a 503; 30 got an answer, the slowest after 11.3 seconds.
+Changed: the agent command asks again up to ten times within the model's 50 seconds, and
+drops a request after 15 seconds instead of 12, which was too close to a normal answer.
+The web app keeps three attempts.
+Rejected: giving the model more than 50 seconds. It would raise p90 for every slow plan.
+Verified with fake replies only; no real run with ten attempts yet.
