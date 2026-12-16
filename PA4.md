@@ -43,7 +43,14 @@ First real dev run, commit `caed1ba`, in
 PASS, 0 violations, p90 50.1 s. The model made 5 of the 12 plans and the backend made 7:
 two after a 503 from the provider and five after the model's 50 seconds ran out.
 
-To do: run again now that a hanging request is dropped after 12 seconds.
+Second real dev run, commit `228eb7a`, in
+[`eval-output/pa4-dev-set-2026-12-16-228eb7a/`](eval-output/pa4-dev-set-2026-12-16-228eb7a/):
+PASS, 0 violations, p90 50.1 s, again 5 plans by the model and 7 by the backend. The
+provider answered 24 of 60 model requests with a 503 (`model-requests.jsonl`). Four plans
+gave up after three attempts, 11 to 22 seconds in; the command now keeps asking until the
+50 seconds are over.
+
+To do: a real run with that change.
 
 ## Where we stop it
 
