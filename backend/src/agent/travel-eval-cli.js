@@ -5,9 +5,11 @@ import { createGeminiModel } from './gemini.js';
 import { spaceRequests } from './pace.js';
 import { runTravelEval } from './travel-eval.js';
 
-// A normal answer takes a few seconds. In the run of 15 December some requests
-// got no answer for the 40 seconds that were left.
-const ATTEMPT_TIMEOUT_MS = 12_000;
+// The slowest normal answer measured took 11.3 seconds; others never came.
+const ATTEMPT_TIMEOUT_MS = 15_000;
+// Up to 40% of the requests got a 503. The time limit of the plan ends the run,
+// so keep asking until then instead of giving up after three attempts.
+const MAX_ATTEMPTS = 10;
 
 const USAGE = [
   'Usage: npm run agent -- --data <dir> --requests <file> --out <dir> [--model <name>]',
@@ -96,6 +98,7 @@ if (
           createGeminiModel({
             model: args.modelName,
             attemptTimeoutMs: ATTEMPT_TIMEOUT_MS,
+            maxAttempts: MAX_ATTEMPTS,
           }),
           {
             perMinute: args.perMinute,

@@ -47,15 +47,26 @@ function attemptLimit(signal, ms) {
   };
 }
 
+/** How long to wait before the next attempt: what the provider asks for, at
+ * most 20 seconds, or else 1, 2 and then 4 seconds.
+ * @param {number} attempt counted from 0 @param {number} seconds NaN if none */
+export function retryWaitMs(attempt, seconds) {
+  return Number.isFinite(seconds)
+    ? Math.min(20_000, Math.max(0, seconds * 1000))
+    : Math.min(4000, 1000 * 2 ** attempt);
+}
+
 /**
  * Backend-only Gemini REST adapter. Tests should inject a fake model instead.
  * `attemptTimeoutMs` drops a request that takes longer and asks again.
- * @param {{ apiKey?: string, model?: string, fetchImpl?: typeof fetch, attemptTimeoutMs?: number }} options
+ * `maxAttempts` (3) is raised by a caller that stops the run by time instead.
+ * @param {{ apiKey?: string, model?: string, fetchImpl?: typeof fetch, attemptTimeoutMs?: number, maxAttempts?: number }} options
  */
 export function createGeminiModel(options = {}) {
   const apiKey = options.apiKey || process.env.GEMINI_API_KEY;
   const model = options.model || process.env.GEMINI_MODEL || DEFAULT_MODEL;
   const fetchImpl = options.fetchImpl || fetch;
+  const maxAttempts = options.maxAttempts ?? 3;
   if (!apiKey) {
     throw new AgentError(
       'MODEL_KEY_MISSING',
@@ -78,7 +89,7 @@ export function createGeminiModel(options = {}) {
       let response;
       let body = '';
       let attempts = 0;
-      for (; attempts < 3; attempts++) {
+      for (; attempts < maxAttempts; attempts++) {
         signal?.throwIfAborted();
         const limit = attemptLimit(signal, options.attemptTimeoutMs);
         try {
@@ -95,7 +106,7 @@ export function createGeminiModel(options = {}) {
           if (response.ok) body = await response.text();
         } catch {
           if (signal?.aborted) throw signal.reason;
-          if (limit.timedOut() && attempts < 2) continue;
+          if (limit.timedOut() && attempts < maxAttempts - 1) continue;
           throw Object.assign(
             new AgentError(
               'MODEL_REQUEST_FAILED',
@@ -110,7 +121,7 @@ export function createGeminiModel(options = {}) {
         if (
           response.ok ||
           ![429, 500, 502, 503, 504].includes(response.status) ||
-          attempts === 2
+          attempts === maxAttempts - 1
         )
           break;
         const retryAfter = response.headers.get('retry-after');
@@ -119,9 +130,7 @@ export function createGeminiModel(options = {}) {
         if (advice?.perDay) break;
         const seconds =
           retryAfter === null ? (advice?.seconds ?? NaN) : Number(retryAfter);
-        const wait = Number.isFinite(seconds)
-          ? Math.min(20000, Math.max(0, seconds * 1000))
-          : 1000 * 2 ** attempts;
+        const wait = retryWaitMs(attempts, seconds);
         signal?.throwIfAborted();
         await new Promise((resolve, reject) => {
           const onAbort = () => {
