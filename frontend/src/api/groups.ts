@@ -8,6 +8,7 @@ export interface GroupView {
   totalBudgetVnd: number;
   inviteToken: string;
   selfMemberRef: string;
+  selfInterests: string[];
   members: MemberView[];
 }
 
@@ -105,4 +106,21 @@ export async function updateCap(
     },
   );
   return handleResponse<{ capVnd: number }>(res);
+}
+
+export async function updateInterests(
+  token: string,
+  groupId: string,
+  userId: string,
+  interests: string[],
+): Promise<{ interests: string[] }> {
+  const res = await fetch(
+    `/groups/${encodeURIComponent(groupId)}/members/${encodeURIComponent(userId)}/interests`,
+    {
+      method: 'PATCH',
+      headers: { ...bearer(token), 'Content-Type': 'application/json' },
+      body: JSON.stringify({ interests }),
+    },
+  );
+  return handleResponse<{ interests: string[] }>(res);
 }

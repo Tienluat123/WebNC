@@ -2,7 +2,7 @@ import { randomUUID } from 'node:crypto';
 import { transaction, databaseUnavailable } from '../database.js';
 import { Problem } from '../errors.js';
 
-/** Persist groups, opaque member references and caps in PostgreSQL.
+/** Persist groups, opaque member references, caps and interests in PostgreSQL.
  * @param {ReturnType<typeof import('../database.js').createDatabase>} pool */
 export function createPostgresGroupsStore(pool) {
   async function readGroup(db, field, value) {
@@ -92,6 +92,15 @@ export function createPostgresGroupsStore(pool) {
         await db.query(
           'UPDATE public.group_members SET cap_vnd=$3 WHERE group_id=$1 AND user_id=$2',
           [groupId, userId, capVnd],
+        );
+        return readGroup(db, 'id', groupId);
+      });
+    },
+    updateInterests(groupId, userId, interests) {
+      return transaction(pool, async (db) => {
+        await db.query(
+          'UPDATE public.group_members SET interests=$3 WHERE group_id=$1 AND user_id=$2',
+          [groupId, userId, interests],
         );
         return readGroup(db, 'id', groupId);
       });

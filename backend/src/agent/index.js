@@ -858,7 +858,7 @@ async function runAgentLoop(options) {
   if (plan) options.onProgress({ plan });
   // Stays null when the loop ends because there is no readable plan.
   let stopReason = null;
-  while (plan && repairRounds <= limits.maxRepairRounds) {
+  while (plan) {
     if (clock() >= deadline || toolCalls + 2 > limits.maxToolCalls) {
       stopReason = budgetReason();
       break;

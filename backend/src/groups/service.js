@@ -14,7 +14,7 @@ export function createInMemoryGroupsStore(options = {}) {
     generateRef = (_groupId, index) => `member-${index + 1}`,
   } = options;
 
-  /** @type {Map<string, { id: string, totalBudgetVnd: number, inviteToken: string, members: Array<{ userId: string, memberRef: string, capVnd: number, joinedAt: number }> }>} */
+  /** @type {Map<string, { id: string, totalBudgetVnd: number, inviteToken: string, members: Array<{ userId: string, memberRef: string, capVnd: number, joinedAt: number, interests?: string[] }> }>} */
   const byId = new Map();
   /** @type {Map<string, string>} inviteToken → groupId */
   const byToken = new Map();
@@ -61,6 +61,13 @@ export function createInMemoryGroupsStore(options = {}) {
       member.capVnd = capVnd;
       return group;
     },
+    updateInterests(groupId, userId, interests) {
+      const group = byId.get(groupId);
+      const member = group?.members.find((m) => m.userId === userId);
+      if (!member) return null;
+      member.interests = interests;
+      return group;
+    },
   };
 }
 
@@ -86,8 +93,11 @@ export function seedMockGroup(store) {
 // --- View projection ---
 
 function toGroupView(group, userId) {
+  const self = group.members.find((m) => m.userId === userId);
   return {
-    selfMemberRef: group.members.find((m) => m.userId === userId)?.memberRef,
+    selfMemberRef: self?.memberRef,
+    // Only the member's own interests: the others' stay private.
+    selfInterests: self?.interests ?? [],
     id: group.id,
     totalBudgetVnd: group.totalBudgetVnd,
     inviteToken: group.inviteToken,
@@ -110,6 +120,41 @@ function requireNonNegativeInt(value, field) {
       [{ field, detail: 'must be a non-negative integer' }],
     );
   }
+}
+
+const MAX_INTERESTS = 10;
+const MAX_INTEREST_LENGTH = 200; // the agent's profile schema allows no more
+
+/** @param {unknown} value @returns {string[]} */
+function parseInterests(value) {
+  const list = Array.isArray(value)
+    ? value.map((item) => (typeof item === 'string' ? item.trim() : ''))
+    : [];
+  const valid =
+    Array.isArray(value) &&
+    list.length <= MAX_INTERESTS &&
+    list.every(
+      (item) =>
+        item.length > 0 &&
+        item.length <= MAX_INTEREST_LENGTH &&
+        !/\p{Cc}/u.test(item) &&
+        // Interests go to the model, and email addresses never do.
+        !/[^\s@]@[^\s@]+\.[^\s@]/.test(item),
+    );
+  if (!valid)
+    throw new Problem(
+      400,
+      'validation',
+      'Invalid request',
+      '1 field is invalid.',
+      [
+        {
+          field: 'interests',
+          detail: `must be at most ${MAX_INTERESTS} strings of 1 to ${MAX_INTEREST_LENGTH} characters, on one line and without an email address`,
+        },
+      ],
+    );
+  return list;
 }
 
 // --- Service factory ---
@@ -207,5 +252,31 @@ export function createGroupsService({ store }) {
     };
   }
 
-  return { createGroup, listGroups, getGroup, joinGroup, updateCap };
+  async function updateInterests({
+    requesterId,
+    groupId,
+    targetUserId,
+    interests,
+  }) {
+    if (requesterId !== targetUserId)
+      throw new Problem(
+        403,
+        'forbidden',
+        'Forbidden',
+        'You may only update your own interests.',
+      );
+    const list = parseInterests(interests);
+    await getGroup({ userId: requesterId, groupId }); // 404, or 403 for outsiders
+    const updated = await store.updateInterests(groupId, requesterId, list);
+    return { interests: toGroupView(updated, requesterId).selfInterests };
+  }
+
+  return {
+    createGroup,
+    listGroups,
+    getGroup,
+    joinGroup,
+    updateCap,
+    updateInterests,
+  };
 }

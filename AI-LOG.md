@@ -13,6 +13,47 @@ commit rules, moved the PA3
 log and self-assessment to `docs/pa3/`, ignored `marking.env`, and added the `pa4`
 tag to CI. `PA3.md` stays at the root because it holds the test accounts.
 
+## 2026-12-15 — Tests for the fixed rules (#11)
+
+Tool: Claude Code, for the tests and for removing each check in turn.
+Detected: with 230 tests passing, 7 of the 10 checks first removed from
+`backend/src/agent/index.js` left every test green, among them the thirteenth tool call,
+the tool allow-list, the argument schema and the confirmed-place check on a tool call. The
+real tools check their arguments again, which hid the missing check.
+Detected: our own review before the pull request found that the first new tests never ran
+two-step scheduling, the path the web app and the agent command use. 11 of its checks,
+including the 90-second and confirmed-place ones, could be removed with no red test.
+Changed: added [fixed-rules.test.js](backend/test/pa4/fixed-rules.test.js) and
+[fixed-rules-two-step.test.js](backend/test/pa4/fixed-rules-two-step.test.js). Their tools
+check nothing and only record that they ran, so only the agent's own check can refuse.
+Changed: removed the repair limit from the `while` condition. The `break` in the loop
+already enforced it, so no test could fail when the condition was deleted.
+Rejected: two tests that could not fail. The 90-second tests missed the deadline check in
+`callTool`, and the unconfirmed-stop test passed because the limit on the number of places
+dropped the stop first. Both were found by deleting the check.
+Verified: removed or loosened 28 checks and limits one at a time; a new test went red each
+time, and the code was restored. `npm run check` steps passed with 260/260 tests on
+Node 22.18.0 (Prettier with `--end-of-line auto`, because this Windows checkout has CRLF).
+
+## 2026-12-15 — Members set their own interests (#18)
+
+Tool: Claude Code, for the contract, tests, API and form.
+Changed: added `PATCH /groups/:groupId/members/:userId/interests` and a form on the group
+page. The agent already read interests, but the web app had no way to enter them. A member
+sees only their own list. The contract tests were committed red, before the code.
+Changed: an email address inside an interest is refused, because interests go to the model
+and email addresses never do.
+Rejected: filtering wording such as "ignore the other members' caps". A word filter also
+drops honest text; caps and profile access are enforced by backend code instead.
+Rejected: the first form, a plain text box. The user tried it, did not find the saved
+interests after a reload and found it ugly. The database held them: a reload went back to
+the places tab, and reopening the group showed an older copy. Both were fixed, and
+interests became tags that save at once.
+Verified: removed 8 checks one at a time and a test went red each time. A headless browser
+added interests, reopened the group and reloaded the page with an in-memory backend. A
+read-only query showed an interest saved by the user in PostgreSQL; that update has no
+automated test.
+
 ## 2026-12-15 — A held-out run that always gives plans (#10)
 
 Tool: Claude Code, for the tests, the code and for trying to break the command.

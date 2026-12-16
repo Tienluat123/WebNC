@@ -1,10 +1,18 @@
-import { lazy, Suspense, useCallback, useRef, useState } from 'react';
+import {
+  lazy,
+  Suspense,
+  useCallback,
+  useEffect,
+  useRef,
+  useState,
+} from 'react';
 import PlacesPage from './features/places/PlacesPage';
 import GroupsPage from './features/groups/GroupsPage';
 import type { PlannerPageProps } from './features/planner/PlannerPage';
 import type { PlannerSession, Plan } from './api/plans';
 import type { PlacePreview } from './api/places';
 
+const TAB_KEY = 'travel-planner-tab';
 const PlannerPage = lazy(() => import('./features/planner/PlannerPage'));
 
 export default function App({
@@ -30,8 +38,14 @@ export default function App({
     return planId ? { planId, groupId: link.get('group'), version: 0 } : null;
   });
   const [tab, setTab] = useState<'places' | 'groups' | 'planner'>(() =>
-    openPlan ? 'planner' : link.get('token') ? 'groups' : 'places',
+    openPlan
+      ? 'planner'
+      : link.get('token') || sessionStorage.getItem(TAB_KEY) === 'groups'
+        ? 'groups'
+        : 'places',
   );
+  // A reload on the group page stays there.
+  useEffect(() => sessionStorage.setItem(TAB_KEY, tab), [tab]);
   const [plannerOpened, setPlannerOpened] = useState(() => !!openPlan);
   const [working, setWorking] = useState(false);
   const [groupSession, setGroupSession] = useState<PlannerSession | null>(null);
