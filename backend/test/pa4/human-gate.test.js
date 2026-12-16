@@ -152,3 +152,22 @@ test('a user can edit the reviewed schedule and Save only the new review', async
   assert.equal(saved.status, 'saved');
   assert.deepEqual(saved.plan, editedPlan);
 });
+
+test('the agent exposes exactly the seven read/compute/validate tools', () => {
+  const names = createGeminiToolDeclarations()
+    .map(({ name }) => name)
+    .sort();
+  assert.deepEqual(names, [
+    'compute_cost',
+    'get_menu',
+    'get_profile',
+    'get_travel_time',
+    'get_weather',
+    'search_places',
+    'validate_plan',
+  ]);
+  assert.equal(
+    names.some((name) => /write|share|pay|book|charge/i.test(name)),
+    false,
+  );
+});

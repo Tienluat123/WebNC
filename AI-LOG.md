@@ -59,4 +59,4 @@ automated test.
 Tool: Codex.
 Changed: added six direct HTTP tests in `backend/test/pa4/human-gate.test.js` for candidate confirmation, invalid Save, outsider Save, unauthenticated Save, unsaved-draft privacy and reviewed schedule edits.
 Rejected: changing plan or auth behavior; the existing service already enforces these gates, so this task adds regression coverage only.
-Verified: the six plan human-gate tests passed; the agent tool-boundary test is added in the follow-up commit.
+Verified: all seven human-gate tests passed; the full suite passed 274/274, lint, typecheck and build passed, and the new test file passed its targeted Prettier check. The repository-wide `npm run check` still stops at Prettier because 182 existing files are reported as unformatted.
