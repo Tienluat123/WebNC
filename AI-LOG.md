@@ -51,3 +51,7 @@ drops a request after 15 seconds instead of 12, which was too close to a normal 
 The web app keeps three attempts.
 Rejected: giving the model more than 50 seconds. It would raise p90 for every slow plan.
 Verified with fake replies only; no real run with ten attempts yet.
+
+Third real run, at `e550eb7`: PASS, 0 violations, p90 27.5 s, 11 of 12 plans by the model.
+Only 1 of 46 requests got a 503, so this run does not show that ten attempts help under
+load. All 45 answers came within 7.9 seconds.
