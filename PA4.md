@@ -50,7 +50,11 @@ provider answered 24 of 60 model requests with a 503 (`model-requests.jsonl`). F
 gave up after three attempts, 11 to 22 seconds in; the command now keeps asking until the
 50 seconds are over.
 
-To do: a real run with that change.
+Third real dev run, commit `e550eb7`, in
+[`eval-output/pa4-dev-set-2026-12-16-e550eb7/`](eval-output/pa4-dev-set-2026-12-16-e550eb7/):
+PASS, 0 violations, p90 27.5 s, 11 plans by the model and 1 by the backend (d05, after two
+repair rounds). Only 1 of 46 model requests got a 503, so most of the gain is a provider
+that was not overloaded. When it is, expect the numbers of the first two runs.
 
 ## Where we stop it
 
