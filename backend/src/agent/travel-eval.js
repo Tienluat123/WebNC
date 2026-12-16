@@ -122,7 +122,10 @@ export function evalContext(request) {
       visitedPlaceIds: [],
     })),
   };
-  const days = [...new Set(request.dates)].sort().map((date) => ({
+  const dates = [...new Set(request.dates)].sort(
+    (a, b) => Date.parse(a) - Date.parse(b),
+  );
+  const days = dates.map((date) => ({
     date,
     startPlaceId: request.startingPoint,
     startMinute: from,
