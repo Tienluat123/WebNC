@@ -89,3 +89,66 @@ test('Save requires authentication even with a valid reviewed schedule', async (
   );
   assert.equal(api.store.savedPlans.size, 0);
 });
+
+test('another member cannot view, list, edit, Save or reopen an unsaved draft', async (t) => {
+  const api = await servePlans(t);
+  const draft = await createDraft(api);
+  const other = 'synthetic-token-2';
+
+  await problem(
+    await api.request('GET', `/${draft.id}`, undefined, other),
+    404,
+    'not-found',
+  );
+  const listed = await api.request('GET', '', undefined, other);
+  assert.equal(listed.status, 200);
+  assert.deepEqual((await listed.json()).plans, []);
+  /** @type {[string, string, object][]} */
+  const forbidden = [
+    [
+      'PATCH',
+      `/${draft.id}/candidates`,
+      { revision: draft.revision, selectedPlaceIds: [], pinnedPlaceIds: [] },
+    ],
+    [
+      'PUT',
+      `/${draft.id}/schedule`,
+      { revision: draft.revision, plan: createMockPlan() },
+    ],
+    ['POST', `/${draft.id}/save`, { revision: draft.revision }],
+    ['POST', `/${draft.id}/reopen`, { revision: draft.revision }],
+  ];
+  for (const [method, path, body] of forbidden)
+    await problem(
+      await api.request(method, path, body, other),
+      404,
+      'not-found',
+    );
+
+  assert.equal(api.store.savedPlans.size, 0);
+});
+
+test('a user can edit the reviewed schedule and Save only the new review', async (t) => {
+  const api = await servePlans(t);
+  const draft = await reviewedDraft(api);
+  const editedPlan = createMockPlan();
+  editedPlan.days[0].stops[0].startMinute = 520;
+  editedPlan.days[0].stops[0].endMinute = 580;
+
+  const edited = await api.request('PUT', `/${draft.id}/schedule`, {
+    revision: draft.revision,
+    plan: editedPlan,
+  });
+  assert.equal(edited.status, 200);
+  const review = await edited.json();
+  assert.equal(review.revision, draft.revision + 1);
+  assert.deepEqual(review.plan, editedPlan);
+
+  const saved = await (
+    await api.request('POST', `/${draft.id}/save`, {
+      revision: review.revision,
+    })
+  ).json();
+  assert.equal(saved.status, 'saved');
+  assert.deepEqual(saved.plan, editedPlan);
+});

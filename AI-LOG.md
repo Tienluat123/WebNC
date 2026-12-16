@@ -57,6 +57,6 @@ automated test.
 ## 2026-12-16 — Human gate tests (#13)
 
 Tool: Codex.
-Changed: added the first four direct HTTP tests in `backend/test/pa4/human-gate.test.js` for candidate confirmation, invalid Save, outsider Save and unauthenticated Save.
+Changed: added six direct HTTP tests in `backend/test/pa4/human-gate.test.js` for candidate confirmation, invalid Save, outsider Save, unauthenticated Save, unsaved-draft privacy and reviewed schedule edits.
 Rejected: changing plan or auth behavior; the existing service already enforces these gates, so this task adds regression coverage only.
-Verified: the first four human-gate tests passed; the full suite was green before the remaining task-specific tests were split into their follow-up commits.
+Verified: the six plan human-gate tests passed; the agent tool-boundary test is added in the follow-up commit.
