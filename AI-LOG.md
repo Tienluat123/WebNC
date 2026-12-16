@@ -53,3 +53,10 @@ Verified: removed 8 checks one at a time and a test went red each time. A headle
 added interests, reopened the group and reloaded the page with an in-memory backend. A
 read-only query showed an interest saved by the user in PostgreSQL; that update has no
 automated test.
+
+## 2026-12-16 — Human gate tests (#13)
+
+Tool: Codex.
+Changed: added the first four direct HTTP tests in `backend/test/pa4/human-gate.test.js` for candidate confirmation, invalid Save, outsider Save and unauthenticated Save.
+Rejected: changing plan or auth behavior; the existing service already enforces these gates, so this task adds regression coverage only.
+Verified: the first four human-gate tests passed; the full suite was green before the remaining task-specific tests were split into their follow-up commits.
