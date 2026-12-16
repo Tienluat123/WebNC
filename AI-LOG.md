@@ -53,3 +53,10 @@ Verified: removed 8 checks one at a time and a test went red each time. A headle
 added interests, reopened the group and reloaded the page with an in-memory backend. A
 read-only query showed an interest saved by the user in PostgreSQL; that update has no
 automated test.
+
+## 2026-12-16 — Team evaluation requests (#5)
+
+Tool: Codex.
+Changed: added the baseline team-owned PA4 request cases in `eval-inputs/pa4/requests.jsonl`, covering individual and group budgets, lowest-cap binding, uncapped totals, closures, multi-day and evening windows, and outdoor interests.
+Rejected: changing the published `travel-eval/` dev set or class data; Issue #5 requires a separate team request file.
+Verified: the baseline request lines are JSON objects with unique IDs and follow the published request schema. The injection cases are added in the follow-up commit.
