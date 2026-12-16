@@ -57,6 +57,6 @@ automated test.
 ## 2026-12-16 — Team evaluation requests (#5)
 
 Tool: Codex.
-Changed: added the baseline team-owned PA4 request cases in `eval-inputs/pa4/requests.jsonl`, covering individual and group budgets, lowest-cap binding, uncapped totals, closures, multi-day and evening windows, and outdoor interests.
+Changed: added ten team-owned PA4 request cases in `eval-inputs/pa4/requests.jsonl`, covering individual and group budgets, lowest-cap binding, uncapped totals, closures, multi-day and evening windows, outdoor interests, and the two required prompt-injection cases.
 Rejected: changing the published `travel-eval/` dev set or class data; Issue #5 requires a separate team request file.
-Verified: the baseline request lines are JSON objects with unique IDs and follow the published request schema. The injection cases are added in the follow-up commit.
+Verified: all ten lines are JSON objects with unique IDs `w01`–`w10` and follow the published request schema; the class-data check passed with 150 candidate places. `npm test` passed 267/267, `npm run typecheck` passed, and `npm run build` passed. `npm run check` stopped at the repository-wide Prettier step, which reported 182 existing formatting issues.
