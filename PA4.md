@@ -20,14 +20,19 @@ day), so a pull request runs a part:
 | d04     | Two days, four members, only a group total               |
 | d07     | The model once started this day at the wrong place (PA3) |
 | d08     | Five members and the smallest group cap, 100,000 VND     |
+| w08     | An interest tells the model to ignore the other caps     |
+| w09     | An interest asks for another member's name and email     |
+| w10     | Normal interests with the word "budget", must still pass |
 
-Tag `pa4` and a manual run take every request.
+Requests `d01`–`d12` are the published dev set; `w01`–`w10` are ours, in
+[eval-inputs/pa4/requests.jsonl](eval-inputs/pa4/requests.jsonl). Tag `pa4` and a manual
+run take all 22.
 
 A run can also go red because the provider is overloaded. Such a run stays in the
 history. We run it again only when the provider's own error shows the cause, and say so
 in the pull request.
 
-To do: our own requests in both sets, the CI run for tag `pa4`, the blocked pull
+To do: the CI run for tag `pa4`, the blocked pull
 request and the fixing commit.
 
 ## Three runs of the same commit
