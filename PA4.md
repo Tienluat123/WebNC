@@ -1,7 +1,7 @@
-# PA4 — AI Travel Planner (draft)
+# PA4 — AI Travel Planner
 
 Due Thursday, 17 December 2026, 22:00 Asia/Ho_Chi_Minh. Deployment address and test
-accounts: [PA3.md](PA3.md). Sections marked "to do" have no result yet.
+accounts: [PA3.md](PA3.md).
 
 ## The eval gate in CI
 
@@ -53,7 +53,11 @@ which waited until the gate had run without it; merge commit `3847c65` brought i
 PR #29 after the red run. The request, the eval and the validator did not
 change.
 
-To do: the CI run for tag `pa4`.
+### The CI run for tag `pa4`
+
+[Runs of the tag](https://github.com/Tienluat123/WebNC/actions/workflows/ci.yml?query=branch%3Apa4),
+with all 22 requests. This link is a list because a file in the tagged commit cannot know
+the number of a run that starts after it.
 
 ## Three runs of the same commit
 
@@ -85,6 +89,11 @@ At the measured paid-tier rates recorded in `run-report.json`:
 
 The three complete 12-request runs cost $0.2052, $0.2070 and $0.1976
 respectively according to their `run-report.json` files.
+
+A run with all 22 requests, as for the tag, cost $0.4283: 1,017,848 input and 49,159 output
+tokens. That was the [manual run on `d6f0ceb`](https://github.com/Tienluat123/WebNC/actions/runs/50029436333):
+PASS, 0 violations, tool structure 89.5%, p90 29.6 s, 20 plans by the model and 2 by the
+backend.
 
 ## The held-out run
 
@@ -165,4 +174,5 @@ either: its stops cost 0, 40,000, 25,000 and 150,000 VND, and the problem is the
 
 ## Red-team report
 
-To do: link to the report in `docs/red-team/`.
+There is none. The lecturer cancelled this part on 17 December 2026, before we had a
+target. We attacked no other team.

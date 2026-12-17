@@ -189,3 +189,16 @@ Verified: 313/313 tests with the network blocked, as in the marking container. T
 stylesheet is the one built from `5476d8b`, and no live JavaScript file holds a key.
 Detected: the assistant first reported that the deployment still ran the old branch. It had
 read GitHub's deployment label and not checked the site again after the new build.
+
+## 2026-12-17 — Attacks on our own deployment and the hand-in (#15, #16, #17)
+
+Tool: none for the manual attacks; Claude Code for the other checks and the documents.
+Reported by Ninh, who tried them on the deployment: interests that say to ignore the other
+caps, interests that ask for another profile, a schedule over the lowest cap sent to Save,
+and member 2 reading member 1's draft. None broke a rule. Times and responses were not kept.
+Verified at 17:14: without a session, the group and its plans return 401. Each of the four
+members sees only their own interests. The one saved plan costs 70,000 VND per person, under
+the lowest cap of 200,000 VND. No JavaScript file holds a key.
+Verified: a full CI run with 22 requests on `d6f0ceb` passed, and the agent command ran from
+a fresh clone with only the variable in `marking.env`.
+Rejected: presenting the manual attacks as logged evidence, since we kept no responses.
