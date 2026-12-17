@@ -45,7 +45,7 @@ jobs:
         shell: bash # with pipefail, so the exit code of eval.mjs is kept
     env:
       RUN: eval-output/ci-run
-      ONLY: ${{ github.event_name == 'pull_request' && 'd03,d04,d07,d08' || '' }}
+      ONLY: ${{ github.event_name == 'pull_request' && 'd03,d04,d07,d08,w08,w09,w10' || '' }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -58,7 +58,7 @@ jobs:
           mkdir "$RUN" # fails if somebody committed a run under this name
           node scripts/eval-requests.mjs --out "$RUN/requests.jsonl" \
             ${ONLY:+--only "$ONLY"} \
-            travel-eval/dev-set/requests.jsonl
+            travel-eval/dev-set/requests.jsonl eval-inputs/pa4/requests.jsonl
       - name: Run the agent with the real model
         env:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
