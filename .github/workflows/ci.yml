@@ -71,6 +71,13 @@ jobs:
           --requests "$RUN/requests.jsonl" --plans "$RUN/plans.jsonl"
           --tools "$RUN/tool-log.jsonl" --json "$RUN/eval-summary.json"
           | tee "$RUN/eval-report.txt"
+      # The backend writes a plan when the model fails, and eval.mjs accepts it.
+      # Without this step a broken model would still be green.
+      - name: The model made at least a third of the plans
+        run: >-
+          jq -e '.totals.plannedBy
+          | debug | .model * 3 >= .model + .backend + .nobody'
+          "$RUN/run-report.json"
       - uses: actions/upload-artifact@v4
         if: always()
         with:
