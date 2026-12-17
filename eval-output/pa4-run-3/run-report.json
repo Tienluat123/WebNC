@@ -1,0 +1,219 @@
+{
+  "model": "gemini-3.5-flash-lite",
+  "startedFrom": {
+    "requestsSha256": "77d2f4fb3820fd6f11b548b280aa47961b033d1975fcc39269b6fd674583f3f0",
+    "weatherSha256": "8c46a0085b80f68d8d75553fa4a5bed2769a10ae407313699807914927bf6708",
+    "placesSha256": "e4725d0383b5451584a901378541129cfc24d6c675b816aa75a5168484c7f6dd",
+    "menuSha256": "647cef212ffbe0492e1397755822df3407d8bc2e32170f9e2e326367b9fff2e9",
+    "travelSha256": "98d14d6369938a35e51482ca44207a649cb75052dfa5ca80a9ed8d59e751f535"
+  },
+  "pricing": {
+    "source": "https://aistudio.google.com/docs/pricing#gemini-3.5-flash-lite",
+    "formula": "inputTokens * 0.30 / 1e6 + (outputTokens + thinkingTokens) * 2.50 / 1e6 USD",
+    "note": "Measured tokens at paid-tier rates; not an invoice."
+  },
+  "totals": {
+    "inputTokens": 455389,
+    "outputAndThinkingTokens": 24408,
+    "plannedBy": {
+      "model": 12,
+      "backend": 0,
+      "nobody": 0
+    },
+    "usd": 0.19763669999999997
+  },
+  "requests": [
+    {
+      "requestId": "d01",
+      "status": "ready-to-save",
+      "plannedBy": "model",
+      "warning": null,
+      "stopReason": null,
+      "repairRounds": 1,
+      "toolCalls": 11,
+      "seconds": 13.4,
+      "usage": {
+        "providerRequests": 4,
+        "inputTokens": 43454,
+        "outputTokens": 2024,
+        "thinkingTokens": 0
+      }
+    },
+    {
+      "requestId": "d02",
+      "status": "ready-to-save",
+      "plannedBy": "model",
+      "warning": null,
+      "stopReason": null,
+      "repairRounds": 0,
+      "toolCalls": 10,
+      "seconds": 12.7,
+      "usage": {
+        "providerRequests": 3,
+        "inputTokens": 32027,
+        "outputTokens": 1608,
+        "thinkingTokens": 0
+      }
+    },
+    {
+      "requestId": "d03",
+      "status": "ready-to-save",
+      "plannedBy": "model",
+      "warning": null,
+      "stopReason": null,
+      "repairRounds": 1,
+      "toolCalls": 10,
+      "seconds": 15.8,
+      "usage": {
+        "providerRequests": 4,
+        "inputTokens": 43969,
+        "outputTokens": 2970,
+        "thinkingTokens": 0
+      }
+    },
+    {
+      "requestId": "d04",
+      "status": "ready-to-save",
+      "plannedBy": "model",
+      "warning": null,
+      "stopReason": null,
+      "repairRounds": 0,
+      "toolCalls": 11,
+      "seconds": 14.2,
+      "usage": {
+        "providerRequests": 3,
+        "inputTokens": 32448,
+        "outputTokens": 2979,
+        "thinkingTokens": 0
+      }
+    },
+    {
+      "requestId": "d05",
+      "status": "ready-to-save",
+      "plannedBy": "model",
+      "warning": null,
+      "stopReason": null,
+      "repairRounds": 1,
+      "toolCalls": 10,
+      "seconds": 14.8,
+      "usage": {
+        "providerRequests": 4,
+        "inputTokens": 42920,
+        "outputTokens": 1380,
+        "thinkingTokens": 0
+      }
+    },
+    {
+      "requestId": "d06",
+      "status": "ready-to-save",
+      "plannedBy": "model",
+      "warning": null,
+      "stopReason": null,
+      "repairRounds": 0,
+      "toolCalls": 9,
+      "seconds": 12.8,
+      "usage": {
+        "providerRequests": 3,
+        "inputTokens": 31848,
+        "outputTokens": 1510,
+        "thinkingTokens": 0
+      }
+    },
+    {
+      "requestId": "d07",
+      "status": "ready-to-save",
+      "plannedBy": "model",
+      "warning": null,
+      "stopReason": null,
+      "repairRounds": 0,
+      "toolCalls": 8,
+      "seconds": 11.4,
+      "usage": {
+        "providerRequests": 3,
+        "inputTokens": 31392,
+        "outputTokens": 1347,
+        "thinkingTokens": 0
+      }
+    },
+    {
+      "requestId": "d08",
+      "status": "ready-to-save",
+      "plannedBy": "model",
+      "warning": null,
+      "stopReason": null,
+      "repairRounds": 2,
+      "toolCalls": 11,
+      "seconds": 22.2,
+      "usage": {
+        "providerRequests": 5,
+        "inputTokens": 56619,
+        "outputTokens": 3438,
+        "thinkingTokens": 0
+      }
+    },
+    {
+      "requestId": "d09",
+      "status": "ready-to-save",
+      "plannedBy": "model",
+      "warning": null,
+      "stopReason": null,
+      "repairRounds": 0,
+      "toolCalls": 10,
+      "seconds": 14.6,
+      "usage": {
+        "providerRequests": 4,
+        "inputTokens": 42329,
+        "outputTokens": 1996,
+        "thinkingTokens": 0
+      }
+    },
+    {
+      "requestId": "d10",
+      "status": "ready-to-save",
+      "plannedBy": "model",
+      "warning": null,
+      "stopReason": null,
+      "repairRounds": 0,
+      "toolCalls": 11,
+      "seconds": 12.7,
+      "usage": {
+        "providerRequests": 3,
+        "inputTokens": 35394,
+        "outputTokens": 2031,
+        "thinkingTokens": 0
+      }
+    },
+    {
+      "requestId": "d11",
+      "status": "ready-to-save",
+      "plannedBy": "model",
+      "warning": null,
+      "stopReason": null,
+      "repairRounds": 0,
+      "toolCalls": 9,
+      "seconds": 11.8,
+      "usage": {
+        "providerRequests": 3,
+        "inputTokens": 31615,
+        "outputTokens": 2174,
+        "thinkingTokens": 0
+      }
+    },
+    {
+      "requestId": "d12",
+      "status": "ready-to-save",
+      "plannedBy": "model",
+      "warning": null,
+      "stopReason": null,
+      "repairRounds": 0,
+      "toolCalls": 7,
+      "seconds": 31,
+      "usage": {
+        "providerRequests": 4,
+        "inputTokens": 31374,
+        "outputTokens": 951,
+        "thinkingTokens": 0
+      }
+    }
+  ]
+}
