@@ -90,6 +90,11 @@ At the measured paid-tier rates recorded in `run-report.json`:
 The three complete 12-request runs cost $0.2052, $0.2070 and $0.1976
 respectively according to their `run-report.json` files.
 
+A run with all 22 requests, as for the tag, cost $0.4283: 1,017,848 input and 49,159 output
+tokens. That was the [manual run on `d6f0ceb`](https://github.com/Tienluat123/WebNC/actions/runs/50029436333):
+PASS, 0 violations, tool structure 89.5%, p90 29.6 s, 20 plans by the model and 2 by the
+backend.
+
 ## The held-out run
 
 Model host the container must reach: `generativelanguage.googleapis.com`, directly or
