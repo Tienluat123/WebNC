@@ -57,12 +57,34 @@ To do: the CI run for tag `pa4`.
 
 ## Three runs of the same commit
 
-To do: requests that changed between pass and fail, lowest and highest tool-structure
-rate and p90.
+All three runs used `main` commit `5476d8b` and the unchanged published dev set.
+The complete outputs are in [`eval-output/pa4-run-1/`](eval-output/pa4-run-1/),
+[`eval-output/pa4-run-2/`](eval-output/pa4-run-2/) and
+[`eval-output/pa4-run-3/`](eval-output/pa4-run-3/).
+
+| Run | Requests passing | Pass/fail changes | Tool structure | p90 | Slowest | Model/backend plans |
+| --- | ---: | --- | ---: | ---: | ---: | ---: |
+| 1 | 12/12 | none | 90.0% (108/120) | 32.8 s | 36.4 s | 12/0 |
+| 2 | 12/12 | none | 89.6% (103/115) | 19.8 s | 21.7 s | 11/1 |
+| 3 | 12/12 | none | 89.7% (105/117) | 22.2 s | 31.0 s | 12/0 |
+
+No request changed between pass and fail and there were no validator violations.
+The tool-structure rate ranged from **89.6% to 90.0%**; p90 ranged from
+**19.8 s to 32.8 s**. Every run stayed within the published limits.
 
 ## Cost of one CI run
 
-To do: tokens and arithmetic.
+The green CI run of PR #29 used 321,756 input tokens and 19,879 output tokens.
+At the measured paid-tier rates recorded in `run-report.json`:
+
+```text
+321,756 × 0.30 / 1,000,000 + 19,879 × 2.50 / 1,000,000
+= 0.0965268 + 0.0496975
+= 0.1462243 USD ≈ 0.1462 USD
+```
+
+The three complete 12-request runs cost $0.2052, $0.2070 and $0.1976
+respectively according to their `run-report.json` files.
 
 ## The held-out run
 

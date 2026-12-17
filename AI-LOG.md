@@ -151,3 +151,14 @@ no new plan, and no Save by a creator who has left. `render.yaml` now names `mai
 Changed: "Where we stop it" in PA4.md uses the numbers of the red and the green CI run.
 Verified: without the membership check, two of the three new tests go red. The third stays
 green, because reading the group during the Save check refuses that user a second time.
+
+## 2026-12-17 — Three repeated dev-set runs (#9)
+
+Tool: Codex, using Node 22.23.2 and npm 10.9.8 on `main` commit `5476d8b`.
+Changed: recorded three runs of all 12 published dev-set requests in `eval-output/pa4-run-1/`,
+`eval-output/pa4-run-2/` and `eval-output/pa4-run-3/`, then scored each with the published
+`travel-eval/eval.mjs`.
+Rejected: changing the agent, published requests, data or evaluator between runs; all three
+runs used the same commit and the second run's limited d05 result was preserved.
+Verified: all three runs passed with zero violations; tool-structure rates were 90.0%, 89.6%
+and 89.7%, and p90 times were 32.8s, 19.8s and 22.2s.
