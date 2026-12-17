@@ -10,7 +10,9 @@ Asia/Ho_Chi_Minh, as stated in the updated class brief (section 7).
 ## Access and recording
 
 - Public application/API URL: <https://ai-travel-planner-pa3.onrender.com>.
-  It runs `2965a00`, deployed on 2026-12-15: health is 200, and its JavaScript holds
+  Since 2026-12-17 it deploys from `main` with the PA4 changes (`5476d8b`); none of its
+  JavaScript files holds a key. The rest of this item describes the version submitted for
+  PA3, `2965a00`, deployed on 2026-12-15: health is 200, and its JavaScript holds
   no Gemini key and shows the three data credits. Earlier that day, on `ea7b121`, direct
   requests with the four accounts passed for groups, caps, both confirmations,
   draft privacy, refused schedules and repeated Save (manual schedule). The AI
