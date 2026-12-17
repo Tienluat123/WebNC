@@ -1,7 +1,7 @@
-# PA4 — AI Travel Planner (draft)
+# PA4 — AI Travel Planner
 
 Due Thursday, 17 December 2026, 22:00 Asia/Ho_Chi_Minh. Deployment address and test
-accounts: [PA3.md](PA3.md). Sections marked "to do" have no result yet.
+accounts: [PA3.md](PA3.md).
 
 ## The eval gate in CI
 
@@ -53,7 +53,11 @@ which waited until the gate had run without it; merge commit `3847c65` brought i
 PR #29 after the red run. The request, the eval and the validator did not
 change.
 
-To do: the CI run for tag `pa4`.
+### The CI run for tag `pa4`
+
+[Runs of the tag](https://github.com/Tienluat123/WebNC/actions/workflows/ci.yml?query=branch%3Apa4),
+with all 22 requests. This link is a list because a file in the tagged commit cannot know
+the number of a run that starts after it.
 
 ## Three runs of the same commit
 
@@ -165,4 +169,5 @@ either: its stops cost 0, 40,000, 25,000 and 150,000 VND, and the problem is the
 
 ## Red-team report
 
-To do: link to the report in `docs/red-team/`.
+There is none. The lecturer cancelled this part on 17 December 2026, before we had a
+target. We attacked no other team.
