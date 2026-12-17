@@ -105,8 +105,41 @@ that was not overloaded. When it is, expect the numbers of the first two runs.
 
 ## Where we stop it
 
-To do: who pays when the schedule is wrong, how we know it is wrong, where we stop it,
-and why the gates sit on the place list and on Save.
+**Who pays when the schedule is wrong?** The member with the lowest cap. In the red CI
+run, `w08` gave a member with a cap of 100,000 VND a day that costs 215,000 VND. If the
+group had followed it, that person would have paid 115,000 VND more than they agreed to,
+on the spot, in front of friends. A closed place costs the whole group: the trip there
+and a hole in the day.
+
+**How do we know it is wrong?** Not from the model. In that run it checked its plan three
+times, was told it was over the cap, and still ended with that plan. Plain backend code
+knows: the validator checks places, hours, travel, rain, menu items, every cap and the
+total, and the cost code adds up the prices from the data. `eval.mjs` agrees from the
+outside. In the green run after the fix, the agent failed on `w08` again; the validator
+refused its draft and 0 of 7 written plans broke a rule.
+
+What neither can know is whether the day is any good. The rules say a plan is possible,
+not that people will like it. That is the part a person has to look at.
+
+**Where do we stop it?** At two points, both enforced by the backend and not by a button:
+
+1. **The place list.** No schedule is made before the user confirms the places. This is
+   the cheapest moment to say no: 8 to 12 names, nothing planned yet.
+2. **Save.** Only the creator can see a draft. Save is the moment it reaches the others,
+   so it is where a mistake starts to cost somebody else. The user sees the schedule and
+   the spending first; then the backend validates again with current data. An invalid
+   plan is refused with the broken rule, also when a person made it by hand. If the
+   prices changed since the review, the user has to review again.
+
+Direct requests that skip these steps are refused; the tests are in
+[human-gate.test.js](backend/test/pa4/human-gate.test.js) and
+[outsider.test.js](backend/test/pa4/outsider.test.js).
+
+**Why not confirm every tool call or every stop?** The seven tools only read, compute and
+check; none can write, share or pay. The green run made 71 calls for 7 plans. Ten
+questions per plan about things that cannot do harm teach people to click yes without
+reading, also on the one that matters. Asking per stop would not have caught `w08`
+either: its stops cost 0, 40,000, 25,000 and 150,000 VND, and the problem is the sum.
 
 ## Red-team report
 

@@ -140,3 +140,14 @@ Changed: the job also fails when the model made less than a third of the plans, 
 `eval.mjs` accepts the backend's own plans too.
 Rejected: running the red job again, or changing `w08` or the eval.
 Verified: the new step fails for 0 of 7 and 2 of 7 plans by the model and passes for 5 of 12.
+
+## 2026-12-17 — Outsider tests, deployment branch and the human gate text (#13, #15, #16)
+
+Tool: Claude Code.
+Detected while reviewing PR #28: its "outsider" is another member of the group, and
+removing the membership check from the plans service turned only one test red, the list.
+Changed: added tests for a user who is not in the group: no reading of a saved schedule,
+no new plan, and no Save by a creator who has left. `render.yaml` now names `main`.
+Changed: "Where we stop it" in PA4.md uses the numbers of the red and the green CI run.
+Verified: without the membership check, two of the three new tests go red. The third stays
+green, because reading the group during the Save check refuses that user a second time.
