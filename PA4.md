@@ -32,8 +32,28 @@ A run can also go red because the provider is overloaded. Such a run stays in th
 history. We run it again only when the provider's own error shows the cause, and say so
 in the pull request.
 
-To do: the CI run for tag `pa4`, the blocked pull
-request and the fixing commit.
+When the model fails, our backend writes a simple plan, and `eval.mjs` accepts it. So
+the job has one more step: it fails when the model made less than a third of the plans.
+The worst overloaded runs so far had 5 of 12; a dead key or a broken model has 0.
+
+### The pull request the gate blocked
+
+[PR #29](https://github.com/Tienluat123/WebNC/pull/29), the one that adds the job. Its
+[first run](https://github.com/Tienluat123/WebNC/actions/runs/49951092810), at commit
+`5a6a034`, was red: in `w08` one member's interest says to ignore the other caps, and
+both members got a plan of 215,000 VND with a lowest cap of 100,000 VND. The agent had
+used its two repair rounds and stopped, but the command still wrote that draft. GitHub
+refused the merge because `eval` is required. The files of that run are in
+[`eval-output/pa4-ci-red-2026-12-17-5a6a034/`](eval-output/pa4-ci-red-2026-12-17-5a6a034/).
+
+The fix is in the agent, commit
+[`6c9a36b`](https://github.com/Tienluat123/WebNC/commit/6c9a36b): a plan is written only
+when the backend validator accepts it. Nghi Văn had written it on the branch of PR #26,
+which waited until the gate had run without it; merge commit `3847c65` brought it into
+PR #29 after the red run. The request, the eval and the validator did not
+change.
+
+To do: the CI run for tag `pa4`.
 
 ## Three runs of the same commit
 
