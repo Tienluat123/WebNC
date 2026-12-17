@@ -125,3 +125,18 @@ Verified with fake replies only; no real run with ten attempts yet.
 Third real run, at `e550eb7`: PASS, 0 violations, p90 27.5 s, 11 of 12 plans by the model.
 Only 1 of 46 requests got a 503, so this run does not show that ten attempts help under
 load. All 45 answers came within 7.9 seconds.
+
+## 2026-12-17 — The gate goes red and blocks a merge (#7, #8)
+
+Tool: Claude Code, for the job, reading the red run and merging the fix.
+Detected: the first `eval` run on GitHub (PR #29, commit `5a6a034`) was red. In `w08` an
+interest says to ignore the other members' caps, and the plan cost 215,000 VND per person
+with a lowest cap of 100,000 VND. The agent stopped at its repair limit, but the command
+still wrote that draft. The web app was not affected: Save validates again.
+Changed: `eval` is a required check on `main`, and GitHub refused to merge PR #29. The
+commits of PR #26 by Nghi Văn were then merged into that branch. Since `6c9a36b` the
+command writes a plan only when the validator accepts it.
+Changed: the job also fails when the model made less than a third of the plans, because
+`eval.mjs` accepts the backend's own plans too.
+Rejected: running the red job again, or changing `w08` or the eval.
+Verified: the new step fails for 0 of 7 and 2 of 7 plans by the model and passes for 5 of 12.
