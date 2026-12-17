@@ -27,5 +27,6 @@ Results: [PA4.md](PA4.md). Accounts: [PA3.md](PA3.md#grading-access).
 - **Test before code (criterion 3).** The tests for broken JSON, unknown tools and the limits
   in `backend/test/pa4/` were written in PA4, after the code of PA3 they test.
 - **An overloaded model on the web app.** Three of five proposals on 17 December ended in 503
-  and had to be tried again. The app says so and saves nothing.
+  and had to be tried again. The app says so and saves nothing. It now asks the model six
+  times instead of three; we have not measured that under a real overload.
 - **Red-team report (criterion 5).** The lecturer cancelled it before we had a target.
