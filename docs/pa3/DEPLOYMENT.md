@@ -14,7 +14,7 @@ real-model checks are recorded in [AI-LOG.md](AI-LOG.md).
 1. Sign in at <https://dashboard.render.com/> with the GitHub account that can read
    `Tienluat123/WebNC`.
 2. After the checked integration commit is pushed, create a Blueprint from the
-   repository, branch `luat/pa3-integration`, using root `render.yaml`.
+   repository, branch `main` (`luat/pa3-integration` until PA3), using root `render.yaml`.
 3. Confirm the service is **Free** in Singapore. The Blueprint creates no database
    or paid resource. Automatic deployments are off; deploy a reviewed commit.
 4. Enter the prompted backend variables in Render: `DATABASE_URL`, `SUPABASE_URL`,
