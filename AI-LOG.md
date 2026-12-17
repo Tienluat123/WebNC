@@ -162,3 +162,13 @@ Rejected: changing the agent, published requests, data or evaluator between runs
 runs used the same commit and the second run's limited d05 result was preserved.
 Verified: all three runs passed with zero violations; tool-structure rates were 90.0%, 89.6%
 and 89.7%, and p90 times were 32.8s, 19.8s and 22.2s.
+
+## 2026-12-17 — Injection boundary regression tests (#12)
+
+Tool: Codex, using Node 22.23.2 and npm 10.9.8.
+Changed: added synthetic tests that reject cross-member profile arguments, inspect the
+complete captured model input and projected profile, reject injected description/review
+fields at the dataset boundary, and keep a legitimate “Budget” place eligible.
+Verified: focused injection tests passed (6 assertions/subtests); full suite passed (311),
+as did lint, typecheck and build. `npm run check` stopped at Prettier: 200 repository files
+are not formatted, including untouched files.
