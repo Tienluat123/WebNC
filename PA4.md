@@ -46,8 +46,42 @@ To do: tokens and arithmetic.
 
 ## The held-out run
 
-Model host the container must reach: `generativelanguage.googleapis.com`.
-To do: the command and the variables `marking.env` provides.
+Model host the container must reach: `generativelanguage.googleapis.com`, directly or
+through `HTTPS_PROXY`. `marking.env` provides one variable, `GEMINI_API_KEY`.
+
+```sh
+npm ci
+npm run agent -- --data <data folder> --requests <requests.jsonl> --out <output folder>
+```
+
+The output folder gets `plans.jsonl` and `tool-log.jsonl` for `eval.mjs`, and
+`run-report.json`. All three are updated after every request.
+
+- **When the model fails**, times out after 50 seconds or returns a plan the validator
+  refuses, backend code builds a simple plan and the same validator checks it. We say so
+  openly: `plannedBy` in `run-report.json` is `backend` for those plans. If that fails
+  too, the plan has no stops; a plan over a cap is never written.
+- **Rain**: outdoor places with no dry time are not offered to the model, and an outdoor
+  stop is moved out of hours above 60%.
+- **Time**: `seconds` includes the wait for the quota of 15 model requests per minute.
+
+First real dev run, commit `caed1ba`, in
+[`eval-output/pa4-dev-set-2026-12-15-caed1ba/`](eval-output/pa4-dev-set-2026-12-15-caed1ba/):
+PASS, 0 violations, p90 50.1 s. The model made 5 of the 12 plans and the backend made 7:
+two after a 503 from the provider and five after the model's 50 seconds ran out.
+
+Second real dev run, commit `228eb7a`, in
+[`eval-output/pa4-dev-set-2026-12-16-228eb7a/`](eval-output/pa4-dev-set-2026-12-16-228eb7a/):
+PASS, 0 violations, p90 50.1 s, again 5 plans by the model and 7 by the backend. The
+provider answered 24 of 60 model requests with a 503 (`model-requests.jsonl`). Four plans
+gave up after three attempts, 11 to 22 seconds in; the command now keeps asking until the
+50 seconds are over.
+
+Third real dev run, commit `e550eb7`, in
+[`eval-output/pa4-dev-set-2026-12-16-e550eb7/`](eval-output/pa4-dev-set-2026-12-16-e550eb7/):
+PASS, 0 violations, p90 27.5 s, 11 plans by the model and 1 by the backend (d05, after two
+repair rounds). Only 1 of 46 model requests got a 503, so most of the gain is a provider
+that was not overloaded. When it is, expect the numbers of the first two runs.
 
 ## Where we stop it
 

@@ -100,7 +100,19 @@ The agent command reads the class `travel-eval` request format (see
 It sends only public request fields and tool results to the model; members are
 the request's own ids. It calls the real provider when `GEMINI_API_KEY` is set;
 checks use fake models and never make real model calls. Options:
-`npm run agent -- --help`. The committed dev-set run and its original `eval.mjs`
+`npm run agent -- --help`.
+
+For the held-out run the command needs only `GEMINI_API_KEY`, and it must reach one
+host: `generativelanguage.googleapis.com`. It uses `HTTPS_PROXY` when that is set.
+Plans are written after every request, so a run that is stopped keeps what it finished.
+Model requests are spaced to at most 15 per minute (`--rpm`), and that wait counts in
+`seconds`. A model request with no answer after 15 seconds is dropped. It is asked again,
+as after a 503, up to ten times within the 50 of the 90 seconds that the model has. If it fails or its plan does not pass the
+backend validator, backend code builds a simple plan and validates it the same way.
+`run-report.json` says who made each plan in `plannedBy` (`model`, `backend` or `null`):
+a good eval score with `backend` plans says nothing about the model.
+
+The committed dev-set run and its original `eval.mjs`
 report are in [`eval-output/dev-set-2026-12-15/`](eval-output/dev-set-2026-12-15/)
 and summarized in [PA3.md](PA3.md). The older `eval:pa3` adapter and its
 `eval-output/pa3-own-2026-12-08*` runs are kept as history.

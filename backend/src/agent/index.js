@@ -308,7 +308,7 @@ function withRequestedFrame(plan, days) {
 /**
  * Run one bounded agent interaction. The model must expose:
  * `generate({ system, contents, tools }) -> Promise<object>`.
- * @param {{ tools: Record<string, Function>, model: { generate: Function }, request: object, candidateConfirmation?: boolean, confirmedCandidateIds?: string[], confirmedCandidates?: import('../contracts/types.ts').PlaceSummary[], memberScoring?: boolean, retimeFrame?: boolean, getTravelTime?: (from: string, to: string) => number | Promise<number>, onProgress?: (progress: any) => void, initialState?: {toolCalls: number, repairRounds: number, elapsedMs: number, contents: any[], toolLog: any[]}, clock?: () => number, limits?: Partial<{ maxRepairRounds: number, maxToolCalls: number, timeoutMs: number }> }} options
+ * @param {{ tools: Record<string, Function>, model: { generate: Function }, request: object, candidateConfirmation?: boolean, confirmedCandidateIds?: string[], confirmedCandidates?: import('../contracts/types.ts').PlaceSummary[], memberScoring?: boolean, retimeFrame?: boolean, getTravelTime?: (from: string, to: string) => number | Promise<number>, wetHours?: (date: string) => Set<number> | null, onProgress?: (progress: any) => void, initialState?: {toolCalls: number, repairRounds: number, elapsedMs: number, contents: any[], toolLog: any[]}, clock?: () => number, limits?: Partial<{ maxRepairRounds: number, maxToolCalls: number, timeoutMs: number }> }} options
  */
 export async function runAgent(options) {
   return withDeadline(options, runAgentLoop);
@@ -867,6 +867,7 @@ async function runAgentLoop(options) {
       plan = withRequestedFrame(plan, options.request?.days);
       plan = await placeFrameWithinHours(plan, {
         toolLog,
+        wetHours: options.wetHours,
         // The backend may read the matrix itself, as the validator does; the
         // twelve calls are then left for what only the model can ask for.
         call: options.getTravelTime

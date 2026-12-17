@@ -1,0 +1,238 @@
+{
+  "model": "gemini-3.5-flash-lite",
+  "startedFrom": {
+    "requestsSha256": "77d2f4fb3820fd6f11b548b280aa47961b033d1975fcc39269b6fd674583f3f0",
+    "weatherSha256": "8c46a0085b80f68d8d75553fa4a5bed2769a10ae407313699807914927bf6708",
+    "placesSha256": "e4725d0383b5451584a901378541129cfc24d6c675b816aa75a5168484c7f6dd",
+    "menuSha256": "647cef212ffbe0492e1397755822df3407d8bc2e32170f9e2e326367b9fff2e9",
+    "travelSha256": "98d14d6369938a35e51482ca44207a649cb75052dfa5ca80a9ed8d59e751f535"
+  },
+  "pricing": {
+    "source": "https://aistudio.google.com/docs/pricing#gemini-3.5-flash-lite",
+    "formula": "inputTokens * 0.30 / 1e6 + (outputTokens + thinkingTokens) * 2.50 / 1e6 USD",
+    "note": "Measured tokens at paid-tier rates; not an invoice."
+  },
+  "totals": {
+    "inputTokens": 326863,
+    "outputAndThinkingTokens": 15190,
+    "plannedBy": {
+      "model": 5,
+      "backend": 7,
+      "nobody": 0
+    },
+    "usd": 0.13603389999999999
+  },
+  "requests": [
+    {
+      "requestId": "d01",
+      "status": "error",
+      "plannedBy": "backend",
+      "warning": null,
+      "stopReason": null,
+      "repairRounds": null,
+      "toolCalls": 3,
+      "seconds": 15.4,
+      "error": {
+        "code": "MODEL_REQUEST_FAILED",
+        "message": "The model provider rejected the agent request.",
+        "providerStatus": 503
+      },
+      "usage": {
+        "providerRequests": 3,
+        "inputTokens": 0,
+        "outputTokens": 0,
+        "thinkingTokens": 0
+      }
+    },
+    {
+      "requestId": "d02",
+      "status": "ready-to-save",
+      "plannedBy": "model",
+      "warning": null,
+      "stopReason": null,
+      "repairRounds": 0,
+      "toolCalls": 10,
+      "seconds": 40.3,
+      "usage": {
+        "providerRequests": 6,
+        "inputTokens": 55997,
+        "outputTokens": 2206,
+        "thinkingTokens": 0
+      }
+    },
+    {
+      "requestId": "d03",
+      "status": "limited",
+      "plannedBy": "backend",
+      "warning": "Agent stopped after 50 seconds.",
+      "stopReason": "timeout",
+      "repairRounds": 0,
+      "toolCalls": 7,
+      "seconds": 50.1,
+      "usage": {
+        "providerRequests": 5,
+        "inputTokens": 32280,
+        "outputTokens": 2363,
+        "thinkingTokens": 0
+      }
+    },
+    {
+      "requestId": "d04",
+      "status": "limited",
+      "plannedBy": "backend",
+      "warning": "Agent stopped after 50 seconds.",
+      "stopReason": "timeout",
+      "repairRounds": 0,
+      "toolCalls": 9,
+      "seconds": 50.1,
+      "usage": {
+        "providerRequests": 6,
+        "inputTokens": 32515,
+        "outputTokens": 2540,
+        "thinkingTokens": 0
+      }
+    },
+    {
+      "requestId": "d05",
+      "status": "error",
+      "plannedBy": "backend",
+      "warning": null,
+      "stopReason": null,
+      "repairRounds": null,
+      "toolCalls": 3,
+      "seconds": 22.1,
+      "error": {
+        "code": "MODEL_REQUEST_FAILED",
+        "message": "The model provider rejected the agent request.",
+        "providerStatus": 503
+      },
+      "usage": {
+        "providerRequests": 3,
+        "inputTokens": 0,
+        "outputTokens": 0,
+        "thinkingTokens": 0
+      }
+    },
+    {
+      "requestId": "d06",
+      "status": "ready-to-save",
+      "plannedBy": "model",
+      "warning": null,
+      "stopReason": null,
+      "repairRounds": 0,
+      "toolCalls": 9,
+      "seconds": 40.8,
+      "usage": {
+        "providerRequests": 6,
+        "inputTokens": 41984,
+        "outputTokens": 2006,
+        "thinkingTokens": 0
+      }
+    },
+    {
+      "requestId": "d07",
+      "status": "ready-to-save",
+      "plannedBy": "model",
+      "warning": null,
+      "stopReason": null,
+      "repairRounds": 1,
+      "toolCalls": 9,
+      "seconds": 28.4,
+      "usage": {
+        "providerRequests": 7,
+        "inputTokens": 65060,
+        "outputTokens": 1560,
+        "thinkingTokens": 0
+      }
+    },
+    {
+      "requestId": "d08",
+      "status": "error",
+      "plannedBy": "backend",
+      "warning": null,
+      "stopReason": null,
+      "repairRounds": null,
+      "toolCalls": 3,
+      "seconds": 21.2,
+      "error": {
+        "code": "MODEL_REQUEST_FAILED",
+        "message": "The model provider request failed."
+      },
+      "usage": {
+        "providerRequests": 3,
+        "inputTokens": 0,
+        "outputTokens": 0,
+        "thinkingTokens": 0
+      }
+    },
+    {
+      "requestId": "d09",
+      "status": "limited",
+      "plannedBy": "backend",
+      "warning": "Agent stopped after 50 seconds.",
+      "stopReason": "timeout",
+      "repairRounds": 0,
+      "toolCalls": 8,
+      "seconds": 50.1,
+      "usage": {
+        "providerRequests": 6,
+        "inputTokens": 32204,
+        "outputTokens": 1489,
+        "thinkingTokens": 0
+      }
+    },
+    {
+      "requestId": "d10",
+      "status": "ready-to-save",
+      "plannedBy": "model",
+      "warning": null,
+      "stopReason": null,
+      "repairRounds": 0,
+      "toolCalls": 11,
+      "seconds": 24.2,
+      "usage": {
+        "providerRequests": 4,
+        "inputTokens": 35361,
+        "outputTokens": 1647,
+        "thinkingTokens": 0
+      }
+    },
+    {
+      "requestId": "d11",
+      "status": "error",
+      "plannedBy": "backend",
+      "warning": null,
+      "stopReason": null,
+      "repairRounds": null,
+      "toolCalls": 3,
+      "seconds": 10.8,
+      "error": {
+        "code": "MODEL_REQUEST_FAILED",
+        "message": "The model provider rejected the agent request.",
+        "providerStatus": 503
+      },
+      "usage": {
+        "providerRequests": 3,
+        "inputTokens": 0,
+        "outputTokens": 0,
+        "thinkingTokens": 0
+      }
+    },
+    {
+      "requestId": "d12",
+      "status": "ready-to-save",
+      "plannedBy": "model",
+      "warning": null,
+      "stopReason": null,
+      "repairRounds": 0,
+      "toolCalls": 7,
+      "seconds": 24,
+      "usage": {
+        "providerRequests": 5,
+        "inputTokens": 31462,
+        "outputTokens": 1379,
+        "thinkingTokens": 0
+      }
+    }
+  ]
+}

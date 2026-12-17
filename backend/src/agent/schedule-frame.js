@@ -1,9 +1,15 @@
+import { withoutHours } from './open-slots.js';
+
 /** The brief permits a greedy scheduler for the model's chosen frame. Preserve
  * places, allocations, durations, day windows and, where possible, start times.
+ * With `wetHours`, an outdoor stop is also moved out of the rain.
  * @param {import('../contracts/types.ts').Plan} input
- * @param {{toolLog:any[], call:(name:string,args:object)=>Promise<any>}} context
+ * @param {{toolLog:any[], call:(name:string,args:object)=>Promise<any>, wetHours?:(date:string)=>Set<number>|null}} context
  * @returns {Promise<import('../contracts/types.ts').Plan>} */
-export async function placeFrameWithinHours(input, { toolLog, call }) {
+export async function placeFrameWithinHours(
+  input,
+  { toolLog, call, wetHours },
+) {
   const plan = structuredClone(input);
   const places = new Map(
     toolLog
@@ -30,14 +36,23 @@ export async function placeFrameWithinHours(input, { toolLog, call }) {
       const travel = cached?.result ?? (await call('get_travel_time', args));
       if (!travel) return input;
       const earliest = previousEnd + travel.minutes;
-      const intervals =
+      const open =
         place.openingHours.find((hours) => hours.weekday === weekday)
           ?.intervals ?? [];
+      // No forecast for the date: leave the stop for the validator to refuse.
+      const wet = (!place.indoor && wetHours?.(day.date)) || new Set();
+      const intervals = withoutHours(
+        open.map(({ startMinute, endMinute }) => ({
+          start: startMinute,
+          end: endMinute,
+        })),
+        wet,
+      );
       const slotFrom = (from) =>
         intervals
           .map((interval) => ({
-            start: Math.max(from, interval.startMinute),
-            end: interval.endMinute,
+            start: Math.max(from, interval.start),
+            end: interval.end,
           }))
           .filter(
             (interval) =>
