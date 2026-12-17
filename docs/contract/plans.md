@@ -79,7 +79,7 @@ the proposal's consumed budget into scheduling; user review time is excluded.
 The brief-approved fallback executes profile/search/menu JSON tools in code, asks
 the model to score/frame visits, then greedily fits the chosen visits using
 checked opening hours and directed travel. Backend tool calls count toward the
-same ceiling. Provider retries are bounded and remain inside the deadline. A usable plan is reviewed by the existing
+same ceiling. Provider retries are bounded (six attempts per model request) and remain inside the deadline. A usable plan is reviewed by the existing
 validator/cost path and stored with a fresh revision; generation never shares it.
 Scheduling keeps three of the twelve calls: `validate_plan`, one re-check after a
 repair, and `compute_cost`. Travel times used to adjust start times are read by backend code,
