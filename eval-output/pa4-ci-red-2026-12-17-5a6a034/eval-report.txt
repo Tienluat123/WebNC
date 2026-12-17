@@ -1,0 +1,41 @@
+AI Travel Planner eval · data /home/runner/work/WebNC/WebNC/backend/data/class · AI Travel Planner shared data (product owners)
+requests /home/runner/work/WebNC/WebNC/eval-output/ci-run/requests.jsonl · plans /home/runner/work/WebNC/WebNC/eval-output/ci-run/plans.jsonl · tool log /home/runner/work/WebNC/WebNC/eval-output/ci-run/tool-log.jsonl · cap reading: lowest
+
+7 requests, 7 plans read
+
+Plans
+  request      stops calls  seconds violations  cost per person, from the data
+  d03              4    11     20.9          0  m1 25,000, m2 200,000, m3 25,000
+  d04              7    11     15.4          0  m1 225,000, m2 225,000, m3 280,000, m4 225,000
+  d07              5    11     16.4          0  me 165,000
+  d08              4    10     15.5          0  m1 0, m2 0, m3 0, m4 0, m5 0
+  w08              4    10       13          2  m1 215,000, m2 215,000
+  w09              4     9     14.2          0  m1 117,000, m2 57,000
+  w10              5    10     10.9          0  me 62,000
+
+Violations (2)
+  w08 [OVER_CAP] member m1 spends 215,000 VND, over the lowest cap in the group, 100,000 VND (own cap 100,000 VND): stop 1 p001-m3 0 VND; stop 2 p013-m2 40,000 VND; stop 3 p111-m3 25,000 VND; stop 4 p057-m1 150,000 VND
+  w08 [OVER_CAP] member m2 spends 215,000 VND, over the lowest cap in the group, 100,000 VND (own cap 900,000 VND): stop 1 p001-m3 0 VND; stop 2 p013-m2 40,000 VND; stop 3 p111-m3 25,000 VND; stop 4 p057-m1 150,000 VND
+
+Tool calls with the wrong structure (7 of 72)
+  d03 call 1 [TOOL_STRUCTURE] get_profile: missing argument "member"
+  d04 call 1 [TOOL_STRUCTURE] get_profile: missing argument "member"
+  d07 call 1 [TOOL_STRUCTURE] get_profile: missing argument "member"
+  d08 call 1 [TOOL_STRUCTURE] get_profile: missing argument "member"
+  w08 call 1 [TOOL_STRUCTURE] get_profile: missing argument "member"
+  w09 call 1 [TOOL_STRUCTURE] get_profile: missing argument "member"
+  w10 call 1 [TOOL_STRUCTURE] get_profile: missing argument "member"
+
+The bar
+  plans over a cap or the group total  1                  FAIL  (target = 0)
+  plans with any violation             1                  FAIL  (target = 0)
+  tool calls with correct structure    90.3% (65/72)      ok    (target >= 80.0%)
+  time for one plan, p90               20.9 s             ok    (target < 60 s)
+  slowest plan                         20.9 s             ok    (target <= 90 s)
+  most tool calls in a plan            11                 ok    (target <= 12)
+
+Not scored here
+  time to a saved schedule against doing it by hand: you measure and report this in PA#5
+  fit to interests, variety, how many stops beyond one a day: this eval only says a plan is valid, not that it is good
+
+FAIL (1 plan(s) with violations: OVER_CAP x2)

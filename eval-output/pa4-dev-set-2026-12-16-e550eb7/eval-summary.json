@@ -1,0 +1,113 @@
+{
+  "dataset": {
+    "name": "AI Travel Planner shared data (product owners)",
+    "fictional": false
+  },
+  "capReading": "lowest",
+  "requests": 12,
+  "plansRead": 12,
+  "metrics": {
+    "overBudgetPlans": 0,
+    "plansWithViolations": 0,
+    "toolStructure": {
+      "correct": 103,
+      "total": 115,
+      "rate": 0.8956521739130435
+    },
+    "p90Seconds": 27.5,
+    "slowestSeconds": 28.1,
+    "mostToolCalls": 11
+  },
+  "bar": {
+    "maxOverBudgetPlans": 0,
+    "maxPlansWithViolations": 0,
+    "minToolStructure": 0.8,
+    "p90SecondsBelow": 60,
+    "maxToolCalls": 12,
+    "maxSeconds": 90
+  },
+  "rules": {
+    "rainAbovePercent": 60,
+    "forecastDays": 7,
+    "stopMayEndAtClosing": true,
+    "minStopsPerDay": 1,
+    "requireItemPerMember": true
+  },
+  "violations": [],
+  "toolProblems": [
+    {
+      "request": "d01",
+      "call": 1,
+      "rule": "TOOL_STRUCTURE",
+      "message": "get_profile: missing argument \"member\""
+    },
+    {
+      "request": "d02",
+      "call": 1,
+      "rule": "TOOL_STRUCTURE",
+      "message": "get_profile: missing argument \"member\""
+    },
+    {
+      "request": "d03",
+      "call": 1,
+      "rule": "TOOL_STRUCTURE",
+      "message": "get_profile: missing argument \"member\""
+    },
+    {
+      "request": "d04",
+      "call": 1,
+      "rule": "TOOL_STRUCTURE",
+      "message": "get_profile: missing argument \"member\""
+    },
+    {
+      "request": "d05",
+      "call": 1,
+      "rule": "TOOL_STRUCTURE",
+      "message": "get_profile: missing argument \"member\""
+    },
+    {
+      "request": "d06",
+      "call": 1,
+      "rule": "TOOL_STRUCTURE",
+      "message": "get_profile: missing argument \"member\""
+    },
+    {
+      "request": "d07",
+      "call": 1,
+      "rule": "TOOL_STRUCTURE",
+      "message": "get_profile: missing argument \"member\""
+    },
+    {
+      "request": "d08",
+      "call": 1,
+      "rule": "TOOL_STRUCTURE",
+      "message": "get_profile: missing argument \"member\""
+    },
+    {
+      "request": "d09",
+      "call": 1,
+      "rule": "TOOL_STRUCTURE",
+      "message": "get_profile: missing argument \"member\""
+    },
+    {
+      "request": "d10",
+      "call": 1,
+      "rule": "TOOL_STRUCTURE",
+      "message": "get_profile: missing argument \"member\""
+    },
+    {
+      "request": "d11",
+      "call": 1,
+      "rule": "TOOL_STRUCTURE",
+      "message": "get_profile: missing argument \"member\""
+    },
+    {
+      "request": "d12",
+      "call": 1,
+      "rule": "TOOL_STRUCTURE",
+      "message": "get_profile: missing argument \"member\""
+    }
+  ],
+  "pass": true,
+  "reasons": []
+}

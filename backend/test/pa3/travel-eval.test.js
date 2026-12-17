@@ -301,8 +301,9 @@ test('a provider error still writes a plan line and keeps the calls already made
     outDir: dir,
     model: failing,
   });
-  assert.deepEqual(plans[0].stops, []);
-  assert.deepEqual(plans[0].perPersonCost, { me: 0 });
+  // PA4: the backend now fills in a plan; the failed calls stay in the log.
+  assert.ok(plans[0].stops.length);
+  assert.equal(report[0].plannedBy, 'backend');
   assert.equal(plans[0].toolCalls, toolLog.length);
   assert.equal(toolLog.length, 3);
   assert.equal(report[0].error.providerStatus, 429);

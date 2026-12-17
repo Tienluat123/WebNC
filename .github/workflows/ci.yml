@@ -31,3 +31,55 @@ jobs:
       - run: npm run typecheck
       - run: npm test
       - run: npm run build
+
+  # The real model plans the requests inside this job, then the published
+  # eval.mjs scores that run. Any step that fails fails the job.
+  eval:
+    name: eval
+    # Pull requests run a part; tag pa4 and a manual run take every request.
+    if: github.event_name != 'push' || github.ref == 'refs/tags/pa4'
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    defaults:
+      run:
+        shell: bash # with pipefail, so the exit code of eval.mjs is kept
+    env:
+      RUN: eval-output/ci-run
+      ONLY: ${{ github.event_name == 'pull_request' && 'd03,d04,d07,d08,w08,w09,w10' || '' }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci
+      - name: Choose the requests
+        run: |
+          mkdir "$RUN" # fails if somebody committed a run under this name
+          node scripts/eval-requests.mjs --out "$RUN/requests.jsonl" \
+            ${ONLY:+--only "$ONLY"} \
+            travel-eval/dev-set/requests.jsonl eval-inputs/pa4/requests.jsonl
+      - name: Run the agent with the real model
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+        run: >-
+          npm run agent -- --data backend/data/class
+          --requests "$RUN/requests.jsonl" --out "$RUN"
+      - name: Score the run with eval.mjs
+        run: >-
+          node travel-eval/eval.mjs --data backend/data/class
+          --requests "$RUN/requests.jsonl" --plans "$RUN/plans.jsonl"
+          --tools "$RUN/tool-log.jsonl" --json "$RUN/eval-summary.json"
+          | tee "$RUN/eval-report.txt"
+      # The backend writes a plan when the model fails, and eval.mjs accepts it.
+      # Without this step a broken model would still be green.
+      - name: The model made at least a third of the plans
+        run: >-
+          jq -e '.totals.plannedBy
+          | debug | .model * 3 >= .model + .backend + .nobody'
+          "$RUN/run-report.json"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: eval-run-${{ github.run_attempt }}
+          path: eval-output/ci-run
