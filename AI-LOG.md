@@ -172,3 +172,20 @@ fields at the dataset boundary, and keep a legitimate “Budget” place eligibl
 Verified: focused injection tests passed (6 assertions/subtests); full suite passed (311),
 as did lint, typecheck and build. `npm run check` stopped at Prettier: 200 repository files
 are not formatted, including untouched files.
+
+## 2026-12-17 — Checking the repeated runs and the injection tests (#9, #12, #16)
+
+Tool: Claude Code.
+Verified: `eval.mjs` on the three committed runs gives the reported numbers, and every
+`toolCalls` matches the tool log. The input hashes differ from the repository because the
+runs were made on Windows: with CRLF line ends all five files give the same hashes.
+Verified: removed four checks one at a time, and a test of #12 went red each time.
+Detected: those tests use synthetic data. With the class adapter changed to pass a place's
+description on to the model, all of them stayed green.
+Changed: added a test that runs the agent command on a copy of the class data with injected
+descriptions, reviews and promotional posts. The model input is byte for byte the same.
+Changed: the three reports were UTF-16 and GitHub showed them as binary; now UTF-8.
+Verified: 313/313 tests with the network blocked, as in the marking container. The live
+stylesheet is the one built from `5476d8b`, and no live JavaScript file holds a key.
+Detected: the assistant first reported that the deployment still ran the old branch. It had
+read GitHub's deployment label and not checked the site again after the new build.
