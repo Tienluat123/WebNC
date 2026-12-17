@@ -19,6 +19,10 @@ import {
   CLASS_DATA_DIR as DEFAULT_CLASS_DATA_DIR,
 } from './data/class-dataset.js';
 
+// When the provider is overloaded, six attempts wait 15 seconds in all. That leaves
+// most of the 90 seconds for the schedule, which shares them with the proposal.
+const WEB_MODEL_ATTEMPTS = 6;
+
 /**
  * Shared composition for dev and server; replace/inject the adapter here when ready.
  * @param {{
@@ -95,6 +99,7 @@ export function createBackend({
       ? createGeminiModel({
           apiKey: env.GEMINI_API_KEY,
           model: env.GEMINI_MODEL,
+          maxAttempts: WEB_MODEL_ATTEMPTS,
         })
       : null);
 

@@ -309,10 +309,10 @@ test('an overloaded provider is asked again for as long as the caller allows', a
   const patient = await run({ maxAttempts: 10 });
   assert.deepEqual(patient.candidates, []);
   assert.equal(patient.providerRequestAttempts, 6);
-  // The web app keeps its three attempts.
-  const web = await run({});
-  assert.equal(web.status, 503);
-  assert.equal(web.providerRequestAttempts, 3);
+  // Without the option there are three attempts.
+  const byDefault = await run({});
+  assert.equal(byDefault.status, 503);
+  assert.equal(byDefault.providerRequestAttempts, 3);
 });
 
 test('the wait between attempts stops growing at four seconds', () => {

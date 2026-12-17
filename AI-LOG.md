@@ -202,3 +202,18 @@ the lowest cap of 200,000 VND. No JavaScript file holds a key.
 Verified: a full CI run with 22 requests on `d6f0ceb` passed, and the agent command ran from
 a fresh clone with only the variable in `marking.env`.
 Rejected: presenting the manual attacks as logged evidence, since we kept no responses.
+
+## 2026-12-17 — The attacks on the deployment again, with a log (#16)
+
+Tool: Claude Code wrote and ran the script, after the user agreed to drafts in the demo group.
+Verified: all attacks held; requests and answers are in
+[deployment-attacks.md](docs/pa4/deployment-attacks.md). This replaces the report without
+responses above as evidence.
+Detected: three of five proposals ended in 503. One of them was a normal request sent as a
+control, so the injected text is not the cause.
+Changed: the web app asks an overloaded model six times instead of three. The agent command
+already asked ten times, so its runs are not affected.
+Rejected: ten attempts on the web app too. The proposal and the schedule share 90 seconds,
+and long waits in the first would leave too little for the second.
+Verified with a fake provider only: the new tests were red with three attempts. Whether it
+helps under a real overload is not measured.
