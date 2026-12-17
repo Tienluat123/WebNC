@@ -60,3 +60,10 @@ Tool: Codex.
 Changed: added ten team-owned PA4 request cases in `eval-inputs/pa4/requests.jsonl`, covering individual and group budgets, lowest-cap binding, uncapped totals, closures, multi-day and evening windows, outdoor interests, and the two required prompt-injection cases.
 Rejected: changing the published `travel-eval/` dev set or class data; Issue #5 requires a separate team request file.
 Verified: all ten lines are JSON objects with unique IDs `w01`–`w10` and follow the published request schema; the class-data check passed with 150 candidate places. `npm test` passed 267/267, `npm run typecheck` passed, and `npm run build` passed. `npm run check` stopped at the repository-wide Prettier step, which reported 182 existing formatting issues.
+
+## 2026-12-16 — Human gate tests (#13)
+
+Tool: Codex.
+Changed: added six direct HTTP tests in `backend/test/pa4/human-gate.test.js` for candidate confirmation, invalid Save, outsider Save, unauthenticated Save, unsaved-draft privacy and reviewed schedule edits.
+Rejected: changing plan or auth behavior; the existing service already enforces these gates, so this task adds regression coverage only.
+Verified: all seven human-gate tests passed; the full suite passed 274/274, lint, typecheck and build passed, and the new test file passed its targeted Prettier check. The repository-wide `npm run check` still stops at Prettier because 182 existing files are reported as unformatted.
