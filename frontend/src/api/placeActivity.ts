@@ -1,0 +1,91 @@
+import type { PlacePreview } from './places';
+
+export interface PlaceReview {
+  rating: number;
+  text: string;
+  createdAt?: string;
+  updatedAt?: string;
+}
+
+export interface PlaceActivity {
+  wantToGo: boolean;
+  checkedInAt: string | null;
+  review: PlaceReview | null;
+}
+
+export interface MyPlaces {
+  wantToGo: PlacePreview[];
+  checkIns: Array<{ place: PlacePreview; checkedInAt: string }>;
+  reviews: Array<PlaceReview & { placeId: string }>;
+}
+
+function bearer(token: string) {
+  return { Authorization: `Bearer ${token}` };
+}
+
+function json(body: unknown) {
+  return {
+    'Content-Type': 'application/json',
+    body: JSON.stringify(body),
+  };
+}
+
+async function response<T>(res: Response): Promise<T> {
+  const body: unknown = await res.json();
+  if (!res.ok) {
+    const detail =
+      body && typeof body === 'object' && 'detail' in body
+        ? String(body.detail)
+        : 'Không thể cập nhật địa điểm của bạn.';
+    throw new Error(detail);
+  }
+  return body as T;
+}
+
+export function getPlaceActivity(
+  token: string,
+  placeId: string,
+): Promise<PlaceActivity> {
+  return fetch(`/places/${encodeURIComponent(placeId)}/activity`, {
+    headers: bearer(token),
+  }).then((res) => response<PlaceActivity>(res));
+}
+
+export function setWantToGo(
+  token: string,
+  placeId: string,
+  wanted: boolean,
+): Promise<{ wantToGo: boolean }> {
+  return fetch(`/places/${encodeURIComponent(placeId)}/want-to-go`, {
+    method: wanted ? 'POST' : 'DELETE',
+    headers: bearer(token),
+  }).then((res) => response<{ wantToGo: boolean }>(res));
+}
+
+export function checkIn(
+  token: string,
+  placeId: string,
+): Promise<{ checkedIn: boolean; checkedInAt: string }> {
+  return fetch(`/places/${encodeURIComponent(placeId)}/check-in`, {
+    method: 'POST',
+    headers: bearer(token),
+  }).then((res) => response<{ checkedIn: boolean; checkedInAt: string }>(res));
+}
+
+export function saveReview(
+  token: string,
+  placeId: string,
+  review: { rating: number; text: string },
+  update: boolean,
+): Promise<PlaceReview> {
+  return fetch(`/places/${encodeURIComponent(placeId)}/reviews`, {
+    method: update ? 'PATCH' : 'POST',
+    headers: { ...bearer(token), ...json(review) },
+  }).then((res) => response<PlaceReview>(res));
+}
+
+export function getMyPlaces(token: string): Promise<MyPlaces> {
+  return fetch('/places/mine', { headers: bearer(token) }).then((res) =>
+    response<MyPlaces>(res),
+  );
+}

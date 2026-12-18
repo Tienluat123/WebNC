@@ -31,6 +31,7 @@ async function serve(t) {
       ...(body === undefined ? {} : { body: JSON.stringify(body) }),
     });
   return {
+    get: (path, userId) => request(path, 'GET', userId),
     post: (path, userId, body) => request(path, 'POST', userId, body),
     patch: (path, userId, body) => request(path, 'PATCH', userId, body),
   };
@@ -80,4 +81,32 @@ test('a review needs a check-in and another user cannot edit it', async (t) => {
     404,
     'not-found',
   );
+});
+
+test('want-to-go and check-ins are private and appear in your places', async (t) => {
+  const { get, post } = await serve(t);
+  assert.deepEqual(await (await get('/places/mine', 'user-a')).json(), {
+    wantToGo: [],
+    checkIns: [],
+    reviews: [],
+  });
+  assert.deepEqual(
+    await (await post('/places/mock-place-1/want-to-go', 'user-a')).json(),
+    { wantToGo: true },
+  );
+  await post('/places/mock-place-1/check-in', 'user-a');
+  const mine = await (await get('/places/mine', 'user-a')).json();
+  assert.deepEqual(
+    mine.wantToGo.map(({ id }) => id),
+    ['mock-place-1'],
+  );
+  assert.deepEqual(
+    mine.checkIns.map(({ place: { id } }) => id),
+    ['mock-place-1'],
+  );
+  assert.deepEqual(await (await get('/places/mine', 'user-b')).json(), {
+    wantToGo: [],
+    checkIns: [],
+    reviews: [],
+  });
 });

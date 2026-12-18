@@ -14,7 +14,7 @@ export function createPostgresPlacesStore(pool) {
     addWantToGo(userId, placeId) {
       return query(() =>
         pool.query(
-          `INSERT INTO public.place_want_to_go (user_id, place_id)
+          `INSERT INTO public.want_to_go (user_id, place_id)
            VALUES ($1, $2) ON CONFLICT (user_id, place_id) DO NOTHING`,
           [userId, placeId],
         ),
@@ -23,7 +23,7 @@ export function createPostgresPlacesStore(pool) {
     removeWantToGo(userId, placeId) {
       return query(() =>
         pool.query(
-          'DELETE FROM public.place_want_to_go WHERE user_id=$1 AND place_id=$2',
+          'DELETE FROM public.want_to_go WHERE user_id=$1 AND place_id=$2',
           [userId, placeId],
         ),
       );
@@ -31,9 +31,9 @@ export function createPostgresPlacesStore(pool) {
     checkIn(userId, placeId) {
       return query(async () => {
         const { rows } = await pool.query(
-          `INSERT INTO public.place_check_ins (user_id, place_id)
+          `INSERT INTO public.check_ins (user_id, place_id)
            VALUES ($1, $2)
-           ON CONFLICT (user_id, place_id) DO UPDATE SET checked_in_at = place_check_ins.checked_in_at
+           ON CONFLICT (user_id, place_id) DO UPDATE SET checked_in_at = check_ins.checked_in_at
            RETURNING checked_in_at`,
           [userId, placeId],
         );
@@ -44,15 +44,15 @@ export function createPostgresPlacesStore(pool) {
       return query(async () => {
         const [wanted, visited, review] = await Promise.all([
           pool.query(
-            'SELECT 1 FROM public.place_want_to_go WHERE user_id=$1 AND place_id=$2',
+            'SELECT 1 FROM public.want_to_go WHERE user_id=$1 AND place_id=$2',
             [userId, placeId],
           ),
           pool.query(
-            'SELECT checked_in_at FROM public.place_check_ins WHERE user_id=$1 AND place_id=$2',
+            'SELECT checked_in_at FROM public.check_ins WHERE user_id=$1 AND place_id=$2',
             [userId, placeId],
           ),
           pool.query(
-            'SELECT rating, text, created_at AS "createdAt", updated_at AS "updatedAt" FROM public.place_reviews WHERE user_id=$1 AND place_id=$2',
+            'SELECT rating, text, created_at AS "createdAt", updated_at AS "updatedAt" FROM public.reviews WHERE user_id=$1 AND place_id=$2',
             [userId, placeId],
           ),
         ]);
@@ -67,15 +67,15 @@ export function createPostgresPlacesStore(pool) {
       return query(async () => {
         const [wanted, visits, reviews] = await Promise.all([
           pool.query(
-            'SELECT place_id AS "placeId" FROM public.place_want_to_go WHERE user_id=$1 ORDER BY created_at, place_id',
+            'SELECT place_id AS "placeId" FROM public.want_to_go WHERE user_id=$1 ORDER BY created_at, place_id',
             [userId],
           ),
           pool.query(
-            'SELECT place_id AS "placeId", checked_in_at AS "checkedInAt" FROM public.place_check_ins WHERE user_id=$1 ORDER BY checked_in_at, place_id',
+            'SELECT place_id AS "placeId", checked_in_at AS "checkedInAt" FROM public.check_ins WHERE user_id=$1 ORDER BY checked_in_at, place_id',
             [userId],
           ),
           pool.query(
-            'SELECT place_id AS "placeId", rating, text, created_at AS "createdAt", updated_at AS "updatedAt" FROM public.place_reviews WHERE user_id=$1 ORDER BY created_at, place_id',
+            'SELECT place_id AS "placeId", rating, text, created_at AS "createdAt", updated_at AS "updatedAt" FROM public.reviews WHERE user_id=$1 ORDER BY created_at, place_id',
             [userId],
           ),
         ]);
@@ -92,7 +92,7 @@ export function createPostgresPlacesStore(pool) {
     createReview(userId, placeId, review) {
       return transaction(pool, async (db) => {
         const { rows } = await db.query(
-          `INSERT INTO public.place_reviews (user_id, place_id, rating, text)
+          `INSERT INTO public.reviews (user_id, place_id, rating, text)
            VALUES ($1, $2, $3, $4)
            ON CONFLICT (user_id, place_id) DO NOTHING
            RETURNING rating, text`,
@@ -104,7 +104,7 @@ export function createPostgresPlacesStore(pool) {
     updateReview(userId, placeId, review) {
       return transaction(pool, async (db) => {
         const { rows } = await db.query(
-          `UPDATE public.place_reviews SET rating=$3, text=$4, updated_at=now()
+          `UPDATE public.reviews SET rating=$3, text=$4, updated_at=now()
            WHERE user_id=$1 AND place_id=$2 RETURNING rating, text`,
           [userId, placeId, review.rating, review.text],
         );

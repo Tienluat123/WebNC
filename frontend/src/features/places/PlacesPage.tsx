@@ -10,6 +10,8 @@ import {
 import PlaceDetailView from './PlaceDetailView';
 import PlacePhoto from '../../utils/PlacePhoto';
 import { isOpenAt } from '../../utils/openNow';
+import { getMyPlaces, type MyPlaces } from '../../api/placeActivity';
+import VisitedPlacesMap from './VisitedPlacesMap';
 import {
   districtLabel,
   typeLabel,
@@ -202,7 +204,78 @@ function PlaceCard({
   );
 }
 
-export default function PlacesPage() {
+function MyPlacesSection({ token }: { readonly token: string }) {
+  const [mine, setMine] = useState<MyPlaces | null>(null);
+  const [error, setError] = useState('');
+
+  useEffect(() => {
+    let cancelled = false;
+    getMyPlaces(token).then(
+      (next) => {
+        if (!cancelled) setMine(next);
+      },
+      (err: unknown) => {
+        if (!cancelled)
+          setError(
+            err instanceof Error
+              ? err.message
+              : 'Không thể tải địa điểm của bạn.',
+          );
+      },
+    );
+    return () => {
+      cancelled = true;
+    };
+  }, [token]);
+
+  if (error)
+    return (
+      <p className="error" role="alert">
+        {error}
+      </p>
+    );
+  if (!mine) return <p role="status">Đang tải địa điểm của bạn…</p>;
+  return (
+    <section className="my-places-section" aria-labelledby="my-places-heading">
+      <div className="section-heading">
+        <div>
+          <p className="eyebrow">Dấu chân của bạn</p>
+          <h2 id="my-places-heading">Địa điểm của tôi</h2>
+        </div>
+        <span className="result-count">
+          {mine.checkIns.length} nơi đã check-in
+        </span>
+      </div>
+      {mine.checkIns.length > 0 ? (
+        <div className="my-places-grid">
+          <VisitedPlacesMap places={mine.checkIns.map(({ place }) => place)} />
+          <ul className="visited-place-list">
+            {mine.checkIns.map(({ place, checkedInAt }) => (
+              <li key={place.id}>
+                <strong>{place.name}</strong>
+                <span>{new Date(checkedInAt).toLocaleDateString('vi-VN')}</span>
+              </li>
+            ))}
+          </ul>
+        </div>
+      ) : (
+        <p className="empty-state">Bạn chưa check-in địa điểm nào.</p>
+      )}
+      {mine.wantToGo.length > 0 && (
+        <p className="want-summary">
+          <strong>{mine.wantToGo.length}</strong> địa điểm trong danh sách muốn
+          đi.
+        </p>
+      )}
+    </section>
+  );
+}
+
+export default function PlacesPage({
+  accessToken = null,
+}: {
+  readonly accessToken?: string | null;
+}) {
   const [filters, setFilters] = useState<PlaceFilters>({});
   const [places, setPlaces] = useState<PlacePreview[]>([]);
   const [catalogue, setCatalogue] = useState<PlacePreview[]>([]);
@@ -300,6 +373,7 @@ export default function PlacesPage() {
             <PlaceDetailView
               place={detail}
               onBack={() => setSelectedId(null)}
+              accessToken={accessToken}
             />
           ) : null}
         </section>
@@ -344,6 +418,8 @@ export default function PlacesPage() {
           )}
         </section>
       )}
+
+      {accessToken && <MyPlacesSection token={accessToken} />}
 
       <footer className="credits">
         Dữ liệu địa điểm:{' '}

@@ -32,7 +32,8 @@ function validatePlaceId(placeId) {
 }
 
 function publicPlace(place) {
-  const { menu: _menu, ...preview } = place;
+  const preview = { ...place };
+  delete preview.menu;
   return preview;
 }
 

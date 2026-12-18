@@ -217,3 +217,11 @@ Rejected: ten attempts on the web app too. The proposal and the schedule share 9
 and long waits in the first would leave too little for the second.
 Verified with a fake provider only: the new tests were red with three attempts. Whether it
 helps under a real overload is not measured.
+
+## 2026-12-19 — Your places (#43)
+
+Tool: Codex. Changed: added private want-to-go, check-in and review storage/API with
+ownership checks, a check-in requirement for reviews, RLS migration, and the account's
+visited-place map. Reviews and user-written text stay outside the model tool boundary.
+Verified: focused activity contract tests, full test suite, lint, typecheck, build and
+Prettier checks passed after the implementation.

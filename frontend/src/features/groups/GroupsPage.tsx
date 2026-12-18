@@ -481,9 +481,11 @@ export default function GroupsPage({
   active = true,
   onOpenPlan,
   onAuthChange,
+  onAccessTokenChange,
 }: {
   onContextChange?: (session: PlannerSession | null) => void;
   onAuthChange?: (signedIn: boolean) => void;
+  onAccessTokenChange?: (token: string | null) => void;
   active?: boolean;
   onOpenPlan: (groupId: string, planId: string) => void;
 }) {
@@ -509,6 +511,10 @@ export default function GroupsPage({
   const urlGroupId = link.groupId;
   const signedIn = !!session;
   useEffect(() => onAuthChange?.(signedIn), [signedIn, onAuthChange]);
+  useEffect(
+    () => onAccessTokenChange?.(session?.access_token ?? null),
+    [session?.access_token, onAccessTokenChange],
+  );
 
   // Boot: restore existing session
   useEffect(() => {
