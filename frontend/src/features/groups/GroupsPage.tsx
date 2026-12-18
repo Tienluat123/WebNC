@@ -14,6 +14,7 @@ import CopyButton from '../../utils/CopyButton';
 import { inviteUrl, parseInviteLink } from '../../utils/links';
 import InterestsForm from './InterestsForm';
 import SharedPlans from './SharedPlans';
+import { getProfile, updateProfile } from '../../api/profile';
 
 // --- Supabase client ---
 
@@ -476,6 +477,96 @@ function GroupsHeading() {
   );
 }
 
+function AccountProfile({ token }: { token: string }) {
+  const [interests, setInterests] = useState<string[]>([]);
+  const [input, setInput] = useState('');
+  const [error, setError] = useState('');
+  const [busy, setBusy] = useState(true);
+
+  useEffect(() => {
+    getProfile(token).then(
+      (profile) => {
+        setInterests(profile.interests);
+        setBusy(false);
+      },
+      (err: unknown) => {
+        setError(err instanceof Error ? err.message : 'Không tải được hồ sơ.');
+        setBusy(false);
+      },
+    );
+  }, [token]);
+
+  async function save(next: string[]) {
+    setBusy(true);
+    setError('');
+    try {
+      const profile = await updateProfile(token, next);
+      setInterests(profile.interests);
+      setInput('');
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Không lưu được hồ sơ.');
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  return (
+    <section className="group-card group-section account-profile">
+      <h2>Hồ sơ của tôi</h2>
+      <p className="budget-note">
+        Sở thích này được dùng mặc định khi bạn tạo hoặc tham gia nhóm mới.
+      </p>
+      {interests.length > 0 ? (
+        <ul className="interest-list" aria-label="Sở thích hồ sơ">
+          {interests.map((interest) => (
+            <li key={interest}>
+              <span>{interest}</span>
+              <button
+                type="button"
+                onClick={() =>
+                  save(interests.filter((item) => item !== interest))
+                }
+                disabled={busy}
+              >
+                Xóa
+              </button>
+            </li>
+          ))}
+        </ul>
+      ) : (
+        <p className="interest-empty">Chưa có sở thích nào.</p>
+      )}
+      <form
+        className="inline-form"
+        onSubmit={(event) => {
+          event.preventDefault();
+          if (input.trim()) save([...interests, input]);
+        }}
+      >
+        <input
+          aria-label="Sở thích mới"
+          value={input}
+          onChange={(event) => setInput(event.target.value)}
+          maxLength={200}
+          disabled={busy || interests.length >= 10}
+        />
+        <button
+          className="button-primary"
+          type="submit"
+          disabled={busy || !input.trim() || interests.length >= 10}
+        >
+          {busy ? 'Đang lưu…' : 'Thêm'}
+        </button>
+      </form>
+      {error && (
+        <p className="error" role="alert">
+          {error}
+        </p>
+      )}
+    </section>
+  );
+}
+
 export default function GroupsPage({
   onContextChange,
   active = true,
@@ -677,6 +768,8 @@ export default function GroupsPage({
           Đăng xuất
         </button>
       </div>
+
+      <AccountProfile token={accessToken} />
 
       {groupError && <p className="error">{groupError}</p>}
       {group ? (

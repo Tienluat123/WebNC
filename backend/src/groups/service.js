@@ -1,5 +1,6 @@
 import { randomUUID } from 'node:crypto';
 import { Problem } from '../errors.js';
+import { parseInterests } from '../profile/service.js';
 
 // --- Store ---
 
@@ -20,7 +21,7 @@ export function createInMemoryGroupsStore(options = {}) {
   const byToken = new Map();
 
   return {
-    createGroup({ totalBudgetVnd, userId, capVnd }) {
+    createGroup({ totalBudgetVnd, userId, capVnd, interests = [] }) {
       const id = generateId();
       const inviteToken = generateToken();
       const memberRef = generateRef(id, 0);
@@ -28,7 +29,9 @@ export function createInMemoryGroupsStore(options = {}) {
         id,
         totalBudgetVnd,
         inviteToken,
-        members: [{ userId, memberRef, capVnd, joinedAt: Date.now() }],
+        members: [
+          { userId, memberRef, capVnd, interests, joinedAt: Date.now() },
+        ],
       };
       byId.set(id, group);
       byToken.set(inviteToken, id);
@@ -46,11 +49,17 @@ export function createInMemoryGroupsStore(options = {}) {
         group.members.some((m) => m.userId === userId),
       );
     },
-    addMember(groupId, { userId, capVnd }) {
+    addMember(groupId, { userId, capVnd, interests = [] }) {
       const group = byId.get(groupId);
       if (!group) return null;
       const memberRef = generateRef(groupId, group.members.length);
-      group.members.push({ userId, memberRef, capVnd, joinedAt: Date.now() });
+      group.members.push({
+        userId,
+        memberRef,
+        capVnd,
+        interests,
+        joinedAt: Date.now(),
+      });
       return group;
     },
     updateCap(groupId, userId, capVnd) {
@@ -122,51 +131,25 @@ function requireNonNegativeInt(value, field) {
   }
 }
 
-const MAX_INTERESTS = 10;
-const MAX_INTEREST_LENGTH = 200; // the agent's profile schema allows no more
-
-/** @param {unknown} value @returns {string[]} */
-function parseInterests(value) {
-  const list = Array.isArray(value)
-    ? value.map((item) => (typeof item === 'string' ? item.trim() : ''))
-    : [];
-  const valid =
-    Array.isArray(value) &&
-    list.length <= MAX_INTERESTS &&
-    list.every(
-      (item) =>
-        item.length > 0 &&
-        item.length <= MAX_INTEREST_LENGTH &&
-        !/\p{Cc}/u.test(item) &&
-        // Interests go to the model, and email addresses never do.
-        !/[^\s@]@[^\s@]+\.[^\s@]/.test(item),
-    );
-  if (!valid)
-    throw new Problem(
-      400,
-      'validation',
-      'Invalid request',
-      '1 field is invalid.',
-      [
-        {
-          field: 'interests',
-          detail: `must be at most ${MAX_INTERESTS} strings of 1 to ${MAX_INTEREST_LENGTH} characters, on one line and without an email address`,
-        },
-      ],
-    );
-  return list;
-}
-
 // --- Service factory ---
 
 /**
- * @param {{ store: ReturnType<typeof createInMemoryGroupsStore> | ReturnType<typeof import('./postgres-store.js').createPostgresGroupsStore> }} options
+ * @param {{ store: ReturnType<typeof createInMemoryGroupsStore> | ReturnType<typeof import('./postgres-store.js').createPostgresGroupsStore>, getDefaultInterests?: (userId: string) => Promise<string[]> }} options
  */
-export function createGroupsService({ store }) {
+export function createGroupsService({
+  store,
+  getDefaultInterests = async () => [],
+}) {
   async function createGroup({ userId, totalBudgetVnd, capVnd }) {
     requireNonNegativeInt(totalBudgetVnd, 'totalBudgetVnd');
     requireNonNegativeInt(capVnd, 'capVnd');
-    const group = await store.createGroup({ totalBudgetVnd, userId, capVnd });
+    const interests = await getDefaultInterests(userId);
+    const group = await store.createGroup({
+      totalBudgetVnd,
+      userId,
+      capVnd,
+      interests,
+    });
     return toGroupView(group, userId);
   }
 
@@ -218,7 +201,12 @@ export function createGroupsService({ store }) {
         'Conflict',
         'You are already a member of this group.',
       );
-    const updated = await store.addMember(group.id, { userId, capVnd: 0 });
+    const interests = await getDefaultInterests(userId);
+    const updated = await store.addMember(group.id, {
+      userId,
+      capVnd: 0,
+      interests,
+    });
     return toGroupView(updated, userId);
   }
 
