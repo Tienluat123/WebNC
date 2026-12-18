@@ -141,6 +141,7 @@ export interface DataReader {
   };
   listPlaces(): Promise<Place[]>;
   getPlace(placeId: string): Promise<Place>;
+  getPlaceDescription?(placeId: string): Promise<string | null>;
   getTravelTime(fromPlaceId: string, toPlaceId: string): Promise<number>;
   getWeather(date: string): Promise<Weather>;
   getGroup(session: SessionContext): Promise<Group>;

@@ -34,8 +34,12 @@ function isOpenAt(place, date, minute) {
 
 /** @param {import('../contracts/types.ts').Place} place */
 function publicPlace(place) {
-  const summary = structuredClone(place);
+  const summary =
+    /** @type {import('../contracts/types.ts').Place & { description?: string }} */ (
+      structuredClone(place)
+    );
   delete summary.menu;
+  delete summary.description;
   return summary;
 }
 
