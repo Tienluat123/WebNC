@@ -57,6 +57,12 @@ export interface PlansStore {
     record: DraftRecord,
     expectedRevision: number,
   ): Promise<DraftRecord | null>;
+  // Edit an already saved plan. Atomic on revision, and updates the shared
+  // `plans` row in the same transaction. Returns null on a stale revision.
+  updateSaved(
+    record: DraftRecord,
+    expectedRevision: number,
+  ): Promise<DraftRecord | null>;
 }
 
 export interface CandidateUpdate {
