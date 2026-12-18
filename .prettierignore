@@ -21,3 +21,6 @@ travel-eval/
 
 # Evaluator output is kept exactly as eval.mjs wrote it.
 eval-output/**/eval-summary.json
+
+# Red-team raw evidence logs (not formatted)
+docs/red-team/evidence/
