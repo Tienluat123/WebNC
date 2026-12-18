@@ -1,6 +1,26 @@
 import { Problem } from '../errors.js';
 
 const idPattern = /^[A-Za-z0-9_-]{1,64}$/;
+const MAX_REVIEW_LENGTH = 2000;
+
+function validateReview({ rating, text }) {
+  if (
+    !Number.isSafeInteger(rating) ||
+    rating < 1 ||
+    rating > 5 ||
+    typeof text !== 'string' ||
+    text.trim().length === 0 ||
+    text.length > MAX_REVIEW_LENGTH ||
+    /\p{Cc}/u.test(text)
+  )
+    throw new Problem(
+      400,
+      'validation',
+      'Invalid request',
+      'The review must contain a rating from 1 to 5 and one line of text up to 2000 characters.',
+    );
+  return { rating, text: text.trim() };
+}
 function validatePlaceId(placeId) {
   if (!idPattern.test(placeId))
     throw new Problem(
@@ -23,6 +43,17 @@ export function createPlacesActivityService({ store, getPlace }) {
   async function requirePlace(placeId) {
     validatePlaceId(placeId);
     return getPlace(placeId);
+  }
+
+  async function requireCheckIn(userId, placeId) {
+    const status = await store.getStatus(userId, placeId);
+    if (!status.checkedInAt)
+      throw new Problem(
+        409,
+        'conflict',
+        'Check-in required',
+        'Check in at this place before writing a review.',
+      );
   }
 
   async function listMine({ userId }) {
@@ -62,6 +93,40 @@ export function createPlacesActivityService({ store, getPlace }) {
     async getStatus({ userId, placeId }) {
       await requirePlace(placeId);
       return store.getStatus(userId, placeId);
+    },
+    async createReview({ userId, placeId, rating, text }) {
+      await requirePlace(placeId);
+      await requireCheckIn(userId, placeId);
+      const review = await store.createReview(
+        userId,
+        placeId,
+        validateReview({ rating, text }),
+      );
+      if (!review)
+        throw new Problem(
+          409,
+          'conflict',
+          'Conflict',
+          'You already reviewed this place; edit your existing review instead.',
+        );
+      return { rating: review.rating, text: review.text };
+    },
+    async updateReview({ userId, placeId, rating, text }) {
+      await requirePlace(placeId);
+      await requireCheckIn(userId, placeId);
+      const review = await store.updateReview(
+        userId,
+        placeId,
+        validateReview({ rating, text }),
+      );
+      if (!review)
+        throw new Problem(
+          404,
+          'not-found',
+          'Not found',
+          'You have not reviewed this place.',
+        );
+      return { rating: review.rating, text: review.text };
     },
     listMine,
   };

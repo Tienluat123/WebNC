@@ -76,6 +76,29 @@ export function createApp(options) {
           }),
         );
     });
+    app.post('/places/:id/reviews', requireAuth, async (req, res) => {
+      res
+        .status(201)
+        .set('Cache-Control', 'no-store')
+        .json(
+          await placesActivity.createReview({
+            userId: req.auth.userId,
+            placeId: req.params.id,
+            rating: req.body?.rating,
+            text: req.body?.text,
+          }),
+        );
+    });
+    app.patch('/places/:id/reviews', requireAuth, async (req, res) => {
+      res.set('Cache-Control', 'no-store').json(
+        await placesActivity.updateReview({
+          userId: req.auth.userId,
+          placeId: req.params.id,
+          rating: req.body?.rating,
+          text: req.body?.text,
+        }),
+      );
+    });
   }
   app.get('/places/:id', async (req, res) => {
     const params = new URL(req.originalUrl, 'http://localhost').searchParams;
