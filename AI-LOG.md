@@ -217,3 +217,15 @@ Rejected: ten attempts on the web app too. The proposal and the schedule share 9
 and long waits in the first would leave too little for the second.
 Verified with a fake provider only: the new tests were red with three attempts. Whether it
 helps under a real overload is not measured.
+
+## 2026-12-18 — Edit a shared schedule together (#44)
+
+Tool: Claude Code wrote the contract, tests, backend and web editor; the user chose that
+any group member may edit a saved schedule, while drafts stay private.
+Verified: `npm test` 321 pass, 0 fail, 1 skipped (already skipped before); lint, typecheck
+and build pass. The new HTTP tests cover a second editor from the same revision (409, first
+edit intact), two simultaneous edits (one 200, one 409), a rule-breaking edit (422, not
+stored) and outsiders (404).
+Not verified: the web editor in a browser, PostgreSQL `updateSaved`, and the real `eval`
+run (it runs in the PR).
+Known gap: a repeated Save with the old revision still returns the newest saved view.

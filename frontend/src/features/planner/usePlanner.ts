@@ -301,6 +301,8 @@ export function usePlanner(
     generate,
     save,
     reload,
+    /** Show a view the server returned outside the workflow (shared edits). */
+    adopt: (view: PlanView) => accept(view),
     conflict: error instanceof PlanApiError && error.status === 409,
   };
 }

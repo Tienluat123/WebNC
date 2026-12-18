@@ -363,6 +363,8 @@ function PlannerWorkspace({
           places={allPlaces}
           details={details}
           memberRefs={session?.memberRefs ?? []}
+          session={session}
+          onUpdated={workflow.adopt}
           shareUrl={session ? planUrl(session.groupId, draft.id) : undefined}
         />
       ) : draft?.status === 'confirmed' || draft?.status === 'review' ? (
