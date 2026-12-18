@@ -217,3 +217,20 @@ Rejected: ten attempts on the web app too. The proposal and the schedule share 9
 and long waits in the first would leave too little for the second.
 Verified with a fake provider only: the new tests were red with three attempts. Whether it
 helps under a real overload is not measured.
+
+## 2026-12-18 — Account profiles and place detail (#42)
+
+Tool: Codex. Changed: added public place descriptions to `GET /places/:id` only,
+kept descriptions out of `search_places`, and added a Leaflet detail map. Added
+authenticated `GET/PATCH /profile`, a persisted Supabase `profiles` table, an account
+interests form, and account interests as defaults for new group members. Added
+contract coverage for detail descriptions, profile ownership/persistence and group
+defaults. Verified: focused contract/injection tests 17/17, full `npm test` 319/319,
+lint, typecheck, build, and Prettier on all changed text/code files passed.
+
+## 2026-12-18 — PR #54 check fixes
+
+Tool: Codex. Changed: made Prettier preserve the repository's existing line endings,
+handled profile-save promises, marked component props readonly, and removed a nested
+ternary flagged by Sonar. Verified: `npm run format:check`, `npm run lint`,
+`npm run typecheck`, `npm test` (319/319), and `npm run build` all passed.

@@ -27,11 +27,11 @@ export function createPostgresGroupsStore(pool) {
         }
       : null;
   }
-  async function insertMember(db, groupId, userId, capVnd) {
+  async function insertMember(db, groupId, userId, capVnd, interests = []) {
     const result = await db.query(
       `INSERT INTO public.group_members (group_id, user_id, member_ref, cap_vnd)
-      VALUES ($1, $2, $3, $4) ON CONFLICT (group_id, user_id) DO NOTHING RETURNING user_id`,
-      [groupId, userId, `member-${randomUUID()}`, capVnd],
+      VALUES ($1, $2, $3, $4, $5) ON CONFLICT (group_id, user_id) DO NOTHING RETURNING user_id`,
+      [groupId, userId, `member-${randomUUID()}`, capVnd, interests],
     );
     if (!result.rowCount)
       throw new Problem(
@@ -54,13 +54,13 @@ export function createPostgresGroupsStore(pool) {
     }
   }
   return {
-    createGroup({ totalBudgetVnd, userId, capVnd }) {
+    createGroup({ totalBudgetVnd, userId, capVnd, interests = [] }) {
       return transaction(pool, async (db) => {
         const { rows } = await db.query(
           'INSERT INTO public.groups (total_budget_vnd) VALUES ($1) RETURNING id',
           [totalBudgetVnd],
         );
-        await insertMember(db, rows[0].id, userId, capVnd);
+        await insertMember(db, rows[0].id, userId, capVnd, interests);
         return readGroup(db, 'id', rows[0].id);
       });
     },
@@ -81,9 +81,9 @@ export function createPostgresGroupsStore(pool) {
     },
     findGroupById: (id) => find('id', id),
     findGroupByInviteToken: (token) => find('invite_token', token),
-    addMember(groupId, { userId, capVnd }) {
+    addMember(groupId, { userId, capVnd, interests = [] }) {
       return transaction(pool, async (db) => {
-        await insertMember(db, groupId, userId, capVnd);
+        await insertMember(db, groupId, userId, capVnd, interests);
         return readGroup(db, 'id', groupId);
       });
     },

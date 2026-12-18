@@ -257,7 +257,11 @@ function notFound(id) {
 
 const idPattern = /^[A-Za-z0-9_-]{1,64}$/;
 
-export function createGetPlace({ loadCatalogue, placeImages = undefined }) {
+export function createGetPlace({
+  loadCatalogue,
+  loadPlaceDescription = undefined,
+  placeImages = undefined,
+}) {
   if (typeof loadCatalogue !== 'function')
     throw new Error('A loader is required');
   return async function getPlace(id) {
@@ -290,8 +294,15 @@ export function createGetPlace({ loadCatalogue, placeImages = undefined }) {
       record.menu.length > 8
     )
       throw notFound(id);
+    let description =
+      typeof record.description === 'string' ? record.description : null;
+    if (description === null && typeof loadPlaceDescription === 'function')
+      description = await loadPlaceDescription(id);
+    if (typeof description !== 'string' || description.length === 0)
+      throw new Error('Invalid place description');
     return {
       id: record.id,
+      description,
       ...publicMetadata(record, placeImages),
       name: record.name,
       type: record.type,

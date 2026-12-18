@@ -6,6 +6,7 @@ import {
 } from '../../utils/labels';
 import PlacePhoto from '../../utils/PlacePhoto';
 import { isOpenAt } from '../../utils/openNow';
+import PlaceMap from './PlaceMap';
 
 const DAY_NAMES = ['Thứ 2', 'Thứ 3', 'Thứ 4', 'Thứ 5', 'Thứ 6', 'Thứ 7', 'CN'];
 
@@ -56,6 +57,16 @@ export default function PlaceDetailView({ place, onBack }: Props) {
           </p>
         )}
       </div>
+
+      <section
+        className="detail-panel detail-description"
+        aria-labelledby="description-heading"
+      >
+        <h3 id="description-heading">Mô tả</h3>
+        <p>{place.description}</p>
+      </section>
+
+      <PlaceMap place={place} />
 
       <div className="detail-sections">
         <section className="detail-panel" aria-labelledby="hours-heading">

@@ -55,6 +55,7 @@ function assertDetailShape(place) {
     [
       'id',
       'name',
+      'description',
       'type',
       'district',
       'priceLevel',
@@ -69,6 +70,7 @@ function assertDetailShape(place) {
   );
   assert.equal(typeof place.id, 'string');
   assert.equal(typeof place.name, 'string');
+  assert.equal(typeof place.description, 'string');
   assert.equal(typeof place.type, 'string');
   assert.equal(typeof place.district, 'string');
   assert.ok(place.priceLevel >= 1 && place.priceLevel <= 4);
@@ -169,7 +171,10 @@ test('GET /places/:id returns 500 on loader failure', async (t) => {
 
 test('class catalogue keeps all 150 places across pages, one-item menus and late closing hours', async (t) => {
   const reader = createClassDataReader(CLASS_DATA_DIR);
-  const request = await serve(t, { loadCatalogue: () => reader.listPlaces() });
+  const request = await serve(t, {
+    loadCatalogue: () => reader.listPlaces(),
+    loadPlaceDescription: (id) => reader.getPlaceDescription?.(id),
+  });
   const firstResponse = await request('/places?limit=100');
   assert.equal(firstResponse.status, 200);
   assert.match(firstResponse.headers.get('content-type'), /^application\/json/);

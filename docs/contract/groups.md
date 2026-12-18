@@ -4,6 +4,12 @@ Endpoints: `POST /groups`, `GET /groups`, `GET /groups/:groupId`,
 `POST /groups/:groupId/join`, `PATCH /groups/:groupId/members/:userId/cap`,
 `PATCH /groups/:groupId/members/:userId/interests`.
 
+Account interests are also available independently of groups through authenticated
+`GET /profile` and `PATCH /profile` with `{ "interests": string[] }`. The backend
+uses the authenticated user from the token; there is no user selector in the
+request body or URL. New group memberships copy these interests as their initial
+group interests.
+
 Status: adopted 2026-12-02 for PA3 prototype implementation; own interests added
 2026-12-15 for PA4.
 Sources: PA3 rubric (mục 1 — groups, invite link, total, self-cap; mục 3 — draft

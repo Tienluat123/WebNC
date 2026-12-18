@@ -94,6 +94,7 @@ export function createFixtureCatalogue() {
       ticketPriceVnd,
       city: 'ho-chi-minh-city',
       checked: true,
+      description: `A checked description for ${name}.`,
       openingHours: hours(start, end),
       menu: [1, 2, 3].map((n) => ({
         id: `${id}-item-${n}`,
