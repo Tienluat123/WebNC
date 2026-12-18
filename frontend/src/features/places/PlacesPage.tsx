@@ -234,7 +234,7 @@ function MyPlacesSection({ token }: { readonly token: string }) {
         {error}
       </p>
     );
-  if (!mine) return <p role="status">Đang tải địa điểm của bạn…</p>;
+  if (!mine) return <output>Đang tải địa điểm của bạn…</output>;
   return (
     <section className="my-places-section" aria-labelledby="my-places-heading">
       <div className="section-heading">

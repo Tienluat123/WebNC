@@ -84,7 +84,9 @@ Content-Type: application/problem+json
 
 ### PlaceDetail
 
-`PlaceDetail` extends `PlaceSummary` with the place's checked menu. It omits the
+`PlaceDetail` extends `PlaceSummary` with the place's public description and
+checked menu. Descriptions are available only from this detail endpoint and are
+never included in model-facing `search_places` results. It omits the
 internal `city` and `checked` fields; those are dataset implementation details and
 carry no meaning for API clients.
 
@@ -94,6 +96,7 @@ All fields below are required and non-null.
 | ---------------- | ------------------------------------------------------------------------------------------------- |
 | `id`             | ID as defined in section 1.                                                                       |
 | `name`           | Non-empty Unicode string, at most 200 characters.                                                 |
+| `description`    | Non-empty public description, at most 2,000 characters.                                           |
 | `type`           | Type slug.                                                                                        |
 | `district`       | District slug.                                                                                    |
 | `priceLevel`     | Integer 1-4.                                                                                      |

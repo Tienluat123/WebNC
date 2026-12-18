@@ -30,12 +30,22 @@ function json(body: unknown) {
   };
 }
 
+const placeIdPattern = /^[A-Za-z0-9_-]{1,64}$/;
+
+function placePath(placeId: string, suffix: string) {
+  if (!placeIdPattern.test(placeId)) throw new Error('Invalid place id.');
+  return `/places/${placeId}/${suffix}`;
+}
+
 async function response<T>(res: Response): Promise<T> {
   const body: unknown = await res.json();
   if (!res.ok) {
     const detail =
-      body && typeof body === 'object' && 'detail' in body
-        ? String(body.detail)
+      body &&
+      typeof body === 'object' &&
+      'detail' in body &&
+      typeof body.detail === 'string'
+        ? body.detail
         : 'Không thể cập nhật địa điểm của bạn.';
     throw new Error(detail);
   }
@@ -46,7 +56,7 @@ export function getPlaceActivity(
   token: string,
   placeId: string,
 ): Promise<PlaceActivity> {
-  return fetch(`/places/${encodeURIComponent(placeId)}/activity`, {
+  return fetch(placePath(placeId, 'activity'), {
     headers: bearer(token),
   }).then((res) => response<PlaceActivity>(res));
 }
@@ -56,7 +66,7 @@ export function setWantToGo(
   placeId: string,
   wanted: boolean,
 ): Promise<{ wantToGo: boolean }> {
-  return fetch(`/places/${encodeURIComponent(placeId)}/want-to-go`, {
+  return fetch(placePath(placeId, 'want-to-go'), {
     method: wanted ? 'POST' : 'DELETE',
     headers: bearer(token),
   }).then((res) => response<{ wantToGo: boolean }>(res));
@@ -66,7 +76,7 @@ export function checkIn(
   token: string,
   placeId: string,
 ): Promise<{ checkedIn: boolean; checkedInAt: string }> {
-  return fetch(`/places/${encodeURIComponent(placeId)}/check-in`, {
+  return fetch(placePath(placeId, 'check-in'), {
     method: 'POST',
     headers: bearer(token),
   }).then((res) => response<{ checkedIn: boolean; checkedInAt: string }>(res));
@@ -78,7 +88,7 @@ export function saveReview(
   review: { rating: number; text: string },
   update: boolean,
 ): Promise<PlaceReview> {
-  return fetch(`/places/${encodeURIComponent(placeId)}/reviews`, {
+  return fetch(placePath(placeId, 'reviews'), {
     method: update ? 'PATCH' : 'POST',
     headers: { ...bearer(token), ...json(review) },
   }).then((res) => response<PlaceReview>(res));

@@ -5,6 +5,7 @@ import { createAuthMiddleware } from './auth/middleware.js';
 import { createGroupsService } from './groups/service.js';
 import { createPlacesActivityService } from './places/activity-service.js';
 import { parseToolArgs, SchemaValidationError } from './contracts/validate.js';
+import { createProfilesService } from './profile/service.js';
 
 export function createApp(options) {
   const listPlaces = createPlacesService(options);
@@ -13,12 +14,19 @@ export function createApp(options) {
     ? createAuthMiddleware(options.verifyToken)
     : null;
   const groups = options.groupsStore
-    ? createGroupsService({ store: options.groupsStore })
+    ? createGroupsService({
+        store: options.groupsStore,
+        getDefaultInterests: (userId) =>
+          options.profilesStore?.getInterests(userId) ?? Promise.resolve([]),
+      })
+    : null;
+  const profiles = options.profilesStore
+    ? createProfilesService({ store: options.profilesStore })
     : null;
   const placesActivity = options.placesStore
     ? createPlacesActivityService({
         store: options.placesStore,
-        getPlace,
+        loadCatalogue: options.loadCatalogue,
       })
     : null;
   const app = express();
@@ -176,6 +184,20 @@ export function createApp(options) {
       throw new Error('Invalid travel time');
     res.set('Cache-Control', 'no-store').json({ minutes });
   });
+  if (profiles && requireAuth) {
+    app.get('/profile', requireAuth, async (req, res) => {
+      const result = await profiles.getProfile({ userId: req.auth.userId });
+      res.set('Cache-Control', 'no-store').json(result);
+    });
+    app.patch('/profile', requireAuth, async (req, res) => {
+      const result = await profiles.updateProfile({
+        userId: req.auth.userId,
+        interests: req.body?.interests,
+      });
+      res.set('Cache-Control', 'no-store').json(result);
+    });
+  }
+
   if (groups && requireAuth) {
     app.post('/groups', requireAuth, async (req, res) => {
       const view = await groups.createGroup({

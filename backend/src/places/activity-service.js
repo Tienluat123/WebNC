@@ -32,18 +32,45 @@ function validatePlaceId(placeId) {
 }
 
 function publicPlace(place) {
-  const preview = { ...place };
-  delete preview.menu;
+  const preview = {
+    id: place.id,
+    name: place.name,
+    type: place.type,
+    district: place.district,
+    priceLevel: place.priceLevel,
+    indoor: place.indoor,
+    ticketPriceVnd: place.ticketPriceVnd,
+    openingHours: place.openingHours,
+  };
+  for (const field of [
+    'location',
+    'address',
+    'typicalDurationMinutes',
+    'image',
+  ]) {
+    if (place[field] !== undefined) preview[field] = place[field];
+  }
   return preview;
 }
 
-export function createPlacesActivityService({ store, getPlace }) {
-  if (!store || typeof getPlace !== 'function')
-    throw new Error('A place activity store and place loader are required');
+export function createPlacesActivityService({ store, loadCatalogue }) {
+  if (!store || typeof loadCatalogue !== 'function')
+    throw new Error('A place activity store and catalogue loader are required');
 
   async function requirePlace(placeId) {
     validatePlaceId(placeId);
-    return getPlace(placeId);
+    const records = await loadCatalogue();
+    const place = Array.isArray(records)
+      ? records.find((record) => record?.id === placeId)
+      : null;
+    if (!place || place.checked !== true || place.city !== 'ho-chi-minh-city')
+      throw new Problem(
+        404,
+        'not-found',
+        'Not found',
+        `No place with id '${placeId}' exists in the catalogue.`,
+      );
+    return place;
   }
 
   async function requireCheckIn(userId, placeId) {

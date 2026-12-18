@@ -1,3 +1,19 @@
+function userSet(map, userId) {
+  const current = map.get(userId) ?? new Set();
+  map.set(userId, current);
+  return current;
+}
+
+function userMap(map, userId) {
+  const current = map.get(userId) ?? new Map();
+  map.set(userId, current);
+  return current;
+}
+
+function reviewKey(userId, placeId) {
+  return `${userId}\u0000${placeId}`;
+}
+
 /**
  * Development/test store for private place activity. User ids are keys only;
  * they are never returned in a place or review view.
@@ -6,22 +22,6 @@ export function createInMemoryPlacesStore({ now = Date.now } = {}) {
   const wantToGo = new Map();
   const checkIns = new Map();
   const reviews = new Map();
-
-  function userSet(map, userId) {
-    const current = map.get(userId) ?? new Set();
-    map.set(userId, current);
-    return current;
-  }
-
-  function userMap(map, userId) {
-    const current = map.get(userId) ?? new Map();
-    map.set(userId, current);
-    return current;
-  }
-
-  function reviewKey(userId, placeId) {
-    return `${userId}\u0000${placeId}`;
-  }
 
   return {
     async addWantToGo(userId, placeId) {

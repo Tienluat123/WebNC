@@ -112,6 +112,14 @@ export function createClassDataReader(dataDir, options = {}) {
       openingHours: adaptOpeningHours(p.opening_hours),
       menu: menuByPlace.get(p.id) ?? [],
     }));
+  const descriptions = new Map(
+    rawPlaces
+      .filter(
+        (place) =>
+          typeof place.description === 'string' && place.description.length > 0,
+      )
+      .map((place) => [place.id, place.description]),
+  );
 
   // Unroll the 150×150 travel-time matrix into flat pairs.
   const { place_ids, minutes } = travelMatrix;
@@ -156,5 +164,8 @@ export function createClassDataReader(dataDir, options = {}) {
     groups: options.groups ?? [],
   };
 
-  return createDataReader(dataset);
+  const reader = createDataReader(dataset);
+  reader.getPlaceDescription = async (placeId) =>
+    descriptions.get(placeId) ?? null;
+  return reader;
 }

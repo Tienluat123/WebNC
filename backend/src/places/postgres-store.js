@@ -1,15 +1,15 @@
 import { transaction, databaseUnavailable } from '../database.js';
 
+async function query(operation) {
+  try {
+    return await operation();
+  } catch {
+    throw databaseUnavailable();
+  }
+}
+
 /** Persist private place activity. The service remains responsible for auth and validation. */
 export function createPostgresPlacesStore(pool) {
-  async function query(operation) {
-    try {
-      return await operation();
-    } catch {
-      throw databaseUnavailable();
-    }
-  }
-
   return {
     addWantToGo(userId, placeId) {
       return query(() =>

@@ -1,21 +1,24 @@
 -- Private place activity. Review text is never read by the model tools.
+CREATE DOMAIN place_id_text AS text
+  CHECK (VALUE ~ '^[A-Za-z0-9_-]{1,64}$');
+
 CREATE TABLE want_to_go (
   user_id    uuid NOT NULL REFERENCES auth.users(id) ON DELETE CASCADE,
-  place_id   text NOT NULL CHECK (place_id ~ '^[A-Za-z0-9_-]{1,64}$'),
+  place_id   place_id_text NOT NULL,
   created_at timestamptz NOT NULL DEFAULT now(),
   PRIMARY KEY (user_id, place_id)
 );
 
 CREATE TABLE check_ins (
   user_id       uuid NOT NULL REFERENCES auth.users(id) ON DELETE CASCADE,
-  place_id      text NOT NULL CHECK (place_id ~ '^[A-Za-z0-9_-]{1,64}$'),
+  place_id      place_id_text NOT NULL,
   checked_in_at timestamptz NOT NULL DEFAULT now(),
   PRIMARY KEY (user_id, place_id)
 );
 
 CREATE TABLE reviews (
   user_id    uuid NOT NULL REFERENCES auth.users(id) ON DELETE CASCADE,
-  place_id   text NOT NULL CHECK (place_id ~ '^[A-Za-z0-9_-]{1,64}$'),
+  place_id   place_id_text NOT NULL,
   rating     smallint NOT NULL CHECK (rating BETWEEN 1 AND 5),
   text       text NOT NULL CHECK (char_length(text) BETWEEN 1 AND 2000),
   created_at timestamptz NOT NULL DEFAULT now(),

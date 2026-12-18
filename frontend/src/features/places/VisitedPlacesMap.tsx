@@ -74,9 +74,9 @@ export default function VisitedPlacesMap({
         aria-label="Bản đồ những nơi bạn đã check-in"
       />
       {tileError && (
-        <p className="map-offline" role="status">
+        <output className="map-offline">
           Chưa tải được nền bản đồ; các địa điểm vẫn hiện trong danh sách.
-        </p>
+        </output>
       )}
     </div>
   );

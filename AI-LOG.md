@@ -225,3 +225,29 @@ ownership checks, a check-in requirement for reviews, RLS migration, and the acc
 visited-place map. Reviews and user-written text stay outside the model tool boundary.
 Verified: focused activity contract tests, full test suite, lint, typecheck, build and
 Prettier checks passed after the implementation.
+
+## 2026-12-18 â€” PR #55 conflict and check fixes
+
+Tool: Codex. Changed: merged current `main` after PA5 #42, kept both feature sets,
+and decoupled private place activity validation from detail descriptions. Hardened the
+activity client path and error handling, accessibility status output, store helpers,
+and activity migration identifier validation. Verified: activity contract tests 2/2,
+full `npm test` 321/321, and `npm run typecheck`; Prettier was applied to the changed
+activity service.
+
+## 2026-12-18 — Account profiles and place detail (#42)
+
+Tool: Codex. Changed: added public place descriptions to `GET /places/:id` only,
+kept descriptions out of `search_places`, and added a Leaflet detail map. Added
+authenticated `GET/PATCH /profile`, a persisted Supabase `profiles` table, an account
+interests form, and account interests as defaults for new group members. Added
+contract coverage for detail descriptions, profile ownership/persistence and group
+defaults. Verified: focused contract/injection tests 17/17, full `npm test` 319/319,
+lint, typecheck, build, and Prettier on all changed text/code files passed.
+
+## 2026-12-18 — PR #54 check fixes
+
+Tool: Codex. Changed: made Prettier preserve the repository's existing line endings,
+handled profile-save promises, marked component props readonly, and removed a nested
+ternary flagged by Sonar. Verified: `npm run format:check`, `npm run lint`,
+`npm run typecheck`, `npm test` (319/319), and `npm run build` all passed.
