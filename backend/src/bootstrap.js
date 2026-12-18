@@ -7,6 +7,7 @@ import { createClient } from '@supabase/supabase-js';
 import { createSupabaseVerifier } from './auth/middleware.js';
 import { createDatabase } from './database.js';
 import { createPostgresGroupsStore } from './groups/postgres-store.js';
+import { createPostgresPlacesStore } from './places/postgres-store.js';
 import { createPostgresPlansStore } from './plans/postgres-store.js';
 import { withGroupStore } from './data/group-reader.js';
 import { withLiveWeather } from './data/weather.js';
@@ -72,6 +73,7 @@ export function createBackend({
       : undefined);
   const database = env.DATABASE_URL ? createDatabase(env.DATABASE_URL) : null;
   const groupsStore = database ? createPostgresGroupsStore(database) : null;
+  const placesStore = database ? createPostgresPlacesStore(database) : null;
   const catalogue =
     dataReader ??
     createClassDataReader(env.CLASS_DATA_DIR || DEFAULT_CLASS_DATA_DIR, {
@@ -113,6 +115,7 @@ export function createBackend({
     now,
     verifyToken,
     groupsStore,
+    placesStore,
     frontendDir:
       env.SERVE_FRONTEND === 'true'
         ? fileURLToPath(new URL('../../dist/', import.meta.url))
