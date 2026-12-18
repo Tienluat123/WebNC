@@ -72,6 +72,9 @@ tests, fixtures or validators solely to make a failing check pass.
 
 - PA4 branches: one per issue from the latest `main`, named `pa4/<issue>-<short-slug>`,
   merged by PR with a merge commit. Full rules: [docs/pa4/README.md](docs/pa4/README.md).
+- PA5 branches: the same rules, named `pa5/<issue>-<short-slug>`. Plan and owners:
+  [docs/pa5/README.md](docs/pa5/README.md). Never commit `ACCESS.md`; never log keys,
+  names, emails or prompts.
 
 Rules that trace to something that actually went wrong in PA3 (details in
 [docs/pa3/AI-LOG.md](docs/pa3/AI-LOG.md)):
