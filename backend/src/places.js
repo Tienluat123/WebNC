@@ -294,12 +294,10 @@ export function createGetPlace({
       record.menu.length > 8
     )
       throw notFound(id);
-    const description =
-      typeof record.description === 'string'
-        ? record.description
-        : typeof loadPlaceDescription === 'function'
-          ? await loadPlaceDescription(id)
-          : null;
+    let description =
+      typeof record.description === 'string' ? record.description : null;
+    if (description === null && typeof loadPlaceDescription === 'function')
+      description = await loadPlaceDescription(id);
     if (typeof description !== 'string' || description.length === 0)
       throw new Error('Invalid place description');
     return {

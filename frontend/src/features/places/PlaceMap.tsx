@@ -3,7 +3,7 @@ import * as L from 'leaflet';
 import 'leaflet/dist/leaflet.css';
 import type { PlaceDetail } from '../../api/places';
 
-export default function PlaceMap({ place }: { place: PlaceDetail }) {
+export default function PlaceMap({ place }: { readonly place: PlaceDetail }) {
   const container = useRef<HTMLDivElement>(null);
   const map = useRef<L.Map | null>(null);
 

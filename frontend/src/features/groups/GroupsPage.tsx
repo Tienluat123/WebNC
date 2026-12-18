@@ -477,7 +477,7 @@ function GroupsHeading() {
   );
 }
 
-function AccountProfile({ token }: { token: string }) {
+function AccountProfile({ token }: { readonly token: string }) {
   const [interests, setInterests] = useState<string[]>([]);
   const [input, setInput] = useState('');
   const [error, setError] = useState('');
@@ -524,7 +524,7 @@ function AccountProfile({ token }: { token: string }) {
               <button
                 type="button"
                 onClick={() =>
-                  save(interests.filter((item) => item !== interest))
+                  void save(interests.filter((item) => item !== interest))
                 }
                 disabled={busy}
               >
@@ -540,7 +540,7 @@ function AccountProfile({ token }: { token: string }) {
         className="inline-form"
         onSubmit={(event) => {
           event.preventDefault();
-          if (input.trim()) save([...interests, input]);
+          if (input.trim()) void save([...interests, input]);
         }}
       >
         <input
