@@ -1,4 +1,12 @@
+import { useEffect, useState } from 'react';
 import type { PlaceDetail } from '../../api/places';
+import {
+  checkIn,
+  getPlaceActivity,
+  saveReview,
+  setWantToGo,
+  type PlaceActivity,
+} from '../../api/placeActivity';
 import {
   districtLabel,
   typeLabel,
@@ -19,11 +27,75 @@ function formatVnd(amount: number): string {
 }
 
 interface Props {
-  place: PlaceDetail;
-  onBack: () => void;
+  readonly place: PlaceDetail;
+  readonly onBack: () => void;
+  readonly accessToken?: string | null;
 }
 
-export default function PlaceDetailView({ place, onBack }: Props) {
+export default function PlaceDetailView({ place, onBack, accessToken }: Props) {
+  const [activity, setActivity] = useState<PlaceActivity | null>(null);
+  const [activityError, setActivityError] = useState('');
+  const [busy, setBusy] = useState(false);
+  const [rating, setRating] = useState('5');
+  const [reviewText, setReviewText] = useState('');
+
+  useEffect(() => {
+    if (!accessToken) {
+      setActivity(null);
+      return;
+    }
+    let cancelled = false;
+    getPlaceActivity(accessToken, place.id).then(
+      (next) => {
+        if (!cancelled) {
+          setActivity(next);
+          setRating(String(next.review?.rating ?? 5));
+          setReviewText(next.review?.text ?? '');
+        }
+      },
+      (err: unknown) => {
+        if (!cancelled)
+          setActivityError(
+            err instanceof Error
+              ? err.message
+              : 'Không thể tải trạng thái địa điểm.',
+          );
+      },
+    );
+    return () => {
+      cancelled = true;
+    };
+  }, [accessToken, place.id]);
+
+  async function updateActivity(action: () => Promise<unknown>) {
+    setBusy(true);
+    setActivityError('');
+    try {
+      await action();
+      if (accessToken)
+        setActivity(await getPlaceActivity(accessToken, place.id));
+    } catch (err) {
+      setActivityError(
+        err instanceof Error ? err.message : 'Không thể cập nhật địa điểm.',
+      );
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  async function submitReview(event: React.FormEvent) {
+    event.preventDefault();
+    if (!accessToken) return;
+    await updateActivity(() =>
+      saveReview(
+        accessToken,
+        place.id,
+        { rating: Number(rating), text: reviewText },
+        !!activity?.review,
+      ),
+    );
+  }
+
   return (
     <div className="place-detail">
       <button className="back-btn" onClick={onBack}>
@@ -55,6 +127,32 @@ export default function PlaceDetailView({ place, onBack }: Props) {
           <p className="ticket-price">
             Vé vào cửa: <strong>{formatVnd(place.ticketPriceVnd)}</strong>
           </p>
+        )}
+        {accessToken && (
+          <div className="place-actions" aria-label="Địa điểm của tôi">
+            <button
+              type="button"
+              className={activity?.wantToGo ? 'button-primary' : ''}
+              disabled={busy || !activity}
+              onClick={() =>
+                updateActivity(() =>
+                  setWantToGo(accessToken, place.id, !activity?.wantToGo),
+                )
+              }
+            >
+              {activity?.wantToGo ? 'Bỏ khỏi muốn đi' : 'Muốn đi'}
+            </button>
+            <button
+              type="button"
+              className={activity?.checkedInAt ? 'button-primary' : ''}
+              disabled={busy || !activity || !!activity.checkedInAt}
+              onClick={() =>
+                updateActivity(() => checkIn(accessToken, place.id))
+              }
+            >
+              {activity?.checkedInAt ? 'Đã check-in' : 'Check-in tại đây'}
+            </button>
+          </div>
         )}
       </div>
 
@@ -105,7 +203,43 @@ export default function PlaceDetailView({ place, onBack }: Props) {
             ))}
           </ul>
         </section>
+        {accessToken && activity?.checkedInAt && (
+          <section className="detail-panel" aria-labelledby="review-heading">
+            <h3 id="review-heading">Đánh giá sau check-in</h3>
+            <form className="review-form" onSubmit={submitReview}>
+              <label htmlFor="review-rating">Số sao</label>
+              <select
+                id="review-rating"
+                value={rating}
+                onChange={(event) => setRating(event.target.value)}
+              >
+                {[5, 4, 3, 2, 1].map((value) => (
+                  <option key={value} value={value}>
+                    {value} sao
+                  </option>
+                ))}
+              </select>
+              <label htmlFor="review-text">Nhận xét</label>
+              <textarea
+                id="review-text"
+                value={reviewText}
+                onChange={(event) => setReviewText(event.target.value)}
+                maxLength={2000}
+                required
+                rows={4}
+              />
+              <button className="button-primary" type="submit" disabled={busy}>
+                {activity.review ? 'Cập nhật đánh giá' : 'Lưu đánh giá'}
+              </button>
+            </form>
+          </section>
+        )}
       </div>
+      {activityError && (
+        <p className="error" role="alert">
+          {activityError}
+        </p>
+      )}
     </div>
   );
 }

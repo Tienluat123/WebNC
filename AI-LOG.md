@@ -218,6 +218,23 @@ and long waits in the first would leave too little for the second.
 Verified with a fake provider only: the new tests were red with three attempts. Whether it
 helps under a real overload is not measured.
 
+## 2026-12-19 — Your places (#43)
+
+Tool: Codex. Changed: added private want-to-go, check-in and review storage/API with
+ownership checks, a check-in requirement for reviews, RLS migration, and the account's
+visited-place map. Reviews and user-written text stay outside the model tool boundary.
+Verified: focused activity contract tests, full test suite, lint, typecheck, build and
+Prettier checks passed after the implementation.
+
+## 2026-12-18 â€” PR #55 conflict and check fixes
+
+Tool: Codex. Changed: merged current `main` after PA5 #42, kept both feature sets,
+and decoupled private place activity validation from detail descriptions. Hardened the
+activity client path and error handling, accessibility status output, store helpers,
+and activity migration identifier validation. Verified: activity contract tests 2/2,
+full `npm test` 321/321, and `npm run typecheck`; Prettier was applied to the changed
+activity service.
+
 ## 2026-12-18 — Account profiles and place detail (#42)
 
 Tool: Codex. Changed: added public place descriptions to `GET /places/:id` only,
