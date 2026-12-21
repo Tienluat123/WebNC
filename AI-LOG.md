@@ -251,3 +251,10 @@ Tool: Codex. Changed: made Prettier preserve the repository's existing line endi
 handled profile-save promises, marked component props readonly, and removed a nested
 ternary flagged by Sonar. Verified: `npm run format:check`, `npm run lint`,
 `npm run typecheck`, `npm test` (319/319), and `npm run build` all passed.
+
+## 2026-12-21 — Post-mortem of the over-cap plan (#49)
+
+Tool: Claude Code drafted it from the commits, the two CI runs, the stored files of the red
+run and the code at `5a6a034`. Verified: times and numbers were read from git, the GitHub run
+logs and the report files; no commit or run was recreated. Still to confirm by the team: the
+owners of the follow-ups.
