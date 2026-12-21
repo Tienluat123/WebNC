@@ -202,9 +202,11 @@ export default function SavedSchedule({
             <p>{problem.message}</p>
             {problem instanceof PlanApiError && problem.issues.length > 0 && (
               <ul>
-                {problem.issues.map((issue, index) => (
-                  <li key={index}>{issue.detail}</li>
-                ))}
+                {[...new Set(problem.issues.map((issue) => issue.detail))].map(
+                  (detail) => (
+                    <li key={detail}>{detail}</li>
+                  ),
+                )}
               </ul>
             )}
           </div>
