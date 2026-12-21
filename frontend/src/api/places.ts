@@ -46,6 +46,7 @@ export interface PlacePreview {
   };
 }
 export interface PlaceDetail extends PlacePreview {
+  description: string;
   menu: MenuItem[];
 }
 export interface PlaceFilters {
@@ -98,7 +99,12 @@ function isMenuItem(v: unknown): v is MenuItem {
 function isPlaceDetail(v: unknown): v is PlaceDetail {
   if (!isPlacePreview(v)) return false;
   const d = v as unknown as Record<string, unknown>;
-  return Array.isArray(d.menu) && (d.menu as unknown[]).every(isMenuItem);
+  return (
+    typeof d.description === 'string' &&
+    d.description.length > 0 &&
+    Array.isArray(d.menu) &&
+    (d.menu as unknown[]).every(isMenuItem)
+  );
 }
 
 export async function listPlaces(

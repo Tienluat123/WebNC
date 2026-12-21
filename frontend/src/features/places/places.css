@@ -164,11 +164,118 @@
 .ticket-price {
   margin-bottom: 0;
 }
+.place-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 20px;
+}
 .detail-sections {
   display: grid;
   grid-template-columns: 1fr 1.2fr;
   gap: 22px;
   align-items: start;
+}
+.review-form {
+  display: grid;
+  gap: 8px;
+}
+.review-form select,
+.review-form textarea {
+  width: 100%;
+  margin-bottom: 8px;
+}
+.review-form textarea {
+  min-height: 100px;
+  resize: vertical;
+  padding: 10px 12px;
+  color: var(--ink);
+  background: #fff;
+  border: 1px solid #ccdacf;
+  border-radius: 9px;
+  font: inherit;
+}
+.my-places-section {
+  margin-top: 40px;
+  padding-top: 32px;
+  border-top: 1px solid var(--line);
+}
+.my-places-grid {
+  display: grid;
+  grid-template-columns: 1.5fr 1fr;
+  gap: 18px;
+  align-items: start;
+}
+.visited-map-shell,
+.visited-map {
+  min-height: 360px;
+  height: 100%;
+  border-radius: var(--radius);
+  overflow: hidden;
+}
+.visited-map-shell {
+  position: relative;
+  border: 1px solid var(--line);
+  background: #eef2eb;
+}
+.visited-place-list {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--surface);
+}
+.visited-place-list li {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  padding: 16px 18px;
+  border-bottom: 1px solid #edf1ea;
+}
+.visited-place-list li:last-child {
+  border-bottom: 0;
+}
+.visited-place-list span,
+.want-summary {
+  color: var(--muted);
+  font-size: 0.8rem;
+}
+.want-summary {
+  margin-bottom: 0;
+}
+.map-offline {
+  position: absolute;
+  right: 12px;
+  bottom: 12px;
+  max-width: 280px;
+  margin: 0;
+  padding: 8px 10px;
+  color: var(--ink);
+  background: #fff;
+  border-radius: 8px;
+  box-shadow: 0 2px 10px #263c3426;
+  font-size: 0.75rem;
+}
+.detail-description {
+  margin-bottom: 22px;
+}
+.detail-description p {
+  margin: 0;
+  white-space: pre-line;
+}
+.detail-map-panel {
+  margin-bottom: 22px;
+}
+.place-map {
+  height: 300px;
+  border-radius: 10px;
+  overflow: hidden;
+}
+.map-address {
+  margin: 12px 0 0;
+  color: var(--muted);
+  font-size: 0.85rem;
 }
 .detail-panel {
   padding: 24px;
@@ -265,6 +372,9 @@
   .detail-sections {
     grid-template-columns: minmax(0, 1fr);
     gap: 16px;
+  }
+  .my-places-grid {
+    grid-template-columns: minmax(0, 1fr);
   }
   .detail-header,
   .detail-panel {

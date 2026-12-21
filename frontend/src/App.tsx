@@ -50,6 +50,7 @@ export default function App({
   const [working, setWorking] = useState(false);
   const [groupSession, setGroupSession] = useState<PlannerSession | null>(null);
   const [signedIn, setSignedIn] = useState(false);
+  const [accessToken, setAccessToken] = useState<string | null>(null);
   const session = plannerSession === undefined ? groupSession : plannerSession;
   // Where to go back to once sign-in and group selection are done.
   const returnToPlanner = useRef(false);
@@ -167,7 +168,7 @@ export default function App({
       </header>
       <div id="main-content" tabIndex={-1}>
         <div hidden={tab !== 'places'}>
-          <PlacesPage />
+          <PlacesPage accessToken={accessToken} />
         </div>
         <div hidden={tab !== 'planner'}>
           {plannerOpened && (
@@ -197,6 +198,7 @@ export default function App({
           <GroupsPage
             onContextChange={handleContext}
             onAuthChange={setSignedIn}
+            onAccessTokenChange={setAccessToken}
             active={tab === 'groups'}
             onOpenPlan={showSharedPlan}
           />

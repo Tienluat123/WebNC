@@ -84,7 +84,9 @@ Content-Type: application/problem+json
 
 ### PlaceDetail
 
-`PlaceDetail` extends `PlaceSummary` with the place's checked menu. It omits the
+`PlaceDetail` extends `PlaceSummary` with the place's public description and
+checked menu. Descriptions are available only from this detail endpoint and are
+never included in model-facing `search_places` results. It omits the
 internal `city` and `checked` fields; those are dataset implementation details and
 carry no meaning for API clients.
 
@@ -94,6 +96,7 @@ All fields below are required and non-null.
 | ---------------- | ------------------------------------------------------------------------------------------------- |
 | `id`             | ID as defined in section 1.                                                                       |
 | `name`           | Non-empty Unicode string, at most 200 characters.                                                 |
+| `description`    | Non-empty public description, at most 2,000 characters.                                           |
 | `type`           | Type slug.                                                                                        |
 | `district`       | District slug.                                                                                    |
 | `priceLevel`     | Integer 1-4.                                                                                      |
@@ -368,6 +371,29 @@ values return the existing redacted 500 internal problem. Errors use
 
 Map lines illustrate stop order; they are not road routing. The UI uses these
 backend matrix minutes for leg labels and keeps final validation in Express.
+
+## Private place activity
+
+The following authenticated endpoints store a user's private place activity.
+They use `req.auth.userId`; no user id is accepted from the request body, and
+review text is not read by any model-facing tool.
+
+- `GET /places/mine` returns `{ wantToGo, checkIns, reviews }`, with public place
+  projections for the first two collections and the user's own review records.
+- `GET /places/:id/activity` returns the authenticated user's `{ wantToGo,
+checkedInAt, review }` status for that place.
+- `POST` and `DELETE /places/:id/want-to-go` add or remove the authenticated
+  user's wanted-place marker. Both return 200 JSON.
+- `POST /places/:id/check-in` records an idempotent check-in and returns 201 JSON
+  with `checkedInAt`.
+- `POST /places/:id/reviews` creates the user's 1–5 star review; `PATCH` on the
+  same path edits only that user's existing review. Both require a check-in and
+  review text must be 1–2000 characters without control characters.
+
+Unauthenticated activity requests return 401. Unknown places return 404. A
+review submitted before check-in returns 409, invalid review input returns 400,
+and editing a review that does not belong to the authenticated user returns 404.
+RLS and the `(user_id, place_id)` keys provide database-level ownership defense.
 
 ## Process health and frontend hosting
 

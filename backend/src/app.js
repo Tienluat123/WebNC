@@ -3,7 +3,9 @@ import { createPlansRouter } from './plans/routes.js';
 import { createPlacesService, createGetPlace, Problem } from './places.js';
 import { createAuthMiddleware } from './auth/middleware.js';
 import { createGroupsService } from './groups/service.js';
+import { createPlacesActivityService } from './places/activity-service.js';
 import { parseToolArgs, SchemaValidationError } from './contracts/validate.js';
+import { createProfilesService } from './profile/service.js';
 
 export function createApp(options) {
   const listPlaces = createPlacesService(options);
@@ -12,7 +14,20 @@ export function createApp(options) {
     ? createAuthMiddleware(options.verifyToken)
     : null;
   const groups = options.groupsStore
-    ? createGroupsService({ store: options.groupsStore })
+    ? createGroupsService({
+        store: options.groupsStore,
+        getDefaultInterests: (userId) =>
+          options.profilesStore?.getInterests(userId) ?? Promise.resolve([]),
+      })
+    : null;
+  const profiles = options.profilesStore
+    ? createProfilesService({ store: options.profilesStore })
+    : null;
+  const placesActivity = options.placesStore
+    ? createPlacesActivityService({
+        store: options.placesStore,
+        loadCatalogue: options.loadCatalogue,
+      })
     : null;
   const app = express();
   app.disable('x-powered-by');
@@ -28,6 +43,71 @@ export function createApp(options) {
     const params = new URL(req.originalUrl, 'http://localhost').searchParams;
     res.set('Cache-Control', 'no-store').json(await listPlaces(params));
   });
+  if (placesActivity && requireAuth) {
+    app.get('/places/mine', requireAuth, async (req, res) => {
+      res
+        .set('Cache-Control', 'no-store')
+        .json(await placesActivity.listMine({ userId: req.auth.userId }));
+    });
+    app.get('/places/:id/activity', requireAuth, async (req, res) => {
+      res.set('Cache-Control', 'no-store').json(
+        await placesActivity.getStatus({
+          userId: req.auth.userId,
+          placeId: req.params.id,
+        }),
+      );
+    });
+    app.post('/places/:id/want-to-go', requireAuth, async (req, res) => {
+      res.set('Cache-Control', 'no-store').json(
+        await placesActivity.addWantToGo({
+          userId: req.auth.userId,
+          placeId: req.params.id,
+        }),
+      );
+    });
+    app.delete('/places/:id/want-to-go', requireAuth, async (req, res) => {
+      res.set('Cache-Control', 'no-store').json(
+        await placesActivity.removeWantToGo({
+          userId: req.auth.userId,
+          placeId: req.params.id,
+        }),
+      );
+    });
+    app.post('/places/:id/check-in', requireAuth, async (req, res) => {
+      res
+        .status(201)
+        .set('Cache-Control', 'no-store')
+        .json(
+          await placesActivity.checkIn({
+            userId: req.auth.userId,
+            placeId: req.params.id,
+          }),
+        );
+    });
+    app.post('/places/:id/reviews', requireAuth, async (req, res) => {
+      res
+        .status(201)
+        .set('Cache-Control', 'no-store')
+        .json(
+          await placesActivity.createReview({
+            userId: req.auth.userId,
+            placeId: req.params.id,
+            rating: req.body?.rating,
+            text: req.body?.text,
+          }),
+        );
+    });
+    app.patch('/places/:id/reviews', requireAuth, async (req, res) => {
+      res.set('Cache-Control', 'no-store').json(
+        await placesActivity.updateReview({
+          userId: req.auth.userId,
+          placeId: req.params.id,
+          rating: req.body?.rating,
+          text: req.body?.text,
+        }),
+      );
+    });
+  }
   app.get('/places/:id', async (req, res) => {
     const params = new URL(req.originalUrl, 'http://localhost').searchParams;
     const unknownParams = [...new Set(params.keys())].sort();
@@ -104,6 +184,20 @@ export function createApp(options) {
       throw new Error('Invalid travel time');
     res.set('Cache-Control', 'no-store').json({ minutes });
   });
+  if (profiles && requireAuth) {
+    app.get('/profile', requireAuth, async (req, res) => {
+      const result = await profiles.getProfile({ userId: req.auth.userId });
+      res.set('Cache-Control', 'no-store').json(result);
+    });
+    app.patch('/profile', requireAuth, async (req, res) => {
+      const result = await profiles.updateProfile({
+        userId: req.auth.userId,
+        interests: req.body?.interests,
+      });
+      res.set('Cache-Control', 'no-store').json(result);
+    });
+  }
+
   if (groups && requireAuth) {
     app.post('/groups', requireAuth, async (req, res) => {
       const view = await groups.createGroup({
