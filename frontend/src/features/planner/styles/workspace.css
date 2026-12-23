@@ -16,6 +16,15 @@
 .map-planner-page > .page-header .intro {
   font-size: 0.8rem;
 }
+.planner-run {
+  color: var(--muted);
+  font-size: 0.75rem;
+  min-width: 0;
+}
+.planner-run code {
+  overflow-wrap: anywhere;
+  user-select: all;
+}
 .map-planner-page > .page-header > :not(.planner-steps) {
   grid-column: 1;
 }

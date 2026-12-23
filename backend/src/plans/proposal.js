@@ -87,13 +87,14 @@ export async function eligibleCandidates(reader, request) {
 }
 
 /** Read/scored proposals are separate from confirmation and exact scheduling.
- * @param {{reader: import('../contracts/types.ts').DataReader, computeCost: import('../validator/budget.js').ComputeCost, model: {generate:Function}, session: import('../contracts/types.ts').SessionContext, request: import('./types.ts').ProposalRequest}} options */
+ * @param {{reader: import('../contracts/types.ts').DataReader, computeCost: import('../validator/budget.js').ComputeCost, model: {generate:Function}, session: import('../contracts/types.ts').SessionContext, request: import('./types.ts').ProposalRequest, observe?: import('../observability/types.ts').Observe}} options */
 export async function proposeCandidates({
   reader,
   computeCost,
   model,
   session,
   request,
+  observe,
 }) {
   if (request.startMinute >= request.endMinute)
     throw new Problem(
@@ -110,7 +111,13 @@ export async function proposeCandidates({
   });
   let result;
   try {
-    result = await runAgent({ tools, model, request, memberScoring: true });
+    result = await runAgent({
+      tools,
+      model,
+      request,
+      memberScoring: true,
+      observe,
+    });
   } catch {
     throw new Problem(
       503,

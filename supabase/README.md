@@ -14,6 +14,18 @@
 
 [Quy trình migrations](https://supabase.com/docs/guides/deployment/database-migrations).
 
+## PA5 run logging
+
+Apply `20261223000000_run_events.sql` after the existing migrations and before
+deploying the run-logging backend. It creates private `planner_runs` and
+`run_events` tables, indexes and RLS; browser roles have no direct access.
+Express uses the existing backend database connection. No new environment
+variable, provider or credential is required.
+
+The migration and event adapter were verified against a disposable local
+PostgreSQL 14.20 instance. This does not mean the cloud migration has been
+applied. Keep database URLs out of command output, documents and Git.
+
 ## PA5 account roles
 
 Apply `20261223010000_account_roles.sql` after the profile migration and before
