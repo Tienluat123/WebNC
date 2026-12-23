@@ -258,3 +258,12 @@ Tool: Claude Code drafted it from the commits, the two CI runs, the stored files
 run and the code at `5a6a034`. Verified: times and numbers were read from git, the GitHub run
 logs and the report files; no commit or run was recreated. Still to confirm by the team: the
 owners of the follow-ups.
+
+## 2026-12-23 — Verify the incident timeline (#49)
+
+Codex checked Git, PR #29 and CI runs 49951092810 and 49952440024. The AI draft
+used the 08:39 job start for the green result. The scoring log shows 08:41:35
+UTC+7. Removed the unsupported claim that injection caused the model's choice.
+The saved evidence shows an over-cap plan and the CLI path that exported it.
+Updated the web logging follow-up from PR #59. All 9 agent reliability tests passed.
+Full `npm run check` passed on pa5/49-postmortem (321 tests, none skipped).
