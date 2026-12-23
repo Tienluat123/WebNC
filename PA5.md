@@ -82,5 +82,33 @@ Other submission evidence is tracked in the [PA5 plan](docs/pa5/README.md).
 
 None as of 23 December 2026. No product-owner post or decision was available to
 authorize cuts, so all brief items remain in scope. The scope review is recorded
-in [issue #36](https://github.com/Tienluat123/WebNC/issues/36#issuecomment-7998352722);
+in [issue #36](https://github.com/Tienluat123/WebNC/issues/36#issuecomment-7999036688);
 the affected tasks #44, #46 and #47 remain open.
+
+## Observability — implementation draft
+
+Admin page: [Dashboard and trace](https://ai-travel-planner-pa3.onrender.com/?view=observability).
+This link is the intended deployed entry; #39 is verified locally and not yet
+deployed. The navigation appears only after the backend confirms admin access.
+Non-admin API requests return 404, and all observability operations are read-only.
+
+The page shows all eight metric groups: plans/hour, p50/p90 time to Save, tool
+schema share, repair rounds, blocked validator violations, unique timeout/tool
+limit runs, model failures/timeouts and estimated model cost versus a monitoring
+reference. Each trace event is a separate row, with pagination and run selection.
+See [definitions, privacy and verification](docs/contract/observability.md).
+
+Apply the run-event and account-role migrations before deployment, then provision
+and verify the admin grading account. Supabase user metadata does not grant a
+role. Credentials belong only in the ignored private `ACCESS.md` and submission ZIP.
+The four live sign-ins remain unverified.
+
+The optional backend `OBS_INPUT_USD_PER_MILLION`, `OBS_OUTPUT_USD_PER_MILLION`
+and `OBS_COST_CAP_USD` settings are unconfigured by default. Missing usage/prices,
+including incomplete retry usage, are shown as unknown. The reference does not
+enforce spending; no verified provider bill or current Free-tier state is claimed.
+
+Local validation: 348/348 tests and all project checks, disposable PostgreSQL and
+Chrome at desktop/390 px. The test database used a fake model, synthetic rates,
+a fixed clock and synthetic plan storage; those results are functional evidence,
+not the real-agent/manual study or live SLO evidence.
