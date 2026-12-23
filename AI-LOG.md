@@ -295,3 +295,9 @@ model calls or cloud changes for #38. Live evidence remains pending.
 Integration update: after the authorized merge of PR #58, merged current `main`
 into #38 and preserved both log sections. The combined clean-source
 `npm run check` passed with 332/332 tests, lint, format, types and build.
+
+Boundary trace correction: a new red test found that pre-validator refusals read
+`Problem.status` instead of `Problem.body.status`, omitting the rule event.
+Fixed that projection without changing refusals. Verified existence/selection
+refusal events and an over-budget Save with no `plan_saved`; the final combined
+clean-source check passed 333/333 tests, lint, format, types and build.

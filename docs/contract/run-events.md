@@ -62,10 +62,10 @@ Database schema changes require the supplied migration before deploying this cod
 
 ## Local verification (23 December 2026)
 
-The original six event tests failed before implementation. Seven event tests and
+The original six event tests failed before implementation. Eight event tests and
 one browser-client HTTP test now pass, including repair/timeout events, private
 content exclusion, ownership, manual form time and idempotent Save. The complete
-project check passed on a clean source copy: 329/329 tests, lint, format, types
+project check passed on the combined source after the version merge: 333/333 tests, lint, format, types
 and frontend build. The local checkout's ignored IDE hook is excluded from that
 copy; HTTP tests require permission to open localhost ports.
 
