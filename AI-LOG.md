@@ -317,3 +317,8 @@ Temporary PostgreSQL 14.20 verified defaults, enum constraints, preserved roles,
 HTTP metadata/self-promotion denial and revoked browser SELECT/INSERT/UPDATE/DELETE.
 Git lists no tracked ACCESS file, and both ignore checks passed. No cloud changes,
 grading-account provisioning or live sign-in verification performed.
+
+Integration update: after the authorized merge of PR #59, merged current `main`
+into #41 and preserved both migration/log sections. The combined clean-source
+`npm run check` passed: 338/338 tests, lint, format, types and build. No cloud
+migration or account provisioning performed.
