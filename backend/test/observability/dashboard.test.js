@@ -135,7 +135,7 @@ test('cost uses configured synthetic rates and marks incomplete usage or pricing
     ok: true,
     error: 'none',
     status: null,
-    providerRequests: 2,
+    providerRequests: 1,
     inputTokens: 1_000_000,
     outputTokens: 500_000,
     thinkingTokens: 500_000,
@@ -150,12 +150,20 @@ test('cost uses configured synthetic rates and marks incomplete usage or pricing
   assert.equal(result.cost.capExceeded, false);
   assert.deepEqual(result.model, {
     calls: 1,
-    providerRequests: 2,
+    providerRequests: 1,
     errors: 0,
     timeouts: 0,
     durationMs: 1250,
   });
   assert.equal(summarizeEvents(events, window).cost.estimatedUsd, null);
+  const retried = summarizeEvents(
+    [event('model_call', { ...metrics, providerRequests: 2 })],
+    window,
+    { pricing },
+  );
+  assert.equal(retried.model.providerRequests, 2);
+  assert.equal(retried.cost.estimatedUsd, null);
+  assert.equal(retried.cost.unpricedCalls, 1);
   const failed = event('model_call', {
     ...metrics,
     ok: false,
