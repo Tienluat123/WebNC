@@ -1,6 +1,9 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { createObservabilityClient } from '../../../frontend/src/api/observability.ts';
+import {
+  createObservabilityClient,
+  ObservabilityError,
+} from '../../../frontend/src/api/observability.ts';
 import { summarizeEvents } from '../../src/observability/dashboard.js';
 
 test('admin client sends read-only authenticated requests and refuses private or malformed success fields', async (t) => {
@@ -13,11 +16,11 @@ test('admin client sends read-only authenticated requests and refuses private or
   const end = Date.parse('2026-12-23T12:00:00Z');
   const dashboard = {
     window: {
-      start: new Date(end - 3_600_000).toISOString(),
+      start: new Date(end - 6 * 3_600_000).toISOString(),
       end: new Date(end).toISOString(),
-      hours: 1,
+      hours: 6,
     },
-    metrics: summarizeEvents([], { start: end - 3_600_000, end }),
+    metrics: summarizeEvents([], { start: end - 6 * 3_600_000, end }),
     runs: [],
   };
   const trace = {
@@ -44,5 +47,8 @@ test('admin client sends read-only authenticated requests and refuses private or
   await assert.rejects(client.trace(runId), /đúng định dạng/);
   globalThis.fetch = async () =>
     Response.json({ detail: 'The resource is unavailable.' }, { status: 404 });
-  await assert.rejects(client.dashboard(1), (error) => error.status === 404);
+  await assert.rejects(
+    client.dashboard(1),
+    (error) => error instanceof ObservabilityError && error.status === 404,
+  );
 });
