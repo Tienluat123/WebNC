@@ -203,7 +203,10 @@ test('SMTP transport requires TLS, disables raw logging and submits only fixed a
     from: 'sender@example.invalid',
     to: 'recipient@example.invalid',
   };
-  let options, mail;
+  /** @type {any} */
+  let options;
+  /** @type {any} */
+  let mail;
   const sender = createEmailSender(credentials, (value) => {
     options = value;
     return {
