@@ -251,3 +251,30 @@ Tool: Codex. Changed: made Prettier preserve the repository's existing line endi
 handled profile-save promises, marked component props readonly, and removed a nested
 ternary flagged by Sonar. Verified: `npm run format:check`, `npm run lint`,
 `npm run typecheck`, `npm test` (319/319), and `npm run build` all passed.
+
+## 2026-12-23 — Runtime version PR checks (#37)
+
+Tool: Codex. Published the authorized version branch as
+[PR #58](https://github.com/Tienluat123/WebNC/pull/58). Verified: GitHub `checks`,
+real-model `eval` and SonarCloud all passed. No merge, deployment or rollback
+performed in this step.
+
+## 2026-12-23 — Planner run events (#38)
+
+Tool: Codex. Changed: form-open run IDs for AI/manual planning; closed event
+schemas; safe model/tool/repair/validator metrics; PostgreSQL and stdout events;
+revision/Save events and a visible, restorable run ID. No private text enters
+event metrics. Final validator/cost calls are attributed to backend code without
+adding model conversation messages. Added a backend-only migration; it has not
+been applied to cloud.
+Verified: six initial event tests were red; corrected a test that used a
+matrix-only origin for a proposal, without changing the API rule. The browser
+client test was red before implementation. Final `npm run check` on a clean
+source copy passed: 329/329 tests, lint, format, types and build. The original
+checkout's ignored IDE hook fails lint; HTTP tests require localhost permission.
+Local Chrome passed manual Save, run restoration, StrictMode, failed-open retry,
+AI form opening and a 390 px run header layout; external requests blocked.
+A disposable PostgreSQL 14.20 instance applied the migration: five events from
+a synthetic manual HTTP Save matched stdout; RLS and browser-role denial passed.
+That check used the actual event SQL adapter and a synthetic plan store. No real
+model calls or cloud changes for #38. Live evidence remains pending.

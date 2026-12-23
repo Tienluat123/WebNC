@@ -22,7 +22,7 @@ run; changing between AI/manual selection keeps the original run and its time.
 
 ## Log boundary
 
-Each stdout line is JSON with exactly `level`, `time` (ISO timestamp), `service`
+Each run-event stdout line is JSON with exactly `level`, `time` (ISO timestamp), `service`
 (`planner`), `runId`, `event` and `metrics`. Event names and metric fields are
 closed schemas. Only numeric measurements, booleans and explicitly enumerated
 labels are accepted. No prompts, tool arguments/results, user-written content,
@@ -59,3 +59,25 @@ returns a redacted 503, not a successful claim of persisted telemetry. Applicati
 and event writes are not one transaction: a mutation may already have committed
 when telemetry fails. Existing revision/idempotency protections still apply.
 Database schema changes require the supplied migration before deploying this code.
+
+## Local verification (23 December 2026)
+
+The original six event tests failed before implementation. Seven event tests and
+one browser-client HTTP test now pass, including repair/timeout events, private
+content exclusion, ownership, manual form time and idempotent Save. The complete
+project check passed on a clean source copy: 329/329 tests, lint, format, types
+and frontend build. The local checkout's ignored IDE hook is excluded from that
+copy; HTTP tests require permission to open localhost ports.
+
+A disposable PostgreSQL 14.20 instance applied the migration and stored all five
+events of a synthetic manual HTTP review/Save flow. Event rows matched captured
+stdout. Both tables had RLS enabled and rejected SELECT as `anon` and
+`authenticated`. This used the real run-event SQL adapter and a synthetic plan
+store, not the cloud database.
+
+Local Chrome checked manual Save, restoring the original run without opening
+another, one run per form under StrictMode, retry after a failed opening, the AI
+form and a 390 px viewport. The harness used checked synthetic starting places
+and a synthetic description reader; external requests were blocked.
+
+Cloud migration, live verification and dashboard/trace/SLO remain separate work.
