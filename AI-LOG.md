@@ -302,6 +302,22 @@ Fixed that projection without changing refusals. Verified existence/selection
 refusal events and an over-budget Save with no `plan_saved`; the final combined
 clean-source check passed 333/333 tests, lint, format, types and build.
 
+## 2026-12-23 — Report a saved stop (#45)
+
+Codex added per-schedule reports and an admin trace for group members. Rejected
+client-supplied run IDs and reporter IDs. The server uses the saved plan and
+verified session. Notes stay out of metrics. Report and event commit together.
+Two HTTP tests failed with 404 before implementation. Node 22.23.2 and npm
+10.9.8 passed `npm run check` (340 tests, none skipped).
+
+Chrome, two PA3 logins and disposable PostgreSQL 18 with fixture weather:
+on mobile the first check looked for the button in map view. After selecting
+Lịch trình at 390 px the second member submitted a wrong-price report (201).
+Both accounts saw it. A local admin opened the matching run, a member got 404.
+Forcing the event insert to fail returned 503 and left the report count unchanged.
+Group membership was seeded locally because the group INSERT fix is on #44.
+No shared database or role changes. The general trace dashboard remains with #39.
+
 ## 2026-12-23 — Role boundary and private access file (#41)
 
 Tool: Codex. Changed: member/business/admin profile roles, a backend
