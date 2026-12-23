@@ -1,7 +1,6 @@
 # Read-only observability
 
-PA5 #39 depends on the run logger (#38) and trusted roles (#41). This branch
-includes the #41 dependency locally; publish it after that role PR is merged.
+PA5 #39 uses the merged run logger (#38) and trusted roles (#41).
 
 All endpoints below use verified Bearer authentication and the backend profile
 role. Only admin is allowed. Anonymous, invalid-token and other-role requests
@@ -47,7 +46,9 @@ silently truncates the denominator. The eight metric groups are:
    configured per-million prices, compared with a configured monitoring reference.
 
 No-call cost is zero. Any call with missing usage/pricing makes total cost
-unknown, with the unpriced-call count shown. Thinking tokens use the output rate.
+unknown, with the unpriced-call count shown. A call with retries is also unknown:
+the final response does not report token usage of failed attempts. Thinking
+tokens use the output rate.
 With a zero or missing reference, the ratio is null, never Infinity or an
 invented percentage. A monitoring reference does not enforce spending or prove
 the provider's actual bill/Free-tier status.
@@ -60,3 +61,31 @@ limit, provider setting or paid service is changed by this feature.
 
 The admin UI reads the dashboard, changes the time window, refreshes, and opens a
 trace by a recent run or pasted run ID. It offers no mutation controls.
+
+## Verification (23 December 2026)
+
+The original HTTP tests returned 404 before the routes existed, and calculation
+tests could not load their missing module. All ten new calculation/HTTP/client
+cases now pass. Interpolation assertions allow 1e-8 ms of binary rounding noise;
+expected values and privacy assertions were preserved. A separate red assertion
+caught incomplete retry-cost coverage and now remains unknown instead of being
+reported as the full call cost.
+
+The complete clean-source check passed 348/348 tests, lint, format, types and
+build. The source copy excludes the ignored local IDE hook that fails ESLint;
+HTTP tests need localhost permission.
+
+Disposable PostgreSQL 14.20 verified the real read adapter after applying the
+role/log migrations: two fake-model calls and 51 actual synthetic HTTP edits
+produced a two-page trace. Reads remained bound to that run, did not expose
+identity columns and made no event writes. Fixed test clocks and synthetic prices
+gave the expected p50 and token estimate; these are not real Gemini measurements.
+
+Local Chrome verified eight cards, 100+1 separate trace rows, final backend
+validation, token/cost display, window changes, cancellation when switching runs,
+and clearing private views/navigation after switching to a non-admin. The 390 px
+layout had no horizontal overflow. External requests were blocked.
+
+No real provider calls, cloud migration, account provisioning or deployment was
+performed for #39. Live verification and real pricing/reference configuration
+remain pending. The comparison reference does not satisfy an enforced spend cap.

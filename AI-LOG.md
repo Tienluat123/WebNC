@@ -322,3 +322,24 @@ Integration update: after the authorized merge of PR #59, merged current `main`
 into #41 and preserved both migration/log sections. The combined clean-source
 `npm run check` passed: 338/338 tests, lint, format, types and build. No cloud
 migration or account provisioning performed.
+
+## 2026-12-23 — Read-only dashboard and trace (#39)
+
+Tool: Codex. Changed: admin-only overview, bounded/paged trace reads, eight metric
+groups, strict response projections, and the admin UI with safe identity changes.
+Costs use optional backend prices; missing usage/pricing or incomplete retries
+remain unknown. The monitoring reference does not enforce provider spending.
+Merged current main after the authorized merges of PR #59 and PR #60; both PRs
+had passed checks, real-model eval and SonarCloud before merging.
+Verified: initial routes returned 404 and calculation/client modules were missing.
+Corrected exact float assertions to 1e-8 ms tolerance and added a red retry-cost
+case before its fix. All ten new tests pass; clean-source `npm run check` passed
+348/348 tests, lint, format, types and build. The original ignored IDE hook is
+excluded from that copy; HTTP tests need localhost permission.
+Temporary PostgreSQL 14.20 verified real read SQL, role denial, two-page run binding,
+identity projection and no event writes on reads after a synthetic workflow.
+Local Chrome verified eight cards, 100+1 rows, backend validation, token/cost display,
+window selection, cancellation, role changes and a 390 px layout without overflow.
+Fake models, synthetic rates/clocks and test plan storage only; browser external
+requests were blocked. No #39 provider calls or cloud changes. Real accounts,
+pricing/reference configuration, live checks, SLO/alerts and submission remain pending.
