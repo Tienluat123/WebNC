@@ -92,6 +92,12 @@ test('insufficient samples and failed model requests are classified without fake
   assert.equal(evaluateSlo([], end).status, 'insufficient');
   assert.equal(evaluateSlo(events(0, 4), end).status, 'insufficient');
   assert.equal(evaluateSlo(events(9), end).goodShare, 0.9);
+  const invalidTime = events(10);
+  invalidTime[0].time = 'synthetic-invalid-time';
+  assert.throws(() => evaluateSlo(invalidTime, end), /Invalid SLO event time/);
+  const invalidMetrics = events(10);
+  invalidMetrics[0].metrics.durationMs = -1;
+  assert.throws(() => evaluateSlo(invalidMetrics, end));
   const failed = events(10);
   failed[0].metrics.ok = false;
   failed[0].metrics.error = 'provider';

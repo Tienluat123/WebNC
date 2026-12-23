@@ -32,11 +32,17 @@ test('watcher CLI is opt-in and fails closed on missing private configuration or
         env: { ...options.env, SLO_EMAIL_ENABLED: 'true' },
       }),
       (error) => {
+        assert.ok(
+          error instanceof Error &&
+            'code' in error &&
+            'stdout' in error &&
+            'stderr' in error,
+        );
         assert.equal(error.code, 1);
         assert.equal(error.stdout, '');
         assert.equal(
-          error.stderr.trim(),
-          'SLO check unavailable. Verify private configuration and database migrations.',
+          error.stderr,
+          'SLO check unavailable. Verify private configuration and database migrations.\n',
         );
         return true;
       },
