@@ -10,6 +10,8 @@ import { createPostgresGroupsStore } from './groups/postgres-store.js';
 import { createPostgresPlacesStore } from './places/postgres-store.js';
 import { createPostgresProfilesStore } from './profile/postgres-store.js';
 import { createPostgresPlansStore } from './plans/postgres-store.js';
+import { createPostgresRunEventsStore } from './observability/postgres-store.js';
+import { createRunEvents } from './observability/service.js';
 import { withGroupStore } from './data/group-reader.js';
 import { withLiveWeather } from './data/weather.js';
 import { calculatePlanCost } from './cost/index.js';
@@ -34,8 +36,10 @@ const WEB_MODEL_ATTEMPTS = 6;
  *   planner?: {
  *     verifyToken?: (token: string) => Promise<{ userId: string } | null>,
  *     computeCost?: import('./validator/budget.js').ComputeCost,
- *     model?: { generate: Function },
- *     store?: import('./plans/types.ts').PlansStore
+ *     model?: { generate: Function, model?: string },
+ *     store?: import('./plans/types.ts').PlansStore,
+ *     runStore?: import('./observability/types.ts').RunEventsStore,
+ *     writeEvent?: (line: string) => void
  *   },
  *   now?: () => number
  * }} options
@@ -94,6 +98,12 @@ export function createBackend({
   const planStore =
     planner?.store ?? (database ? createPostgresPlansStore(database) : null);
   const planVerifier = planner?.verifyToken ?? verifyToken;
+  const runStore =
+    planner?.runStore ??
+    (database ? createPostgresRunEventsStore(database) : null);
+  const events = runStore
+    ? createRunEvents({ store: runStore, now, writeEvent: planner?.writeEvent })
+    : null;
   const computeCost =
     planner?.computeCost ??
     ((plan, session) => calculatePlanCost(reader, session, plan));
@@ -133,6 +143,7 @@ export function createBackend({
               computeCost,
               model,
               store: planStore,
+              events,
               now,
             }),
           }

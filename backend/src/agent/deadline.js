@@ -1,3 +1,5 @@
+import { modelMetrics } from '../observability/metrics.js';
+
 /** Bound the whole run and every pending model/tool await with one deadline.
  * @param {any} options @param {(options: any) => Promise<any>} execute */
 export async function withDeadline(options, execute) {
@@ -48,10 +50,36 @@ export async function withDeadline(options, execute) {
           options.onProgress?.(progress);
         },
         model: {
-          generate: (request) =>
-            bounded(() =>
-              options.model.generate({ ...request, signal: controller.signal }),
-            ),
+          generate: async (request) => {
+            const clock = options.clock || Date.now;
+            const started = options.observe ? clock() : 0;
+            let response;
+            let failure;
+            try {
+              response = await bounded(() =>
+                options.model.generate({
+                  ...request,
+                  signal: controller.signal,
+                }),
+              );
+              return response;
+            } catch (cause) {
+              failure = cause;
+              throw cause;
+            } finally {
+              if (options.observe)
+                options.observe(
+                  'model_call',
+                  modelMetrics(
+                    options.model.model,
+                    response,
+                    failure,
+                    Math.max(0, clock() - started),
+                    controller.signal.aborted,
+                  ),
+                );
+            }
+          },
         },
         tools: Object.fromEntries(
           Object.entries(options.tools).map(([name, tool]) => [

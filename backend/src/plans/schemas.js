@@ -23,6 +23,7 @@ const object = (properties) => ({
 });
 const ajv = new Ajv({ allErrors: true, jsonPointers: true, format: 'full' });
 const validators = {
+  openRun: ajv.compile(object({ mode: { enum: ['ai', 'manual'] } })),
   create: ajv.compile(object({ candidatePlaceIds: ids(8) })),
   candidates: ajv.compile(
     object({ revision, selectedPlaceIds: ids(), pinnedPlaceIds: ids() }),
