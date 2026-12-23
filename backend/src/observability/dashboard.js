@@ -19,6 +19,8 @@ export function percentile(values, fraction) {
 
 /** @param {Record<string, any>} metrics @param {import('./dashboard-types.ts').CostOptions['pricing']} pricing */
 export function estimateModelCost(metrics, pricing = {}) {
+  // Provider metadata covers the final response, not failed retry attempts.
+  if (metrics.providerRequests !== 1) return null;
   const price = Object.hasOwn(pricing, metrics.model)
     ? pricing[metrics.model]
     : null;
