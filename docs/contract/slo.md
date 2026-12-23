@@ -58,3 +58,28 @@ post-mortem incident. Normal scheduled checks always use real `run_events`.
 
 One real accepted notification and its matching log/history timestamp are still
 required for completion. Unit tests and the local fake sender do not count.
+
+## Enable and verify privately
+
+1. After deployment approval, apply
+   `supabase/migrations/20261224000000_slo_alerts.sql` using the trusted database
+   connection. The earlier run-event and account-role migrations are prerequisites.
+2. In GitHub **Settings → Secrets and variables → Actions**, add repository secrets
+   `DATABASE_URL` and the `SLO_SMTP_*` / `SLO_EMAIL_*` settings listed above
+   (`SLO_SMTP_PORT` is optional). Set the repository **variable**
+   `SLO_EMAIL_ENABLED` to `true` only when the private sender and recipient are ready.
+   Keep these out of Vite variables, screenshots, chat, commits and public evidence.
+3. The workflow runs `npm run slo:check` using `.nvmrc`; no Gemini key is supplied.
+   An unset/false enable flag skips the scheduled job. Missing required configuration
+   fails explicitly; it is never reported as a healthy service.
+4. After approval to send, dispatch **SLO email watcher** with `intentional_test=true`
+   once. Check the inbox privately, match its alert ID/time to `alert_fired` and the
+   admin history, and record only redacted evidence in PA5.md. A pending/failed
+   record or a unit test is not a successful real notification.
+
+Local command: `npm run slo:check`; explicit verification:
+`npm run slo:check -- --intentional-test`. Both require private configuration;
+never run either against production merely to test the implementation. Scheduled
+Actions can be delayed or disabled; a last-check age above 35 minutes is shown in
+the UI and needs investigation. A failed same-bucket claim is retained and not
+automatically retried, preventing duplicate delivery after uncertain outcomes.

@@ -354,3 +354,25 @@ pricing/reference configuration, live checks, SLO/alerts and submission remain p
 - `npm run check` passed with 348/348 tests, lint, format, types and build after
   the correction. No test expectation or authorization rule changed. This does
   not establish live dashboard access or permission to merge.
+
+## 2026-12-24 — Model-request SLO and email history (#40)
+
+- Luật selected email. Render Free blocks SMTP ports, so the opt-in watcher runs
+  in GitHub Actions every 15 minutes. SLO: >=90% successful backend model requests
+  within 60 seconds over one hour, minimum five samples; retries/failures count.
+  This excludes human confirmation and is not a full-plan latency claim.
+- Added TLS-only, non-debug SMTP delivery, transactional bucket/cooldown claims,
+  backend-only check/alert tables, strict admin-only history and dashboard states.
+  Intentional tests are labelled and never forge planner events or overwrite
+  measured checks. No raw SMTP errors, addresses or credentials enter logs/API.
+- Red evidence: missing watcher module, missing history route/client/CLI, then a
+  malformed event time incorrectly ignored. Implemented without weakening rules;
+  fixture capture/error types were corrected separately. `npm run check` passed
+  357/357 tests, lint/format/types/build; no real model/email calls in tests.
+- Disposable PostgreSQL 14.20 applied both log/SLO migrations, verified one send
+  across concurrent checks, one-hour cooldown, two timestamp-matched synthetic
+  normal/test records, RLS privilege denial and admin 200/member 404. Chrome passed
+  desktop/390 px, delivery/test labels, insufficient/stale warnings and identity
+  changes; external HTTPS was blocked. These checks used a fake sender.
+- Cloud migration/configuration, a real accepted email with matching timestamp,
+  deployment and final submission remain pending; #40 is not complete.
