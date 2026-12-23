@@ -43,15 +43,13 @@ export default function App({
   });
   const [tab, setTab] = useState<
     'places' | 'groups' | 'planner' | 'observability'
-  >(() =>
-    link.get('view') === 'observability'
-      ? 'observability'
-      : openPlan
-        ? 'planner'
-        : link.get('token') || sessionStorage.getItem(TAB_KEY) === 'groups'
-          ? 'groups'
-          : 'places',
-  );
+  >(() => {
+    if (link.get('view') === 'observability') return 'observability';
+    if (openPlan) return 'planner';
+    if (link.get('token') || sessionStorage.getItem(TAB_KEY) === 'groups')
+      return 'groups';
+    return 'places';
+  });
   // A reload on the group page stays there.
   useEffect(() => sessionStorage.setItem(TAB_KEY, tab), [tab]);
   const [plannerOpened, setPlannerOpened] = useState(() => !!openPlan);
@@ -215,7 +213,7 @@ export default function App({
       </header>
       <div id="main-content" tabIndex={-1}>
         {tab === 'observability' && (
-          <Suspense fallback={<p role="status">Đang mở trang theo dõi…</p>}>
+          <Suspense fallback={<output>Đang mở trang theo dõi…</output>}>
             <ObservabilityPage token={authToken} />
           </Suspense>
         )}

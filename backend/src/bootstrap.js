@@ -194,7 +194,7 @@ function observabilityCosts(env) {
   const optional = (name) => {
     const raw = env[name];
     if (raw === undefined || raw === '') return null;
-    if (!/^(?:0|[1-9][0-9]*)(?:\.[0-9]+)?$/.test(raw))
+    if (!/^(?:0|[1-9]\d*)(?:\.\d+)?$/.test(raw))
       throw new Error('Invalid observability cost configuration.');
     const value = Number(raw);
     if (!Number.isFinite(value) || value > 1_000_000_000)

@@ -83,15 +83,15 @@ export function createObservabilityRouter({
         throw unavailable();
       }),
   );
-  router.use((req, res, next) => {
+  router.use(async (req, res, next) => {
     res.set('Cache-Control', 'no-store');
-    authenticate(req, res, (error) => {
+    await authenticate(req, res, (error) => {
       if (error) return next(notFound());
-      admin(req, res, (roleError) =>
+      void admin(req, res, (roleError) =>
         next(
           [401, 403].includes(roleError?.body?.status) ? notFound() : roleError,
         ),
-      );
+      ).catch(next);
     });
   });
   router.get('/access', (req, res) => {
@@ -137,8 +137,7 @@ export function createObservabilityRouter({
     const after = params.get('after');
     if (
       after !== null &&
-      (!/^[1-9][0-9]{0,18}$/.test(after) ||
-        BigInt(after) > 9223372036854775807n)
+      (!/^[1-9]\d{0,18}$/.test(after) || BigInt(after) > 9223372036854775807n)
     )
       throw validation('after');
     if (!reader) throw unavailable();
@@ -156,7 +155,7 @@ export function createObservabilityRouter({
         if (
           entry.runId !== run.runId ||
           typeof id !== 'string' ||
-          !/^[1-9][0-9]*$/.test(id)
+          !/^[1-9]\d*$/.test(id)
         )
           throw unavailable();
         return {

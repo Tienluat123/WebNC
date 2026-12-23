@@ -65,7 +65,7 @@ export interface ObservabilityReader {
     limit: number;
   }): Promise<unknown[]>;
   listRuns(options: { limit: number }): Promise<unknown[]>;
-  getRun(id: string): Promise<unknown | null>;
+  getRun(id: string): Promise<unknown>;
   listRunEvents(
     id: string,
     options: { after?: string; limit: number },
