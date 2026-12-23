@@ -263,13 +263,13 @@ export function createPlansService({
         await checkPlacesExist(plan, draft, dataReader);
         checkSelection(plan, draft);
       } catch (error) {
-        if (run && [409, 422].includes(error.status))
+        if (run && [409, 422].includes(error.body?.status))
           run.emit('validator_run', {
             phase: 'review',
             durationMs: Math.max(0, Date.now() - boundaryStarted),
             valid: false,
-            violations: error.errors?.length ?? 1,
-            rules: error.status === 422 ? ['existence'] : ['selection'],
+            violations: error.body.errors?.length ?? 1,
+            rules: error.body.status === 422 ? ['existence'] : ['selection'],
           });
         throw error;
       }
