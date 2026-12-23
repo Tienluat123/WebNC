@@ -91,34 +91,40 @@ function Metrics({ data }: Readonly<{ data: DashboardResult }>) {
   );
 }
 
+function metricText(value: unknown): string {
+  if (typeof value === 'string' || typeof value === 'number') return `${value}`;
+  throw new Error('Dữ liệu trace chưa đúng định dạng.');
+}
+
 function EventDetails({ entry }: Readonly<{ entry: TraceEvent }>) {
   const m = entry.metrics;
   switch (entry.event) {
     case 'model_call':
       return (
         <>
-          <strong>Model · {String(m.model)}</strong>
+          <strong>Model · {metricText(m.model)}</strong>
           <p>
             {number(Number(m.durationMs))} ms · Input{' '}
-            {String(m.inputTokens ?? '?')} / output{' '}
-            {String(m.outputTokens ?? '?')} / thinking{' '}
-            {String(m.thinkingTokens ?? '?')} token ·{' '}
+            {metricText(m.inputTokens ?? '?')} / output{' '}
+            {metricText(m.outputTokens ?? '?')} / thinking{' '}
+            {metricText(m.thinkingTokens ?? '?')} token ·{' '}
             {money(entry.costEstimateUsd)}
           </p>
           <small>
-            {m.ok ? 'Thành công' : `Lỗi: ${String(m.error)}`} ·{' '}
-            {String(m.providerRequests)} lần thử provider
+            {m.ok ? 'Thành công' : `Lỗi: ${metricText(m.error)}`} ·{' '}
+            {metricText(m.providerRequests)} lần thử provider
           </small>
         </>
       );
     case 'tool_call':
       return (
         <>
-          <strong>Tool · {String(m.tool)}</strong>
+          <strong>Tool · {metricText(m.tool)}</strong>
           <p>
             {number(Number(m.durationMs))} ms ·{' '}
             {m.schemaValid ? 'Đúng schema' : 'Sai schema'} ·{' '}
-            {m.ok ? 'Thành công' : 'Lỗi hoặc bị từ chối'} · {String(m.source)}
+            {m.ok ? 'Thành công' : 'Lỗi hoặc bị từ chối'} ·{' '}
+            {metricText(m.source)}
           </p>
         </>
       );
@@ -127,10 +133,10 @@ function EventDetails({ entry }: Readonly<{ entry: TraceEvent }>) {
         <>
           <strong>
             Kiểm tra lịch ·{' '}
-            {m.phase === 'save' ? 'Save — backend' : String(m.phase)}
+            {m.phase === 'save' ? 'Save — backend' : metricText(m.phase)}
           </strong>
           <p>
-            {m.valid ? 'Đạt' : `${String(m.violations)} vi phạm bị chặn`} ·{' '}
+            {m.valid ? 'Đạt' : `${metricText(m.violations)} vi phạm bị chặn`} ·{' '}
             {number(Number(m.durationMs))} ms
           </p>
           {Array.isArray(m.rules) && m.rules.length > 0 && (
@@ -139,27 +145,28 @@ function EventDetails({ entry }: Readonly<{ entry: TraceEvent }>) {
         </>
       );
     case 'repair_round':
-      return <strong>Sửa lịch · vòng {String(m.round)}</strong>;
+      return <strong>Sửa lịch · vòng {metricText(m.round)}</strong>;
     case 'run_limited':
       return (
         <>
-          <strong>Dừng vì giới hạn · {String(m.reason)}</strong>
+          <strong>Dừng vì giới hạn · {metricText(m.reason)}</strong>
           <p>
-            {String(m.toolCalls)} lượt tool · {String(m.repairRounds)} vòng sửa
-            · {duration(Number(m.elapsedMs))} hoạt động
+            {metricText(m.toolCalls)} lượt tool · {metricText(m.repairRounds)}{' '}
+            vòng sửa · {duration(Number(m.elapsedMs))} hoạt động
           </p>
         </>
       );
     case 'schedule_edited':
       return (
         <strong>
-          Chỉnh lịch · {String(m.source)} · revision {String(m.revision)}
+          Chỉnh lịch · {metricText(m.source)} · revision{' '}
+          {metricText(m.revision)}
         </strong>
       );
     case 'plan_saved':
       return (
         <>
-          <strong>Lưu lịch · revision {String(m.revision)}</strong>
+          <strong>Lưu lịch · revision {metricText(m.revision)}</strong>
           <p>{duration(Number(m.elapsedMs))} từ mở form đến Save</p>
         </>
       );
@@ -233,7 +240,7 @@ function Trace({ token, runId }: Readonly<{ token: string; runId: string }>) {
           {time(data.run.openedAt)}
         </p>
       )}
-      {loading && <p role="status">Đang tải trace…</p>}
+      {loading && <output>Đang tải trace…</output>}
       {error && (
         <p role="alert" className="error">
           {error}
@@ -356,7 +363,7 @@ function ObservabilityWorkspace({ token }: Readonly<{ token: string | null }>) {
           Làm mới
         </button>
       </div>
-      {loading && <p role="status">Đang tải số đo…</p>}
+      {loading && <output>Đang tải số đo…</output>}
       {error && (
         <p role="alert" className="error">
           {error}
@@ -402,7 +409,7 @@ function ObservabilityWorkspace({ token }: Readonly<{ token: string | null }>) {
       {data && <AlertHistory token={token} refresh={refresh} />}
       <form className="obs-trace-form" onSubmit={submit}>
         <label>
-          Mã run cần xem
+          Mã run cần xem{' '}
           <input
             value={input}
             onChange={(event) => setInput(event.target.value)}

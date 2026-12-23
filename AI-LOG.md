@@ -343,3 +343,14 @@ window selection, cancellation, role changes and a 390 px layout without overflo
 Fake models, synthetic rates/clocks and test plan storage only; browser external
 requests were blocked. No #39 provider calls or cloud changes. Real accounts,
 pricing/reference configuration, live checks, SLO/alerts and submission remain pending.
+
+## 2026-12-24 — PR #66 static analysis correction (#39)
+
+- CI checks and the real-model eval passed at `80b3c46`; Sonar rejected the new
+  code for possible object-to-string rendering and unhandled middleware Promises.
+  Trace values now narrow to primitive strings/numbers before display; the admin
+  gate awaits authentication and catches the role middleware's Promise. Also
+  simplified the flagged expressions and improved loading outputs/label spacing.
+- `npm run check` passed with 348/348 tests, lint, format, types and build after
+  the correction. No test expectation or authorization rule changed. This does
+  not establish live dashboard access or permission to merge.

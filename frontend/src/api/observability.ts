@@ -72,8 +72,9 @@ export function createObservabilityClient(token: string) {
     ): Promise<TraceResult> {
       if (!/^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i.test(runId))
         throw new Error('Mã lần lập lịch phải là UUID.');
+      const query = after ? `?after=${encodeURIComponent(after)}` : '';
       const value = await read(
-        `/runs/${encodeURIComponent(runId)}${after ? `?after=${encodeURIComponent(after)}` : ''}`,
+        `/runs/${encodeURIComponent(runId)}${query}`,
         signal,
       );
       if (!validateTrace(value))
