@@ -1,13 +1,15 @@
+import { mountReports } from '../reports/routes.js';
 import express from 'express';
 import { parseSession, SchemaValidationError } from '../contracts/validate.js';
 import { Problem } from '../places.js';
 import { ValidatorDependencyError } from '../validator/errors.js';
 
 /** @param {{
+ * reports?: Parameters<typeof mountReports>[2],
  * service?: ReturnType<typeof import('./service.js').createPlansService>,
  * verifyToken?: (token: string) => Promise<{ userId: string } | null>
  * }} options */
-export function createPlansRouter({ service, verifyToken } = {}) {
+export function createPlansRouter({ service, verifyToken, reports } = {}) {
   const router = express.Router({
     mergeParams: true,
     caseSensitive: true,
@@ -72,6 +74,7 @@ export function createPlansRouter({ service, verifyToken } = {}) {
     next();
   });
   router.use(express.json({ limit: '256kb' }));
+  if (reports) mountReports(router, service, reports);
   router.post('/runs', async (req, res) =>
     res.status(201).json(await service.openRun(req.body, res.locals.session)),
   );

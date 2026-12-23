@@ -1,3 +1,4 @@
+import { reportLabels } from '../reports/schemas.js';
 import Ajv from 'ajv';
 import { toolSchemas } from '../contracts/schemas.js';
 
@@ -26,6 +27,7 @@ export const RULE_LABELS = [
 ];
 export const MODEL_LABELS = ['gemini-3.5-flash-lite', 'synthetic', 'unknown'];
 const metrics = {
+  problem_reported: object(reportLabels),
   request_opened: object({ mode: label('ai', 'manual') }),
   model_call: object({
     model: label(...MODEL_LABELS),

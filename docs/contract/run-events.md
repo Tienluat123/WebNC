@@ -29,16 +29,17 @@ labels are accepted. No prompts, tool arguments/results, user-written content,
 provider responses, raw errors, credentials, user/group IDs, names or emails enter
 this boundary. Unknown model/tool/error labels are mapped to fixed labels.
 
-| Event             | Measurements                                                                                                                                |
-| ----------------- | ------------------------------------------------------------------------------------------------------------------------------------------- |
-| `request_opened`  | Initial mode, from opening the authenticated form                                                                                           |
-| `model_call`      | Model label, duration, success/error category, provider attempts, input/output/thinking tokens; missing usage is null, not an invented zero |
-| `tool_call`       | Tool label, source, duration, schema-valid flag and success                                                                                 |
-| `repair_round`    | Actual repair round number                                                                                                                  |
-| `validator_run`   | Phase, duration, validity, violation count and fixed rule labels; no violation text                                                         |
-| `run_limited`     | Actual timeout/tool/repair reason, elapsed active time, tool count and repair count                                                         |
-| `schedule_edited` | Revision and AI/manual source after an update succeeds                                                                                      |
-| `plan_saved`      | Revision and elapsed time from form opening, after Save succeeds                                                                            |
+| Event              | Measurements                                                                                                                                |
+| ------------------ | ------------------------------------------------------------------------------------------------------------------------------------------- |
+| `request_opened`   | Initial mode, from opening the authenticated form                                                                                           |
+| `model_call`       | Model label, duration, success/error category, provider attempts, input/output/thinking tokens; missing usage is null, not an invented zero |
+| `tool_call`        | Tool label, source, duration, schema-valid flag and success                                                                                 |
+| `repair_round`     | Actual repair round number                                                                                                                  |
+| `validator_run`    | Phase, duration, validity, violation count and fixed rule labels; no violation text                                                         |
+| `run_limited`      | Actual timeout/tool/repair reason, elapsed active time, tool count and repair count                                                         |
+| `schedule_edited`  | Revision and AI/manual source after an update succeeds                                                                                      |
+| `problem_reported` | Saved stop place ID and problem category only. Written atomically with the [report](problem-reports.md).                                    |
+| `plan_saved`       | Revision and elapsed time from form opening, after Save succeeds                                                                            |
 
 Model/provider failures and rejected tool schemas are measured too. Metrics do
 not change the agent's 12-call, 90-second or two-repair ceilings. A failed
