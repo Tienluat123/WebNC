@@ -5,11 +5,21 @@ import { createBackend } from '../../src/bootstrap.js';
 import { createMockDataReader } from '../../src/data/mock.js';
 import { problem } from '../fixtures/plans.js';
 
+import { evaluateSlo, SLO } from '../../src/observability/slo.js';
+
 const now = Date.parse('2026-12-23T12:00:00Z');
 const runId = '10000000-0000-4000-8000-000000000039';
 const privateText =
   'synthetic-private-name private@example.invalid synthetic-private-key';
-async function serve(t, { corrupt = false, overflow = false } = {}) {
+async function serve(
+  t,
+  {
+    corrupt = false,
+    overflow = false,
+    corruptAlerts = false,
+    alertFailure = false,
+  } = {},
+) {
   let reads = 0;
   const run = {
     runId,
@@ -40,6 +50,38 @@ async function serve(t, { corrupt = false, overflow = false } = {}) {
     dataReader: createMockDataReader(),
     now: () => now,
     observability: {
+      sloStore: {
+        async lastCheck() {
+          reads++;
+          if (alertFailure) throw new Error(privateText);
+          return {
+            ...evaluateSlo([], now),
+            ...(corruptAlerts ? { email: privateText } : {}),
+          };
+        },
+        async listAlerts() {
+          reads++;
+          return [
+            {
+              id: '20000000-0000-4000-8000-000000000040',
+              createdAt: new Date(now).toISOString(),
+              intentional: true,
+              status: 'sent',
+              sentAt: new Date(now).toISOString(),
+              failure: null,
+              check: {
+                ...evaluateSlo([], now),
+                source: 'intentional-test',
+                status: 'missed',
+                samples: 10,
+                good: 8,
+                goodShare: 0.8,
+                deliveryConfigured: true,
+              },
+            },
+          ];
+        },
+      },
       verifyToken: async (token) =>
         ['synthetic-admin', 'synthetic-member'].includes(token)
           ? { userId: token, role: 'admin' }
@@ -190,4 +232,41 @@ test('observability has no write behavior', async (t) => {
         'not-found',
       );
   assert.equal(api.reads, 0);
+});
+
+test('SLO history is admin-only, read-only and rejects private or corrupt stored payloads', async (t) => {
+  const api = await serve(t);
+  for (const token of ['', 'invalid', 'synthetic-member'])
+    await problem(
+      await api.call('/alerts?email=private', token),
+      404,
+      'not-found',
+    );
+  await problem(await api.call('/alerts?hours=1'), 400, 'validation');
+  for (const method of ['POST', 'PUT', 'PATCH', 'DELETE'])
+    await problem(
+      await api.call('/alerts', 'synthetic-admin', method),
+      404,
+      'not-found',
+    );
+  assert.equal(api.reads, 0);
+  const response = await api.call('/alerts');
+  assert.equal(response.status, 200);
+  assert.match(response.headers.get('content-type'), /^application\/json/);
+  assert.equal(response.headers.get('cache-control'), 'no-store');
+  const body = await response.json();
+  assert.deepEqual(body.definition, SLO);
+  assert.equal(body.lastCheck.status, 'insufficient');
+  assert.equal(body.alerts[0].intentional, true);
+  assert.equal(body.alerts[0].status, 'sent');
+  assert.equal(JSON.stringify(body).includes(privateText), false);
+  for (const options of [{ corruptAlerts: true }, { alertFailure: true }]) {
+    const broken = await serve(t, options);
+    const error = await problem(
+      await broken.call('/alerts'),
+      503,
+      'unavailable',
+    );
+    assert.equal(JSON.stringify(error).includes(privateText), false);
+  }
 });
