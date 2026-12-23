@@ -15,6 +15,9 @@ import type { PlacePreview } from './api/places';
 
 const TAB_KEY = 'travel-planner-tab';
 const PlannerPage = lazy(() => import('./features/planner/PlannerPage'));
+const ObservabilityPage = lazy(
+  () => import('./features/observability/ObservabilityPage'),
+);
 
 export default function App({
   plannerSession,
@@ -38,12 +41,16 @@ export default function App({
     const planId = link.get('plan');
     return planId ? { planId, groupId: link.get('group'), version: 0 } : null;
   });
-  const [tab, setTab] = useState<'places' | 'groups' | 'planner'>(() =>
-    openPlan
-      ? 'planner'
-      : link.get('token') || sessionStorage.getItem(TAB_KEY) === 'groups'
-        ? 'groups'
-        : 'places',
+  const [tab, setTab] = useState<
+    'places' | 'groups' | 'planner' | 'observability'
+  >(() =>
+    link.get('view') === 'observability'
+      ? 'observability'
+      : openPlan
+        ? 'planner'
+        : link.get('token') || sessionStorage.getItem(TAB_KEY) === 'groups'
+          ? 'groups'
+          : 'places',
   );
   // A reload on the group page stays there.
   useEffect(() => sessionStorage.setItem(TAB_KEY, tab), [tab]);
@@ -52,6 +59,33 @@ export default function App({
   const [groupSession, setGroupSession] = useState<PlannerSession | null>(null);
   const [signedIn, setSignedIn] = useState(false);
   const [accessToken, setAccessToken] = useState<string | null>(null);
+  const authToken = plannerSession?.accessToken ?? accessToken;
+  const [adminToken, setAdminToken] = useState<string | null>(null);
+  const canObserve = !!authToken && adminToken === authToken;
+  useEffect(() => {
+    if (!authToken) return;
+    const controller = new AbortController();
+    fetch('/admin/observability/access', {
+      signal: controller.signal,
+      cache: 'no-store',
+      headers: { Authorization: `Bearer ${authToken}` },
+    })
+      .then(async (response) => {
+        if (!response.ok) return;
+        const body: unknown = await response.json();
+        if (
+          !controller.signal.aborted &&
+          body &&
+          typeof body === 'object' &&
+          Object.keys(body).length === 1 &&
+          'admin' in body &&
+          body.admin === true
+        )
+          setAdminToken(authToken);
+      })
+      .catch(() => {});
+    return () => controller.abort();
+  }, [authToken]);
   const session = plannerSession === undefined ? groupSession : plannerSession;
   // Where to go back to once sign-in and group selection are done.
   const returnToPlanner = useRef(false);
@@ -121,7 +155,19 @@ export default function App({
               <small>Khám phá cùng nhau</small>
             </div>
           </div>
-          <nav className="app-nav" aria-label="Điều hướng chính">
+          <nav
+            className={canObserve ? 'app-nav admin-nav' : 'app-nav'}
+            aria-label="Điều hướng chính"
+          >
+            {canObserve && (
+              <button
+                type="button"
+                aria-pressed={tab === 'observability'}
+                onClick={() => setTab('observability')}
+              >
+                Theo dõi
+              </button>
+            )}
             <button
               type="button"
               aria-pressed={tab === 'places'}
@@ -168,6 +214,11 @@ export default function App({
         </div>
       </header>
       <div id="main-content" tabIndex={-1}>
+        {tab === 'observability' && (
+          <Suspense fallback={<p role="status">Đang mở trang theo dõi…</p>}>
+            <ObservabilityPage token={authToken} />
+          </Suspense>
+        )}
         <div hidden={tab !== 'places'}>
           <PlacesPage accessToken={accessToken} />
         </div>
