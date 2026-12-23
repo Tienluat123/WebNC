@@ -77,3 +77,10 @@ before selecting the target. It also disables automatic deploys. See
 | Final `pa5` tag and freeze            | Pending completion of the remaining PA5 issues.                                                                                                                                                                    |
 
 Other submission evidence is tracked in the [PA5 plan](docs/pa5/README.md).
+
+## Cut by the product owners
+
+None as of 23 December 2026. No product-owner post or decision was available to
+authorize cuts, so all brief items remain in scope. The scope review is recorded
+in [issue #36](https://github.com/Tienluat123/WebNC/issues/36#issuecomment-7998352722);
+the affected tasks #44, #46 and #47 remain open.
