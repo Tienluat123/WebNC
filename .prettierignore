@@ -6,6 +6,9 @@ package-lock.json
 .env.*
 !.env.example
 
+# Never read or rewrite private grading credentials during formatting.
+ACCESS.md
+
 # Supplied references and archived PA1 submission.
 docs/reference/
 docs/pa1/
