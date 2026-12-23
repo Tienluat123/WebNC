@@ -30,7 +30,8 @@ async function serve(t, allowed = ['admin'], loadRole) {
     }),
     (_req, res) => res.json({ role: res.locals.role }),
   );
-  app.use((error, _req, res, _next) => {
+  app.use((error, _req, res, next) => {
+    if (res.headersSent) return next(error);
     assert.ok(error instanceof Problem);
     res
       .set('Cache-Control', 'no-store')
