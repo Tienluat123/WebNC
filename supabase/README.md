@@ -25,3 +25,16 @@ variable, provider or credential is required.
 The migration and event adapter were verified against a disposable local
 PostgreSQL 14.20 instance. This does not mean the cloud migration has been
 applied. Keep database URLs out of command output, documents and Git.
+
+## PA5 account roles
+
+Apply `20261223010000_account_roles.sql` after the profile migration and before
+enabling role-restricted backend routes. It defaults profiles to member, constrains
+the role enum and revokes browser profile-table writes, including inserts. The
+Express database connection remains responsible for profile interests.
+
+Provision business/admin roles through a trusted database operator after creating
+the dedicated grading accounts; never use user-editable auth metadata. Record
+credentials only in the ignored root `ACCESS.md`. The local migration/role tests
+do not provision accounts or prove live sign-ins. See the
+[role contract and verification](../docs/contract/roles.md).

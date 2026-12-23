@@ -301,3 +301,24 @@ Boundary trace correction: a new red test found that pre-validator refusals read
 Fixed that projection without changing refusals. Verified existence/selection
 refusal events and an over-budget Save with no `plan_saved`; the final combined
 clean-source check passed 333/333 tests, lint, format, types and build.
+
+## 2026-12-23 — Role boundary and private access file (#41)
+
+Tool: Codex. Changed: member/business/admin profile roles, a backend
+`requireRole` guard reading trusted storage, and a migration removing browser
+profile writes. Existing interest updates preserve an operator-assigned role.
+Ignored `ACCESS.md` in Git and Prettier; created a private pending-access template.
+Verified: the role suite initially failed because the module did not exist;
+five HTTP/configuration cases passed after implementation. A clean-source
+`npm run check` passed: 329/329 tests, lint, format, types and build, on the branch
+from current `main` with #37; #38 remains a separate PR. The local IDE hook is
+excluded from the clean copy, and HTTP tests need localhost permission.
+Temporary PostgreSQL 14.20 verified defaults, enum constraints, preserved roles,
+HTTP metadata/self-promotion denial and revoked browser SELECT/INSERT/UPDATE/DELETE.
+Git lists no tracked ACCESS file, and both ignore checks passed. No cloud changes,
+grading-account provisioning or live sign-in verification performed.
+
+Integration update: after the authorized merge of PR #59, merged current `main`
+into #41 and preserved both migration/log sections. The combined clean-source
+`npm run check` passed: 338/338 tests, lint, format, types and build. No cloud
+migration or account provisioning performed.
