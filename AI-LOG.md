@@ -272,6 +272,20 @@ Tool: Codex. Published the authorized version branch as
 real-model `eval` and SonarCloud all passed. No merge, deployment or rollback
 performed in this step.
 
+## 2026-12-23 — Posts and promotional approval (#46)
+
+Codex implemented the full text feed after #36 confirmed no cuts. Profiles
+supply roles. Ignored spoofed role headers and rejected approval fields on
+creation. Pending ads are visible only to their author and admins. The post
+store stays outside the planner. Three HTTP tests returned 404 before wiring
+the routes. All seven tool results matched before and after ad approval.
+
+Node 22.23.2 and npm 10.9.8 passed `npm run check` (341 tests, none skipped).
+Chrome with three PA3 logins and disposable PostgreSQL 18 verified pending
+visibility, 403 for self-approval and member advertising, admin approval,
+moments, likes, comments and unlike, including a 390 px member viewport.
+Only the local database had test roles. No cloud migrations or deployment.
+
 ## 2026-12-23 — Planner run events (#38)
 
 Tool: Codex. Changed: form-open run IDs for AI/manual planning; closed event

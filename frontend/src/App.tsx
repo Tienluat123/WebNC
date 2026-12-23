@@ -14,6 +14,7 @@ import type { PlannerSession, Plan } from './api/plans';
 import type { PlacePreview } from './api/places';
 
 const TAB_KEY = 'travel-planner-tab';
+const PostsPage = lazy(() => import('./features/posts/PostsPage'));
 const PlannerPage = lazy(() => import('./features/planner/PlannerPage'));
 
 export default function App({
@@ -38,12 +39,15 @@ export default function App({
     const planId = link.get('plan');
     return planId ? { planId, groupId: link.get('group'), version: 0 } : null;
   });
-  const [tab, setTab] = useState<'places' | 'groups' | 'planner'>(() =>
-    openPlan
-      ? 'planner'
-      : link.get('token') || sessionStorage.getItem(TAB_KEY) === 'groups'
-        ? 'groups'
-        : 'places',
+  const [tab, setTab] = useState<'places' | 'groups' | 'planner' | 'posts'>(
+    () =>
+      openPlan
+        ? 'planner'
+        : link.get('token') || sessionStorage.getItem(TAB_KEY) === 'groups'
+          ? 'groups'
+          : sessionStorage.getItem(TAB_KEY) === 'posts'
+            ? 'posts'
+            : 'places',
   );
   // A reload on the group page stays there.
   useEffect(() => sessionStorage.setItem(TAB_KEY, tab), [tab]);
@@ -149,6 +153,16 @@ export default function App({
             >
               Lập lịch
             </button>
+            <button
+              type="button"
+              aria-pressed={tab === 'posts'}
+              onClick={() => {
+                returnToPlanner.current = false;
+                setTab('posts');
+              }}
+            >
+              Bài đăng
+            </button>
           </nav>
           <button
             className="workspace-status"
@@ -195,6 +209,11 @@ export default function App({
             </Suspense>
           )}
         </div>
+        {tab === 'posts' && (
+          <Suspense fallback={<p role="status">Đang tải bài đăng…</p>}>
+            <PostsPage token={accessToken} onSignIn={() => setTab('groups')} />
+          </Suspense>
+        )}
         <div hidden={tab !== 'groups'}>
           <GroupsPage
             onContextChange={handleContext}

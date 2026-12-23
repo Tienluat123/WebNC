@@ -295,6 +295,13 @@ a {
   }
 }
 @media (max-width: 640px) {
+  .app-nav button {
+    padding: 9px 4px;
+    font-size: 0.84rem;
+  }
+  .app-nav {
+    flex-wrap: wrap;
+  }
   main {
     padding: 32px 18px;
   }
