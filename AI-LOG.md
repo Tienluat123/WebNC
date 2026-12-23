@@ -1,9 +1,52 @@
-# AI-LOG — PA4
+# AI-LOG — PA4 and PA5
 
 Earlier history: [PA3](docs/pa3/AI-LOG.md), [PA2](docs/pa2/AI-LOG.md).
 
 Each entry names the tool, the part it was used for, what changed, what the team
 rejected and why, and what was verified. Leave out Rejected when nothing was.
+
+## 2026-12-23 — PA5 implementation review for #51 (Nghi Văn)
+
+**Shared editing [#44](https://github.com/Tienluat123/WebNC/pull/56) · Claude Code and Codex**
+
+- Changed: Claude Code added revision checks and conflict review. Codex
+  [fixed the missing INSERT column](https://github.com/Tienluat123/WebNC/commit/23a66a6)
+  after PostgreSQL reported five values for four columns.
+- Verified: the first run used a seeded group, so Codex repeated the test
+  through the create (201) and join (200) APIs. The second editor saw 409,
+  reviewed the first change and retried. Both sessions read 09:05–11:40
+  at revision 7.
+
+**Stop reports [#45](https://github.com/Tienluat123/WebNC/pull/62) · Codex**
+
+- Changed: derived the run from the saved schedule and committed the report and
+  event together. Forcing the event insert to fail returned 503 and left
+  the report count unchanged.
+- Rejected: the initial mobile test assumed the stop controls were visible
+  on load. At 390 px the map opened first. Selecting Lịch trình exposed
+  the report button. The member submitted a report (201) and the admin
+  saw it in the matching trace. The member's trace request returned 404.
+
+**Posts [#46](https://github.com/Tienluat123/WebNC/pull/64) · Codex**
+
+- Changed: added admin approval for promotions after [#36](https://github.com/Tienluat123/WebNC/issues/36).
+  Business self-approval returned 403. Members could like and comment after
+  approval. The [tool comparison](https://github.com/Tienluat123/WebNC/blob/e930419/backend/test/contract/posts.test.js)
+  found identical results from all seven tools before and after approval.
+
+**Post-mortem [#49](https://github.com/Tienluat123/WebNC/pull/61) · Claude Code and Codex**
+
+- Rejected: Claude Code's draft placed the passing result at 08:39 on
+  17 December. Codex checked the [eval job](https://github.com/Tienluat123/WebNC/actions/runs/49952440024/job/153967402404).
+  It started at 01:39:02 UTC. The scoring line at 01:41:35 UTC showed
+  `w08`, zero violations and 45,000 VND per member.
+- Changed: [separated job start from scoring](https://github.com/Tienluat123/WebNC/commit/1b4b159)
+  at 08:41:35 UTC+7. Removed the claim that the injected text caused the model
+  to choose the expensive item.
+  The evidence establishes that the CLI exported a rejected draft.
+
+Chrome checks used PA3 sign-ins and disposable local PostgreSQL databases.
+Production verification and measured model costs require deployment metrics.
 
 ## 2026-12-15 — PA4 setup
 
