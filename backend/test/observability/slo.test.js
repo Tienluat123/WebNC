@@ -222,6 +222,8 @@ test('SMTP transport requires TLS, disables raw logging and submits only fixed a
     intentional: true,
     check,
   });
+  assert.ok(options);
+  assert.ok(mail);
   assert.equal(options.requireTLS, true);
   assert.equal(options.tls.rejectUnauthorized, true);
   assert.equal(options.logger, false);
