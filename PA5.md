@@ -1,0 +1,79 @@
+# PA5 — AI Travel Planner
+
+Submission draft. Deadline: **24 December 2026, 22:00 Asia/Ho_Chi_Minh**.
+The final deployment must run the commit tagged `pa5` from 25 December through
+31 December 2026, 22:00. Final evidence and the submission tag are pending.
+
+## Deployment
+
+- Website: [AI Travel Planner](https://ai-travel-planner-pa3.onrender.com/).
+- Runtime commit: [`GET /version`](https://ai-travel-planner-pa3.onrender.com/version).
+- Health check: [`GET /health`](https://ai-travel-planner-pa3.onrender.com/health).
+- Service configuration: [render.yaml](render.yaml), Render Free, Singapore,
+  Node.js 22.23.2, branch `main`, automatic deploys off in the blueprint.
+- Build: `npm ci --include=dev && npm run check`. Start: `npm start`.
+
+The backend reads Render's automatically supplied `RENDER_GIT_COMMIT`; it returns
+`{"commit":"unknown"}` when that variable is absent or empty. The footer shows the
+first seven characters and links to the complete value. It never guesses a commit
+from the checkout or frontend build. See the [endpoint contract](docs/contract/version.md)
+and [Render's environment-variable documentation](https://render.com/docs/environment-variables).
+
+### Deploy a checked commit
+
+1. Merge the feature PR into `main` after the required checks pass. Record the full
+   merge commit SHA; for the final release it must match the `pa5` tag.
+2. Open the existing `ai-travel-planner-pa3` service in Render. Check the linked
+   repository, branch and commands against `render.yaml`; keep automatic deploys off
+   for the grading freeze.
+3. Select **Manual Deploy → Deploy a specific commit** and select the checked SHA.
+   For a current `main` release, **Deploy latest commit** is also available; verify
+   its SHA rather than assuming which commit is latest.
+4. Wait for **Live**, then check `/health`, `/version` and the footer. Compare the
+   full returned commit with the intended SHA and exercise sign-in and the Save flow.
+5. Record the deployment time, commit and actual results below. Keep the exact final
+   tagged deployment through the grading freeze.
+
+Source: [Render deployment instructions](https://render.com/docs/deploys).
+
+### Configuration locations
+
+| Location                                                       | Purpose                                                                           |
+| -------------------------------------------------------------- | --------------------------------------------------------------------------------- |
+| Render service → Environment                                   | Runtime database, Supabase, cursor and Gemini configuration. Keep values private. |
+| GitHub repository → Settings → Secrets and variables → Actions | CI-only secrets used by the eval workflow. These do not configure Render.         |
+| Ignored local `.env`                                           | Local development only. Never copy its contents into evidence or Git.             |
+| `.env.example` and `render.yaml`                               | Variable names and public configuration, without private values.                  |
+
+Do not set a replacement `RENDER_GIT_COMMIT` manually. The runtime endpoint exposes
+only the commit, not the service's environment or credentials.
+
+### Rollback
+
+1. Before the final grading freeze, record the current commit from `/version` and
+   choose a recent successful deployment with compatible database/configuration.
+2. In the service's **Deploys** page, use an enabled **Rollback** button for that
+   deployment and confirm **Rollback to this deploy**.
+3. After **Live**, check `/health`, sign-in and a saved schedule. If the target has
+   `/version`, verify that it reports the target SHA. A target predating `/version`
+   needs its SHA checked in Render's deployment details instead.
+4. Deploy the intended release again and verify its complete `/version` SHA. Record
+   both directions and the observed results; a written procedure is not a rollback test.
+
+Render reuses the selected build artifact and only some earlier configuration.
+Rollback does not restore database contents or undo migrations; check compatibility
+before selecting the target. It also disables automatic deploys. See
+[Render's rollback documentation](https://render.com/docs/rollbacks).
+
+### Verification evidence
+
+| Check                                 | Actual status on 23 December 2026                                                                                                                                                                                  |
+| ------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Endpoint contract tests               | Three tests failed with 404 before implementation; all three passed afterwards. Synthetic environment and fake model only.                                                                                         |
+| Project checks                        | Clean source copy: lint, format, types, 324/324 tests and frontend build passed. The original checkout includes an ignored IDE hook that fails ESLint; HTTP tests also require permission to open localhost ports. |
+| Browser footer                        | Local Chrome: seven-character commit, full SHA in link title, full `unknown`, explicit HTTP 503 failure state, footer within a 390 px viewport. External requests blocked.                                         |
+| Live deployment containing `/version` | Pending merge, deployment and live verification.                                                                                                                                                                   |
+| Actual rollback and restoration       | Pending an authorized Render operation; no rollback result claimed.                                                                                                                                                |
+| Final `pa5` tag and freeze            | Pending completion of the remaining PA5 issues.                                                                                                                                                                    |
+
+Other submission evidence is tracked in the [PA5 plan](docs/pa5/README.md).
