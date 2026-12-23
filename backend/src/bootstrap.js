@@ -1,3 +1,4 @@
+import { createPostsStore } from './posts/postgres-store.js';
 import { loadPlaceImages } from './data/place-images.js';
 import { randomBytes } from 'node:crypto';
 import { isIP } from 'node:net';
@@ -131,6 +132,7 @@ export function createBackend({
     groupsStore,
     placesStore,
     profilesStore,
+    postsStore: database ? createPostsStore(database) : undefined,
     frontendDir:
       env.SERVE_FRONTEND === 'true'
         ? fileURLToPath(new URL('../../dist/', import.meta.url))

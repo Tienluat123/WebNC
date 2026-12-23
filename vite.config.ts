@@ -24,6 +24,7 @@ export default defineConfig(({ mode }) => {
       port: 5173,
       strictPort: true,
       proxy: {
+        '/posts': `http://127.0.0.1:${process.env.PORT || 3000}`,
         '/version': `http://127.0.0.1:${process.env.PORT || 3000}`,
         '/places': `http://127.0.0.1:${process.env.PORT || 3000}`,
         '/groups': `http://127.0.0.1:${process.env.PORT || 3000}`,
