@@ -334,3 +334,16 @@ Integration update: after the authorized merge of PR #59, merged current `main`
 into #41 and preserved both migration/log sections. The combined clean-source
 `npm run check` passed: 338/338 tests, lint, format, types and build. No cloud
 migration or account provisioning performed.
+
+## 2026-12-23 — Group insert and shared editing (#44)
+
+Codex merged main ce57958 locally, keeping both AI-LOG histories. PostgreSQL
+rejected five values for four group_members columns. Added interests to the
+INSERT used by both create and join. The earlier seeded group bypassed this
+failure, so the retest used the actual group APIs (201 create, 200 join).
+Two PA3 accounts signed in through Supabase Auth in separate Chrome contexts.
+On migrated local PostgreSQL 18 with fixture weather, A saved 09:05, B saw
+409 and A’s change, then retried with 11:40. Both reads returned 09:05–11:40
+at revision 7. No cloud migration or deployment test. The configured remote
+database lacked public.profiles during the initial check.
+Node 22.23.2, npm 10.9.8: npm run check passed (345 tests, none skipped).
