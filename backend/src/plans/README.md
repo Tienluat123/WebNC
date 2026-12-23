@@ -51,3 +51,17 @@ The UI receives its authenticated group/session from the Groups tab.
 Tests HTTP của Luật: `backend/test/contract/plans-*.test.js`. Kho memory chỉ nằm
 trong fixture tests, không phải storage mặc định của app. Bằng chứng PostgreSQL
 thật (rollback, Save đồng thời, restart) nằm trong `docs/pa3/AI-LOG.md`.
+
+## Planner run events (PA5)
+
+The new-form screen offers AI or manual planning. Choosing one opens
+`POST /runs` before the form accepts interaction. The returned UUID is displayed
+in the header and bound to draft creation/proposal through `X-Run-Id`. Restoring
+a draft or saved plan reuses its stored run ID. The backend derives all later
+event correlation from that record; model arguments never select a run.
+
+`observability/` validates event metrics, projects safe model/validator metadata
+and writes to stdout plus PostgreSQL. `review.js` records actual validator
+results; `service.js` records committed edits and Save. Unknown usage is null,
+and idempotent Save retries do not add a second saved-plan event. See the
+[run-event contract and verification](../../../docs/contract/run-events.md).

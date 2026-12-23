@@ -71,11 +71,13 @@ function PlannerWorkspace({
   const [details, setDetails] = useState<Record<string, PlannerPlace>>({});
   const [detailsBusy, setDetailsBusy] = useState(false);
   const [detailsError, setDetailsError] = useState('');
+  const [mode, setMode] = useState<'ai' | 'manual' | null>(null);
   const workflow = usePlanner(
     session,
     proposalIds,
     initialDraftId,
     requestSchedule,
+    mode,
   );
   const { draft, busy, error, failedAction } = workflow;
   const working = !!draft && draft.status !== 'saved';
@@ -164,6 +166,7 @@ function PlannerWorkspace({
           (id) => catalogue.find((place) => place.id === id) ?? [],
         );
   const sessionReady = !!session?.accessToken && !!session.memberRefs.length;
+  const runReady = !!workflow.runId || !!initialDraftId;
   const metadataReady =
     !detailsBusy &&
     !detailsError &&
@@ -187,6 +190,11 @@ function PlannerWorkspace({
           Xác nhận địa điểm trước, sau đó xem lịch và chi phí trước khi lưu và
           chia sẻ.
         </p>
+        {workflow.runId && (
+          <p className="planner-run">
+            Mã lần lập lịch: <code>{workflow.runId}</code>
+          </p>
+        )}
         <ol className="planner-steps" aria-label="Các bước lập lịch">
           <li
             aria-current={
@@ -209,6 +217,23 @@ function PlannerWorkspace({
           </li>
         </ol>
       </header>
+      {mode && !draft && !initialDraftId && !workflow.runId && (
+        <div
+          className="planner-panel"
+          role={workflow.runError ? 'alert' : 'status'}
+        >
+          {workflow.runError ? (
+            <>
+              <p>Chưa mở được lần lập lịch. Hãy thử lại để tiếp tục.</p>
+              <button type="button" onClick={workflow.retryRun}>
+                Thử lại
+              </button>
+            </>
+          ) : (
+            <p>Đang mở lần lập lịch…</p>
+          )}
+        </div>
+      )}
       {!session && onSignIn && (
         <div className="planner-panel sign-in-prompt">
           <p>
@@ -338,7 +363,29 @@ function PlannerWorkspace({
           </button>
         </div>
       )}
-      {loading ? (
+      {!draft && !initialDraftId && !mode ? (
+        <section className="planner-panel">
+          <h2>Bắt đầu hành trình</h2>
+          <p>Nhờ AI gợi ý địa điểm hoặc tự chọn và xếp lịch trên bản đồ.</p>
+          <div className="planner-actions">
+            <button
+              type="button"
+              className="button-primary"
+              disabled={!sessionReady}
+              onClick={() => setMode('ai')}
+            >
+              Gợi ý bằng AI
+            </button>
+            <button
+              type="button"
+              disabled={!sessionReady}
+              onClick={() => setMode('manual')}
+            >
+              Tự xếp lịch
+            </button>
+          </div>
+        </section>
+      ) : mode && !draft && !initialDraftId && !runReady ? null : loading ? (
         <p role="status">Đang tải địa điểm…</p>
       ) : !draft && initialDraftId ? (
         <div>
@@ -379,7 +426,7 @@ function PlannerWorkspace({
           ready={sessionReady && metadataReady}
           saveBlocked={saveBlocked}
           onReview={workflow.review}
-          onGenerate={workflow.generate}
+          onGenerate={mode === 'manual' ? undefined : workflow.generate}
           generating={workflow.generating}
           previewPlan={workflow.preview}
           onSave={workflow.save}
@@ -418,22 +465,24 @@ function PlannerWorkspace({
             </button>
           )}
         >
-          <ProposalForm
-            key={draft?.id ?? 'new-proposal'}
-            places={allPlaces}
-            busy={busy}
-            proposing={workflow.action === 'propose'}
-            ready={sessionReady}
-            existing={proposal?.request}
-            mapPlace={allPlaces.find((place) => place.id === focusedId)}
-            onPropose={workflow.propose}
-          />
+          {mode !== 'manual' && (
+            <ProposalForm
+              key={draft?.id ?? 'new-proposal'}
+              places={allPlaces}
+              busy={busy}
+              proposing={workflow.action === 'propose'}
+              ready={sessionReady && runReady}
+              existing={proposal?.request}
+              mapPlace={allPlaces.find((place) => place.id === focusedId)}
+              onPropose={workflow.propose}
+            />
+          )}
           <CandidateReview
             places={candidatePlaces}
             selected={workflow.selected}
             pinned={workflow.pinned}
             busy={busy}
-            ready={sessionReady}
+            ready={sessionReady && runReady}
             onSelect={workflow.toggleSelected}
             onPin={workflow.togglePinned}
             onConfirm={workflow.confirm}

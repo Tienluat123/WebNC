@@ -17,6 +17,10 @@ Once saved, current group members may read the schedule/spending. Saved records
 are immutable through this API. Responses never include creator IDs or emails.
 Every response uses `Cache-Control: no-store`.
 
+PA5 adds an optional server-owned `runId` to views and an authenticated form-open
+endpoint. Candidate creation/proposal can bind `X-Run-Id`; subsequent operations
+use the stored run. See [planner runs and log privacy](run-events.md).
+
 ## Endpoints
 
 All bodies are strict JSON objects: unknown fields, repeated IDs, coercion and
