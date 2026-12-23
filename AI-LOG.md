@@ -264,3 +264,19 @@ tests required localhost permission. Local Chrome verified the abbreviated/full
 commit, `unknown`, HTTP 503 state and a 390 px footer; external requests blocked.
 No real model calls, deployment or rollback performed. Live and rollback evidence
 remain pending.
+
+## 2026-12-23 — Role boundary and private access file (#41)
+
+Tool: Codex. Changed: member/business/admin profile roles, a backend
+`requireRole` guard reading trusted storage, and a migration removing browser
+profile writes. Existing interest updates preserve an operator-assigned role.
+Ignored `ACCESS.md` in Git and Prettier; created a private pending-access template.
+Verified: the role suite initially failed because the module did not exist;
+five HTTP/configuration cases passed after implementation. A clean-source
+`npm run check` passed: 329/329 tests, lint, format, types and build, on the branch
+from current `main` with #37; #38 remains a separate PR. The local IDE hook is
+excluded from the clean copy, and HTTP tests need localhost permission.
+Temporary PostgreSQL 14.20 verified defaults, enum constraints, preserved roles,
+HTTP metadata/self-promotion denial and revoked browser SELECT/INSERT/UPDATE/DELETE.
+Git lists no tracked ACCESS file, and both ignore checks passed. No cloud changes,
+grading-account provisioning or live sign-in verification performed.

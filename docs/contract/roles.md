@@ -48,3 +48,25 @@ role labels and shared-group instructions for grading. It is ignored by Git and
 Prettier and must never be committed or printed in chat. Include it only in the
 private submission ZIP, as required by the PA5 plan. Do not invent credentials or
 claim that unverified accounts are ready.
+
+## Verification (23 December 2026)
+
+The test suite failed to load before the role middleware existed, then all five
+HTTP/configuration cases passed. Full `npm run check` on a clean source copy
+passed: 329/329 tests, lint, format, types and build. That branch includes #37;
+the separate #38 PR is not part of that count. The original checkout's ignored
+IDE hook fails ESLint; localhost tests require sandbox permission.
+
+A disposable PostgreSQL 14.20 instance applied the profile and role migrations
+after reproducing the old browser grants. The actual profile SQL adapter returned
+member for a missing row, created member profiles by default, preserved an
+operator-assigned admin role when updating interests and rejected invalid enum
+values. A synthetic HTTP request could not promote itself through metadata,
+headers or `PATCH /profile`; the role-guarded probe returned 403 until the trusted
+DB operator assigned admin, then 200. Both browser roles lost SELECT, INSERT,
+UPDATE and DELETE access, and direct role writes were refused.
+
+`git check-ignore` and Prettier file-info confirmed `ACCESS.md` is ignored;
+`git ls-files ACCESS.md` returned no tracked file. The local private template has
+no verified credentials. No cloud migration, account creation, role assignment or
+live sign-in was performed.
