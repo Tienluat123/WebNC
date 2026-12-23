@@ -252,6 +252,19 @@ handled profile-save promises, marked component props readonly, and removed a ne
 ternary flagged by Sonar. Verified: `npm run format:check`, `npm run lint`,
 `npm run typecheck`, `npm test` (319/319), and `npm run build` all passed.
 
+## 2026-12-23 — Runtime version (#37)
+
+Tool: Codex. Changed: public, uncached `GET /version` reads only
+`RENDER_GIT_COMMIT`, with `unknown` when absent; the footer links the abbreviated
+commit to the endpoint. Added the deployment/rollback procedure in `PA5.md`.
+Verified: three HTTP tests failed with 404 before implementation and passed after.
+`npm run check` passed on a clean source copy: lint, format, types, 324/324 tests
+and build. The original checkout's ignored IDE hook fails lint; sandboxed HTTP
+tests required localhost permission. Local Chrome verified the abbreviated/full
+commit, `unknown`, HTTP 503 state and a 390 px footer; external requests blocked.
+No real model calls, deployment or rollback performed. Live and rollback evidence
+remain pending.
+
 ## 2026-12-23 — Runtime version PR checks (#37)
 
 Tool: Codex. Published the authorized version branch as
