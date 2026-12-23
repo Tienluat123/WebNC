@@ -2,6 +2,17 @@ import { databaseUnavailable } from '../database.js';
 
 export function createPostgresProfilesStore(pool) {
   return {
+    async getRole(userId) {
+      try {
+        const { rows } = await pool.query(
+          'SELECT role FROM public.profiles WHERE user_id = $1',
+          [userId],
+        );
+        return rows.length ? rows[0].role : 'member';
+      } catch {
+        throw databaseUnavailable();
+      }
+    },
     async getInterests(userId) {
       try {
         const { rows } = await pool.query(
