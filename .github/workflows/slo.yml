@@ -1,0 +1,43 @@
+name: SLO email watcher
+
+on:
+  schedule:
+    - cron: '7,22,37,52 * * * *'
+  workflow_dispatch:
+    inputs:
+      intentional_test:
+        description: 'Send a labelled intentional test; does not simulate a real outage'
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+concurrency:
+  group: slo-email-watcher
+  cancel-in-progress: false
+
+jobs:
+  check-slo:
+    if: vars.SLO_EMAIL_ENABLED == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci
+      - name: Check model-request SLO and send email only on a miss
+        run: npm run slo:check
+        env:
+          DATABASE_URL: ${{ secrets.DATABASE_URL }}
+          SLO_EMAIL_ENABLED: ${{ vars.SLO_EMAIL_ENABLED }}
+          SLO_SMTP_HOST: ${{ secrets.SLO_SMTP_HOST }}
+          SLO_SMTP_PORT: ${{ secrets.SLO_SMTP_PORT }}
+          SLO_SMTP_USER: ${{ secrets.SLO_SMTP_USER }}
+          SLO_SMTP_PASS: ${{ secrets.SLO_SMTP_PASS }}
+          SLO_EMAIL_FROM: ${{ secrets.SLO_EMAIL_FROM }}
+          SLO_EMAIL_TO: ${{ secrets.SLO_EMAIL_TO }}
+          SLO_INTENTIONAL_TEST: ${{ github.event_name == 'workflow_dispatch' && inputs.intentional_test && 'true' || 'false' }}

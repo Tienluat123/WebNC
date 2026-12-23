@@ -1,4 +1,7 @@
 import Ajv from 'ajv';
+import { sloHistorySchema } from '../../../backend/src/observability/slo-schemas.js';
+import type { SloHistory } from '../../../backend/src/observability/slo-types';
+export type { SloHistory };
 import {
   dashboardSchema,
   traceSchema,
@@ -11,6 +14,7 @@ export type { DashboardResult, TraceResult };
 
 const ajv = new Ajv({ allErrors: true, format: 'full' });
 const validateDashboard = ajv.compile(dashboardSchema);
+const validateHistory = ajv.compile(sloHistorySchema);
 const validateTrace = ajv.compile(traceSchema);
 
 export class ObservabilityError extends Error {
@@ -43,6 +47,12 @@ export function createObservabilityClient(token: string) {
     }
   }
   return {
+    async alerts(signal?: AbortSignal): Promise<SloHistory> {
+      const value = await read('/alerts', signal);
+      if (!validateHistory(value))
+        throw new Error('Dữ liệu theo dõi chưa đúng định dạng.');
+      return value as SloHistory;
+    },
     async dashboard(
       hours: 1 | 6 | 24,
       signal?: AbortSignal,

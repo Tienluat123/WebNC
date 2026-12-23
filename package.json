@@ -19,7 +19,8 @@
     "dev": "node --env-file-if-exists=.env scripts/dev.mjs",
     "build": "vite build",
     "eval:pa3": "node --env-file-if-exists=.env backend/src/agent/cli.js",
-    "agent": "node --env-file-if-exists=.env backend/src/agent/travel-eval-cli.js"
+    "agent": "node --env-file-if-exists=.env backend/src/agent/travel-eval-cli.js",
+    "slo:check": "node --env-file-if-exists=.env scripts/check-slo.mjs"
   },
   "dependencies": {
     "@supabase/supabase-js": "^2.120.0",

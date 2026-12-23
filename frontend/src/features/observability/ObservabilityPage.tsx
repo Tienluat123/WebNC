@@ -7,6 +7,7 @@ import {
 } from '../../api/observability';
 import type { TraceEvent } from '../../../../backend/src/observability/dashboard-types';
 import './styles.css';
+import AlertHistory from './AlertHistory';
 
 const number = (value: number) =>
   new Intl.NumberFormat('vi-VN', { maximumFractionDigits: 2 }).format(value);
@@ -398,6 +399,7 @@ function ObservabilityWorkspace({ token }: Readonly<{ token: string | null }>) {
           </section>
         </>
       )}
+      {data && <AlertHistory token={token} refresh={refresh} />}
       <form className="obs-trace-form" onSubmit={submit}>
         <label>
           Mã run cần xem
