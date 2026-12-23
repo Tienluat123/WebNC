@@ -291,3 +291,7 @@ A disposable PostgreSQL 14.20 instance applied the migration: five events from
 a synthetic manual HTTP Save matched stdout; RLS and browser-role denial passed.
 That check used the actual event SQL adapter and a synthetic plan store. No real
 model calls or cloud changes for #38. Live evidence remains pending.
+
+Integration update: after the authorized merge of PR #58, merged current `main`
+into #38 and preserved both log sections. The combined clean-source
+`npm run check` passed with 332/332 tests, lint, format, types and build.
