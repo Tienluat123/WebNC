@@ -366,6 +366,58 @@ test('event persistence failures are explicit redacted 503 responses', async (t)
   assert.equal(api.requests.length, 0);
 });
 
+test('boundary rule refusals and a blocked Save are traced without recording edits or a successful Save', async (t) => {
+  const api = await serve(t);
+  const runId = await open(api, 'manual');
+  let draft = await confirm(
+    api,
+    await (
+      await api.call('POST', '', { candidatePlaceIds: candidates }, { runId })
+    ).json(),
+  );
+  for (const [placeId, status, rule] of /** @type {const} */ ([
+    ['missing-place', 422, 'existence'],
+    ['mock-place-3', 409, 'selection'],
+  ])) {
+    const invalid = structuredClone(plan);
+    invalid.days[0].stops[0].placeId = placeId;
+    const before = api.events.length;
+    await problem(
+      await api.call('PUT', `/${draft.id}/schedule`, {
+        revision: draft.revision,
+        plan: invalid,
+      }),
+      status,
+      status === 422 ? 'plan-invalid' : 'conflict',
+    );
+    assert.equal(api.events.length, before + 1);
+    assert.equal(api.events.at(-1).event, 'validator_run');
+    assert.equal(api.events.at(-1).metrics.valid, false);
+    assert.deepEqual(api.events.at(-1).metrics.rules, [rule]);
+  }
+  const overBudget = structuredClone(plan);
+  overBudget.days[0].stops[0].items[0].quantity = 100;
+  draft = await (
+    await api.call('PUT', `/${draft.id}/schedule`, {
+      revision: draft.revision,
+      plan: overBudget,
+    })
+  ).json();
+  await problem(
+    await api.call('POST', `/${draft.id}/save`, { revision: draft.revision }),
+    422,
+    'plan-invalid',
+  );
+  assert.equal(api.events.at(-1).event, 'validator_run');
+  assert.equal(api.events.at(-1).metrics.phase, 'save');
+  assert.ok(api.events.at(-1).metrics.rules.includes('budget'));
+  assert.equal(
+    api.events.some(({ event }) => event === 'plan_saved'),
+    false,
+  );
+  assert.equal(api.plans.savedPlans.size, 0);
+});
+
 test('rejected tool schemas and actual limits are logged without recording arguments', async () => {
   const events = [];
   const result = await runAgent({
