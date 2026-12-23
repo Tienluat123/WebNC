@@ -240,6 +240,13 @@ test('one AI run records ordered model/tool/repair/validator/edit/Save events wi
   assert.equal(measured.inputTokens, 100);
   assert.equal(measured.outputTokens, 20);
   assert.equal(measured.thinkingTokens, 3);
+  const finalTools = api.events.filter(
+    ({ event, metrics }) =>
+      event === 'tool_call' &&
+      ['validate_plan', 'compute_cost'].includes(metrics.tool),
+  );
+  assert.ok(finalTools.length >= 2);
+  assert.ok(finalTools.every(({ metrics }) => metrics.source === 'backend'));
   assert.equal(api.plans.savedPlans.size, 1);
   for (const forbidden of [
     privateText,
