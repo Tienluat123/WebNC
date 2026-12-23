@@ -245,13 +245,6 @@ contract coverage for detail descriptions, profile ownership/persistence and gro
 defaults. Verified: focused contract/injection tests 17/17, full `npm test` 319/319,
 lint, typecheck, build, and Prettier on all changed text/code files passed.
 
-## 2026-12-18 — PR #54 check fixes
-
-Tool: Codex. Changed: made Prettier preserve the repository's existing line endings,
-handled profile-save promises, marked component props readonly, and removed a nested
-ternary flagged by Sonar. Verified: `npm run format:check`, `npm run lint`,
-`npm run typecheck`, `npm test` (319/319), and `npm run build` all passed.
-
 ## 2026-12-21 — Post-mortem of the over-cap plan (#49)
 
 Tool: Claude Code drafted it from the commits, the two CI runs, the stored files of the red
@@ -267,3 +260,10 @@ UTC+7. Removed the unsupported claim that injection caused the model's choice.
 The saved evidence shows an over-cap plan and the CLI path that exported it.
 Updated the web logging follow-up from PR #59. All 9 agent reliability tests passed.
 Full `npm run check` passed on pa5/49-postmortem (321 tests, none skipped).
+
+## 2026-12-18 — PR #54 check fixes
+
+Tool: Codex. Changed: made Prettier preserve the repository's existing line endings,
+handled profile-save promises, marked component props readonly, and removed a nested
+ternary flagged by Sonar. Verified: `npm run format:check`, `npm run lint`,
+`npm run typecheck`, `npm test` (319/319), and `npm run build` all passed.
