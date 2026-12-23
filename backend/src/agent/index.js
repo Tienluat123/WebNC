@@ -363,6 +363,7 @@ async function runAgentLoop(options) {
     allowedTools,
     confirmedCandidateIds = null,
     source = 'model',
+    includeBackendResult = true,
   ) => {
     if (toolCalls >= limits.maxToolCalls || clock() >= deadline) return null;
     const toolStarted = options.observe ? clock() : 0;
@@ -455,7 +456,7 @@ async function runAgentLoop(options) {
       entry.result = structuredClone(result);
       toolLog.push(entry);
       options.onProgress({ toolLog });
-      if (source === 'backend')
+      if (source === 'backend' && includeBackendResult)
         contents.push({
           role: 'user',
           parts: [
@@ -938,16 +939,22 @@ async function runAgentLoop(options) {
         break;
       }
     }
+    // Trace the final checks as backend calls; repair feedback below already
+    // supplies validation, so their results do not add conversation messages.
     const validation = await callTool(
       { name: 'validate_plan', args: { plan } },
       new Set(['validate_plan']),
       confirmedCandidateIds,
+      'backend',
+      false,
     );
     if (validation.valid) {
       const cost = await callTool(
         { name: 'compute_cost', args: { plan } },
         new Set(['compute_cost']),
         confirmedCandidateIds,
+        'backend',
+        false,
       );
       return {
         status: 'ready-to-save',
