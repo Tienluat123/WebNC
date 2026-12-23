@@ -1,0 +1,62 @@
+# Read-only observability
+
+PA5 #39 depends on the run logger (#38) and trusted roles (#41). This branch
+includes the #41 dependency locally; publish it after that role PR is merged.
+
+All endpoints below use verified Bearer authentication and the backend profile
+role. Only admin is allowed. Anonymous, invalid-token and other-role requests
+receive the same 404 problem before reading run/event data. Role/dependency
+failures are redacted 503. Every response is uncached. No write endpoint exists;
+POST/PUT/PATCH/DELETE return 404. No model or tool is invoked.
+
+| GET path                           | Parameters                                     | Response                                                               |
+| ---------------------------------- | ---------------------------------------------- | ---------------------------------------------------------------------- |
+| `/admin/observability/access`      | None                                           | `{ "admin": true }`, used to show admin navigation                     |
+| `/admin/observability`             | `hours`: exactly `1`, `6` or `24`; default `1` | `{ window, metrics, runs }`; at most 20 recent run summaries           |
+| `/admin/observability/runs/:runId` | `after`: optional positive decimal event ID    | `{ run, events, nextAfter }`; 100 events per page, ordered by sequence |
+
+Unknown/repeated parameters are 400, after authorization. Run IDs must be UUIDs;
+invalid IDs are 400 and missing runs are 404. `after` must fit a PostgreSQL bigint.
+The trace predicate always includes run ID, so a cursor cannot select another
+run. The UI replaces the old trace when selecting another run and appends only
+the next page of the same trace.
+
+Only `runId`, initial mode and opening time appear in summaries. Events expose
+their sequence, timestamp, level, service, event name, closed-schema metrics and
+an optional computed cost estimate. Ownership, group IDs, raw errors, prompts,
+arguments and user text remain private. Invalid stored metrics produce a redacted
+503; they are never copied to the response. Each trace event is a separate row.
+
+## Metric definitions
+
+The window is `[now - hours, now)`. Dashboard reads at most 50,001 events; more
+than 50,000 returns 503 asking the admin to choose a shorter window. It never
+silently truncates the denominator. The eight metric groups are:
+
+1. Plans: actual `plan_saved` events and count/window hours.
+2. Latency: p50/p90 of saved-plan `elapsedMs`, from form opening to Save, including
+   human interaction. Percentiles use linear interpolation at `(n - 1) * p`;
+   an empty sample is null. This is not the agent's active 90-second budget.
+3. Tools: schema-valid calls/attempted calls; an empty denominator is null.
+4. Repairs: actual `repair_round` events.
+5. Validator: invocations, blocked invocations and total named violations.
+6. Limits: unique runs stopped by timeout or tool ceiling; repair exhaustion is
+   reported separately. Repeat limit events do not inflate unique-run counts.
+7. Model: calls, provider attempts, failed calls, timeouts and measured duration.
+8. Model cost: estimated USD from recorded input/output/thinking tokens and
+   configured per-million prices, compared with a configured monitoring reference.
+
+No-call cost is zero. Any call with missing usage/pricing makes total cost
+unknown, with the unpriced-call count shown. Thinking tokens use the output rate.
+With a zero or missing reference, the ratio is null, never Infinity or an
+invented percentage. A monitoring reference does not enforce spending or prove
+the provider's actual bill/Free-tier status.
+
+`OBS_INPUT_USD_PER_MILLION` and `OBS_OUTPUT_USD_PER_MILLION` configure prices for
+the selected model together. `OBS_COST_CAP_USD` is an optional comparison reference.
+All are backend-only, finite non-negative numbers; defaults are unconfigured.
+Do not supply or report a current provider price without verifying it. No billing
+limit, provider setting or paid service is changed by this feature.
+
+The admin UI reads the dashboard, changes the time window, refreshes, and opens a
+trace by a recent run or pasted run ID. It offers no mutation controls.
