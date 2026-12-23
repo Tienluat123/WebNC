@@ -19,6 +19,8 @@ const days = plan.days.map(
     endMinute,
   }),
 );
+// The proposal starts at a checked place; the schedule can start at a matrix-only origin.
+const proposalRequest = { ...days[0], startPlaceId: 'mock-place-1' };
 const candidates = Array.from({ length: 8 }, (_, i) => `mock-place-${i + 1}`);
 
 async function serve(t, { failModel = false, failStore = false } = {}) {
@@ -122,6 +124,8 @@ async function serve(t, { failModel = false, failStore = false } = {}) {
     advance(ms) {
       time += ms;
     },
+    /** @param {string} method @param {string} path @param {unknown} body
+     * @param {{token?: string, runId?: string}} options */
     call(method, path, body, { token = 'synthetic-1', runId } = {}) {
       return fetch(base + path, {
         method,
@@ -165,7 +169,9 @@ async function confirm(api, draft) {
 test('one AI run records ordered model/tool/repair/validator/edit/Save events without private content', async (t) => {
   const api = await serve(t);
   const runId = await open(api, 'ai');
-  const proposal = await api.call('POST', '/propose', days[0], { runId });
+  const proposal = await api.call('POST', '/propose', proposalRequest, {
+    runId,
+  });
   assert.equal(proposal.status, 201);
   let draft = (await proposal.json()).draft;
   assert.equal(draft.runId, runId);
@@ -297,7 +303,7 @@ test('run creation and binding enforce auth, strict schema and creator ownership
     await problem(await api.call('POST', '/runs', body), 400, 'validation');
   const runId = await open(api, 'ai');
   await problem(
-    await api.call('POST', '/propose', days[0], {
+    await api.call('POST', '/propose', proposalRequest, {
       token: 'synthetic-2',
       runId,
     }),
@@ -305,12 +311,14 @@ test('run creation and binding enforce auth, strict schema and creator ownership
     'not-found',
   );
   await problem(
-    await api.call('POST', '/propose', days[0], { runId: 'not-a-uuid' }),
+    await api.call('POST', '/propose', proposalRequest, {
+      runId: 'not-a-uuid',
+    }),
     400,
     'validation',
   );
   await problem(
-    await api.call('POST', '/propose', days[0], {
+    await api.call('POST', '/propose', proposalRequest, {
       runId: 'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa',
     }),
     404,
@@ -324,7 +332,7 @@ test('provider errors and unknown model labels cannot put raw private strings in
   const api = await serve(t, { failModel: true });
   const runId = await open(api, 'ai');
   await problem(
-    await api.call('POST', '/propose', days[0], { runId }),
+    await api.call('POST', '/propose', proposalRequest, { runId }),
     503,
     'unavailable',
   );
@@ -373,4 +381,23 @@ test('rejected tool schemas and actual limits are logged without recording argum
   assert.equal(events.at(-1).event, 'run_limited');
   assert.equal(events.at(-1).metrics.reason, 'tool-limit');
   assert.equal(JSON.stringify(events).includes(privateText), false);
+});
+
+test('a pending model timeout records a failed call and actual timeout limit', async () => {
+  const events = [];
+  const result = await runAgent({
+    tools: {},
+    model: { generate: () => new Promise(() => {}) },
+    request: {},
+    limits: { timeoutMs: 20 },
+    observe: (event, metrics) => events.push({ event, metrics }),
+  });
+  assert.equal(result.stopReason, 'timeout');
+  assert.deepEqual(
+    events.map(({ event }) => event),
+    ['model_call', 'run_limited'],
+  );
+  assert.equal(events[0].metrics.error, 'timeout');
+  assert.equal(events[0].metrics.ok, false);
+  assert.equal(events[1].metrics.reason, 'timeout');
 });
