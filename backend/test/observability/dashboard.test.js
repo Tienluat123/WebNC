@@ -8,6 +8,7 @@ import {
 const end = Date.parse('2026-12-23T12:00:00Z');
 const window = { start: end - 3_600_000, end };
 const runId = '10000000-0000-4000-8000-000000000039';
+/** @returns {import('../../src/observability/types.ts').RunEvent} */
 function event(name, metrics, offset = 1000, id = runId) {
   return {
     level: 'info',
@@ -22,7 +23,8 @@ function event(name, metrics, offset = 1000, id = runId) {
 test('percentiles interpolate measured samples without mutating them', () => {
   const samples = [9000, 1000, 5000, 3000];
   assert.equal(percentile(samples, 0.5), 4000);
-  assert.equal(percentile(samples, 0.9), 7800);
+  // Linear interpolation uses binary floating point; allow only numerical noise.
+  assert.ok(Math.abs(percentile(samples, 0.9) - 7800) < 1e-8);
   assert.deepEqual(samples, [9000, 1000, 5000, 3000]);
   assert.equal(percentile([], 0.9), null);
   assert.equal(percentile([1200], 0.9), 1200);
@@ -92,7 +94,9 @@ test('dashboard counts plans, schema shares, actual repairs/blocks and unique to
   ];
   const result = summarizeEvents(events, window);
   assert.deepEqual(result.plans, { count: 4, perHour: 4 });
-  assert.deepEqual(result.latencyMs, { p50: 4000, p90: 7800, samples: 4 });
+  assert.equal(result.latencyMs.p50, 4000);
+  assert.ok(Math.abs(result.latencyMs.p90 - 7800) < 1e-8);
+  assert.equal(result.latencyMs.samples, 4);
   assert.deepEqual(result.tools, {
     total: 4,
     schemaValid: 3,
