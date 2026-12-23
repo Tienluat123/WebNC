@@ -55,6 +55,7 @@ function staleEdit(latest) {
  * computeCost: import('../validator/budget.js').ComputeCost,
  * model?: { generate: Function },
  * store: import('./types.ts').PlansStore,
+ * events?: import('../observability/types.ts').RunEvents,
  * now?: () => number, generateId?: () => string
  * }} options */
 export function createPlansService({
@@ -64,6 +65,7 @@ export function createPlansService({
   now = Date.now,
   generateId = randomUUID,
   model,
+  events,
 }) {
   if (
     !dataReader ||
@@ -79,9 +81,36 @@ export function createPlansService({
 
   // API operations in user workflow order.
 
+  async function openRun(body, context) {
+    parseBody('openRun', body);
+    const session = await authorize(context);
+    if (!events)
+      throw new Problem(
+        503,
+        'unavailable',
+        'Unavailable',
+        'Run logging is not configured.',
+      );
+    return { runId: await events.open(session, body.mode) };
+  }
+
+  async function prepareRun(runId, session, mode) {
+    if (!events) {
+      if (runId)
+        throw new Problem(
+          503,
+          'unavailable',
+          'Unavailable',
+          'Run logging is not configured.',
+        );
+      return null;
+    }
+    return events.scope(runId ?? (await events.open(session, mode)), session);
+  }
+
   /** Create a private draft from 8 to 12 proposed places.
    * @param {{ candidatePlaceIds: string[] }} body @param {import('../contracts/types.ts').SessionContext} context
-   * @param {Pick<import('./types.ts').DraftRecord, 'proposal'|'agentState'>} [metadata] */
+   * @param {Pick<import('./types.ts').DraftRecord, 'proposal'|'agentState'|'runId'>} [metadata] */
   async function create(body, context, metadata = {}) {
     parseBody('create', body);
     const { candidatePlaceIds } = structuredClone(body);
@@ -102,6 +131,7 @@ export function createPlansService({
           ],
         );
     }
+    const run = await prepareRun(metadata.runId, session, 'manual');
     const id = generateId();
     parseDraftId(id);
     return toPlanView(
@@ -121,16 +151,19 @@ export function createPlansService({
         savedAt: null,
         savedFromRevision: null,
         ...metadata,
+        ...(run ? { runId: run.id } : {}),
       }),
     );
   }
 
   /** Score proposed places before the user confirms; no scheduling or sharing.
-   * @param {import('./types.ts').ProposalRequest} body @param {import('../contracts/types.ts').SessionContext} context */
-  async function propose(body, context) {
+   * @param {import('./types.ts').ProposalRequest} body @param {import('../contracts/types.ts').SessionContext} context
+   * @param {string} [runId] */
+  async function propose(body, context, runId) {
     parseProposal('request', body);
     const request = structuredClone(body);
     const session = await authorize(context);
+    const run = await prepareRun(runId, session, 'ai');
     if (!model)
       throw new Problem(
         503,
@@ -145,24 +178,33 @@ export function createPlansService({
         'Invalid request',
         'The starting place is unavailable.',
       );
-    const result = await proposeCandidates({
-      reader: dataReader,
-      computeCost,
-      model,
-      session,
-      request,
-    });
-    if (!result.proposal) return { draft: null, warning: result.warning };
-    const draft = await create(
-      {
-        candidatePlaceIds: result.proposal.candidates.map(
-          (candidate) => candidate.placeId,
-        ),
-      },
-      session,
-      { proposal: result.proposal, agentState: result.state },
-    );
-    return { draft, warning: null };
+    try {
+      const result = await proposeCandidates({
+        reader: dataReader,
+        computeCost,
+        model,
+        session,
+        request,
+        observe: run?.emit,
+      });
+      if (!result.proposal) return { draft: null, warning: result.warning };
+      const draft = await create(
+        {
+          candidatePlaceIds: result.proposal.candidates.map(
+            (candidate) => candidate.placeId,
+          ),
+        },
+        session,
+        {
+          proposal: result.proposal,
+          agentState: result.state,
+          ...(run ? { runId: run.id } : {}),
+        },
+      );
+      return { draft, warning: null };
+    } finally {
+      await run?.flush();
+    }
   }
 
   /** Update the selected and pinned places.
@@ -216,20 +258,43 @@ export function createPlansService({
 
   /** Review a new or manually edited schedule with its cost and violations.
    * @param {string} id @param {{ revision: number, plan: import('../contracts/types.ts').Plan }} body
-   * @param {import('../contracts/types.ts').SessionContext} context */
-  async function updateSchedule(id, body, context) {
+   * @param {import('../contracts/types.ts').SessionContext} context
+   * @param {'manual'|'ai'} [source] */
+  async function updateSchedule(id, body, context, source = 'manual') {
     parseBody('schedule', body);
     const { revision, plan } = structuredClone(body);
     const { draft, session } = await loadAccessibleDraft(id, context);
     requireRevisionAndStatus(draft, revision, ['confirmed', 'review']);
-    await checkPlacesExist(plan, draft, dataReader);
-    checkSelection(plan, draft);
-    const review = await reviewPlan(plan, session, {
-      dataReader,
-      computeCost,
-      now,
-    });
-    return updateDraft(draft, { ...review, status: 'review' });
+    const run =
+      draft.runId && events ? await events.scope(draft.runId, session) : null;
+    try {
+      const boundaryStarted = run ? Date.now() : 0;
+      try {
+        await checkPlacesExist(plan, draft, dataReader);
+        checkSelection(plan, draft);
+      } catch (error) {
+        if (run && [409, 422].includes(error.body?.status))
+          run.emit('validator_run', {
+            phase: 'review',
+            durationMs: Math.max(0, Date.now() - boundaryStarted),
+            valid: false,
+            violations: error.body.errors?.length ?? 1,
+            rules: error.body.status === 422 ? ['existence'] : ['selection'],
+          });
+        throw error;
+      }
+      const review = await reviewPlan(plan, session, {
+        dataReader,
+        computeCost,
+        now,
+        observe: run?.emit,
+      });
+      const updated = await updateDraft(draft, { ...review, status: 'review' });
+      run?.emit('schedule_edited', { revision: updated.revision, source });
+      return updated;
+    } finally {
+      await run?.flush();
+    }
   }
 
   /** Let any group member edit a schedule that is already shared. A stale
@@ -277,6 +342,8 @@ export function createPlansService({
     const input = structuredClone(body);
     const { draft, session } = await loadAccessibleDraft(id, context);
     requireRevisionAndStatus(draft, input.revision, ['confirmed', 'review']);
+    const run =
+      draft.runId && events ? await events.scope(draft.runId, session) : null;
     if (!model)
       throw new Problem(
         503,
@@ -338,6 +405,7 @@ export function createPlansService({
         initialState: draft.agentState,
         retimeFrame: true,
         getTravelTime: (from, to) => dataReader.getTravelTime(from, to),
+        observe: run?.emit,
       });
     } catch {
       throw new Problem(
@@ -346,6 +414,8 @@ export function createPlansService({
         'Unavailable',
         'The scheduling model or its data is temporarily unavailable.',
       );
+    } finally {
+      await run?.flush();
     }
     const warning = result.status === 'limited' ? stopWarning(result) : null;
     if (!result.plan) {
@@ -375,6 +445,7 @@ export function createPlansService({
       id,
       { revision: input.revision, plan: result.plan },
       session,
+      'ai',
     );
     return { draft: reviewed, warning, preview: null };
   }
@@ -388,45 +459,59 @@ export function createPlansService({
     if (draft.creatorId !== session.userId) throw notFound();
     if (isSaveRetry(draft, revision, session.userId)) return toPlanView(draft);
     requireRevisionAndStatus(draft, revision, ['review']);
-    checkSelection(draft.plan, draft);
-    const reviewed = await reviewPlan(draft.plan, session, {
-      dataReader,
-      computeCost,
-      now,
-    });
-    if (!reviewed.validation.valid)
-      throw new Problem(
-        422,
-        'plan-invalid',
-        'Invalid plan',
-        'The plan violates backend rules.',
-        reviewed.validation.violations,
+    const run =
+      draft.runId && events ? await events.scope(draft.runId, session) : null;
+    try {
+      checkSelection(draft.plan, draft);
+      const reviewed = await reviewPlan(draft.plan, session, {
+        dataReader,
+        computeCost,
+        now,
+        observe: run?.emit,
+        phase: 'save',
+      });
+      if (!reviewed.validation.valid)
+        throw new Problem(
+          422,
+          'plan-invalid',
+          'Invalid plan',
+          'The plan violates backend rules.',
+          reviewed.validation.violations,
+        );
+      if (costFingerprint(reviewed.cost) !== costFingerprint(draft.cost))
+        throw conflict(
+          'Spending changed. Update and review the schedule again before Save.',
+        );
+      const saved = await store.compareAndSwap(
+        {
+          ...draft,
+          ...reviewed,
+          status: 'saved',
+          revision: revision + 1,
+          savedFromRevision: revision,
+          savedAt: new Date(now()).toISOString(),
+        },
+        revision,
       );
-    if (costFingerprint(reviewed.cost) !== costFingerprint(draft.cost))
-      throw conflict(
-        'Spending changed. Update and review the schedule again before Save.',
-      );
-    const saved = await store.compareAndSwap(
-      {
-        ...draft,
-        ...reviewed,
-        status: 'saved',
-        revision: revision + 1,
-        savedFromRevision: revision,
-        savedAt: new Date(now()).toISOString(),
-      },
-      revision,
-    );
-    if (saved) return toPlanView(saved);
-    // Another Save may have committed while this request was validating.
-    const latest = await store.get(id);
-    if (
-      latest &&
-      latest.groupId === session.groupId &&
-      isSaveRetry(latest, revision, session.userId)
-    )
-      return toPlanView(latest);
-    throw conflict('The plan changed. Reload it before continuing.');
+      if (saved) {
+        run?.emit('plan_saved', {
+          revision: saved.revision,
+          elapsedMs: run.elapsedMs(),
+        });
+        return toPlanView(saved);
+      }
+      // Another Save may have committed while this request was validating.
+      const latest = await store.get(id);
+      if (
+        latest &&
+        latest.groupId === session.groupId &&
+        isSaveRetry(latest, revision, session.userId)
+      )
+        return toPlanView(latest);
+      throw conflict('The plan changed. Reload it before continuing.');
+    } finally {
+      await run?.flush();
+    }
   }
 
   /** Read the creator's private draft or the group's saved plan.
@@ -517,6 +602,7 @@ export function createPlansService({
   }
 
   return {
+    openRun,
     create,
     propose,
     updateCandidates,

@@ -23,6 +23,7 @@ export function usePlanner(
   candidateIds: string[],
   initialDraftId?: string,
   requestSchedule?: (draft: PrivateDraft) => Promise<Plan>,
+  mode: 'ai' | 'manual' | null = null,
 ) {
   const [draft, setDraft] = useState<PlanView | null>(null);
   const [selected, setSelected] = useState<string[]>([]);
@@ -36,6 +37,10 @@ export function usePlanner(
   const [generating, setGenerating] = useState(false);
   const [preview, setPreview] = useState<Plan | null>(null);
   const [restoreVersion, setRestoreVersion] = useState(0);
+  const [runId, setRunId] = useState<string | null>(null);
+  const [runError, setRunError] = useState(false);
+  const [runAttempt, setRunAttempt] = useState(0);
+  const runRequest = useRef<Promise<string> | null>(null);
   const active = useRef(true);
   const pending = useRef(false);
   const proposalKey = candidateIds.join('|');
@@ -47,6 +52,24 @@ export function usePlanner(
       active.current = false;
     };
   }, []);
+  useEffect(() => {
+    if (!session || !mode || initialDraftId) return;
+    let cancelled = false;
+    setRunError(false);
+    // Reuse the pending request across StrictMode's effect replay.
+    runRequest.current ??= createPlannerClient(session).openRun(mode);
+    runRequest.current.then(
+      (id) => {
+        if (!cancelled) setRunId(id);
+      },
+      () => {
+        if (!cancelled) setRunError(true);
+      },
+    );
+    return () => {
+      cancelled = true;
+    };
+  }, [session?.groupId, session?.userId, initialDraftId, mode, runAttempt]);
   useEffect(() => {
     if (!draft) {
       const ids = proposalKey ? proposalKey.split('|') : [];
@@ -71,7 +94,14 @@ export function usePlanner(
     setError(null);
     setRetryable(null);
     try {
-      await task(createPlannerClient(session));
+      let currentRunId = runId;
+      if (!draft && !initialDraftId) {
+        if (!runRequest.current)
+          throw new Error('Chọn cách lập lịch trước khi tiếp tục.');
+        currentRunId = await runRequest.current;
+        if (active.current) setRunId(currentRunId);
+      }
+      await task(createPlannerClient(session, currentRunId ?? undefined));
     } catch (cause) {
       if (active.current)
         setError(
@@ -91,6 +121,7 @@ export function usePlanner(
   function accept(view: PlanView, syncSelection = false) {
     if (!active.current) return;
     setDraft(view);
+    setRunId(view.runId ?? null);
     if (syncSelection) {
       setRestoreVersion((current) => current + 1);
       if (view.status !== 'saved') {
@@ -279,6 +310,13 @@ export function usePlanner(
   }
 
   return {
+    runId,
+    runError,
+    retryRun: () => {
+      runRequest.current = null;
+      setRunError(false);
+      setRunAttempt((value) => value + 1);
+    },
     draft,
     selected,
     pinned,

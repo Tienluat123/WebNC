@@ -72,14 +72,25 @@ export function createPlansRouter({ service, verifyToken } = {}) {
     next();
   });
   router.use(express.json({ limit: '256kb' }));
+  router.post('/runs', async (req, res) =>
+    res.status(201).json(await service.openRun(req.body, res.locals.session)),
+  );
   router.get('/', async (_req, res) =>
     res.json(await service.list(res.locals.session)),
   );
   router.post('/', async (req, res) =>
-    res.status(201).json(await service.create(req.body, res.locals.session)),
+    res.status(201).json(
+      await service.create(req.body, res.locals.session, {
+        runId: req.get('X-Run-Id'),
+      }),
+    ),
   );
   router.post('/propose', async (req, res) => {
-    const result = await service.propose(req.body, res.locals.session);
+    const result = await service.propose(
+      req.body,
+      res.locals.session,
+      req.get('X-Run-Id'),
+    );
     res.status(result.draft ? 201 : 200).json(result);
   });
   router.get('/:id', async (req, res) =>

@@ -6,6 +6,7 @@ import {
   useRef,
   useState,
 } from 'react';
+import RuntimeVersion from './RuntimeVersion';
 import PlacesPage from './features/places/PlacesPage';
 import GroupsPage from './features/groups/GroupsPage';
 import type { PlannerPageProps } from './features/planner/PlannerPage';
@@ -204,6 +205,7 @@ export default function App({
           />
         </div>
       </div>
+      <RuntimeVersion />
     </>
   );
 }

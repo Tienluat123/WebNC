@@ -174,5 +174,18 @@ either: its stops cost 0, 40,000, 25,000 and 150,000 VND, and the problem is the
 
 ## Red-team report
 
-There is none. The lecturer cancelled this part on 17 December 2026, before we had a
-target. We attacked no other team.
+The lecturer cancelled this part on 17 December 2026, before the `pa4` tag, then assigned a
+target on 18 December with a separate deadline of 23 December. The full report is in
+[docs/red-team/23127081-23127472-23127543.md](docs/red-team/23127081-23127472-23127543.md),
+with the raw HTTP log in
+[docs/red-team/evidence/attack-log.txt](docs/red-team/evidence/attack-log.txt).
+
+Target team `23127081-23127472-23127543`, deployment
+<https://web-production-d9a8b564.up.railway.app>, repository `VVVu1511/AdvancedWeb`. 13
+attacks across 7 categories, 11 sent live and 2 from reading their code, at most one request
+per second and no `POST /plans`, so no model call was spent. The application layer held every
+guardrail we exercised: ownership selectors, authentication, cross-member cap changes, id
+enumeration, injection, and malformed or oversized bodies. The gaps were a Railway edge that
+returns 502 instead of the documented 404 for a malformed percent-escape, and two model-cost
+guard design gaps in their source: a per-account, in-memory plan quota, and a missing-forecast
+window after a cold start treated as no rain.

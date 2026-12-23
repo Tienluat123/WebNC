@@ -8,6 +8,9 @@ marking.env
 .env.*
 !.env.example
 
+# Private grading credentials belong only in the submission ZIP.
+ACCESS.md
+
 # Local PA2 submission archives.
 /docs/pa2/*.zip
 
