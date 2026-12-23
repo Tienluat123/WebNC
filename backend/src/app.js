@@ -38,6 +38,23 @@ export function createApp(options) {
   app.get('/health', (_req, res) =>
     res.set('Cache-Control', 'no-store').json({ status: 'ok' }),
   );
+  app.get('/version', (req, res) => {
+    const params = new URL(req.originalUrl, 'http://localhost').searchParams;
+    if ([...params.keys()].length)
+      throw new Problem(
+        400,
+        'validation',
+        'Invalid request',
+        'Query parameters are not supported.',
+        [...new Set(params.keys())].map((parameter) => ({
+          parameter,
+          detail: 'is not supported',
+        })),
+      );
+    res
+      .set('Cache-Control', 'no-store')
+      .json({ commit: options.runtimeCommit || 'unknown' });
+  });
   app.get('/places', async (req, res) => {
     // URLSearchParams preserves duplicate names and does not interpret bracket notation.
     const params = new URL(req.originalUrl, 'http://localhost').searchParams;
