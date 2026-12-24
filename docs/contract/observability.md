@@ -17,7 +17,9 @@ POST/PUT/PATCH/DELETE return 404. No model or tool is invoked.
 Unknown/repeated parameters are 400, after authorization. Run IDs must be UUIDs;
 invalid IDs are 400 and missing runs are 404. `after` must fit a PostgreSQL bigint.
 The trace predicate always includes run ID, so a cursor cannot select another
-run. The UI replaces the old trace when selecting another run and appends only
+run. Event ordering uses the stored numeric bigint sequence, including across
+digit boundaries (9, 10, 99, 100), while response IDs remain decimal strings.
+The UI replaces the old trace when selecting another run and appends only
 the next page of the same trace.
 
 Only `runId`, initial mode and opening time appear in summaries. Events expose

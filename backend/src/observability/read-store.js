@@ -19,7 +19,7 @@ export function createPostgresObservabilityReader(pool) {
   return {
     listEvents: ({ start, end, limit }) =>
       query(
-        `SELECT ${eventFields} FROM public.run_events WHERE time >= $1 AND time < $2 ORDER BY id LIMIT $3`,
+        `SELECT ${eventFields} FROM public.run_events WHERE time >= $1 AND time < $2 ORDER BY public.run_events.id LIMIT $3`,
         [start, end, limit],
       ),
     listRuns: ({ limit }) =>
@@ -39,7 +39,7 @@ export function createPostgresObservabilityReader(pool) {
     },
     listRunEvents: (id, { after = '0', limit }) =>
       query(
-        `SELECT ${eventFields} FROM public.run_events WHERE run_id=$1 AND id>$2::bigint ORDER BY id LIMIT $3`,
+        `SELECT ${eventFields} FROM public.run_events WHERE run_id=$1 AND id>$2::bigint ORDER BY public.run_events.id LIMIT $3`,
         [id, after, limit],
       ),
   };
