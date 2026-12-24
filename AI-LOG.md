@@ -307,6 +307,28 @@ Tool: Codex. Published the authorized version branch as
 real-model `eval` and SonarCloud all passed. No merge, deployment or rollback
 performed in this step.
 
+## 2026-12-23 — Posts and promotional approval (#46)
+
+Codex implemented the full text feed after #36 confirmed no cuts. Profiles
+supply roles. Ignored spoofed role headers and rejected approval fields on
+creation. Pending ads are visible only to their author and admins. The post
+store stays outside the planner. Three HTTP tests returned 404 before wiring
+the routes. All seven tool results matched before and after ad approval.
+
+Node 22.23.2 and npm 10.9.8 passed `npm run check` (341 tests, none skipped).
+Chrome with three PA3 logins and disposable PostgreSQL 18 verified pending
+visibility, 403 for self-approval and member advertising, admin approval,
+moments, likes, comments and unlike, including a 390 px member viewport.
+Only the local database had test roles. No cloud migrations or deployment.
+
+## 2026-12-24 — PR #64 integration review (#46)
+
+Codex integrated main 327522e locally. Resolved four conflicts by retaining
+both the posts and admin observability routes, navigation, mobile styles and
+Vite proxies. No cloud migration or deployment was performed.
+Node 22.23.2 and npm 10.9.8: `npm run check` passed 361 tests, none failed or
+skipped, plus lint, format, types and build. CI on this integration is not run.
+
 ## 2026-12-23 — Planner run events (#38)
 
 Tool: Codex. Changed: form-open run IDs for AI/manual planning; closed event
@@ -571,3 +593,16 @@ pricing/reference configuration, live checks, SLO/alerts and submission remain p
 - Node 22.23.2, npm 10.9.8: lint, format, types, 368/368 tests and build passed.
   The merged screens were not opened in a browser again, and
   `20261223020000_problem_reports.sql` has not been applied to the cloud database.
+
+## 2026-12-24 — Posts on the merged #44, #45 and #49 work (#46)
+
+- Merged main `785d6fa` (PR #69, #56, #61 and #62) into the #46 branch without
+  conflicts. Backend wiring keeps the planner, stop reports, dashboard and posts.
+- Read the posts store, routes, page and migration again; no change was needed.
+- The first check failed 1/371: the seven-tool comparison test still called
+  `get_profile` with `{}`, which the contract from PR #69 refuses. The test now sends
+  `{ member: 'self' }`; its assertions are unchanged.
+- Node 22.23.2, npm 10.9.8: lint, format, types, 371/371 tests and build then
+  passed. The merged screens were not opened in a browser again, and
+  `20261223030000_posts.sql` has not
+  been applied to the cloud database.

@@ -9,6 +9,7 @@ import { createSupabaseVerifier } from './auth/middleware.js';
 import { createDatabase } from './database.js';
 import { createPostgresGroupsStore } from './groups/postgres-store.js';
 import { createPostgresPlacesStore } from './places/postgres-store.js';
+import { createPostsStore } from './posts/postgres-store.js';
 import { createPostgresProfilesStore } from './profile/postgres-store.js';
 import { createPostgresPlansStore } from './plans/postgres-store.js';
 import { createPostgresRunEventsStore } from './observability/postgres-store.js';
@@ -147,6 +148,7 @@ export function createBackend({
     groupsStore,
     placesStore,
     profilesStore,
+    postsStore: database ? createPostsStore(database) : undefined,
     observability: {
       verifyToken: observability?.verifyToken ?? verifyToken,
       loadRole:

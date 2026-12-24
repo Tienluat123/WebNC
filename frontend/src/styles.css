@@ -296,6 +296,13 @@ a {
   }
 }
 @media (max-width: 640px) {
+  .app-nav button {
+    padding: 9px 4px;
+    font-size: 0.84rem;
+  }
+  .app-nav {
+    flex-wrap: wrap;
+  }
   .admin-nav button {
     padding-inline: 8px;
     font-size: 0.8rem;

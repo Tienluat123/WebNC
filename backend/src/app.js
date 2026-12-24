@@ -1,3 +1,4 @@
+import { postsRouter } from './posts/routes.js';
 import express from 'express';
 import { createPlansRouter } from './plans/routes.js';
 import { createPlacesService, createGetPlace, Problem } from './places.js';
@@ -39,6 +40,15 @@ export function createApp(options) {
     createObservabilityRouter(options.observability),
   );
   app.use('/groups/:groupId/plans', createPlansRouter(options.planner));
+  if (requireAuth && options.postsStore && options.profilesStore) {
+    app.use(
+      '/posts',
+      requireAuth,
+      postsRouter(options.postsStore, (id) =>
+        options.profilesStore.getRole(id),
+      ),
+    );
+  }
   app.use(express.json());
   app.get('/health', (_req, res) =>
     res.set('Cache-Control', 'no-store').json({ status: 'ok' }),
