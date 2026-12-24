@@ -21,6 +21,11 @@
   --surface: #fff;
   --danger: #a8322d;
   --radius: 14px;
+  /* One content width and one inset, shared by every page, the header and the
+     footer, so nothing shifts sideways between pages. */
+  --page: 1280px;
+  --gutter: 32px;
+  --inset: 24px;
   --header-height: 69px;
   --bottom-nav: 0px;
 }
@@ -34,9 +39,9 @@ body {
   display: none !important;
 }
 main {
-  max-width: 1120px;
+  max-width: calc(var(--page) + 2 * var(--gutter));
   margin: 0 auto;
-  padding: 36px 32px 48px;
+  padding: 28px var(--gutter) 48px;
 }
 h1,
 h2,
@@ -45,8 +50,8 @@ p {
   overflow-wrap: anywhere;
 }
 h1 {
-  margin: 8px 0 14px;
-  font-size: clamp(1.75rem, 3.4vw, 2.4rem);
+  margin: 0 0 12px;
+  font-size: clamp(1.75rem, 3.4vw, 2rem);
   line-height: 1.25;
   letter-spacing: -0.02em;
   text-wrap: balance;
@@ -72,7 +77,7 @@ button {
   background: var(--surface);
   border: 1px solid var(--line);
   border-radius: 10px;
-  min-height: 42px;
+  min-height: 44px;
   padding: 10px 16px;
   cursor: pointer;
   font-weight: 600;
@@ -192,14 +197,15 @@ a {
   border-bottom: 1px solid var(--line);
 }
 .app-header-inner {
-  max-width: 1280px;
+  max-width: calc(var(--page) + 2 * var(--gutter));
   margin: 0 auto;
   height: 68px;
-  padding: 0 32px;
-  display: flex;
+  padding: 0 var(--gutter);
+  /* Equal sides keep the menu still when the account button changes width. */
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
   align-items: center;
-  justify-content: space-between;
-  gap: 28px;
+  gap: 24px;
 }
 .app-brand {
   display: flex;
@@ -258,6 +264,7 @@ a {
 }
 .workspace-status {
   display: flex;
+  justify-self: end;
   align-items: center;
   gap: 8px;
   font-size: 0.8rem;
@@ -334,6 +341,10 @@ a {
   .app-header-inner {
     height: 56px;
   }
+  .app-header-inner {
+    display: flex;
+    justify-content: space-between;
+  }
   .app-nav {
     position: fixed;
     inset: auto 0 0;
@@ -388,18 +399,20 @@ a {
   flex: 1;
 }
 .app-footer {
-  margin-top: 32px;
   color: #d5e5e8;
   background: var(--accent-dark);
   font-size: 0.875rem;
 }
 .app-footer-inner {
   display: grid;
-  grid-template-columns: 2fr 1fr 1fr;
-  gap: 32px;
-  max-width: 1280px;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 24px;
+  max-width: calc(var(--page) + 2 * var(--gutter));
   margin: 0 auto;
-  padding: 36px 32px 28px;
+  padding: 36px var(--gutter) 28px;
+}
+.app-footer-inner > :first-child {
+  grid-column: span 2;
 }
 .app-footer strong {
   color: #fff;
@@ -442,7 +455,7 @@ a {
   outline-color: var(--sun);
 }
 .app-footer .runtime-version {
-  max-width: 1216px;
+  max-width: var(--page);
   margin: 0 auto;
   padding: 14px 0 18px;
   border-top: 1px solid #ffffff26;
@@ -452,9 +465,9 @@ a {
   color: inherit;
   text-underline-offset: 3px;
 }
-@media (max-width: 1280px) {
+@media (max-width: 1344px) {
   .app-footer .runtime-version {
-    margin-inline: 32px;
+    margin-inline: var(--gutter);
   }
 }
 @media (max-width: 640px) {
@@ -554,5 +567,57 @@ textarea {
   * {
     transition: none !important;
     scroll-behavior: auto !important;
+  }
+}
+/* A coloured panel beside a form or an action, for signed-out pages. */
+.auth-frame {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  overflow: hidden;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+}
+.auth-frame .page-header {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  margin: 0;
+  padding: 40px;
+  background: var(--sun);
+}
+.auth-frame .page-header .intro {
+  color: var(--ink);
+}
+.auth-frame > :last-child {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  min-height: 360px;
+}
+.auth-frame .auth-form {
+  max-width: none;
+  padding: 40px;
+  border: 0;
+}
+.auth-action {
+  align-items: flex-start;
+  gap: 16px;
+  padding: 40px;
+}
+.auth-action p {
+  margin: 0;
+}
+@media (max-width: 800px) {
+  .auth-frame {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .auth-frame > :last-child {
+    min-height: 0;
+  }
+  .auth-frame .page-header,
+  .auth-frame .auth-form,
+  .auth-action {
+    padding: 24px;
   }
 }

@@ -1,12 +1,8 @@
 /* Planner page: one framed workspace, map on the left and the plan on the right. */
-.map-planner-page {
-  max-width: 1480px;
-  padding: 16px 24px 0;
-}
 .planner-frame {
   background: var(--surface);
   border: 1px solid var(--line);
-  border-radius: 18px;
+  border-radius: var(--radius);
 }
 .planner-bar {
   display: flex;
@@ -14,7 +10,7 @@
   align-items: center;
   gap: 4px 20px;
   min-height: 60px;
-  padding: 10px 20px;
+  padding: 10px var(--inset);
   border-bottom: 1px solid var(--line);
 }
 .planner-bar h1 {
@@ -46,7 +42,7 @@
 }
 /* Everything between the bar and the board: notices, start choices, actions. */
 .planner-frame > :not(.planner-bar, .planner-board, .planner-view-switch) {
-  margin: 12px 20px;
+  margin: 12px var(--inset);
 }
 .planner-frame > .planner-start {
   margin-block: 24px;
@@ -119,7 +115,7 @@
 }
 @media (max-width: 640px) {
   .map-planner-page {
-    padding: 12px 12px 0;
+    padding: 12px 12px 32px;
   }
   .planner-bar {
     padding: 12px 14px;
@@ -137,7 +133,16 @@
 @media (min-width: 801px) {
   /* The board fills the window under the header, bar and action row. */
   .planner-board {
-    height: max(560px, calc(100dvh - var(--header-height) - 150px));
+    height: max(520px, calc(100dvh - var(--header-height) - 118px));
+  }
+  .planner-actions ~ .planner-board {
+    height: max(520px, calc(100dvh - var(--header-height) - 188px));
+  }
+  .planner-board .map-toolbar,
+  .planner-board .map-search,
+  .planner-board .map-caption,
+  .planner-board .map-hint {
+    padding-inline: var(--inset);
   }
   .planner-board > .planner-map-panel {
     position: static;
@@ -145,15 +150,15 @@
     max-height: none;
     border: 0;
     border-right: 1px solid var(--line);
-    border-radius: 0 0 0 17px;
+    border-radius: 0 0 0 13px;
   }
   .planner-side-panel {
     /* Keeps the timeline line, drawn behind its cards, above this background. */
     isolation: isolate;
     height: 100%;
     max-height: none;
-    padding: 16px 20px 24px;
+    padding: 16px var(--inset) 24px;
     background: #f8fafb;
-    border-radius: 0 0 17px;
+    border-radius: 0 0 13px;
   }
 }
