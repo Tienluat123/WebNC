@@ -1,19 +1,8 @@
 import { useEffect, useState } from 'react';
 import { listSharedPlans, type SharedPlan } from '../../api/groups';
 import CopyButton from '../../utils/CopyButton';
+import { dayLabel } from '../../utils/labels';
 import { planUrl } from '../../utils/links';
-
-const dayFormat = new Intl.DateTimeFormat('vi-VN', {
-  weekday: 'short',
-  day: 'numeric',
-  month: 'numeric',
-  year: 'numeric',
-  timeZone: 'UTC',
-});
-// A plan date has no time zone, so it is read and shown in UTC.
-function dayLabel(date: string) {
-  return dayFormat.format(new Date(`${date}T00:00:00Z`));
-}
 
 export default function SharedPlans({
   groupId,

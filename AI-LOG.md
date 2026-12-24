@@ -19,6 +19,18 @@ rejected and why, and what was verified. Leave out Rejected when nothing was.
 - Verified: `npm run check`, the frontend build, and Chrome at 1366 and 390 px
   with synthetic sign-in and API data. Not tested on the deployment.
 
+**Framed planner, saved plan, group page and footer · Claude Code**
+
+- Changed: the planner is one framed workspace with the map beside the plan.
+  Saved plans read as a photo timeline. The group page uses two columns, and a
+  footer holds page links, data credits and the running commit. The split view
+  and the footer follow common travel sites such as Wanderlog.
+- Rejected: a frame with a fixed window height would have cut off the board
+  when an error panel appeared above it. Only the board has a set height.
+- Verified: `npm run check`, the frontend build, and Chrome at 1366 and 390 px
+  with synthetic data, including a 409 during a shared edit and a stop report.
+  Not tested on the deployment.
+
 ## 2026-12-23 — PA5 implementation review for #51 (Nghi Văn)
 
 **Shared editing [#44](https://github.com/Tienluat123/WebNC/pull/56) · Claude Code and Codex**

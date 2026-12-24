@@ -30,6 +30,13 @@ export function CostSummary({
       <div className="spending-total">
         <span>Tổng chi phí dự kiến</span>
         <strong>{formatMoney(cost.totalVnd)}</strong>
+        {budget && budget.totalBudgetVnd > 0 && (
+          <progress
+            aria-label="Phần ngân sách nhóm đã dùng"
+            max={budget.totalBudgetVnd}
+            value={Math.min(cost.totalVnd, budget.totalBudgetVnd)}
+          />
+        )}
       </div>
       {budget && (
         <p>
