@@ -27,7 +27,8 @@ export function estimateModelCost(metrics, pricing = {}) {
   const tokens = [
     metrics.inputTokens,
     metrics.outputTokens,
-    metrics.thinkingTokens,
+    // Gemini leaves this count out when a response reports no thinking.
+    metrics.thinkingTokens ?? 0,
   ];
   if (
     !price ||
@@ -35,9 +36,8 @@ export function estimateModelCost(metrics, pricing = {}) {
   )
     return null;
   return (
-    (metrics.inputTokens * price.inputPerMillionUsd +
-      (metrics.outputTokens + metrics.thinkingTokens) *
-        price.outputPerMillionUsd) /
+    (tokens[0] * price.inputPerMillionUsd +
+      (tokens[1] + tokens[2]) * price.outputPerMillionUsd) /
     1_000_000
   );
 }
@@ -89,10 +89,13 @@ export function summarizeEvents(
   const costs = models.map(({ metrics }) =>
     estimateModelCost(metrics, pricing),
   );
-  const unpricedCalls = costs.filter((cost) => cost === null).length;
-  const estimatedUsd = unpricedCalls
-    ? null
-    : costs.reduce((sum, cost) => sum + cost, 0);
+  const priced = costs.filter((cost) => cost !== null);
+  const unpricedCalls = costs.length - priced.length;
+  // With unpriced calls this is a lower bound; it is unknown if none is priced.
+  const estimatedUsd =
+    unpricedCalls && !priced.length
+      ? null
+      : priced.reduce((sum, cost) => sum + cost, 0);
   return {
     plans: {
       count: saved.length,

@@ -134,8 +134,8 @@ for admin and 404 for the two members/business; both members read the same
 two-member group. Credentials remain only in private ACCESS.md.
 
 The optional backend `OBS_INPUT_USD_PER_MILLION`, `OBS_OUTPUT_USD_PER_MILLION`
-and `OBS_COST_CAP_USD` settings are unconfigured by default. Missing usage/prices,
-including incomplete retry usage, are shown as unknown. The reference does not
+and `OBS_COST_CAP_USD` settings are unconfigured by default. Calls with missing
+usage/prices, including incomplete retry usage, are left out and counted beside the total. The reference does not
 enforce spending; no verified provider bill or current Free-tier state is claimed.
 
 The 24-hour view at 09:59 ICT showed 1 saved plan (0.04/hour), p50/p90 872.77
@@ -212,6 +212,11 @@ started by schedule at 14:56 on 24 December (Vietnam time) and completed. It fou
 five samples, so its result was insufficient. By 19:00 GitHub had started only this one
 scheduled run, far fewer than one every 15 minutes, so the interval is not reliable.
 
+**Measured result:** [run 51584554052](https://github.com/Tienluat123/WebNC/actions/runs/51584554052),
+started by hand at 19:25, measured 18:15 to 19:15 (Vietnam time). All 59 model requests succeeded within
+60 seconds, so the SLO was met and no email was needed. Most of these requests came from the
+[scripted comparison](docs/manual-vs-agent.md).
+
 See the [SLO contract and setup](docs/contract/slo.md).
 
 ## Live run logging acceptance (#38)
@@ -279,7 +284,9 @@ The deployed backend uses Google Gemini `gemini-3.5-flash-lite`. Ten agent plans
 deployment on 24 December cost **USD 0.014 to 0.025 each, median 0.016**. One plan took 3 or 4
 model calls and about 31,000 to 45,000 input tokens. The tokens come from the `model_call` lines
 in [events.jsonl](docs/study/events.jsonl), the prices from the standard paid tier above
-(USD 0.30 and 2.50 per million). It is an estimate from measured tokens, not a bill.
+(USD 0.30 and 2.50 per million). It is an estimate from measured tokens, not a bill. Gemini
+returned no thinking-token count, which is priced as zero, and one call's failed retries are not
+in the log.
 
 ## Video (#50)
 

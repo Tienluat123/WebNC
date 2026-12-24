@@ -973,3 +973,15 @@ access tokens expire normally. ACCESS.md remains mode 0600 and untracked.
   s09 returned valid plans with too few stops; s07's proposal was refused with 502.
 - Model in production: `gemini-3.5-flash-lite`. One saved plan cost USD 0.014 to 0.025, median
   0.016, from logged tokens at standard paid prices.
+
+## 2026-12-24 — Dashboard cost could never appear (#39, #51)
+
+- Tool: Claude Code. Found when Luật opened the deployed dashboard after the final deployment: the
+  cost card said "Chưa đủ dữ liệu" with 54 unpriced calls. No prices were configured, but setting
+  them would not have helped.
+- Wrong assistant output: the estimate required a thinking-token count. Every real `model_call` in
+  the log has `thinkingTokens: null`, so no real call could be priced. The synthetic test always
+  supplied that count and passed. One retried call also hid the cost of all the others.
+- Changed: an absent thinking count is priced as zero, and the total covers the priced calls with
+  the number left out shown beside it. The new test fails on the old code and passes now.
+- Checked on the captured log: 47 of 48 calls priced, USD 0.244.

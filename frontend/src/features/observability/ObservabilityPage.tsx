@@ -26,7 +26,10 @@ function costDetail(cost: DashboardResult['metrics']['cost']) {
     return `Chưa cấu hình mốc so sánh · ${cost.unpricedCalls} lần thiếu usage/đơn giá`;
   const ratio =
     cost.shareOfCap === null ? 'Chưa tính được tỷ lệ' : share(cost.shareOfCap);
-  return `Mốc ${money(cost.capUsd)} · ${ratio}${cost.capExceeded ? ' · Vượt mốc' : ''}`;
+  const partial = cost.unpricedCalls
+    ? ` · Chưa gồm ${cost.unpricedCalls} lần thiếu usage/đơn giá`
+    : '';
+  return `Mốc ${money(cost.capUsd)} · ${ratio}${cost.capExceeded ? ' · Vượt mốc' : ''}${partial}`;
 }
 const time = (value: string) =>
   new Intl.DateTimeFormat('vi-VN', {
