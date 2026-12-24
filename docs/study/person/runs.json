@@ -1,0 +1,23 @@
+[
+  {
+    "id": "s02",
+    "operator": "Đặng Nghi Văn",
+    "seen": "yes",
+    "aiRun": "d7ae623b-1f22-49d5-822e-ee1a12bc9074",
+    "manualRun": "b7675468-4547-4969-98e6-7423da4973fe"
+  },
+  {
+    "id": "s03",
+    "operator": "Đặng Nghi Văn",
+    "seen": "yes",
+    "aiRun": "a1c07fa0-b4cc-4e8f-b28c-b0f90308bba2",
+    "manualRun": "e9e09c3e-4bb7-4ee2-b853-5aaa3f975e1b"
+  },
+  {
+    "id": "s04",
+    "operator": "Đặng Nghi Văn",
+    "seen": "yes",
+    "aiRun": "3bb736d3-ac07-42dd-b412-c9768f2141fa",
+    "manualRun": "11adacd8-4c3d-4d57-a4c4-ab443e6a5fca"
+  }
+]

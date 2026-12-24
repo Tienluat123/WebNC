@@ -40,7 +40,8 @@ export function measureRun(events, mode) {
     throw new Error('An AI run contains no model call.');
   const blocked = of('validator_run').filter(({ metrics }) => !metrics.valid);
   return {
-    ms: Date.parse(work[end].time) - Date.parse(opened.time),
+    // Date.parse on a Date from the database would drop the milliseconds.
+    ms: new Date(work[end].time).getTime() - new Date(opened.time).getTime(),
     blockedRuns: blocked.length,
     violations: blocked.reduce(
       (sum, { metrics }) => sum + metrics.violations,

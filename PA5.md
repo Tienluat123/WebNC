@@ -2,7 +2,8 @@
 
 Deadline: **24 December 2026, 22:00 Asia/Ho_Chi_Minh**. The public site runs the commit tagged
 [`pa5`](https://github.com/Tienluat123/WebNC/tree/pa5), `5abedba35dbc0ab1c6ee5630578de63354fbe2a3`,
-and stays on it through 31 December 2026, 22:00. Commits on `main` after the tag change only documents.
+and stays on it through 31 December 2026, 22:00. Commits on `main` after the tag change only documents and the study
+report script, not the website.
 
 ## Deployment
 
@@ -294,8 +295,9 @@ sections, with evidence for each timeline entry and the status of each follow-up
 [Ten requests in both modes on the deployed site](docs/manual-vs-agent.md), timed from the run
 log. **An automated script operated both modes, not a person.** The median of agent time ÷
 scripted manual time is 2.61, so the target of at most half is not met against that baseline.
-A person's manual time was not measured. The page includes the raw log lines, the failed runs
-and where the agent lost.
+One person, Đặng Nghi Văn, then did three of the requests in both modes: ratios 0.60, 0.19 and
+0.27, median 0.27. Three pairs are too few for a conclusion about all ten. The page includes the
+raw log lines, the failed runs and where the agent lost.
 
 ## Model and cost of one plan
 
