@@ -5,6 +5,15 @@ Earlier history: [PA3](docs/pa3/AI-LOG.md), [PA2](docs/pa2/AI-LOG.md).
 Each entry names the tool, the part it was used for, what changed, what the team
 rejected and why, and what was verified. Leave out Rejected when nothing was.
 
+## 2026-12-24 — Use on the deployment for #44, #45 and #46 (Nghi Văn)
+
+**Manual checks on the public site · Claude Code**
+
+- Changed: Claude Code wrote the steps and expected results; Nghi Văn did every check
+  by hand. PA5.md and the self-assessment now record the results.
+- Verified: all four checks passed. The stop report was also found in the run log.
+  Reloading returns to the places list; left as is before the tag.
+
 ## 2026-12-24 — UX fixes before the PA5 tag for #51 (Luật)
 
 **Places, groups and planner screens · Claude Code**
