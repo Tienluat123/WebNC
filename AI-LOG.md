@@ -52,6 +52,18 @@ rejected and why, and what was verified. Leave out Rejected when nothing was.
 - Verified: `npm run check`, and Chrome on the production build with synthetic
   sign-in: both maps show their pins and no image request fails.
 
+**Reviews could not be saved · Claude Code**
+
+- Changed: the review text was sent as an HTTP header instead of the body, so the
+  browser refused any Vietnamese review. Luật found it while testing the
+  deployment with a real account. The group form had the same mistake with
+  numbers only, and is fixed too.
+- Rejected: Claude Code's earlier browser checks opened the review form but never
+  submitted it, so they passed. A client test now sends a Vietnamese review
+  through a real `Request`.
+- Verified: the new review test fails on the old code and passes on the fix;
+  `npm run check` passes.
+
 ## 2026-12-23 — PA5 implementation review for #51 (Nghi Văn)
 
 **Shared editing [#44](https://github.com/Tienluat123/WebNC/pull/56) · Claude Code and Codex**
