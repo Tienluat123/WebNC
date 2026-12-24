@@ -404,6 +404,7 @@ test('a hand-picked selection reads profile and places before scheduling', async
     result.toolLog.slice(0, 2).map(({ name }) => name),
     ['get_profile', 'search_places'],
   );
+  assert.deepEqual(result.toolLog[0].args, { member: 'self' });
 });
 
 test('a malformed or refused tool call is still logged with the model arguments', async () => {
