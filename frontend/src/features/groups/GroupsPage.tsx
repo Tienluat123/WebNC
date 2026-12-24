@@ -1,4 +1,4 @@
-import { useState, useEffect, useCallback } from 'react';
+import { useState, useEffect, useCallback, useRef } from 'react';
 import { createClient, type Session } from '@supabase/supabase-js';
 import type { PlannerSession } from '../../api/plans';
 import './groups.css';
@@ -166,109 +166,114 @@ function GroupCard({
         </div>
       </div>
 
-      <section className="group-section">
-        <dl className="budget-facts">
-          <div>
-            <dt>Giới hạn của bạn</dt>
-            <dd>{ownCap === undefined ? '—' : formatVnd(ownCap)}</dd>
-          </div>
-          <div>
-            <dt>Mức đang áp dụng cho mỗi người</dt>
-            <dd>{formatVnd(lowestCap)}</dd>
-          </div>
-        </dl>
-        <p className="budget-note">
-          Lịch chỉ lưu được khi mỗi người chi không quá giới hạn thấp nhất trong
-          nhóm, và cả nhóm không quá tổng ngân sách.
-        </p>
-        {lowestCap === 0 && (
-          <p className="error" role="alert">
-            Có thành viên đang để giới hạn 0 ₫{ownCap === 0 ? ' (là bạn)' : ''}.
-            Lịch có chi phí sẽ không lưu được cho tới khi người đó cập nhật.
-          </p>
-        )}
-      </section>
-
-      <SharedPlans
-        groupId={group.id}
-        token={token}
-        active={active}
-        onOpen={onOpenPlan}
-      />
-
-      <section className="group-section">
-        <h3>Thành viên ({group.members.length})</h3>
-        <ul className="member-list">
-          {group.members.map((m, index) => (
-            <li key={m.memberRef} className="member-row">
-              <span className="member-ref">
-                <span className="member-avatar" aria-hidden="true">
-                  {index + 1}
-                </span>
-                Thành viên {index + 1}
-                {m.memberRef === group.selfMemberRef && (
-                  <span className="self-badge">Bạn</span>
-                )}
-              </span>
-              <span className="member-cap">{formatVnd(m.capVnd)}</span>
-            </li>
-          ))}
-        </ul>
-      </section>
-
-      <div className="own-settings group-section">
-        <section className="own-panel">
-          <h3>Giới hạn chi tiêu của bạn</h3>
-          <p className="budget-note">
-            Số tiền tối đa bạn muốn chi cho chuyến đi.
-          </p>
-          <p className="own-value">
-            {ownCap === undefined ? '—' : formatVnd(ownCap)}
-          </p>
-          <form className="inline-form" onSubmit={handleCapSubmit}>
-            <input
-              id="cap-input"
-              aria-label="Giới hạn mới (VND)"
-              type="number"
-              min="0"
-              step="1000"
-              value={capInput}
-              onChange={(e) => setCapInput(e.target.value)}
-              placeholder="Số mới, ví dụ 150000"
-            />
-            <button
-              className="button-primary"
-              type="submit"
-              disabled={capBusy || !capInput}
-            >
-              {capBusy ? 'Đang lưu…' : 'Lưu'}
-            </button>
-          </form>
-          {capError && <p className="error">{capError}</p>}
-        </section>
-        <InterestsForm
-          key={group.id}
-          groupId={group.id}
-          token={token}
-          userId={userId}
-          saved={group.selfInterests}
-          onSaved={onRefresh}
-        />
-      </div>
-
-      <section className="group-section">
-        <h3>Link mời tham gia nhóm</h3>
-        <div className="invite-row">
-          <input
-            type="text"
-            readOnly
-            value={link}
-            className="invite-input"
-            onFocus={(e) => e.target.select()}
+      <div className="group-columns">
+        <div>
+          <SharedPlans
+            groupId={group.id}
+            token={token}
+            active={active}
+            onOpen={onOpenPlan}
           />
-          <CopyButton text={link} label="Sao chép" />
+
+          <section className="group-section">
+            <h3>Thành viên ({group.members.length})</h3>
+            <ul className="member-list">
+              {group.members.map((m, index) => (
+                <li key={m.memberRef} className="member-row">
+                  <span className="member-ref">
+                    <span className="member-avatar" aria-hidden="true">
+                      {index + 1}
+                    </span>
+                    Thành viên {index + 1}
+                    {m.memberRef === group.selfMemberRef && (
+                      <span className="self-badge">Bạn</span>
+                    )}
+                  </span>
+                  <span className="member-cap">{formatVnd(m.capVnd)}</span>
+                </li>
+              ))}
+            </ul>
+          </section>
+          <section className="group-section">
+            <h3>Link mời tham gia nhóm</h3>
+            <div className="invite-row">
+              <input
+                type="text"
+                readOnly
+                value={link}
+                className="invite-input"
+                onFocus={(e) => e.target.select()}
+              />
+              <CopyButton text={link} label="Sao chép" />
+            </div>
+          </section>
         </div>
-      </section>
+        <div>
+          <section className="group-section">
+            <dl className="budget-facts">
+              <div>
+                <dt>Giới hạn của bạn</dt>
+                <dd>{ownCap === undefined ? '—' : formatVnd(ownCap)}</dd>
+              </div>
+              <div>
+                <dt>Mức đang áp dụng cho mỗi người</dt>
+                <dd>{formatVnd(lowestCap)}</dd>
+              </div>
+            </dl>
+            <p className="budget-note">
+              Lịch chỉ lưu được khi mỗi người chi không quá giới hạn thấp nhất
+              trong nhóm, và cả nhóm không quá tổng ngân sách.
+            </p>
+            {lowestCap === 0 && (
+              <p className="error" role="alert">
+                Có thành viên đang để giới hạn 0 ₫
+                {ownCap === 0 ? ' (là bạn)' : ''}. Lịch có chi phí sẽ không lưu
+                được cho tới khi người đó cập nhật.
+              </p>
+            )}
+          </section>
+
+          <div className="own-settings group-section">
+            <section className="own-panel">
+              <h3>Giới hạn chi tiêu của bạn</h3>
+              <p className="budget-note">
+                Số tiền tối đa bạn muốn chi cho chuyến đi.
+              </p>
+              <p className="own-value">
+                {ownCap === undefined ? '—' : formatVnd(ownCap)}
+              </p>
+              <form className="inline-form" onSubmit={handleCapSubmit}>
+                <input
+                  id="cap-input"
+                  aria-label="Giới hạn mới (VND)"
+                  type="number"
+                  min="0"
+                  step="1000"
+                  value={capInput}
+                  onChange={(e) => setCapInput(e.target.value)}
+                  placeholder="Số mới, ví dụ 150000"
+                />
+                <button
+                  className="button-primary"
+                  type="submit"
+                  disabled={capBusy || !capInput}
+                >
+                  {capBusy ? 'Đang lưu…' : 'Lưu'}
+                </button>
+              </form>
+              {capError && <p className="error">{capError}</p>}
+            </section>
+            <InterestsForm
+              key={group.id}
+              groupId={group.id}
+              token={token}
+              userId={userId}
+              saved={group.selfInterests}
+              onSaved={onRefresh}
+            />
+          </div>
+        </div>
+      </div>
     </div>
   );
 }
@@ -474,13 +479,15 @@ function InviteCard({
 
 // --- Main page ---
 
-function GroupsHeading() {
+function GroupsHeading({ intro = true }: { readonly intro?: boolean }) {
   return (
     <header className="page-header">
       <h1>Nhóm của bạn</h1>
-      <p className="intro">
-        Thống nhất ngân sách, mời bạn đồng hành và cùng lên kế hoạch.
-      </p>
+      {intro && (
+        <p className="intro">
+          Thống nhất ngân sách, mời bạn đồng hành và cùng lên kế hoạch.
+        </p>
+      )}
     </header>
   );
 }
@@ -603,6 +610,7 @@ export default function GroupsPage({
   const [myGroups, setMyGroups] = useState<GroupView[] | null>(null);
   const [authReady, setAuthReady] = useState(false);
   const [companionsOpen, setCompanionsOpen] = useState(false);
+  const companionsRef = useRef<HTMLDetailsElement>(null);
 
   // Read link params once; the token is removed from the URL after joining.
   const [link] = useState(() => {
@@ -734,15 +742,17 @@ export default function GroupsPage({
   if (!session) {
     return (
       <main className="groups-page">
-        <GroupsHeading />
-        <LoginForm
-          onLogin={(s) => setSession(s)}
-          note={
-            link.token
-              ? 'Đăng nhập xong bạn có thể tham gia nhóm trong link mời.'
-              : 'Đăng nhập để lưu kế hoạch và đồng hành cùng nhóm.'
-          }
-        />
+        <div className="auth-frame">
+          <GroupsHeading />
+          <LoginForm
+            onLogin={(s) => setSession(s)}
+            note={
+              link.token
+                ? 'Đăng nhập xong bạn có thể tham gia nhóm trong link mời.'
+                : 'Đăng nhập để lưu kế hoạch và đồng hành cùng nhóm.'
+            }
+          />
+        </div>
       </main>
     );
   }
@@ -753,6 +763,17 @@ export default function GroupsPage({
     !!urlGroupId &&
     myGroups !== null &&
     !myGroups.some((entry) => entry.id === urlGroupId);
+
+  function showCompanions() {
+    setCompanionsOpen(true);
+    // Wait for the section to open, or a short page cannot scroll to it.
+    requestAnimationFrame(() => {
+      companionsRef.current?.scrollIntoView();
+      companionsRef.current
+        ?.querySelector('summary')
+        ?.focus({ preventScroll: true });
+    });
+  }
 
   async function handleLogout() {
     await supabase!.auth.signOut();
@@ -777,15 +798,22 @@ export default function GroupsPage({
 
   return (
     <main className="groups-page">
-      <GroupsHeading />
-      <div className="groups-topbar">
-        <div>
-          <span className="group-label">Đang đăng nhập</span>
-          <p>{session.user.email}</p>
+      <div className="groups-head">
+        <GroupsHeading intro={false} />
+        <div className="groups-topbar">
+          <div>
+            <span className="group-label">Đang đăng nhập</span>
+            <p>{session.user.email}</p>
+          </div>
+          <div className="groups-topbar-actions">
+            <button type="button" onClick={showCompanions}>
+              Tìm bạn đồng hành
+            </button>
+            <button type="button" onClick={handleLogout}>
+              Đăng xuất
+            </button>
+          </div>
         </div>
-        <button type="button" onClick={handleLogout}>
-          Đăng xuất
-        </button>
       </div>
 
       {groupError && <p className="error">{groupError}</p>}
@@ -834,6 +862,7 @@ export default function GroupsPage({
 
       <AccountProfile token={accessToken} />
       <details
+        ref={companionsRef}
         className="companion-discovery"
         open={companionsOpen}
         onToggle={(event) => setCompanionsOpen(event.currentTarget.open)}

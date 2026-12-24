@@ -18,6 +18,8 @@ import TimeField, { formatTime } from '../schedule/TimeField';
 import { describeChanges, rebaseEdit } from './shared-edit';
 import PlannerBoard from '../map/PlannerBoard';
 import CopyButton from '../../../utils/CopyButton';
+import PlacePhoto from '../../../utils/PlacePhoto';
+import { dayLabel } from '../../../utils/labels';
 
 export default function SavedSchedule({
   reports,
@@ -56,6 +58,10 @@ export default function SavedSchedule({
       places.find((place) => place.id === id)?.name ??
       'Chưa tải được thông tin địa điểm'
     );
+  }
+  function photoOf(id: string) {
+    const place = places.find((entry) => entry.id === id);
+    return place && <PlacePhoto place={place} />;
   }
   const shown = editing ?? draft.plan;
   const canEdit = !!session && !!onUpdated;
@@ -122,16 +128,10 @@ export default function SavedSchedule({
       details={details}
     >
       <section aria-labelledby="saved-heading">
-        <h2 id="saved-heading">Lịch đã lưu và chia sẻ với nhóm</h2>
-        {shareUrl && (
-          <div className="planner-actions">
-            <CopyButton text={shareUrl} label="Sao chép link lịch" />
-            <small>Thành viên trong nhóm đăng nhập là mở được.</small>
-          </div>
-        )}
-        {canEdit && (
-          <div className="planner-actions">
-            {editing ? (
+        <h2 id="saved-heading">Lịch của nhóm</h2>
+        <div className="planner-actions">
+          {canEdit &&
+            (editing ? (
               <>
                 <button
                   type="button"
@@ -160,9 +160,11 @@ export default function SavedSchedule({
               >
                 Chỉnh lịch cùng nhóm
               </button>
-            )}
-          </div>
-        )}
+            ))}
+          {shareUrl && !editing && (
+            <CopyButton text={shareUrl} label="Sao chép link lịch" />
+          )}
+        </div>
         {theirs && (
           <div className="planner-panel error" role="alert">
             <p>
@@ -228,83 +230,94 @@ export default function SavedSchedule({
               onClick={() => setActiveDay(index)}
             >
               Ngày {index + 1}
-              <small>{day.date}</small>
+              <small>{dayLabel(day.date)}</small>
             </button>
           ))}
         </div>
         {shown.days
           .filter((_, index) => index === activeDay)
           .map((day, dayIndex) => (
-            <section className="planner-panel" key={dayIndex}>
+            <section className="saved-day" key={dayIndex}>
               <h3>
-                {day.date} · {formatTime(day.startMinute)}–
+                {dayLabel(day.date)} · {formatTime(day.startMinute)}–
                 {formatTime(day.endMinute)}
               </h3>
-              <ol>
+              <ol className="saved-stops">
                 {day.stops.map((stop, stopIndex) => (
                   <li key={activeDay + '-' + stopIndex}>
-                    <strong>{placeName(stop.placeId)}</strong> ·{' '}
-                    {editing ? (
-                      <span className="planner-actions">
-                        <TimeField
-                          label="Bắt đầu"
-                          value={stop.startMinute}
-                          onChange={(value) =>
-                            setStopTime(
-                              activeDay,
+                    <span className="stop-number" aria-hidden="true">
+                      {stopIndex + 1}
+                    </span>
+                    {photoOf(stop.placeId)}
+                    <div className="saved-stop-body">
+                      {editing ? (
+                        <span className="planner-actions">
+                          <TimeField
+                            label="Bắt đầu"
+                            value={stop.startMinute}
+                            onChange={(value) =>
+                              setStopTime(
+                                activeDay,
+                                stopIndex,
+                                'startMinute',
+                                value,
+                              )
+                            }
+                          />
+                          <TimeField
+                            label="Kết thúc"
+                            end
+                            value={stop.endMinute}
+                            onChange={(value) =>
+                              setStopTime(
+                                activeDay,
+                                stopIndex,
+                                'endMinute',
+                                value,
+                              )
+                            }
+                          />
+                        </span>
+                      ) : (
+                        <span className="stop-time">
+                          {formatTime(stop.startMinute)}–
+                          {formatTime(stop.endMinute)}
+                        </span>
+                      )}
+                      <strong>{placeName(stop.placeId)}</strong>
+                      <div className="saved-stop-actions">
+                        <button
+                          type="button"
+                          className="map-link"
+                          onClick={() => setFocusedId(stop.placeId)}
+                        >
+                          Xem trên bản đồ ↗
+                        </button>
+                        {reports.client && draft.runId && (
+                          <ReportButton
+                            client={reports.client}
+                            stop={{
+                              dayIndex: activeDay,
                               stopIndex,
-                              'startMinute',
-                              value,
-                            )
-                          }
-                        />
-                        <TimeField
-                          label="Kết thúc"
-                          end
-                          value={stop.endMinute}
-                          onChange={(value) =>
-                            setStopTime(
-                              activeDay,
-                              stopIndex,
-                              'endMinute',
-                              value,
-                            )
-                          }
-                        />
-                      </span>
-                    ) : (
-                      `${formatTime(stop.startMinute)}–${formatTime(stop.endMinute)}`
-                    )}
-                    <button
-                      type="button"
-                      className="map-link"
-                      onClick={() => setFocusedId(stop.placeId)}
-                    >
-                      Xem trên bản đồ ↗
-                    </button>
-                    {reports.client && draft.runId && (
-                      <ReportButton
-                        client={reports.client}
-                        stop={{
-                          dayIndex: activeDay,
-                          stopIndex,
-                          placeId: stop.placeId,
-                        }}
-                        onSent={reports.onSent}
-                      />
-                    )}
-                    {stop.items.length > 0 && (
-                      <ul>
-                        {stop.items.map((item, itemIndex) => (
-                          <li key={itemIndex}>
-                            {details[stop.placeId]?.menu.find(
-                              (entry) => entry.id === item.itemId,
-                            )?.name ?? 'Chưa tải được tên món'}{' '}
-                            × {item.quantity}
-                          </li>
-                        ))}
-                      </ul>
-                    )}
+                              placeId: stop.placeId,
+                            }}
+                            onSent={reports.onSent}
+                          />
+                        )}
+                      </div>
+                      {stop.items.length > 0 && (
+                        <ul>
+                          {stop.items.map((item, itemIndex) => (
+                            <li key={itemIndex}>
+                              {details[stop.placeId]?.menu.find(
+                                (entry) => entry.id === item.itemId,
+                              )?.name ?? 'Chưa tải được tên món'}{' '}
+                              × {item.quantity}
+                            </li>
+                          ))}
+                        </ul>
+                      )}
+                    </div>
                   </li>
                 ))}
               </ol>

@@ -30,17 +30,15 @@ export default function RuntimeVersion() {
   }, []);
 
   return (
-    <footer className="runtime-version" aria-live="polite">
-      <small>
-        Phiên bản:{' '}
-        {commit ? (
-          <a href="/version" title={commit} target="_blank" rel="noreferrer">
-            {commit === 'unknown' ? commit : commit.slice(0, 7)}
-          </a>
-        ) : (
-          <span>{failed ? 'chưa tải được' : 'đang tải…'}</span>
-        )}
-      </small>
-    </footer>
+    <p className="runtime-version" aria-live="polite">
+      Phiên bản:{' '}
+      {commit ? (
+        <a href="/version" title={commit} target="_blank" rel="noreferrer">
+          {commit === 'unknown' ? commit : commit.slice(0, 7)}
+        </a>
+      ) : (
+        <span>{failed ? 'chưa tải được' : 'đang tải…'}</span>
+      )}
+    </p>
   );
 }

@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import * as L from 'leaflet';
 import 'leaflet/dist/leaflet.css';
+import { placePin } from '../../utils/placePin';
 import type { PlacePreview } from '../../api/places';
 
 const CENTER: L.LatLngTuple = [10.777, 106.697];
@@ -45,7 +46,9 @@ export default function VisitedPlacesMap({
       const point = place.location!;
       const popup = document.createElement('strong');
       popup.textContent = place.name;
-      L.marker([point.latitude, point.longitude]).bindPopup(popup).addTo(layer);
+      L.marker([point.latitude, point.longitude], { icon: placePin })
+        .bindPopup(popup)
+        .addTo(layer);
     }
     if (located.length === 1 && located[0].location) {
       const point = located[0].location;

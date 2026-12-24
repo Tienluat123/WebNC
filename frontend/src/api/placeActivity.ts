@@ -23,13 +23,6 @@ function bearer(token: string) {
   return { Authorization: `Bearer ${token}` };
 }
 
-function json(body: unknown) {
-  return {
-    'Content-Type': 'application/json',
-    body: JSON.stringify(body),
-  };
-}
-
 const placeIdPattern = /^[A-Za-z0-9_-]{1,64}$/;
 
 function placePath(placeId: string, suffix: string) {
@@ -90,7 +83,8 @@ export function saveReview(
 ): Promise<PlaceReview> {
   return fetch(placePath(placeId, 'reviews'), {
     method: update ? 'PATCH' : 'POST',
-    headers: { ...bearer(token), ...json(review) },
+    headers: { ...bearer(token), 'Content-Type': 'application/json' },
+    body: JSON.stringify(review),
   }).then((res) => response<PlaceReview>(res));
 }
 

@@ -225,7 +225,7 @@ function FeedView({ token }: Readonly<{ token: string }>) {
   const admin = data?.role === 'admin';
   return (
     <>
-      <div className="post-row">
+      <div className="post-row posts-head">
         <h1>Bài đăng</h1>
         <button
           type="button"
@@ -241,23 +241,28 @@ function FeedView({ token }: Readonly<{ token: string }>) {
       <div role="status">{busy ? 'Đang cập nhật…' : message}</div>
       {error && <p role="alert">{error}</p>}
       {data && (
-        <>
-          {!admin && (
-            <Composer {...controls} promotion={data.role === 'business'} />
-          )}
-          {(admin || pending.length > 0) && (
-            <section>
-              <h2>Quảng cáo chờ duyệt · {pending.length}</h2>
-              {pending.map((post) => (
-                <PostCard
-                  key={post.id}
-                  post={post}
-                  admin={admin}
-                  {...controls}
-                />
-              ))}
-            </section>
-          )}
+        <div className="posts-layout">
+          <div>
+            {!admin && (
+              <>
+                <h2>Viết bài</h2>
+                <Composer {...controls} promotion={data.role === 'business'} />
+              </>
+            )}
+            {(admin || pending.length > 0) && (
+              <section>
+                <h2>Quảng cáo chờ duyệt · {pending.length}</h2>
+                {pending.map((post) => (
+                  <PostCard
+                    key={post.id}
+                    post={post}
+                    admin={admin}
+                    {...controls}
+                  />
+                ))}
+              </section>
+            )}
+          </div>
           <section>
             <h2>Bảng tin cộng đồng</h2>
             {!published.length && <p>Chưa có bài đăng nào.</p>}
@@ -265,7 +270,7 @@ function FeedView({ token }: Readonly<{ token: string }>) {
               <PostCard key={post.id} post={post} admin={admin} {...controls} />
             ))}
           </section>
-        </>
+        </div>
       )}
     </>
   );
@@ -280,15 +285,21 @@ export default function PostsPage({
       {token ? (
         <FeedView key={token} token={token} />
       ) : (
-        <>
-          <h1>Bài đăng</h1>
-          <p>
-            Đăng nhập để xem khoảnh khắc, thích và bình luận cùng cộng đồng.
-          </p>
-          <button type="button" className="button-primary" onClick={onSignIn}>
-            Đăng nhập để xem bài
-          </button>
-        </>
+        <div className="auth-frame">
+          <header className="page-header">
+            <h1>Bài đăng</h1>
+            <p className="intro">
+              Khoảnh khắc và ưu đãi từ cộng đồng đi chơi Sài Gòn.
+            </p>
+          </header>
+          <div className="auth-action">
+            <h2>Đăng nhập để tiếp tục</h2>
+            <p>Đăng nhập để xem bài, thích và bình luận.</p>
+            <button type="button" className="button-primary" onClick={onSignIn}>
+              Đăng nhập để xem bài
+            </button>
+          </div>
+        </div>
       )}
     </main>
   );

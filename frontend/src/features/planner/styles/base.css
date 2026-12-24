@@ -1,7 +1,4 @@
 /* Candidate confirmation, manual schedule and spending review. */
-.planner-page > .page-header {
-  margin-bottom: 32px;
-}
 .planner-steps {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -344,8 +341,8 @@
 }
 .start-choices {
   display: grid;
-  grid-template-columns: 1.4fr 1fr;
-  gap: 16px;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 24px;
 }
 .start-choice {
   display: flex;
@@ -358,7 +355,7 @@
   font-weight: 400;
   line-height: 1.6;
   border: 2px solid var(--line);
-  border-radius: 18px;
+  border-radius: var(--radius);
 }
 .start-choice strong {
   font-size: 1.5rem;
@@ -385,5 +382,46 @@
   }
   .start-choice {
     min-height: 160px;
+  }
+}
+/* Stays in view: the button that starts an AI step can be far down the page. */
+.planner-wait {
+  position: sticky;
+  top: calc(var(--header-height) + 8px);
+  z-index: 10;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-block: 16px;
+  padding: 12px 16px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+}
+.planner-wait p {
+  flex: 1;
+  margin: 0;
+}
+.planner-wait > span:last-child {
+  flex: none;
+  font-variant-numeric: tabular-nums;
+}
+.wait-spinner {
+  flex: none;
+  width: 20px;
+  height: 20px;
+  border: 3px solid var(--accent-soft);
+  border-top-color: var(--accent);
+  border-radius: 50%;
+  animation: wait-spin 0.9s linear infinite;
+}
+@keyframes wait-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .wait-spinner {
+    animation: none;
   }
 }

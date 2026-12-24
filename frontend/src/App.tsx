@@ -7,7 +7,7 @@ import {
   useRef,
   useState,
 } from 'react';
-import RuntimeVersion from './RuntimeVersion';
+import AppFooter from './AppFooter';
 import PlacesPage from './features/places/PlacesPage';
 import GroupsPage from './features/groups/GroupsPage';
 import type { PlannerPageProps } from './features/planner/PlannerPage';
@@ -108,6 +108,24 @@ export default function App({
       setTab('planner');
     }
   }, []);
+  // Signing in from a place comes back to that place, still open.
+  const returnToPlaces = useRef(false);
+  const handleAccessToken = useCallback((token: string | null) => {
+    setAccessToken(token);
+    if (token && returnToPlaces.current) {
+      returnToPlaces.current = false;
+      setTab('places');
+    }
+  }, []);
+  function signInFromPlace() {
+    returnToPlanner.current = false;
+    returnToPlaces.current = true;
+    setTab('groups');
+  }
+  // Any other way to leave the sign-in form drops the return to the place.
+  useEffect(() => {
+    if (tab !== 'groups') returnToPlaces.current = false;
+  }, [tab]);
   function signIn() {
     returnToPlanner.current = true;
     setTab('groups');
@@ -134,6 +152,14 @@ export default function App({
     setWorking(false);
     setPlannerOpened(true);
     setTab('planner');
+  }
+  /** From the footer: open a page at its top. */
+  function openPage(next: typeof tab) {
+    if (next !== 'groups') returnToPlanner.current = false;
+    if (next === 'planner') setPlannerOpened(true);
+    scrollByTab.current[next] = 0;
+    setTab(next);
+    window.scrollTo(0, 0);
   }
   function startNewPlan() {
     setOpenPlan((current) => ({
@@ -244,7 +270,7 @@ export default function App({
           </Suspense>
         )}
         <div hidden={tab !== 'places'}>
-          <PlacesPage accessToken={accessToken} />
+          <PlacesPage accessToken={accessToken} onSignIn={signInFromPlace} />
         </div>
         <div hidden={tab !== 'planner'}>
           {plannerOpened && (
@@ -279,7 +305,7 @@ export default function App({
           <GroupsPage
             onContextChange={handleContext}
             onAuthChange={setSignedIn}
-            onAccessTokenChange={setAccessToken}
+            onAccessTokenChange={handleAccessToken}
             active={tab === 'groups'}
             onOpenPlan={showSharedPlan}
             onStartPlanning={() => {
@@ -289,7 +315,14 @@ export default function App({
           />
         </div>
       </div>
-      <RuntimeVersion />
+      <AppFooter
+        pages={[
+          { label: 'Địa điểm', open: () => openPage('places') },
+          { label: 'Lập lịch', open: () => openPage('planner') },
+          { label: 'Nhóm', open: () => openPage('groups') },
+          { label: 'Bài đăng', open: () => openPage('posts') },
+        ]}
+      />
     </>
   );
 }

@@ -106,9 +106,16 @@
 
 .companion-discovery > summary {
   cursor: pointer;
-  padding: 1rem;
+  padding: 16px var(--inset);
   border: 1px solid #d5e2e5;
   border-radius: 12px;
   font-weight: 600;
   margin-block: 1rem;
+}
+.companion-discovery {
+  scroll-margin-top: calc(var(--header-height) + 12px);
+}
+/* Room to scroll the section to the top while its list is still loading. */
+.companion-discovery[open] {
+  min-height: calc(100vh - var(--header-height));
 }

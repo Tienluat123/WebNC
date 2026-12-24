@@ -4,23 +4,23 @@
   padding-top: 0;
 }
 .places-page > :not(.places-hero) {
-  max-width: 1200px;
+  max-width: var(--page);
   margin-inline: auto;
 }
 .places-page > section {
-  padding-top: 32px;
+  padding-top: 28px;
 }
 .places-hero {
-  margin-inline: -32px;
-  padding-inline: 32px;
+  margin-inline: calc(-1 * var(--gutter));
+  padding-inline: var(--gutter);
   background: var(--sun);
 }
 .places-hero-inner {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr);
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   align-items: center;
-  gap: 48px;
-  max-width: 1200px;
+  gap: 24px;
+  max-width: var(--page);
   margin: 0 auto;
   padding-block: 36px;
 }
@@ -90,7 +90,7 @@
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
   flex: 1;
-  gap: 12px;
+  gap: 24px;
   align-items: end;
 }
 .filter-group {
@@ -112,8 +112,8 @@
   list-style: none;
   padding: 0;
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 24px 20px;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 24px;
   margin: 0;
 }
 [aria-busy='true'] > .places {
@@ -205,11 +205,11 @@
 }
 .detail-header {
   display: grid;
-  grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr);
-  gap: 32px;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 24px;
   align-items: center;
-  padding: 20px;
-  margin-bottom: 22px;
+  padding: var(--inset);
+  margin-bottom: 24px;
   border: 1px solid var(--line);
   background: var(--surface);
   border-radius: var(--radius);
@@ -241,8 +241,8 @@
 }
 .detail-sections {
   display: grid;
-  grid-template-columns: 1fr 1.2fr;
-  gap: 22px;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 24px;
   align-items: start;
 }
 .review-form {
@@ -271,8 +271,8 @@
 }
 .my-places-grid {
   display: grid;
-  grid-template-columns: 1.5fr 1fr;
-  gap: 18px;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 24px;
   align-items: start;
 }
 .visited-map-shell,
@@ -305,13 +305,14 @@
 .visited-place-list li:last-child {
   border-bottom: 0;
 }
-.visited-place-list span,
-.want-summary {
+.visited-place-list button {
+  align-self: flex-start;
+  padding-inline: 0;
+  text-align: left;
+}
+.visited-place-list span {
   color: var(--muted);
   font-size: 0.8rem;
-}
-.want-summary {
-  margin-bottom: 0;
 }
 .map-offline {
   position: absolute;
@@ -390,13 +391,10 @@
   font-weight: 600;
   white-space: nowrap;
 }
-.credits {
-  margin-top: 40px;
-  padding-top: 24px;
-  border-top: 1px solid var(--line);
-  font-size: 0.8125rem;
-  color: var(--muted);
-  line-height: 1.8;
+@media (max-width: 1180px) {
+  .places {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
 }
 @media (max-width: 900px) {
   .filter-row {

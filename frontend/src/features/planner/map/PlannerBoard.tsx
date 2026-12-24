@@ -192,12 +192,7 @@ export default function PlannerBoard({
               ? 'Đường nối thể hiện thứ tự ghé, không phải chỉ đường.'
               : 'Chọn một điểm để khám phá.'}
           </div>
-          {!focused && (
-            <p className="map-hint">
-              {hint ??
-                'Chọn điểm trên bản đồ hoặc trong lịch để xem thông tin.'}
-            </p>
-          )}
+          {!focused && hint && <p className="map-hint">{hint}</p>}
           {expanded && selectedIds.length > 0 && (
             <details className="map-selection">
               <summary>Điểm đã chọn ({selectedIds.length})</summary>

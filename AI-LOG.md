@@ -5,6 +5,65 @@ Earlier history: [PA3](docs/pa3/AI-LOG.md), [PA2](docs/pa2/AI-LOG.md).
 Each entry names the tool, the part it was used for, what changed, what the team
 rejected and why, and what was verified. Leave out Rejected when nothing was.
 
+## 2026-12-24 — UX fixes before the PA5 tag for #51 (Luật)
+
+**Places, groups and planner screens · Claude Code**
+
+- Changed: a place without a check-in now says why it cannot be reviewed; the
+  form used to be hidden with no reason. Want-to-go and visited places open
+  their detail page. Signing in from a place returns to it. AI steps show the
+  seconds waited. The group page links to travel companions at the top.
+- Rejected: the first companions shortcut scrolled before the list had loaded
+  and stopped 450 px down the screen. A Chrome check caught it; the open section
+  now keeps one screen of height.
+- Verified: `npm run check`, the frontend build, and Chrome at 1366 and 390 px
+  with synthetic sign-in and API data. Not tested on the deployment.
+
+**Framed planner, saved plan, group page and footer · Claude Code**
+
+- Changed: the planner is one framed workspace with the map beside the plan.
+  Saved plans read as a photo timeline. The group page uses two columns, and a
+  footer holds page links, data credits and the running commit. The split view
+  and the footer follow common travel sites such as Wanderlog.
+- Rejected: a frame with a fixed window height would have cut off the board
+  when an error panel appeared above it. Only the board has a set height.
+- Verified: `npm run check`, the frontend build, and Chrome at 1366 and 390 px
+  with synthetic data, including a 409 during a shared edit and a stop report.
+  Not tested on the deployment.
+
+**One desktop grid for every page · Claude Code**
+
+- Changed: the header, footer and all pages share one 1280 px content width and
+  one inset. Posts use two columns, the catalogue four.
+- Rejected: Claude Code's earlier layout gave each page its own width. At
+  1366 px the content started at 24, 75, 83, 155 or 325 px depending on the
+  page, so it jumped sideways between tabs. Measuring the edges in Chrome
+  showed it; all now start at 43 px.
+- Verified: `npm run check`, the frontend build, and Chrome at 1366, 1920 and
+  390 px with synthetic data. Not tested on the deployment.
+
+**Missing map pins on the deployment · Claude Code**
+
+- Changed: the place and visited-place maps now bundle Leaflet's pin images.
+  The deployed site returned 404 for `marker-icon.png`, so the maps had no pin.
+- Rejected: Claude Code's earlier browser checks ran only on the dev server,
+  where the images resolve. A check of the live site after deploying `0608147`
+  caught it; the fix was tested on the production build.
+- Verified: `npm run check`, and Chrome on the production build with synthetic
+  sign-in: both maps show their pins and no image request fails.
+
+**Reviews could not be saved · Claude Code**
+
+- Changed: the review text was sent as an HTTP header instead of the body, so the
+  browser refused any Vietnamese review. Luật found it while testing the
+  deployment with a real account. The group form had the same mistake with
+  numbers only, and is fixed too.
+- Rejected: Claude Code's earlier browser checks opened the review form but never
+  submitted it, so they passed. A client test now sends a Vietnamese review
+  through a real `Request`.
+- Verified: the new review test fails on the old code and passes on the fix;
+  `npm run check` passes.
+
 ## 2026-12-23 — PA5 implementation review for #51 (Nghi Văn)
 
 **Shared editing [#44](https://github.com/Tienluat123/WebNC/pull/56) · Claude Code and Codex**
@@ -807,6 +866,20 @@ pricing/reference configuration, live checks, SLO/alerts and submission remain p
 - Later on 24 December: PR #71 (Nghi Văn) merged the same query fix with an automated
   test, so PR #72 was closed as a duplicate. Only its documents were kept, here.
 
+## 2026-12-24 — Companion migration and final document check (#47, #51)
+
+- Tool: Claude Code, for Nghi Văn. Applied `20261224010000_companions.sql` unchanged from
+  main `adb61da` in one transaction, committed at 2026-12-24 04:49:16 UTC. Three new
+  tables have RLS and no browser-role access. All ten migrations are now on Supabase.
+- Verified: main `efe85a3`, after the interface refresh, on a disposable PostgreSQL 18
+  with synthetic accounts. API checks for #39, #44, #45, #46 and #47 passed. In the browser,
+  a stale edit was refused, reviewed and merged, and a stop report was sent; the posts
+  page was viewed at 375 px. No model was called.
+- Rejected: Claude Code's scenario script first reported the shared-edit trace as wrong.
+  It compared JSON text, and PostgreSQL returns `jsonb` keys in its own order. The events
+  were correct; the script now compares fields.
+- Changed: PA5.md describes #44, #45 and #46 and summarises the post-mortem. Signed-in checks on the deployment remain pending.
+
 ## 2026-12-24 — Approved real SLO email and deployed history (#40)
 
 - With explicit approval, merged PR #67 as `327522e`, applied the SLO migration
@@ -866,3 +939,11 @@ pricing/reference configuration, live checks, SLO/alerts and submission remain p
 - Started s03 manual draft `7448021d-1102-418d-996b-724e293a3da2` and set the
   requested date/window/start. The initial museum stop could not fit the 08:00–12:00
   window because it opens at 09:00; this draft was not saved or counted.
+## 2026-12-24 — PA5 self-assessment and open evidence (#51)
+
+- Tool: Claude Code. Wrote the PA5 self-assessment from the merged code, the public site,
+  GitHub and one read-only query of the deployed run log.
+- Rejected: claiming points for the agent/manual study before it is measured, and producing
+  its manual runs with a script. The study needs a person using the public site.
+- Found: the public site answered 502 at 12:49 and 12:58 and worked again at 13:17 (UTC+7);
+  the cause is unknown. The deployed log holds no AI run, and no scheduled SLO check has run.

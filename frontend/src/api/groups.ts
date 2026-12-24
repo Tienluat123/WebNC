@@ -16,10 +16,6 @@ function bearer(token: string) {
   return { Authorization: `Bearer ${token}` };
 }
 
-function json(body: unknown) {
-  return { 'Content-Type': 'application/json', body: JSON.stringify(body) };
-}
-
 async function handleResponse<T>(res: Response): Promise<T> {
   if (res.ok) return res.json() as Promise<T>;
   let detail = `${res.status}`;
@@ -38,7 +34,7 @@ export async function createGroup(
 ): Promise<GroupView> {
   const res = await fetch('/groups', {
     method: 'POST',
-    headers: { ...bearer(token), ...json(body) },
+    headers: { ...bearer(token), 'Content-Type': 'application/json' },
     body: JSON.stringify(body),
   });
   return handleResponse<GroupView>(res);

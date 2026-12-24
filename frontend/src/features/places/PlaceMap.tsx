@@ -1,6 +1,7 @@
 import { useEffect, useRef } from 'react';
 import * as L from 'leaflet';
 import 'leaflet/dist/leaflet.css';
+import { placePin } from '../../utils/placePin';
 import type { PlaceDetail } from '../../api/places';
 
 export default function PlaceMap({ place }: { readonly place: PlaceDetail }) {
@@ -21,7 +22,7 @@ export default function PlaceMap({ place }: { readonly place: PlaceDetail }) {
       attribution: '&copy; OpenStreetMap contributors',
       maxZoom: 19,
     }).addTo(instance);
-    L.marker([latitude, longitude])
+    L.marker([latitude, longitude], { icon: placePin })
       .addTo(instance)
       .bindPopup(place.name)
       .openPopup();
