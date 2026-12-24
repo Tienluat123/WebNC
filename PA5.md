@@ -311,4 +311,8 @@ in the log.
 
 ## Video (#50)
 
-Pending: the walkthrough on the tagged commit is being recorded.
+[Walkthrough recording](https://drive.google.com/file/d/1lq4A4oB16vnKBsUr2fR8lo7Oan9vYKUy/view?usp=sharing),
+8 min 42 s, open to anyone with the link. It shows the public site on 24 December, 19:07 to 19:18 (UTC+7).
+
+**Limits:** it was recorded before the `pa5` tag, on commit `cd929ab`, and it is edited, not one continuous
+take. After that commit the website code changed only in how the admin dashboard estimates model cost.
