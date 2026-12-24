@@ -252,6 +252,18 @@ handled profile-save promises, marked component props readonly, and removed a ne
 ternary flagged by Sonar. Verified: `npm run format:check`, `npm run lint`,
 `npm run typecheck`, `npm test` (319/319), and `npm run build` all passed.
 
+## 2026-12-18 — Edit a shared schedule together (#44)
+
+Tool: Claude Code wrote the contract, tests, backend and web editor; the user chose that
+any group member may edit a saved schedule, while drafts stay private.
+Verified: `npm test` 321 pass, 0 fail, 1 skipped (already skipped before); lint, typecheck
+and build pass. The new HTTP tests cover a second editor from the same revision (409, first
+edit intact), two simultaneous edits (one 200, one 409), a rule-breaking edit (422, not
+stored) and outsiders (404).
+Not verified: the web editor in a browser, PostgreSQL `updateSaved`, and the real `eval`
+run (it runs in the PR).
+Known gap: a repeated Save with the old revision still returns the newest saved view.
+
 ## 2026-12-23 — Runtime version (#37)
 
 Tool: Codex. Changed: public, uncached `GET /version` reads only
@@ -322,6 +334,19 @@ Integration update: after the authorized merge of PR #59, merged current `main`
 into #41 and preserved both migration/log sections. The combined clean-source
 `npm run check` passed: 338/338 tests, lint, format, types and build. No cloud
 migration or account provisioning performed.
+
+## 2026-12-23 — Group insert and shared editing (#44)
+
+Codex merged main ce57958 locally, keeping both AI-LOG histories. PostgreSQL
+rejected five values for four group_members columns. Added interests to the
+INSERT used by both create and join. The earlier seeded group bypassed this
+failure, so the retest used the actual group APIs (201 create, 200 join).
+Two PA3 accounts signed in through Supabase Auth in separate Chrome contexts.
+On migrated local PostgreSQL 18 with fixture weather, A saved 09:05, B saw
+409 and A’s change, then retried with 11:40. Both reads returned 09:05–11:40
+at revision 7. No cloud migration or deployment test. The configured remote
+database lacked public.profiles during the initial check.
+Node 22.23.2, npm 10.9.8: npm run check passed (345 tests, none skipped).
 
 ## 2026-12-23 — Read-only dashboard and trace (#39)
 
@@ -467,3 +492,13 @@ pricing/reference configuration, live checks, SLO/alerts and submission remain p
 - Văn then replaced the repository's `GEMINI_API_KEY` CI secret and authorized a
   new run. The key's Google project was not checked here; the deployment's own
   key was not touched.
+
+## 2026-12-24 — Shared editing on the profile contract fix (#44)
+
+- Merged main `2806682` (PR #69) into the #44 branch without conflicts. The earlier
+  eval on this PR failed the structure score on `get_profile` calls without
+  `member`, which that PR fixes. All seven requests in that run also ended on HTTP
+  429 (0/7 model plans). No eval data or validator was changed here.
+- Read the shared-edit store, service and web editor again; no change was needed.
+- Node 22.23.2, npm 10.9.8: lint, format, types, 366/366 tests and build passed.
+  The real-model eval runs in the PR.

@@ -29,7 +29,7 @@ export function createPostgresGroupsStore(pool) {
   }
   async function insertMember(db, groupId, userId, capVnd, interests = []) {
     const result = await db.query(
-      `INSERT INTO public.group_members (group_id, user_id, member_ref, cap_vnd)
+      `INSERT INTO public.group_members (group_id, user_id, member_ref, cap_vnd, interests)
       VALUES ($1, $2, $3, $4, $5) ON CONFLICT (group_id, user_id) DO NOTHING RETURNING user_id`,
       [groupId, userId, `member-${randomUUID()}`, capVnd, interests],
     );
