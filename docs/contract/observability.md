@@ -71,19 +71,18 @@ including thinking tokens. These are paid-tier-equivalent monitoring rates;
 they do not establish the project's actual bill or require enabling billing.
 The application uses the standard generateContent API, not Batch or Flex.
 
-| Backend variable             | Prepared value | Status                                    |
-| ---------------------------- | -------------- | ----------------------------------------- |
-| `OBS_INPUT_USD_PER_MILLION`  | `0.30`         | Verified reference; not applied to Render |
-| `OBS_OUTPUT_USD_PER_MILLION` | `2.50`         | Verified reference; not applied to Render |
-| `OBS_COST_CAP_USD`           | `0.10`         | Owner-selected reference; not applied     |
+| Backend variable             | Prepared value | Status            |
+| ---------------------------- | -------------- | ----------------- |
+| `OBS_INPUT_USD_PER_MILLION`  | `0.30`         | Applied on Render |
+| `OBS_OUTPUT_USD_PER_MILLION` | `2.50`         | Applied on Render |
+| `OBS_COST_CAP_USD`           | `1`            | Applied on Render |
 
 Set both prices together in Render's service environment when an approved
 deployment is ready. Setting these variables does not itself invoke Gemini.
 Saving runtime configuration can redeploy the service; verify the intended
 commit and runtime health afterward. The comparison amount applies to the
 selected dashboard window (1, 6 or 24 hours), not a daily provider spending cap.
-The owner selected USD 0.10 as this comparison reference on 24 December.
-No production setting was changed while preparing these values.
+The owner first chose USD 0.10 on 24 December and raised it to USD 1 the same day.
 
 The admin UI reads the dashboard, changes the time window, refreshes, and opens a
 trace by a recent run or pasted run ID. It offers no mutation controls.
