@@ -199,3 +199,94 @@ test('the edit body is strict', async (t) => {
       'validation',
     );
 });
+
+test('shared edits by any member are recorded in the original run', async (t) => {
+  const runs = new Map();
+  const events = [];
+  const { api, saved, moved, edit } = await savedPlan(t, {
+    reader: readerWithOutsider(),
+    reports: {
+      runStore: {
+        create: async (run) => void runs.set(run.id, run),
+        get: async (id) => runs.get(id) ?? null,
+        append: async (event) => void events.push(event),
+      },
+      writeEvent: () => {},
+    },
+  });
+  const [run] = runs.values();
+  assert.equal(run.creatorId, 'synthetic-user-1');
+  const since = async (work) => {
+    const start = events.length;
+    const response = await work();
+    return {
+      status: response.status,
+      added: events.slice(start).map(({ event, runId, metrics }) => {
+        assert.equal(runId, run.id);
+        assert.doesNotMatch(JSON.stringify(metrics), /synthetic-user/);
+        const { durationMs, ...rest } = metrics;
+        assert.equal(event === 'validator_run', Number.isFinite(durationMs));
+        return [event, rest];
+      }),
+    };
+  };
+  const passed = [
+    'validator_run',
+    { phase: 'review', valid: true, violations: 0, rules: [] },
+  ];
+
+  assert.deepEqual(
+    await since(() => edit(saved.revision, moved(540), TOKEN_2)),
+    {
+      status: 200,
+      added: [
+        passed,
+        ['schedule_edited', { revision: saved.revision + 1, source: 'manual' }],
+      ],
+    },
+  );
+  // A stale edit is refused before validation and stores no event.
+  assert.deepEqual(await since(() => edit(saved.revision, moved(600))), {
+    status: 409,
+    added: [],
+  });
+  assert.deepEqual(
+    await since(() => edit(saved.revision + 1, moved(600), OUTSIDER)),
+    { status: 404, added: [] },
+  );
+  const invented = moved(600);
+  invented.days[0].stops[0].placeId = 'invented-place';
+  assert.deepEqual(
+    await since(() => edit(saved.revision + 1, invented, TOKEN_2)),
+    {
+      status: 422,
+      added: [
+        [
+          'validator_run',
+          {
+            phase: 'review',
+            valid: false,
+            violations: 1,
+            rules: ['existence'],
+          },
+        ],
+      ],
+    },
+  );
+  // Reading a run's scope directly stays limited to its creator.
+  const reuse = await fetch(api.base, {
+    method: 'POST',
+    headers: {
+      Authorization: `Bearer ${TOKEN_2}`,
+      'Content-Type': 'application/json',
+      'X-Run-Id': run.id,
+    },
+    body: JSON.stringify({
+      candidatePlaceIds: Array.from(
+        { length: 8 },
+        (_, i) => `mock-place-${i + 1}`,
+      ),
+    }),
+  });
+  await problem(reuse, 404, 'not-found');
+});

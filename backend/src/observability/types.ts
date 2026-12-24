@@ -33,5 +33,11 @@ export interface RunScope {
 
 export interface RunEvents {
   open(session: SessionContext, mode: PlannerRun['mode']): Promise<string>;
-  scope(id: string, session: SessionContext): Promise<RunScope>;
+  /** Only the run's creator, unless `sharedPlan`: then any member of its group.
+   * Pass it only after checking that the run's plan is saved and accessible. */
+  scope(
+    id: string,
+    session: SessionContext,
+    options?: { sharedPlan?: boolean },
+  ): Promise<RunScope>;
 }

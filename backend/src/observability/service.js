@@ -81,7 +81,7 @@ export function createRunEvents({
       await scope.flush();
       return run.id;
     },
-    async scope(id, session) {
+    async scope(id, session, { sharedPlan = false } = {}) {
       if (
         typeof id !== 'string' ||
         !/^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i.test(id)
@@ -101,7 +101,7 @@ export function createRunEvents({
       }
       if (
         !run ||
-        run.creatorId !== session.userId ||
+        (!sharedPlan && run.creatorId !== session.userId) ||
         run.groupId !== session.groupId
       )
         throw new Problem(

@@ -140,6 +140,11 @@ Success is 200 with the saved view. The stored `savedAt` records the first Save;
 it does not change on later edits. Edits are not idempotent: a repeated request
 with the old revision is 409.
 
+When the schedule has a run ID, the check in steps 2–3 and a stored edit are
+recorded in that run as `validator_run` and `schedule_edited`, without the
+editor's identity; see [run events](run-events.md). A logging failure returns 503
+although the edit may already be stored, so read the schedule again before retrying.
+
 ## Views
 
 Private draft: `id`, `revision`, `status`, `candidatePlaceIds`,

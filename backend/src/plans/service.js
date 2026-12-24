@@ -256,6 +256,28 @@ export function createPlansService({
     });
   }
 
+  /** Check existence and selection before the validator; record a refusal.
+   * @param {import('../contracts/types.ts').Plan} plan
+   * @param {import('./types.ts').DraftRecord} draft
+   * @param {import('../observability/types.ts').RunScope | null} run */
+  async function checkBoundary(plan, draft, run) {
+    const started = run ? Date.now() : 0;
+    try {
+      await checkPlacesExist(plan, draft, dataReader);
+      checkSelection(plan, draft);
+    } catch (error) {
+      if (run && [409, 422].includes(error.body?.status))
+        run.emit('validator_run', {
+          phase: 'review',
+          durationMs: Math.max(0, Date.now() - started),
+          valid: false,
+          violations: error.body.errors?.length ?? 1,
+          rules: error.body.status === 422 ? ['existence'] : ['selection'],
+        });
+      throw error;
+    }
+  }
+
   /** Review a new or manually edited schedule with its cost and violations.
    * @param {string} id @param {{ revision: number, plan: import('../contracts/types.ts').Plan }} body
    * @param {import('../contracts/types.ts').SessionContext} context
@@ -268,21 +290,7 @@ export function createPlansService({
     const run =
       draft.runId && events ? await events.scope(draft.runId, session) : null;
     try {
-      const boundaryStarted = run ? Date.now() : 0;
-      try {
-        await checkPlacesExist(plan, draft, dataReader);
-        checkSelection(plan, draft);
-      } catch (error) {
-        if (run && [409, 422].includes(error.body?.status))
-          run.emit('validator_run', {
-            phase: 'review',
-            durationMs: Math.max(0, Date.now() - boundaryStarted),
-            valid: false,
-            violations: error.body.errors?.length ?? 1,
-            rules: error.body.status === 422 ? ['existence'] : ['selection'],
-          });
-        throw error;
-      }
+      await checkBoundary(plan, draft, run);
       const review = await reviewPlan(plan, session, {
         dataReader,
         computeCost,
@@ -310,28 +318,40 @@ export function createPlansService({
         'Only a saved schedule can be edited together. Finish this draft with Save.',
       );
     if (draft.revision !== revision) throw staleEdit(draft);
-    await checkPlacesExist(plan, draft, dataReader);
-    checkSelection(plan, draft);
-    const reviewed = await reviewPlan(plan, session, {
-      dataReader,
-      computeCost,
-      now,
-    });
-    if (!reviewed.validation.valid)
-      throw new Problem(
-        422,
-        'plan-invalid',
-        'Invalid plan',
-        'The plan violates backend rules.',
-        reviewed.validation.violations,
+    const run =
+      draft.runId && events
+        ? await events.scope(draft.runId, session, { sharedPlan: true })
+        : null;
+    try {
+      await checkBoundary(plan, draft, run);
+      const reviewed = await reviewPlan(plan, session, {
+        dataReader,
+        computeCost,
+        now,
+        observe: run?.emit,
+      });
+      if (!reviewed.validation.valid)
+        throw new Problem(
+          422,
+          'plan-invalid',
+          'Invalid plan',
+          'The plan violates backend rules.',
+          reviewed.validation.violations,
+        );
+      const updated = await store.updateSaved(
+        { ...draft, ...reviewed, revision: revision + 1 },
+        revision,
       );
-    const updated = await store.updateSaved(
-      { ...draft, ...reviewed, revision: revision + 1 },
-      revision,
-    );
-    if (updated) return toPlanView(updated);
-    // Someone else committed first: show their version instead of replacing it.
-    throw staleEdit((await store.get(id)) ?? draft);
+      // Someone else committed first: show their version instead of replacing it.
+      if (!updated) throw staleEdit((await store.get(id)) ?? draft);
+      run?.emit('schedule_edited', {
+        revision: updated.revision,
+        source: 'manual',
+      });
+      return toPlanView(updated);
+    } finally {
+      await run?.flush();
+    }
   }
 
   /** Generate only after the creator confirms candidates. Never share here.
