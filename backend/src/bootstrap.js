@@ -1,3 +1,4 @@
+import { createReportStore } from './reports/postgres-store.js';
 import { loadPlaceImages } from './data/place-images.js';
 import { randomBytes } from 'node:crypto';
 import { isIP } from 'node:net';
@@ -8,12 +9,15 @@ import { createSupabaseVerifier } from './auth/middleware.js';
 import { createDatabase } from './database.js';
 import { createPostgresGroupsStore } from './groups/postgres-store.js';
 import { createPostgresPlacesStore } from './places/postgres-store.js';
+import { createPostsStore } from './posts/postgres-store.js';
 import { createPostgresProfilesStore } from './profile/postgres-store.js';
 import { createPostgresPlansStore } from './plans/postgres-store.js';
 import { createPostgresRunEventsStore } from './observability/postgres-store.js';
 import { createRunEvents } from './observability/service.js';
 import { createPostgresSloStore } from './observability/slo-store.js';
 import { createPostgresObservabilityReader } from './observability/read-store.js';
+import { createPostgresCompanionsStore } from './companions/postgres-store.js';
+import { createCompanionsService } from './companions/service.js';
 import { withGroupStore } from './data/group-reader.js';
 import { withLiveWeather } from './data/weather.js';
 import { calculatePlanCost } from './cost/index.js';
@@ -35,6 +39,11 @@ const WEB_MODEL_ATTEMPTS = 6;
  *   env?: NodeJS.ProcessEnv,
  *   development?: boolean,
  *   dataReader?: import('./contracts/types.ts').DataReader,
+ *   companions?: {
+ *     store?: import('./companions/types.ts').CompanionsStore,
+ *     model?: import('./companions/types.ts').CompanionModel|null,
+ *     verifyToken?: (token:string)=>Promise<{userId:string}|null>
+ *   },
  *   observability?: {
  *     verifyToken?: (token: string) => Promise<{userId: string}|null>,
  *     loadRole?: (id: string) => Promise<unknown>,
@@ -48,6 +57,8 @@ const WEB_MODEL_ATTEMPTS = 6;
  *     computeCost?: import('./validator/budget.js').ComputeCost,
  *     model?: { generate: Function, model?: string },
  *     store?: import('./plans/types.ts').PlansStore,
+ *     reportStore?: import('./reports/types.ts').ReportStore,
+ *     loadRole?: (id:string)=>Promise<string>,
  *     runStore?: import('./observability/types.ts').RunEventsStore,
  *     writeEvent?: (line: string) => void
  *   },
@@ -60,6 +71,7 @@ export function createBackend({
   planner,
   dataReader,
   observability,
+  companions,
   now = Date.now,
 } = {}) {
   const port = Number(env.PORT || 3000);
@@ -109,6 +121,8 @@ export function createBackend({
   const planStore =
     planner?.store ?? (database ? createPostgresPlansStore(database) : null);
   const planVerifier = planner?.verifyToken ?? verifyToken;
+  const reportStore =
+    planner?.reportStore ?? (database ? createReportStore(database) : null);
   const runStore =
     planner?.runStore ??
     (database ? createPostgresRunEventsStore(database) : null);
@@ -128,6 +142,9 @@ export function createBackend({
         })
       : null);
 
+  const companionsStore =
+    companions?.store ??
+    (database ? createPostgresCompanionsStore(database) : null);
   const app = createApp({
     runtimeCommit: env.RENDER_GIT_COMMIT || 'unknown',
     loadCatalogue: () => reader.listPlaces(),
@@ -142,6 +159,19 @@ export function createBackend({
     groupsStore,
     placesStore,
     profilesStore,
+    companions: {
+      verifyToken: companions?.verifyToken ?? verifyToken,
+      service: companionsStore
+        ? createCompanionsService({
+            store: companionsStore,
+            model:
+              /** @type {import('./companions/types.ts').CompanionModel|null} */ (
+                companions?.model !== undefined ? companions.model : model
+              ),
+          })
+        : undefined,
+    },
+    postsStore: database ? createPostsStore(database) : undefined,
     observability: {
       verifyToken: observability?.verifyToken ?? verifyToken,
       loadRole:
@@ -171,6 +201,15 @@ export function createBackend({
       planStore && planVerifier
         ? {
             verifyToken: planVerifier,
+            reports: reportStore
+              ? {
+                  store: reportStore,
+                  now,
+                  writeEvent: planner?.writeEvent,
+                  loadRole:
+                    planner?.loadRole ?? ((id) => profilesStore.getRole(id)),
+                }
+              : undefined,
             service: createPlansService({
               dataReader: reader,
               computeCost,

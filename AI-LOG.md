@@ -1,9 +1,67 @@
-# AI-LOG — PA4
+# AI-LOG — PA4 and PA5
 
 Earlier history: [PA3](docs/pa3/AI-LOG.md), [PA2](docs/pa2/AI-LOG.md).
 
 Each entry names the tool, the part it was used for, what changed, what the team
 rejected and why, and what was verified. Leave out Rejected when nothing was.
+
+## 2026-12-23 — PA5 implementation review for #51 (Nghi Văn)
+
+**Shared editing [#44](https://github.com/Tienluat123/WebNC/pull/56) · Claude Code and Codex**
+
+- Changed: Claude Code added revision checks and conflict review. Codex
+  [fixed the missing INSERT column](https://github.com/Tienluat123/WebNC/commit/23a66a6)
+  after PostgreSQL reported five values for four columns.
+- Verified: the first run used a seeded group, so Codex repeated the test
+  through the create (201) and join (200) APIs. The second editor saw 409,
+  reviewed the first change and retried. Both sessions read 09:05–11:40
+  at revision 7.
+
+**Stop reports [#45](https://github.com/Tienluat123/WebNC/pull/62) · Codex**
+
+- Changed: derived the run from the saved schedule and committed the report and
+  event together. Forcing the event insert to fail returned 503 and left
+  the report count unchanged.
+- Rejected: the initial mobile test assumed the stop controls were visible
+  on load. At 390 px the map opened first. Selecting Lịch trình exposed
+  the report button. The member submitted a report (201) and the admin
+  saw it in the matching trace. The member's trace request returned 404.
+
+**Posts [#46](https://github.com/Tienluat123/WebNC/pull/64) · Codex**
+
+- Changed: added admin approval for promotions after [#36](https://github.com/Tienluat123/WebNC/issues/36).
+  Business self-approval returned 403. Members could like and comment after
+  approval. The [tool comparison](https://github.com/Tienluat123/WebNC/blob/e930419/backend/test/contract/posts.test.js)
+  found identical results from all seven tools before and after approval.
+
+**Post-mortem [#49](https://github.com/Tienluat123/WebNC/pull/61) · Claude Code and Codex**
+
+- Rejected: Claude Code's draft placed the passing result at 08:39 on
+  17 December. Codex checked the [eval job](https://github.com/Tienluat123/WebNC/actions/runs/49952440024/job/153967402404).
+  It started at 01:39:02 UTC. The scoring line at 01:41:35 UTC showed
+  `w08`, zero violations and 45,000 VND per member.
+- Changed: [separated job start from scoring](https://github.com/Tienluat123/WebNC/commit/1b4b159)
+  at 08:41:35 UTC+7. Removed the claim that the injected text caused the model
+  to choose the expensive item.
+  The evidence establishes that the CLI exported a rejected draft.
+
+**Integration on 24 December · Codex and Claude Code**
+
+- Changed: Codex aligned `get_profile` with the published eval in
+  [PR #69](https://github.com/Tienluat123/WebNC/pull/69), without editing the eval.
+  `member: 'self'` is a fixed marker; the group still comes from the session.
+- Rejected: Codex logged that every provider request in the CI rerun got HTTP 429.
+  Claude Code read `run-report.json` and found 41,378 input tokens, so some calls
+  had succeeded. The log and the PR text were corrected.
+- Changed: while merging #45, Claude Code found that the admin trace showed a stop
+  report as "Mở form · Thủ công", because the page had no case for the new event.
+  All 368 tests had passed with the wrong label; reading the code found it.
+- Verified: checks, real-model eval and SonarCloud passed on PR #56, #61, #62, #64
+  and #69 before each merge.
+
+Chrome checks used PA3 sign-ins and disposable local PostgreSQL databases, before
+the 24 December merges. Production verification and measured model costs require
+deployment metrics.
 
 ## 2026-12-15 — PA4 setup
 
@@ -245,12 +303,47 @@ contract coverage for detail descriptions, profile ownership/persistence and gro
 defaults. Verified: focused contract/injection tests 17/17, full `npm test` 319/319,
 lint, typecheck, build, and Prettier on all changed text/code files passed.
 
+## 2026-12-21 — Post-mortem of the over-cap plan (#49)
+
+Tool: Claude Code drafted it from the commits, the two CI runs, the stored files of the red
+run and the code at `5a6a034`. Verified: times and numbers were read from git, the GitHub run
+logs and the report files; no commit or run was recreated. Still to confirm by the team: the
+owners of the follow-ups.
+
+## 2026-12-23 — Verify the incident timeline (#49)
+
+Codex checked Git, PR #29 and CI runs 49951092810 and 49952440024. The AI draft
+used the 08:39 job start for the green result. The scoring log shows 08:41:35
+UTC+7. Removed the unsupported claim that injection caused the model's choice.
+The saved evidence shows an over-cap plan and the CLI path that exported it.
+Updated the web logging follow-up from PR #59. All 9 agent reliability tests passed.
+Full `npm run check` passed on pa5/49-postmortem (321 tests, none skipped).
+
+## 2026-12-24 — PR #61 integration review (#49)
+
+Codex compared the incident amounts and commit times with the archived red eval
+report and Git history, then merged main 327522e into the PR branch without
+conflicts. Node 22.23.2 and npm 10.9.8: `npm run check` passed with 358 tests,
+none failed or skipped, plus lint, format, types and build.
+
 ## 2026-12-18 — PR #54 check fixes
 
 Tool: Codex. Changed: made Prettier preserve the repository's existing line endings,
 handled profile-save promises, marked component props readonly, and removed a nested
 ternary flagged by Sonar. Verified: `npm run format:check`, `npm run lint`,
 `npm run typecheck`, `npm test` (319/319), and `npm run build` all passed.
+
+## 2026-12-18 — Edit a shared schedule together (#44)
+
+Tool: Claude Code wrote the contract, tests, backend and web editor; the user chose that
+any group member may edit a saved schedule, while drafts stay private.
+Verified: `npm test` 321 pass, 0 fail, 1 skipped (already skipped before); lint, typecheck
+and build pass. The new HTTP tests cover a second editor from the same revision (409, first
+edit intact), two simultaneous edits (one 200, one 409), a rule-breaking edit (422, not
+stored) and outsiders (404).
+Not verified: the web editor in a browser, PostgreSQL `updateSaved`, and the real `eval`
+run (it runs in the PR).
+Known gap: a repeated Save with the old revision still returns the newest saved view.
 
 ## 2026-12-23 — Runtime version (#37)
 
@@ -271,6 +364,28 @@ Tool: Codex. Published the authorized version branch as
 [PR #58](https://github.com/Tienluat123/WebNC/pull/58). Verified: GitHub `checks`,
 real-model `eval` and SonarCloud all passed. No merge, deployment or rollback
 performed in this step.
+
+## 2026-12-23 — Posts and promotional approval (#46)
+
+Codex implemented the full text feed after #36 confirmed no cuts. Profiles
+supply roles. Ignored spoofed role headers and rejected approval fields on
+creation. Pending ads are visible only to their author and admins. The post
+store stays outside the planner. Three HTTP tests returned 404 before wiring
+the routes. All seven tool results matched before and after ad approval.
+
+Node 22.23.2 and npm 10.9.8 passed `npm run check` (341 tests, none skipped).
+Chrome with three PA3 logins and disposable PostgreSQL 18 verified pending
+visibility, 403 for self-approval and member advertising, admin approval,
+moments, likes, comments and unlike, including a 390 px member viewport.
+Only the local database had test roles. No cloud migrations or deployment.
+
+## 2026-12-24 — PR #64 integration review (#46)
+
+Codex integrated main 327522e locally. Resolved four conflicts by retaining
+both the posts and admin observability routes, navigation, mobile styles and
+Vite proxies. No cloud migration or deployment was performed.
+Node 22.23.2 and npm 10.9.8: `npm run check` passed 361 tests, none failed or
+skipped, plus lint, format, types and build. CI on this integration is not run.
 
 ## 2026-12-23 — Planner run events (#38)
 
@@ -302,6 +417,31 @@ Fixed that projection without changing refusals. Verified existence/selection
 refusal events and an over-budget Save with no `plan_saved`; the final combined
 clean-source check passed 333/333 tests, lint, format, types and build.
 
+## 2026-12-23 — Report a saved stop (#45)
+
+Codex added per-schedule reports and an admin trace for group members. Rejected
+client-supplied run IDs and reporter IDs. The server uses the saved plan and
+verified session. Notes stay out of metrics. Report and event commit together.
+Two HTTP tests failed with 404 before implementation. Node 22.23.2 and npm
+10.9.8 passed `npm run check` (340 tests, none skipped).
+
+Chrome, two PA3 logins and disposable PostgreSQL 18 with fixture weather:
+on mobile the first check looked for the button in map view. After selecting
+Lịch trình at 390 px the second member submitted a wrong-price report (201).
+Both accounts saw it. A local admin opened the matching run, a member got 404.
+Forcing the event insert to fail returned 503 and left the report count unchanged.
+Group membership was seeded locally because the group INSERT fix is on #44.
+No shared database or role changes. The general trace dashboard remains with #39.
+
+## 2026-12-24 — PR #62 integration review (#45)
+
+Codex integrated main 327522e locally. The event schema conflict was resolved by
+keeping main's exported `eventMetricSchemas` and adding `problem_reported` to it.
+Node 22.23.2 and npm 10.9.8: `npm run check` passed 360 tests, none failed or
+skipped, plus lint, format, types and build. A second run hit the existing SLO
+CLI test's five-second child-process timeout (359 pass, 1 fail); the focused
+test then passed in 1.9 seconds. CI on this integration is not run.
+
 ## 2026-12-23 — Role boundary and private access file (#41)
 
 Tool: Codex. Changed: member/business/admin profile roles, a backend
@@ -322,6 +462,19 @@ Integration update: after the authorized merge of PR #59, merged current `main`
 into #41 and preserved both migration/log sections. The combined clean-source
 `npm run check` passed: 338/338 tests, lint, format, types and build. No cloud
 migration or account provisioning performed.
+
+## 2026-12-23 — Group insert and shared editing (#44)
+
+Codex merged main ce57958 locally, keeping both AI-LOG histories. PostgreSQL
+rejected five values for four group_members columns. Added interests to the
+INSERT used by both create and join. The earlier seeded group bypassed this
+failure, so the retest used the actual group APIs (201 create, 200 join).
+Two PA3 accounts signed in through Supabase Auth in separate Chrome contexts.
+On migrated local PostgreSQL 18 with fixture weather, A saved 09:05, B saw
+409 and A’s change, then retried with 11:40. Both reads returned 09:05–11:40
+at revision 7. No cloud migration or deployment test. The configured remote
+database lacked public.profiles during the initial check.
+Node 22.23.2, npm 10.9.8: npm run check passed (345 tests, none skipped).
 
 ## 2026-12-23 — Read-only dashboard and trace (#39)
 
@@ -480,3 +633,143 @@ pricing/reference configuration, live checks, SLO/alerts and submission remain p
   was changed, and no call or test was needed for this documentation update.
 - The owner selected USD 0.10 as the dashboard comparison reference. The prepared
   input/output rates and reference remain unapplied on Render; billing is unchanged.
+
+## 2026-12-24 — Opt-in companion discovery (#47)
+
+- Added authenticated consent/preferences, 12-person discovery, explicit AI scoring,
+  mutual block and reporter-only hiding. Three new backend-only tables use RLS and
+  browser privilege revocation; ordered profile locks serialize restrictions.
+- Only fixed interest codes and fresh aliases enter the existing get_profile JSON
+  tool boundary. Its planner schema/behavior is unchanged; no eighth tool, identity,
+  public UUID, free text or private account fields reach Gemini. Scoring is bounded
+  to 30 seconds, strict JSON and one in-flight request per caller; no fallback score.
+  Visibility is queried again after generation, including caller withdrawal.
+- The group page has a collapsed discovery section, explicit consent, saved-interest
+  controls, AI button, block/report and real loading/error states. Account changes
+  clear local scores, model failures preserve saved selections, and the dev proxy
+  includes /companions. No provider/dependency was added.
+- Red evidence: missing routes returned 404, missing client module, and malformed
+  JSON returned an internal error. Added 8 meaningful HTTP/client cases; fixture
+  types were corrected separately without weakening assertions. Concurrent cases
+  have bounded waits so a missing route cannot leave a test running indefinitely.
+- Disposable PostgreSQL 14.20 verified the migration, consent, two-way blocking,
+  reporter-only hiding, duplicate requests, concurrent opposite blocks (204/404),
+  private identity projection and anon/authenticated table denial with one fake
+  model call. Local Chrome passed opt-in/out, explicit scoring, block/report,
+  account changes, error recovery and a 390 px layout without overflow; two fake
+  model calls, external HTTPS blocked. No production data or model was used.
+- Companion scores are separate from itinerary runs; no planner event/group was
+  fabricated. Cloud migration/deployment and a real user-triggered score remain
+  pending before closing #47.
+- The final parser uses bounded string framing for optional JSON fences rather
+  than an overlapping-whitespace regex, preventing another SMTP-style Sonar
+  backtracking finding. The serialized-provider case also exercises fenced JSON.
+- Final `npm run check` passed: 366/366 tests, lint, format, types and build.
+  Eight cases are new for #47; no real model call or cloud data change was made.
+
+## 2026-12-24 — Session-scoped profile tool contract
+
+- CI on PR #56 and #61 exposed seven `get_profile` calls per eval run with `{}`
+  where the published eval expects a `member` string. The resulting structure
+  rates were 25/32 (78.1%) and 24/31 (77.4%), below the 80% gate; both PRs stayed
+  unmerged. No eval data, validator or recorded call count was changed.
+- With Văn's approval, changed the actual tool call to
+  `get_profile({ member: 'self' })`. The fixed marker cannot select a person or
+  group; the tool continues to read the verified backend session. Tests first
+  failed 4/41 focused cases; after the code change 41/41 passed. A fake-model
+  run was scored by the published eval with every logged tool call structurally
+  valid and the recorded call count matching the log.
+- Node 22.23.2 and npm 10.9.8: `npm run check` passed 359/359 tests, lint,
+  format, types and build. PR #69 CI checks and SonarCloud passed. The published
+  eval scored 21/21 calls valid (100%), then 28/28 on one bounded rerun; both
+  runs had zero plan violations. All seven travel requests ended on HTTP 429 in
+  each run, so the independent model-contribution gate failed at 0/7. The rerun
+  still had some successful model calls (41,378 input tokens) before the errors.
+  The PR stays Draft; no further provider calls were made.
+- The 429s point to the daily quota, not the per-minute one: the client retries a
+  per-minute 429 up to ten times but stops at once on a `PerDay` one, and most
+  requests stopped after a single attempt. The report does not store the quota id,
+  so this is inferred. Daily quotas reset at midnight Pacific time.
+- Văn then replaced the repository's `GEMINI_API_KEY` CI secret and authorized a
+  new run. The key's Google project was not checked here; the deployment's own
+  key was not touched.
+
+## 2026-12-24 — Shared editing on the profile contract fix (#44)
+
+- Merged main `2806682` (PR #69) into the #44 branch without conflicts. The earlier
+  eval on this PR failed the structure score on `get_profile` calls without
+  `member`, which that PR fixes. All seven requests in that run also ended on HTTP
+  429 (0/7 model plans). No eval data or validator was changed here.
+- Read the shared-edit store, service and web editor again; no change was needed.
+- Node 22.23.2, npm 10.9.8: lint, format, types, 366/366 tests and build passed.
+  The real-model eval runs in the PR.
+
+## 2026-12-24 — Post-mortem brought up to date (#49)
+
+- Merged main `606ac0c` (PR #69 and PR #56) into the #49 branch without conflicts.
+- Two statements had gone stale: #40 is now a merged model-request SLO, not a
+  proposal, and #38 recorded `validator_run` on the deployment. Reworded both; no
+  deployed `run_limited` evidence was found, and the document says so.
+- The previous eval on this PR failed on `get_profile` calls without `member` and
+  on HTTP 429 for all seven requests. No eval data or validator was changed.
+
+## 2026-12-24 — Stop reports on shared editing and the dashboard (#45)
+
+- Merged main `a0a761f` (PR #69, #56 and #61) into the #45 branch without
+  conflicts. Read the merged schedule view: shared editing (#44) and stop reports
+  both stay in place.
+- Review found that the admin trace (#39) had no case for `problem_reported` and
+  showed a report as "Mở form · Thủ công". It now shows the problem kind and place
+  ID, never the note. No automated test covers this label.
+- Node 22.23.2, npm 10.9.8: lint, format, types, 368/368 tests and build passed.
+  The merged screens were not opened in a browser again, and
+  `20261223020000_problem_reports.sql` has not been applied to the cloud database.
+
+## 2026-12-24 — Posts on the merged #44, #45 and #49 work (#46)
+
+- Merged main `785d6fa` (PR #69, #56, #61 and #62) into the #46 branch without
+  conflicts. Backend wiring keeps the planner, stop reports, dashboard and posts.
+- Read the posts store, routes, page and migration again; no change was needed.
+- The first check failed 1/371: the seven-tool comparison test still called
+  `get_profile` with `{}`, which the contract from PR #69 refuses. The test now sends
+  `{ member: 'self' }`; its assertions are unchanged.
+- Node 22.23.2, npm 10.9.8: lint, format, types, 371/371 tests and build then
+  passed. The merged screens were not opened in a browser again, and
+  `20261223030000_posts.sql` has not
+  been applied to the cloud database.
+
+## 2026-12-24 — Shared edits in the run trace (#44)
+
+- Tool: Claude Code. Ran main `c0e570c` locally with all nine migrations on a
+  disposable PostgreSQL 18, synthetic accounts and a fake local sign-in: 31 API
+  checks plus browser flows for #44, #45 and #46 passed. No Supabase, model or
+  deployment was used.
+- Found there: a shared edit returned 200 but wrote no `validator_run` or
+  `schedule_edited`, although the run-event contract lists every successful edit.
+- Changed: `PUT /:id/shared` now records both in the schedule's original run. A run
+  was writable only by its creator, so a one-line emit would have returned 404 to
+  other members; the group check is relaxed only for a saved plan the caller may
+  already open. Reusing another member's run elsewhere is still 404.
+- Verified: the new HTTP test failed before the change (no events) and passed after.
+  Node 22.23.2, npm 10.9.8: lint, format, types, 372/372 tests and build passed.
+
+## 2026-12-24 — Companions on the merged main (#47)
+
+- The earlier PR #68 eval (run 51492355306) met HTTP 429 in all 7 requests: 0 model
+  plans, and 7/21 fallback calls lacked the `get_profile` `member` argument. PR #69
+  fixed that argument on main. No evaluator, data or validator was changed here.
+- Tool: Claude Code. Merged main `1dc408b` and kept both sides of the four conflicts
+  (posts and companions wiring, dev proxy, this log).
+- Found after the merge, with no Git conflict: scoring still called
+  `get_profile({})`, which the new contract refuses. Only 5/8 companion tests passed
+  (1 failed, 2 cancelled); with `{ member: 'self' }` 8/8 passed. Tests are unchanged.
+- Node 22.23.2, npm 10.9.8: lint, format, types, 380/380 tests and build passed. The
+  merged screens were not opened in a browser again, and
+  `20261224010000_companions.sql` has not been applied to the cloud database.
+
+## 2026-12-24 — Numeric trace order on the merged main (#39)
+
+- Tool: Claude Code. Merged main `adb61da` (PR #68 included); only this log had a
+  conflict and both sides are kept. The query fix itself is unchanged.
+- Node 22.23.2, npm 10.9.8: lint, format, types, tests and build ran again after the
+  merge. The fix is not deployed yet, so ordered live trace acceptance stays open.

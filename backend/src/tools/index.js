@@ -7,6 +7,7 @@ import {
 import { calculatePlanCost } from '../cost/index.js';
 import { createPlanValidator } from '../validator/index.js';
 import { withForecastSnapshot } from '../data/weather.js';
+import { createProfileTool } from './profile.js';
 
 /** @param {string} code @param {string} message */
 export class ToolDataError extends Error {
@@ -57,13 +58,7 @@ export function createTools({
   const safeSession = parseSession(session);
 
   return {
-    async get_profile(args) {
-      parseToolArgs('get_profile', args);
-      return parseToolResult(
-        'get_profile',
-        await reader.getProfile(safeSession),
-      );
-    },
+    get_profile: createProfileTool(() => reader.getProfile(safeSession)),
 
     async search_places(args) {
       const parsed = parseToolArgs('search_places', args);

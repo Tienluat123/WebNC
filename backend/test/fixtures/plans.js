@@ -25,6 +25,18 @@ export function createTestPlansStore() {
         [...savedPlans.values()].filter((record) => record.groupId === groupId),
       );
     },
+    async updateSaved(record, expectedRevision) {
+      const current = drafts.get(record.id);
+      if (
+        !current ||
+        current.revision !== expectedRevision ||
+        current.status !== 'saved'
+      )
+        return null;
+      savedPlans.set(record.id, structuredClone(record));
+      drafts.set(record.id, structuredClone(record));
+      return structuredClone(record);
+    },
     async compareAndSwap(record, expectedRevision) {
       const current = drafts.get(record.id);
       if (
@@ -46,6 +58,7 @@ export function createTestPlansStore() {
 /** @param {import('node:test').TestContext} t
  * @param {{ reader?: Partial<import('../../src/contracts/types.ts').DataReader>,
  * computeCost?: import('../../src/validator/budget.js').ComputeCost,
+ * reports?: Record<string, any>,
  * store?: ReturnType<typeof createTestPlansStore>, configured?: boolean }} options */
 export async function servePlans(t, options = {}) {
   const baseReader = createMockDataReader();
@@ -72,6 +85,7 @@ export async function servePlans(t, options = {}) {
       options.configured === false
         ? undefined
         : {
+            ...options.reports,
             store,
             computeCost,
             verifyToken: async (token) => {

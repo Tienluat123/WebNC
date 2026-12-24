@@ -182,3 +182,19 @@ verified run `698090f4-f625-489d-a6ea-3ed30a0f706c`: 23 ordered events from
 `request_opened` to `plan_saved`, including `validator_run` and `schedule_edited`.
 All event metrics passed the closed privacy schema. This is a real manual Save,
 not the ten-request AI/manual study or the final tagged-release evidence.
+
+## Companion discovery — local implementation (#47)
+
+The group page includes **Tìm bạn đồng hành**, collapsed until opened. A signed-in
+user explicitly chooses fixed interests and opts in before appearing or discovering
+others. Cards show random public pseudonyms and shared interest categories. AI
+scores run only after pressing the scoring button, use only the validated
+`get_profile` interest/alias projection, and are never replaced with invented
+fallback values. Private account/group free-text interests, names, emails and IDs
+are excluded from model input.
+
+Block hides both directions; reporting records a fixed reason and hides the target
+from its reporter. Visibility is checked again after model generation. See the
+[contract and privacy boundary](docs/contract/companions.md). All local checks passed with 366/366 tests; PostgreSQL and Chrome checks used
+synthetic identities/models only. The live companion migration,
+deployment and actual scoring/block/report acceptance are still pending.

@@ -1,0 +1,114 @@
+.companions > p {
+  max-width: 70ch;
+}
+.companion-interests {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem 1rem;
+  border: 0;
+  padding: 0;
+  margin-block: 1rem;
+}
+.companion-interests legend {
+  font-weight: 600;
+  margin-bottom: 0.5rem;
+}
+.companion-interests label,
+.companion-consent label {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+}
+.companions input[type='checkbox'] {
+  width: auto;
+  min-height: auto;
+  accent-color: #137448;
+}
+.companion-consent,
+.companion-actions,
+.companion-actions form,
+.companion-card-heading {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+}
+.companion-consent {
+  justify-content: space-between;
+  margin-block: 1rem;
+}
+.companion-list {
+  display: grid;
+  gap: 1rem;
+  list-style: none;
+  padding: 0;
+  margin-block: 1rem;
+}
+.companion-card {
+  border: 1px solid #d5e5db;
+  border-radius: 12px;
+  padding: 1rem;
+  min-width: 0;
+}
+.companion-card-heading {
+  justify-content: space-between;
+}
+.companion-card h3 {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+.companion-score {
+  color: #185f40;
+  background: #eaf6ee;
+  padding: 0.3rem 0.6rem;
+  border-radius: 99px;
+}
+.companion-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  padding: 0;
+  list-style: none;
+  margin-block: 0.75rem;
+}
+.companion-tags li {
+  background: #f1f5f2;
+  border-radius: 6px;
+  padding: 0.25rem 0.5rem;
+}
+.companion-actions span {
+  color: #506357;
+  font-size: 0.9rem;
+}
+.companions-message {
+  display: block;
+  color: #185f40;
+  margin-block: 0.75rem;
+}
+@media (max-width: 540px) {
+  .companion-actions form,
+  .companion-actions label,
+  .companion-consent {
+    align-items: stretch;
+    flex-direction: column;
+  }
+  .companion-consent label {
+    flex-direction: row;
+    align-items: flex-start;
+  }
+  .companion-actions form,
+  .companion-actions select {
+    width: 100%;
+    max-width: 100%;
+    min-width: 0;
+  }
+}
+
+.companion-discovery > summary {
+  cursor: pointer;
+  padding: 1rem;
+  border: 1px solid #d5e5db;
+  border-radius: 12px;
+  font-weight: 600;
+  margin-block: 1rem;
+}

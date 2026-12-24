@@ -17,6 +17,10 @@ ID, never a model argument or a replacement header. New draft/saved views contai
 `runId`; older records may omit it. For older clients that omit the header, an
 enabled backend opens the run at their first create/propose request. Such runs
 cannot measure earlier form interaction; the UI opens the run before interaction.
+Editing a saved schedule together also records to its original run, whichever group
+member edits. That endpoint and [stop reports](problem-reports.md) are the only ones
+that write to a run their caller did not open.
+
 An existing draft keeps its original run when restored. A new form opens a new
 run; changing between AI/manual selection keeps the original run and its time.
 
@@ -29,16 +33,17 @@ labels are accepted. No prompts, tool arguments/results, user-written content,
 provider responses, raw errors, credentials, user/group IDs, names or emails enter
 this boundary. Unknown model/tool/error labels are mapped to fixed labels.
 
-| Event             | Measurements                                                                                                                                |
-| ----------------- | ------------------------------------------------------------------------------------------------------------------------------------------- |
-| `request_opened`  | Initial mode, from opening the authenticated form                                                                                           |
-| `model_call`      | Model label, duration, success/error category, provider attempts, input/output/thinking tokens; missing usage is null, not an invented zero |
-| `tool_call`       | Tool label, source, duration, schema-valid flag and success                                                                                 |
-| `repair_round`    | Actual repair round number                                                                                                                  |
-| `validator_run`   | Phase, duration, validity, violation count and fixed rule labels; no violation text                                                         |
-| `run_limited`     | Actual timeout/tool/repair reason, elapsed active time, tool count and repair count                                                         |
-| `schedule_edited` | Revision and AI/manual source after an update succeeds                                                                                      |
-| `plan_saved`      | Revision and elapsed time from form opening, after Save succeeds                                                                            |
+| Event              | Measurements                                                                                                                                |
+| ------------------ | ------------------------------------------------------------------------------------------------------------------------------------------- |
+| `request_opened`   | Initial mode, from opening the authenticated form                                                                                           |
+| `model_call`       | Model label, duration, success/error category, provider attempts, input/output/thinking tokens; missing usage is null, not an invented zero |
+| `tool_call`        | Tool label, source, duration, schema-valid flag and success                                                                                 |
+| `repair_round`     | Actual repair round number                                                                                                                  |
+| `validator_run`    | Phase, duration, validity, violation count and fixed rule labels; no violation text                                                         |
+| `run_limited`      | Actual timeout/tool/repair reason, elapsed active time, tool count and repair count                                                         |
+| `schedule_edited`  | Revision and AI/manual source after an update succeeds                                                                                      |
+| `problem_reported` | Saved stop place ID and problem category only. Written atomically with the [report](problem-reports.md).                                    |
+| `plan_saved`       | Revision and elapsed time from form opening, after Save succeeds                                                                            |
 
 Model/provider failures and rejected tool schemas are measured too. Metrics do
 not change the agent's 12-call, 90-second or two-repair ceilings. A failed

@@ -39,6 +39,16 @@ const notFound = () =>
   new Problem(404, 'not-found', 'Not found', 'The plan is unavailable.');
 const conflict = (detail) => new Problem(409, 'conflict', 'Conflict', detail);
 
+/** 409 for an edit made from an old revision; carries the latest saved view.
+ * @param {import('./types.ts').DraftRecord} latest */
+function staleEdit(latest) {
+  const problem = conflict(
+    'Someone else changed this schedule. Review their change before editing again.',
+  );
+  problem.body.current = toPlanView(latest);
+  return problem;
+}
+
 /** Compose the reader, cost function and store for the planner API operations.
  * @param {{
  * dataReader: import('../contracts/types.ts').DataReader,
@@ -61,7 +71,7 @@ export function createPlansService({
     !dataReader ||
     typeof computeCost !== 'function' ||
     !store ||
-    ['create', 'get', 'listSaved', 'compareAndSwap'].some(
+    ['create', 'get', 'listSaved', 'compareAndSwap', 'updateSaved'].some(
       (method) => typeof store[method] !== 'function',
     )
   )
@@ -246,6 +256,28 @@ export function createPlansService({
     });
   }
 
+  /** Check existence and selection before the validator; record a refusal.
+   * @param {import('../contracts/types.ts').Plan} plan
+   * @param {import('./types.ts').DraftRecord} draft
+   * @param {import('../observability/types.ts').RunScope | null} run */
+  async function checkBoundary(plan, draft, run) {
+    const started = run ? Date.now() : 0;
+    try {
+      await checkPlacesExist(plan, draft, dataReader);
+      checkSelection(plan, draft);
+    } catch (error) {
+      if (run && [409, 422].includes(error.body?.status))
+        run.emit('validator_run', {
+          phase: 'review',
+          durationMs: Math.max(0, Date.now() - started),
+          valid: false,
+          violations: error.body.errors?.length ?? 1,
+          rules: error.body.status === 422 ? ['existence'] : ['selection'],
+        });
+      throw error;
+    }
+  }
+
   /** Review a new or manually edited schedule with its cost and violations.
    * @param {string} id @param {{ revision: number, plan: import('../contracts/types.ts').Plan }} body
    * @param {import('../contracts/types.ts').SessionContext} context
@@ -258,21 +290,7 @@ export function createPlansService({
     const run =
       draft.runId && events ? await events.scope(draft.runId, session) : null;
     try {
-      const boundaryStarted = run ? Date.now() : 0;
-      try {
-        await checkPlacesExist(plan, draft, dataReader);
-        checkSelection(plan, draft);
-      } catch (error) {
-        if (run && [409, 422].includes(error.body?.status))
-          run.emit('validator_run', {
-            phase: 'review',
-            durationMs: Math.max(0, Date.now() - boundaryStarted),
-            valid: false,
-            violations: error.body.errors?.length ?? 1,
-            rules: error.body.status === 422 ? ['existence'] : ['selection'],
-          });
-        throw error;
-      }
+      await checkBoundary(plan, draft, run);
       const review = await reviewPlan(plan, session, {
         dataReader,
         computeCost,
@@ -282,6 +300,55 @@ export function createPlansService({
       const updated = await updateDraft(draft, { ...review, status: 'review' });
       run?.emit('schedule_edited', { revision: updated.revision, source });
       return updated;
+    } finally {
+      await run?.flush();
+    }
+  }
+
+  /** Let any group member edit a schedule that is already shared. A stale
+   * revision is refused with the latest version, never overwritten.
+   * @param {string} id @param {{ revision: number, plan: import('../contracts/types.ts').Plan }} body
+   * @param {import('../contracts/types.ts').SessionContext} context */
+  async function updateShared(id, body, context) {
+    parseBody('schedule', body);
+    const { revision, plan } = structuredClone(body);
+    const { draft, session } = await loadAccessibleDraft(id, context);
+    if (draft.status !== 'saved')
+      throw conflict(
+        'Only a saved schedule can be edited together. Finish this draft with Save.',
+      );
+    if (draft.revision !== revision) throw staleEdit(draft);
+    const run =
+      draft.runId && events
+        ? await events.scope(draft.runId, session, { sharedPlan: true })
+        : null;
+    try {
+      await checkBoundary(plan, draft, run);
+      const reviewed = await reviewPlan(plan, session, {
+        dataReader,
+        computeCost,
+        now,
+        observe: run?.emit,
+      });
+      if (!reviewed.validation.valid)
+        throw new Problem(
+          422,
+          'plan-invalid',
+          'Invalid plan',
+          'The plan violates backend rules.',
+          reviewed.validation.violations,
+        );
+      const updated = await store.updateSaved(
+        { ...draft, ...reviewed, revision: revision + 1 },
+        revision,
+      );
+      // Someone else committed first: show their version instead of replacing it.
+      if (!updated) throw staleEdit((await store.get(id)) ?? draft);
+      run?.emit('schedule_edited', {
+        revision: updated.revision,
+        source: 'manual',
+      });
+      return toPlanView(updated);
     } finally {
       await run?.flush();
     }
@@ -562,6 +629,7 @@ export function createPlansService({
     confirm,
     reopen,
     updateSchedule,
+    updateShared,
     generate,
     save,
     get,
