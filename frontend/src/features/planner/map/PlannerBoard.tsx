@@ -18,6 +18,9 @@ interface Props {
   action?: (place: PlacePreview) => ReactNode;
   actionError?: string;
   hint?: string;
+  /** Which half a phone shows first. */
+  initialView?: 'map' | 'list';
+  listLabel?: string;
 }
 
 export default function PlannerBoard({
@@ -32,9 +35,11 @@ export default function PlannerBoard({
   action,
   actionError,
   hint,
+  initialView = 'list',
+  listLabel = 'Lịch trình',
 }: Props) {
   const { panel, expanded, setExpanded } = useMapExpansion();
-  const [view, setView] = useState<'map' | 'list'>('map');
+  const [view, setView] = useState<'map' | 'list'>(initialView);
   const [query, setQuery] = useState('');
   const [type, setType] = useState('');
   const [detail, setDetail] = useState<PlannerPlace | null>(null);
@@ -107,7 +112,7 @@ export default function PlannerBoard({
           aria-pressed={view === 'list'}
           onClick={() => setView('list')}
         >
-          Lịch trình
+          {listLabel}
         </button>
       </div>
       <div className="planner-board" data-view={view}>

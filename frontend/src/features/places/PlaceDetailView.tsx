@@ -99,61 +99,65 @@ export default function PlaceDetailView({ place, onBack, accessToken }: Props) {
   return (
     <div className="place-detail">
       <button className="back-btn" onClick={onBack}>
-        ← Quay lại
+        ← Danh sách địa điểm
       </button>
 
       <div className="detail-header">
         <PlacePhoto place={place} links />
-        <span className="place-type">{typeLabel(place.type)}</span>
-        <h2 id="detail-heading">{place.name}</h2>
-        <p className="detail-meta">
-          {districtLabel(place.district)} ·{' '}
-          {place.indoor ? 'Trong nhà' : 'Ngoài trời'} ·{' '}
-          {PRICE_LEVEL_LABEL[place.priceLevel]}
-        </p>
-        <p className="place-facts">
-          <span
-            className={
-              isOpenAt(place.openingHours) ? 'open-badge' : 'open-badge closed'
-            }
-          >
-            {isOpenAt(place.openingHours) ? 'Đang mở' : 'Đang đóng'}
-          </span>
-          {place.typicalDurationMinutes && (
-            <span>Ghé khoảng {place.typicalDurationMinutes} phút</span>
-          )}
-        </p>
-        {place.ticketPriceVnd > 0 && (
-          <p className="ticket-price">
-            Vé vào cửa: <strong>{formatVnd(place.ticketPriceVnd)}</strong>
+        <div className="detail-summary">
+          <span className="place-type">{typeLabel(place.type)}</span>
+          <h1 id="detail-heading">{place.name}</h1>
+          <p className="detail-meta">
+            {districtLabel(place.district)} ·{' '}
+            {place.indoor ? 'Trong nhà' : 'Ngoài trời'} ·{' '}
+            {PRICE_LEVEL_LABEL[place.priceLevel]}
           </p>
-        )}
-        {accessToken && (
-          <div className="place-actions" aria-label="Địa điểm của tôi">
-            <button
-              type="button"
-              className={activity?.wantToGo ? 'button-primary' : ''}
-              disabled={busy || !activity}
-              onClick={() =>
-                updateActivity(() =>
-                  setWantToGo(accessToken, place.id, !activity?.wantToGo),
-                )
+          <p className="place-facts">
+            <span
+              className={
+                isOpenAt(place.openingHours)
+                  ? 'open-badge'
+                  : 'open-badge closed'
               }
             >
-              {activity?.wantToGo ? 'Bỏ khỏi muốn đi' : 'Muốn đi'}
-            </button>
-            <button
-              type="button"
-              className={activity?.checkedInAt ? 'button-primary' : ''}
-              disabled={busy || !activity || !!activity.checkedInAt}
-              onClick={() =>
-                updateActivity(() => checkIn(accessToken, place.id))
-              }
-            >
-              {activity?.checkedInAt ? 'Đã check-in' : 'Check-in tại đây'}
-            </button>
-          </div>
-        )}
+              {isOpenAt(place.openingHours) ? 'Đang mở' : 'Đang đóng'}
+            </span>
+            {place.typicalDurationMinutes && (
+              <span>Ghé khoảng {place.typicalDurationMinutes} phút</span>
+            )}
+          </p>
+          {place.ticketPriceVnd > 0 && (
+            <p className="ticket-price">
+              Vé vào cửa: <strong>{formatVnd(place.ticketPriceVnd)}</strong>
+            </p>
+          )}
+          {accessToken && (
+            <div className="place-actions" aria-label="Địa điểm của tôi">
+              <button
+                type="button"
+                className={activity?.wantToGo ? 'button-primary' : ''}
+                disabled={busy || !activity}
+                onClick={() =>
+                  updateActivity(() =>
+                    setWantToGo(accessToken, place.id, !activity?.wantToGo),
+                  )
+                }
+              >
+                {activity?.wantToGo ? 'Bỏ khỏi muốn đi' : 'Muốn đi'}
+              </button>
+              <button
+                type="button"
+                className={activity?.checkedInAt ? 'button-primary' : ''}
+                disabled={busy || !activity || !!activity.checkedInAt}
+                onClick={() =>
+                  updateActivity(() => checkIn(accessToken, place.id))
+                }
+              >
+                {activity?.checkedInAt ? 'Đã check-in' : 'Check-in tại đây'}
+              </button>
+            </div>
+          )}
+        </div>
       </div>
 
       <section

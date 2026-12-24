@@ -36,7 +36,7 @@
 .planner-map {
   width: 100%;
   height: 100%;
-  background: #e4ecdf;
+  background: #dfeaec;
   font: inherit;
 }
 .map-fit {
@@ -45,9 +45,9 @@
   top: 12px;
   right: 12px;
   min-height: 34px;
-  font-size: 0.7rem;
+  font-size: 0.8125rem;
   padding: 7px 11px;
-  box-shadow: 0 2px 10px #1b493815;
+  box-shadow: 0 2px 10px #1b414915;
 }
 .map-offline {
   position: absolute;
@@ -59,18 +59,18 @@
   border-radius: 9px;
   padding: 10px;
   background: #fff9e9;
-  font-size: 0.75rem;
+  font-size: 0.8125rem;
 }
 .map-offline button {
   min-height: 28px;
-  font-size: 0.7rem;
+  font-size: 0.8125rem;
   padding: 3px 8px;
   margin-left: 6px;
 }
 .map-caption {
   padding: 9px 14px;
   color: var(--muted);
-  font-size: 0.65rem;
+  font-size: 0.8125rem;
   line-height: 1.6;
   border-bottom: 1px solid var(--line);
 }
@@ -86,7 +86,7 @@
   border: 1px solid var(--line);
   border-radius: 14px;
   background: #fff;
-  box-shadow: 0 6px 24px #1b493826;
+  box-shadow: 0 6px 24px #1b414926;
 }
 .map-card-close {
   float: right;
@@ -100,13 +100,13 @@
   padding: 10px 14px;
   margin: 0;
   color: var(--muted);
-  font-size: 0.75rem;
+  font-size: 0.8125rem;
 }
 .map-place-heading {
   display: flex;
   align-items: center;
   gap: 10px;
-  font-size: 0.7rem;
+  font-size: 0.8125rem;
   color: var(--muted);
 }
 .map-place-detail h2 {
@@ -115,14 +115,14 @@
 }
 .map-address {
   color: var(--muted);
-  font-size: 0.75rem;
+  font-size: 0.8125rem;
   margin: 6px 0;
 }
 .map-place-facts {
   display: flex;
   flex-wrap: wrap;
   gap: 6px 18px;
-  font-size: 0.75rem;
+  font-size: 0.8125rem;
   margin: 10px 0;
 }
 .map-place-action {
@@ -137,11 +137,11 @@
 }
 .map-action-error {
   color: #9b3832;
-  font-size: 0.75rem;
+  font-size: 0.8125rem;
   line-height: 1.5;
 }
 .map-menu {
-  font-size: 0.75rem;
+  font-size: 0.8125rem;
   padding-top: 4px;
 }
 .map-menu summary {
@@ -174,8 +174,8 @@
   border-radius: 50%;
   background: var(--marker-fill, #fff);
   color: var(--marker-color, var(--accent-dark));
-  border: 2px solid var(--marker-color, #749a80);
-  box-shadow: 0 2px 5px #1b493833;
+  border: 2px solid var(--marker-color, #74939a);
+  box-shadow: 0 2px 5px #1b414933;
   font-size: 15px;
   font-weight: 700;
 }
@@ -187,8 +187,8 @@
   width: 8px;
   height: 8px;
   transform: rotate(45deg);
-  border-right: 2px solid var(--marker-color, #749a80);
-  border-bottom: 2px solid var(--marker-color, #749a80);
+  border-right: 2px solid var(--marker-color, #74939a);
+  border-bottom: 2px solid var(--marker-color, #74939a);
   background: var(--marker-fill, #fff);
 }
 .planner-marker.is-selected .marker-face,
@@ -199,9 +199,9 @@
 }
 .planner-marker.is-focused .marker-face {
   box-shadow:
-    0 0 0 5px #28634c3d,
-    0 2px 6px #1b493855;
-  border-color: #183f2b;
+    0 0 0 5px #2858633d,
+    0 2px 6px #1b414955;
+  border-color: #18383f;
 }
 .planner-marker.is-approximate .marker-face {
   border-style: dashed;
@@ -227,7 +227,7 @@
   color: var(--accent);
   padding: 5px 8px;
   min-height: 32px;
-  font-size: 0.75rem;
+  font-size: 0.8125rem;
 }
 @media (max-width: 1050px) {
   .map-search {
@@ -324,9 +324,9 @@
 }
 .planner-marker.is-muted .marker-face,
 .planner-marker.is-muted::after {
-  color: #748379;
-  background: #f3f6f1;
-  border-color: #afc2b4;
+  color: #748083;
+  background: #f1f5f6;
+  border-color: #afbfc2;
 }
 .planner-cluster {
   background: transparent;
@@ -339,17 +339,17 @@
   height: 44px;
   border: 4px solid #fff;
   border-radius: 50%;
-  background: #deeed8;
-  color: #245c43;
+  background: #d8eaee;
+  color: #24525c;
   box-shadow:
-    0 0 0 1px #a8c4ad,
-    0 3px 8px #244d3026;
+    0 0 0 1px #a8bfc4,
+    0 3px 8px #24454d26;
   font-size: 14px;
   font-weight: 700;
 }
 .planner-cluster:focus-visible span,
 .planner-marker:focus-visible .marker-face {
-  outline: 3px solid #427e5d;
+  outline: 3px solid #42737e;
   outline-offset: 3px;
 }
 .cluster-choices {
@@ -368,7 +368,7 @@
   text-align: left;
   padding: 10px;
   margin: 6px 0;
-  font-size: 0.75rem;
+  font-size: 0.8125rem;
   line-height: 1.5;
   overflow-wrap: anywhere;
 }
@@ -381,11 +381,11 @@
   max-height: min(260px, calc(100% - 100px));
   overflow-y: auto;
   padding: 8px 10px;
-  border: 1px solid #ccd9cc;
+  border: 1px solid #ccd7d9;
   border-radius: 9px;
   background: #ffffffed;
-  font-size: 0.7rem;
-  box-shadow: 0 2px 8px #244d3012;
+  font-size: 0.8125rem;
+  box-shadow: 0 2px 8px #24454d12;
 }
 .map-legend summary {
   cursor: pointer;
@@ -419,7 +419,7 @@
   height: 18px;
   background: var(--accent);
   color: #fff;
-  font-size: 0.6rem;
+  font-size: 0.8125rem;
   border-radius: 50%;
 }
 .legend-pin {
@@ -435,7 +435,7 @@
   height: 16px;
   display: grid;
   place-items: center;
-  border: 1px solid #718c77;
+  border: 1px solid #71878c;
   border-radius: 50%;
   background: #fff;
   color: var(--accent-dark);
@@ -452,12 +452,12 @@
 }
 .map-toolbar > span {
   color: var(--muted);
-  font-size: 0.75rem;
+  font-size: 0.8125rem;
 }
 .map-expand {
   min-height: 34px;
   padding: 6px 10px;
-  font-size: 0.75rem;
+  font-size: 0.8125rem;
 }
 .planner-map-panel.is-expanded {
   position: fixed;
@@ -485,7 +485,7 @@
 .map-selection {
   padding: 10px 14px;
   border-top: 1px solid var(--line);
-  font-size: 0.75rem;
+  font-size: 0.8125rem;
 }
 .map-selection summary {
   cursor: pointer;
@@ -505,7 +505,7 @@
   text-overflow: ellipsis;
   white-space: nowrap;
   min-height: 36px;
-  font-size: 0.75rem;
+  font-size: 0.8125rem;
 }
 .map-selection button[aria-pressed='true'] {
   background: var(--accent-soft);

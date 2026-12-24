@@ -189,7 +189,6 @@ function PlannerWorkspace({
   return (
     <main className="planner-page map-planner-page">
       <header className="page-header">
-        <p className="eyebrow">Từ ý tưởng đến hành trình</p>
         <h1>Lập lịch cùng nhóm</h1>
         <p className="intro">
           Xác nhận địa điểm trước, sau đó xem lịch và chi phí trước khi lưu và
@@ -369,24 +368,32 @@ function PlannerWorkspace({
         </div>
       )}
       {!draft && !initialDraftId && !mode ? (
-        <section className="planner-panel">
-          <h2>Bắt đầu hành trình</h2>
-          <p>Nhờ AI gợi ý địa điểm hoặc tự chọn và xếp lịch trên bản đồ.</p>
-          <div className="planner-actions">
+        <section className="planner-start" aria-labelledby="start-heading">
+          <h2 id="start-heading">Bạn muốn bắt đầu thế nào?</h2>
+          <div className="start-choices">
             <button
               type="button"
-              className="button-primary"
+              className="start-choice start-ai"
               disabled={!sessionReady}
               onClick={() => setMode('ai')}
             >
-              Gợi ý bằng AI
+              <strong>Gợi ý bằng AI</strong>
+              <span>
+                Cho biết ngày, giờ và điểm xuất phát. AI chọn 8–12 nơi theo sở
+                thích của nhóm, bạn duyệt lại trước khi xếp lịch.
+              </span>
             </button>
             <button
               type="button"
+              className="start-choice"
               disabled={!sessionReady}
               onClick={() => setMode('manual')}
             >
-              Tự xếp lịch
+              <strong>Tự xếp lịch</strong>
+              <span>
+                Tự chọn 8–12 nơi trên bản đồ rồi sắp thứ tự, giờ ghé và món cho
+                từng người.
+              </span>
             </button>
           </div>
         </section>
@@ -448,6 +455,8 @@ function PlannerWorkspace({
           pinnedIds={workflow.pinned}
           focusedId={focusedId}
           onFocus={setFocusedId}
+          initialView={mode === 'manual' ? 'map' : 'list'}
+          listLabel="Đề xuất"
           hint="Chọn 8–12 địa điểm trên bản đồ để tạo đề xuất của bạn."
           action={(place) => (
             <button

@@ -83,7 +83,7 @@
   display: flex;
   justify-content: space-between;
   gap: 16px;
-  border-left: 3px solid #79a184;
+  border-left: 3px solid #799aa1;
   background: white;
   border-radius: 6px;
   margin: 10px 0;
@@ -132,7 +132,7 @@
 .obs-alerts {
   margin-block: 1.5rem;
   padding: 1rem;
-  border: 1px solid var(--border, #d7e5dc);
+  border: 1px solid var(--border, #d7e2e5);
   border-radius: 12px;
 }
 .obs-alert-list {
@@ -141,7 +141,7 @@
 .obs-alert-list li {
   padding: 0.75rem;
   margin-block: 0.5rem;
-  border-bottom: 1px solid var(--border, #d7e5dc);
+  border-bottom: 1px solid var(--border, #d7e2e5);
 }
 .obs-alert-list code {
   overflow-wrap: anywhere;
