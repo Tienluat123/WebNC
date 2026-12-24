@@ -2,7 +2,13 @@
 
 Repository: <https://github.com/Tienluat123/WebNC>.
 
-## PA4 — bắt đầu ở đây
+## PA5 — bắt đầu ở đây
+
+- [Web, cách deploy và kết quả PA5](PA5.md), [bản tự chấm](SELF_ASSESSMENT_REPORT.md).
+- [Post-mortem](docs/postmortem/2026-12-17-limited-draft-over-cap.md) và [AI-LOG](AI-LOG.md).
+- [Phân công và lịch PA5](docs/pa5/README.md).
+
+## PA4 và các phần trước
 
 - [Phân công, hạn và quy tắc nhánh PA4](docs/pa4/README.md).
 - [URL web, tài khoản test và kết quả PA3](PA3.md).

@@ -96,6 +96,12 @@ time recorded by GitHub; "checked" is when the public site was read.
 - On `efe85a3`, requests without sign-in returned 401 for groups, profile, posts and
   companions, and 404 for the admin access check.
 
+### Outage seen on 24 December 2026
+
+The public site answered 502 at 12:49 and again at 12:58 (UTC+7). At 13:17 `/version`
+returned `efe85a3` and `/health` returned 200. GitHub recorded no deployment after 12:18.
+The exact start, end and cause are unknown; Render's logs have not been read.
+
 Other submission evidence is tracked in the [PA5 plan](docs/pa5/README.md).
 
 ## Cut by the product owners
@@ -200,7 +206,7 @@ history API returned 200, passed its strict schema and showed the same intention
 sent record. **User confirmed the labelled email arrived in Inbox with the same alert ID.** No email address,
 password or transport secret is included in this evidence.
 
-The schedule itself is unproven: at 12:25 on 24 December (Vietnam time) the workflow
+The schedule itself is unproven: at 13:17 on 24 December (Vietnam time) the workflow
 history still showed only that manual dispatch and no scheduled run.
 
 See the [SLO contract and setup](docs/contract/slo.md).
@@ -255,3 +261,18 @@ The database migrations are applied on Supabase. All three are deployed with
 [The agent command wrote an over-cap plan, 17 December 2026](docs/postmortem/2026-12-17-limited-draft-over-cap.md).
 CI blocked the pull request; no user saw the schedule. The document covers all seven
 sections, with evidence for each timeline entry and the status of each follow-up.
+
+## Agent against manual mode (#48)
+
+Pending. No comparison has been measured, so no result is claimed. Progress is in
+[issue #48](https://github.com/Tienluat123/WebNC/issues/48).
+
+## Model and cost of one plan
+
+The deployed backend uses Google Gemini `gemini-3.5-flash-lite`. The real cost of one plan
+is not known yet: at 13:17 on 24 December the deployed log held one run, a manual one with
+no model call. It needs one AI plan saved on the deployment.
+
+## Video (#50)
+
+Pending. It is recorded after the `pa5` tag is deployed.
