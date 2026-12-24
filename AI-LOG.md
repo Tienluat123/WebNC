@@ -664,3 +664,18 @@ pricing/reference configuration, live checks, SLO/alerts and submission remain p
   passed. The merged screens were not opened in a browser again, and
   `20261223030000_posts.sql` has not
   been applied to the cloud database.
+
+## 2026-12-24 — Shared edits in the run trace (#44)
+
+- Tool: Claude Code. Ran main `c0e570c` locally with all nine migrations on a
+  disposable PostgreSQL 18, synthetic accounts and a fake local sign-in: 31 API
+  checks plus browser flows for #44, #45 and #46 passed. No Supabase, model or
+  deployment was used.
+- Found there: a shared edit returned 200 but wrote no `validator_run` or
+  `schedule_edited`, although the run-event contract lists every successful edit.
+- Changed: `PUT /:id/shared` now records both in the schedule's original run. A run
+  was writable only by its creator, so a one-line emit would have returned 404 to
+  other members; the group check is relaxed only for a saved plan the caller may
+  already open. Reusing another member's run elsewhere is still 404.
+- Verified: the new HTTP test failed before the change (no events) and passed after.
+  Node 22.23.2, npm 10.9.8: lint, format, types, 372/372 tests and build passed.

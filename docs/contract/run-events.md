@@ -17,6 +17,10 @@ ID, never a model argument or a replacement header. New draft/saved views contai
 `runId`; older records may omit it. For older clients that omit the header, an
 enabled backend opens the run at their first create/propose request. Such runs
 cannot measure earlier form interaction; the UI opens the run before interaction.
+Editing a saved schedule together also records to its original run, whichever group
+member edits. That endpoint and [stop reports](problem-reports.md) are the only ones
+that write to a run their caller did not open.
+
 An existing draft keeps its original run when restored. A new form opens a new
 run; changing between AI/manual selection keeps the original run and its time.
 
