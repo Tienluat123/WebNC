@@ -286,6 +286,14 @@ visibility, 403 for self-approval and member advertising, admin approval,
 moments, likes, comments and unlike, including a 390 px member viewport.
 Only the local database had test roles. No cloud migrations or deployment.
 
+## 2026-12-24 — PR #64 integration review (#46)
+
+Codex integrated main 327522e locally. Resolved four conflicts by retaining
+both the posts and admin observability routes, navigation, mobile styles and
+Vite proxies. No cloud migration or deployment was performed.
+Node 22.23.2 and npm 10.9.8: `npm run check` passed 361 tests, none failed or
+skipped, plus lint, format, types and build. CI on this integration is not run.
+
 ## 2026-12-23 — Planner run events (#38)
 
 Tool: Codex. Changed: form-open run IDs for AI/manual planning; closed event
@@ -336,3 +344,121 @@ Integration update: after the authorized merge of PR #59, merged current `main`
 into #41 and preserved both migration/log sections. The combined clean-source
 `npm run check` passed: 338/338 tests, lint, format, types and build. No cloud
 migration or account provisioning performed.
+
+## 2026-12-23 — Read-only dashboard and trace (#39)
+
+Tool: Codex. Changed: admin-only overview, bounded/paged trace reads, eight metric
+groups, strict response projections, and the admin UI with safe identity changes.
+Costs use optional backend prices; missing usage/pricing or incomplete retries
+remain unknown. The monitoring reference does not enforce provider spending.
+Merged current main after the authorized merges of PR #59 and PR #60; both PRs
+had passed checks, real-model eval and SonarCloud before merging.
+Verified: initial routes returned 404 and calculation/client modules were missing.
+Corrected exact float assertions to 1e-8 ms tolerance and added a red retry-cost
+case before its fix. All ten new tests pass; clean-source `npm run check` passed
+348/348 tests, lint, format, types and build. The original ignored IDE hook is
+excluded from that copy; HTTP tests need localhost permission.
+Temporary PostgreSQL 14.20 verified real read SQL, role denial, two-page run binding,
+identity projection and no event writes on reads after a synthetic workflow.
+Local Chrome verified eight cards, 100+1 rows, backend validation, token/cost display,
+window selection, cancellation, role changes and a 390 px layout without overflow.
+Fake models, synthetic rates/clocks and test plan storage only; browser external
+requests were blocked. No #39 provider calls or cloud changes. Real accounts,
+pricing/reference configuration, live checks, SLO/alerts and submission remain pending.
+
+## 2026-12-24 — PR #66 static analysis correction (#39)
+
+- CI checks and the real-model eval passed at `80b3c46`; Sonar rejected the new
+  code for possible object-to-string rendering and unhandled middleware Promises.
+  Trace values now narrow to primitive strings/numbers before display; the admin
+  gate awaits authentication and catches the role middleware's Promise. Also
+  simplified the flagged expressions and improved loading outputs/label spacing.
+- `npm run check` passed with 348/348 tests, lint, format, types and build after
+  the correction. No test expectation or authorization rule changed. This does
+  not establish live dashboard access or permission to merge.
+
+## 2026-12-24 — Model-request SLO and email history (#40)
+
+- Luật selected email. Render Free blocks SMTP ports, so the opt-in watcher runs
+  in GitHub Actions every 15 minutes. SLO: >=90% successful backend model requests
+  within 60 seconds over one hour, minimum five samples; retries/failures count.
+  This excludes human confirmation and is not a full-plan latency claim.
+- Added TLS-only, non-debug SMTP delivery, transactional bucket/cooldown claims,
+  backend-only check/alert tables, strict admin-only history and dashboard states.
+  Intentional tests are labelled and never forge planner events or overwrite
+  measured checks. No raw SMTP errors, addresses or credentials enter logs/API.
+- Red evidence: missing watcher module, missing history route/client/CLI, then a
+  malformed event time incorrectly ignored. Implemented without weakening rules;
+  fixture capture/error types were corrected separately. `npm run check` passed
+  357/357 tests, lint/format/types/build; no real model/email calls in tests.
+- Disposable PostgreSQL 14.20 applied both log/SLO migrations, verified one send
+  across concurrent checks, one-hour cooldown, two timestamp-matched synthetic
+  normal/test records, RLS privilege denial and admin 200/member 404. Chrome passed
+  desktop/390 px, delivery/test labels, insufficient/stale warnings and identity
+  changes; external HTTPS was blocked. These checks used a fake sender.
+- Cloud migration/configuration, a real accepted email with matching timestamp,
+  deployment and final submission remain pending; #40 is not complete.
+
+## 2026-12-24 — Approved Supabase migration for main 67ca08a (#38)
+
+- With Luật's approval, applied the missing published profile, place-activity,
+  run-event and account-role migrations for `67ca08a` in one committed transaction
+  at 2026-12-23 17:40:28 UTC. The private database configuration matched Supabase.
+- Verified the required log columns and RLS/browser-role privilege denial on
+  planner_runs, run_events and profiles. No user records or secrets were printed;
+  no accounts were provisioned and no SLO migration or model calls were made.
+- Existing tests were reused. Public health/version checks returned HTTP 502;
+  Render control is not connected in this session, so deployment/commit and live
+  trace acceptance remain unverified. #38 stays open pending that step.
+- After the reported manual deploy, one bounded public check returned health 200
+  (`status: ok`) and version 404. The running commit is still unverified; the
+  Render deployment SHA is needed before closing #38. No tests/model calls rerun.
+- Follow-up public check confirmed health 200 and version 200 at exact commit
+  `67ca08a84247bb5908af9bf2e32093634b4b638d`. A single read of run_events found
+  no saved run yet; live Save trace acceptance still needs the first successful
+  manual/AI Save. The deployed logging code/schema now lets #48 begin collection.
+
+## 2026-12-24 — Live Save acceptance completed (#38)
+
+- Deployment health/version returned 200 at `67ca08a`. After Luật's manual Save,
+  one read verified run `698090f4-f625-489d-a6ea-3ed30a0f706c` with 23 ordered events,
+  from request_opened through plan_saved, including validator_run and
+  schedule_edited. Every metric passed the closed privacy schema.
+- No tests or model calls were rerun for this verification. #38 is complete;
+  #48 can collect its two-mode study on the deployed website.
+
+## 2026-12-24 — New private grading accounts (#41)
+
+- With Luật's explicit choice to create new accounts, used the Supabase Auth
+  admin API to provision four dedicated confirmed logins without sending email.
+  Trusted profiles hold member/member/business/admin roles; the two members
+  share a new grading group. Existing accounts were not changed.
+- Four real password logins, stored roles and shared membership passed at
+  2026-12-24T01:19:04.559Z. The private ACCESS.md is mode 0600, ignored and
+  untracked; login emails/passwords were never printed or committed.
+- Deployment profile verification hit HTTP 502. A bounded follow-up after
+  waiting also returned health 502; live application-role checks remain pending.
+  No repeated unit suite, model calls or fake completion evidence. #41 stays open.
+
+## 2026-12-24 — Deployed role/account acceptance completed (#41)
+
+- At 2026-12-24T01:26:01.109Z, health returned 200. All four new grading
+  password logins and deployed profile requests passed (200); the admin gate
+  returned 200 for admin and 404 for both members/business. Each member's
+  deployed group response contained the same dedicated two-member group.
+- ACCESS.md remains private, mode 0600, ignored and untracked; no login emails,
+  passwords or tokens were printed. No unit suite or model call was rerun.
+  #41 is complete; business posting behavior remains separate #46 work.
+
+## 2026-12-24 — PR #67 static analysis correction (#40)
+
+- Sonar blocked the SMTP address regex for super-linear backtracking and flagged
+  dependency lifecycle execution in the scheduled job. Replaced the address check
+  with bounded plain-address parsing and linear checks; the watcher installs with
+  lifecycle scripts disabled. Simplified the SLO status expression without changing
+  thresholds or delivery behavior.
+- A focused regression first failed because ambiguous/oversized addresses were
+  accepted. The added check protects configuration before a transport is created;
+  no test expectation, validator rule or privacy boundary was weakened.
+- `npm run check` passed with 358/358 tests, lint, format, types and build after
+  the fixes. Only one full local check was run before this PR update.

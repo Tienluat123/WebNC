@@ -219,6 +219,7 @@ a {
 }
 .app-nav {
   display: flex;
+  flex-wrap: wrap;
   gap: 4px;
   padding: 5px;
   background: #f2f5f0;
@@ -301,6 +302,10 @@ a {
   }
   .app-nav {
     flex-wrap: wrap;
+  }
+  .admin-nav button {
+    padding-inline: 8px;
+    font-size: 0.8rem;
   }
   main {
     padding: 32px 18px;

@@ -7,6 +7,7 @@ import { createGroupsService } from './groups/service.js';
 import { createPlacesActivityService } from './places/activity-service.js';
 import { parseToolArgs, SchemaValidationError } from './contracts/validate.js';
 import { createProfilesService } from './profile/service.js';
+import { createObservabilityRouter } from './observability/routes.js';
 
 export function createApp(options) {
   const listPlaces = createPlacesService(options);
@@ -34,6 +35,10 @@ export function createApp(options) {
   app.disable('x-powered-by');
   app.enable('case sensitive routing');
   app.enable('strict routing');
+  app.use(
+    '/admin/observability',
+    createObservabilityRouter(options.observability),
+  );
   app.use('/groups/:groupId/plans', createPlansRouter(options.planner));
   if (requireAuth && options.postsStore && options.profilesStore) {
     app.use(

@@ -31,6 +31,30 @@ ngày 31/12. Nguồn: rubric PA#5 trên Classroom. Việc chi tiết:
 - #38 phải lên web trước 21/12: #45 cần mã run, #48 đo thời gian từ log.
 - Sau khi gắn tag `pa5`: không deploy gì khác tới hết 31/12.
 
+## Progress snapshot — 24 December 2026, 00:22 ICT
+
+This records inspected GitHub status and local verification, not a claim that the
+remaining features are deployed. Do not close issues solely because their code merged.
+
+| Owner             | Work                            | Verified status                                                            | Remaining output                                                                            |
+| ----------------- | ------------------------------- | -------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------- |
+| Luật              | #36 scope                       | PR #63 merged; keep the full brief                                         | #44, #46 and #47 remain in scope                                                            |
+| Luật              | #37 version/deploy              | PR #58 merged; checks/eval/Sonar passed                                    | Live commit and actual rollback verification                                                |
+| Luật              | #38 run logging                 | PR #59 merged; checks/eval/Sonar passed                                    | Cloud migration and a complete live trace through Save                                      |
+| Luật              | #41 roles/access                | PR #60 merged; checks/eval/Sonar passed                                    | Four real grading accounts, trusted role assignment and live sign-ins; ACCESS stays private |
+| Luật              | #39 dashboard/trace             | PR #66 merged; checks/eval/Sonar passed; local browser/PostgreSQL verified | Deployment, verified pricing/reference configuration and live admin access                  |
+| Luật              | #40 SLO/alert                   | Local code; 357 tests, browser and temporary PostgreSQL passed             | PR/CI, private SMTP configuration, migration and real timestamp-matched email               |
+| Luật              | #47 companions                  | Open; required after #36                                                   | Opt-in, interest-only model scoring, block/report and web verification                      |
+| Ninh              | #42, #43                        | Merged/closed                                                              | Include in final integration verification                                                   |
+| Ninh              | #48 study, #50 video            | Open; no merged evidence inspected                                         | Ten-request comparison/report and final tagged-deployment video                             |
+| Nghi Văn          | #44, #45, #49                   | PRs #56, #62, #61 open; recorded checks green, branches behind main        | Sync main, rerun checks, review and merge                                                   |
+| Nghi Văn          | #46 posts, #51 log contribution | PRs #64, #65 open; current checks green and merge state clean              | Review and merge                                                                            |
+| All; Luật release | #51 submission                  | Open                                                                       | Final PA5.md, self-score, live evidence, tag and private ZIP                                |
+
+Scope evidence: [final #36 conclusion](https://github.com/Tienluat123/WebNC/issues/36#issuecomment-7999036688).
+Recheck PR status before any merge; this snapshot does not authorize publishing,
+deployment or changes to teammates' branches.
+
 ## Quy tắc
 
 Giữ quy tắc nhánh và commit của [PA4](../pa4/README.md), với tên nhánh
