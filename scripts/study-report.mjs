@@ -3,10 +3,25 @@
 // Reads run_events in a READ ONLY transaction, writes the raw lines next to the
 // runs file and prints the tables. It never invents or fills a missing run.
 import { readFileSync, writeFileSync } from 'node:fs';
-import { dirname, join } from 'node:path';
+import { dirname, isAbsolute, join, relative, resolve, sep } from 'node:path';
 import { pathToFileURL } from 'node:url';
 
 const seconds = (ms) => (ms / 1000).toFixed(1);
+const studyDirectory = resolve(process.cwd(), 'docs/study');
+
+function resolveStudyFile(input) {
+  const candidate = resolve(process.cwd(), input);
+  const relativePath = relative(studyDirectory, candidate);
+  if (
+    !relativePath ||
+    relativePath === '..' ||
+    relativePath.startsWith(`..${sep}`) ||
+    isAbsolute(relativePath)
+  ) {
+    throw new Error('The runs file must be inside docs/study.');
+  }
+  return candidate;
+}
 
 /** Measure one run from its ordered events, up to the first Save. */
 export function measureRun(events, mode) {
@@ -139,7 +154,9 @@ async function main(file) {
 }
 
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href)
-  main(process.argv[2] ?? 'docs/study/runs.json').catch((error) => {
+  try {
+    await main(resolveStudyFile(process.argv[2] ?? 'docs/study/runs.json'));
+  } catch (error) {
     console.error(error.message);
     process.exitCode = 1;
-  });
+  }
