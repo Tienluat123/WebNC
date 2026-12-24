@@ -25,6 +25,18 @@ export function createTestPlansStore() {
         [...savedPlans.values()].filter((record) => record.groupId === groupId),
       );
     },
+    async updateSaved(record, expectedRevision) {
+      const current = drafts.get(record.id);
+      if (
+        !current ||
+        current.revision !== expectedRevision ||
+        current.status !== 'saved'
+      )
+        return null;
+      savedPlans.set(record.id, structuredClone(record));
+      drafts.set(record.id, structuredClone(record));
+      return structuredClone(record);
+    },
     async compareAndSwap(record, expectedRevision) {
       const current = drafts.get(record.id);
       if (

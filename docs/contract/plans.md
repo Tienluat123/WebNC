@@ -13,8 +13,9 @@ never select a user/group. Missing/invalid auth returns 401 before body parsing.
 
 Only the creator may read or modify an unsaved draft, even within the same group.
 Missing, wrong-group and another creator's draft IDs all return the same 404.
-Once saved, current group members may read the schedule/spending. Saved records
-are immutable through this API. Responses never include creator IDs or emails.
+Once saved, current group members may read the schedule/spending, and any of them
+may edit it together through `PUT /:id/shared` (see "Editing a shared schedule").
+Nothing else changes a saved record. Responses never include creator IDs or emails.
 Every response uses `Cache-Control: no-store`.
 
 PA5 adds an optional server-owned `runId` to views and an authenticated form-open
@@ -27,18 +28,19 @@ All bodies are strict JSON objects: unknown fields, repeated IDs, coercion and
 invalid revisions are rejected. No query parameters are accepted. Draft IDs are
 UUIDs. `revision` is a positive safe integer, starting at 1.
 
-| Method/path             | Body                                                                                      | Success                                                                       |
-| ----------------------- | ----------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------- |
-| `POST /propose`         | `{ date, endDate?, startPlaceId, startMinute, endMinute, type?, district?, priceLevel? }` | 201 `{ draft, warning: null }`, or 200 `{ draft: null, warning }` on a limit. |
-| `GET /`                 | None                                                                                      | 200 `{ plans }`: saved schedules of the group, newest first, members only.    |
-| `POST /`                | `{ candidatePlaceIds: string[8..12] }`                                                    | 201 private draft; every candidate must be complete and checked.              |
-| `GET /:id`              | None                                                                                      | 200 private draft for creator, or saved view for group members.               |
-| `PATCH /:id/candidates` | `{ revision, selectedPlaceIds, pinnedPlaceIds }`                                          | 200 updated candidate review.                                                 |
-| `POST /:id/confirm`     | `{ revision }`                                                                            | 200 first confirmation; at least one candidate must be selected.              |
-| `POST /:id/reopen`      | `{ revision }`                                                                            | 200 back to `candidates`; schedule, cost and validation are cleared.          |
-| `PUT /:id/schedule`     | `{ revision, plan }`                                                                      | 200 schedule/spending review, including validation violations.                |
-| `POST /:id/save`        | `{ revision }`                                                                            | 200 saved schedule, after fresh backend validation.                           |
-| `POST /:id/generate`    | `{ revision, days }`                                                                      | 200 `{ draft, warning, preview }`; private generation/review only.            |
+| Method/path             | Body                                                                                      | Success                                                                        |
+| ----------------------- | ----------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------ |
+| `POST /propose`         | `{ date, endDate?, startPlaceId, startMinute, endMinute, type?, district?, priceLevel? }` | 201 `{ draft, warning: null }`, or 200 `{ draft: null, warning }` on a limit.  |
+| `GET /`                 | None                                                                                      | 200 `{ plans }`: saved schedules of the group, newest first, members only.     |
+| `POST /`                | `{ candidatePlaceIds: string[8..12] }`                                                    | 201 private draft; every candidate must be complete and checked.               |
+| `GET /:id`              | None                                                                                      | 200 private draft for creator, or saved view for group members.                |
+| `PATCH /:id/candidates` | `{ revision, selectedPlaceIds, pinnedPlaceIds }`                                          | 200 updated candidate review.                                                  |
+| `POST /:id/confirm`     | `{ revision }`                                                                            | 200 first confirmation; at least one candidate must be selected.               |
+| `POST /:id/reopen`      | `{ revision }`                                                                            | 200 back to `candidates`; schedule, cost and validation are cleared.           |
+| `PUT /:id/schedule`     | `{ revision, plan }`                                                                      | 200 schedule/spending review, including validation violations.                 |
+| `POST /:id/save`        | `{ revision }`                                                                            | 200 saved schedule, after fresh backend validation.                            |
+| `POST /:id/generate`    | `{ revision, days }`                                                                      | 200 `{ draft, warning, preview }`; private generation/review only.             |
+| `PUT /:id/shared`       | `{ revision, plan }`                                                                      | 200 saved view with the next revision; any group member may edit a saved plan. |
 
 Proposal requires backend model configuration and group membership. The strict
 request has an ISO date, an optional ISO `endDate`, 0–1439 start minute, 1–1440 end minute (start < end),
@@ -112,6 +114,32 @@ uses the cost from that validation. Any violation returns 422 without sharing.
 If spending changed since review, Save returns 409: update/review the schedule
 again before pressing Save. It never silently shares a different spending plan.
 
+## Editing a shared schedule
+
+Who may edit: every current member of the route's group, and only a **saved**
+schedule. A draft stays private to its creator and is never opened to others, so
+nothing reaches the group before the creator presses Save. Another member's draft
+ID, a non-member and a missing ID all return the same 404; a draft the caller
+created is 409 (finish it with Save, not this endpoint).
+
+`PUT /:id/shared` takes the strict body `{ revision, plan }`, where `revision` is
+the revision the editor last read. The backend, never the browser, then:
+
+1. refuses a stale `revision` with 409 and does **not** store anything. The last
+   writer never silently wins; the body is the normal problem object plus
+   `current`, the latest saved view (`id`, `revision`, `status`, `plan`, `cost`,
+   `savedAt`), so the client can show what the other person changed;
+2. checks that every place exists (422, rule `existence`), uses only selected
+   places and keeps every pinned place (409);
+3. reruns the five-rule validator and cost. Any violation is 422 and the saved
+   schedule is untouched, so an edit never shares a schedule that fails a rule;
+4. stores the edit with `revision + 1` by compare-and-swap, together with the
+   `plans` row. A request that loses the race returns the same 409 with `current`.
+
+Success is 200 with the saved view. The stored `savedAt` records the first Save;
+it does not change on later edits. Edits are not idempotent: a repeated request
+with the old revision is 409.
+
 ## Views
 
 Private draft: `id`, `revision`, `status`, `candidatePlaceIds`,
@@ -132,18 +160,18 @@ with `{ pointer, detail }` (schema issues) or `{ parameter, detail }` (queries).
 Plan-invalid errors add `{ rule, detail }` entries from the five-rule validator.
 No error echoes input values, tokens, raw database errors or stack traces.
 
-| Type                          | Status | Condition                                                                          |
-| ----------------------------- | -----: | ---------------------------------------------------------------------------------- |
-| `/problems/validation`        |    400 | Invalid body, path, query or malformed JSON.                                       |
-| `/problems/unauthorized`      |    401 | Missing/invalid/expired bearer token.                                              |
-| `/problems/not-found`         |    404 | Hidden/nonexistent draft or no access to the selected group.                       |
-| `/problems/conflict`          |    409 | Stale revision, wrong phase, pin/selection mismatch, changed spending.             |
-| `/problems/content-too-large` |    413 | JSON body exceeds 256 KiB.                                                         |
-| `/problems/unsupported-media` |    415 | A mutation body is not `application/json`.                                         |
-| `/problems/plan-invalid`      |    422 | Final validation found business violations, or a schedule named an invented place. |
-| `/problems/unavailable`       |    503 | Required auth/store/cost/model is unconfigured or a known dependency failed.       |
-| `/problems/agent-result`      |    502 | The provider returned no usable schedule or changed confirmed constraints.         |
-| `/problems/internal`          |    500 | Unexpected failure; detail is `The request could not be completed.`                |
+| Type                          | Status | Condition                                                                                                  |
+| ----------------------------- | -----: | ---------------------------------------------------------------------------------------------------------- |
+| `/problems/validation`        |    400 | Invalid body, path, query or malformed JSON.                                                               |
+| `/problems/unauthorized`      |    401 | Missing/invalid/expired bearer token.                                                                      |
+| `/problems/not-found`         |    404 | Hidden/nonexistent draft or no access to the selected group.                                               |
+| `/problems/conflict`          |    409 | Stale revision, wrong phase, pin/selection mismatch, changed spending. A stale shared edit adds `current`. |
+| `/problems/content-too-large` |    413 | JSON body exceeds 256 KiB.                                                                                 |
+| `/problems/unsupported-media` |    415 | A mutation body is not `application/json`.                                                                 |
+| `/problems/plan-invalid`      |    422 | Final validation found business violations, or a schedule named an invented place.                         |
+| `/problems/unavailable`       |    503 | Required auth/store/cost/model is unconfigured or a known dependency failed.                               |
+| `/problems/agent-result`      |    502 | The provider returned no usable schedule or changed confirmed constraints.                                 |
+| `/problems/internal`          |    500 | Unexpected failure; detail is `The request could not be completed.`                                        |
 
 ## Concurrency and idempotency
 

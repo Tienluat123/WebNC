@@ -7,6 +7,12 @@ import type { PlannerSession } from './plans';
 export type { StopReport, RunEvent };
 export type ReportInput = Omit<StopReport, 'id' | 'runId' | 'createdAt'>;
 export type ReportList = { reports: StopReport[]; canTrace: boolean };
+export const reportKindLabels: Record<StopReport['kind'], string> = {
+  closed: 'Đóng cửa',
+  wrong_price: 'Sai giá',
+  too_far: 'Quá xa',
+  poor_fit: 'Không phù hợp',
+};
 const ajv = new Ajv({ format: 'full' });
 const object = (properties: object) => ({
   type: 'object',

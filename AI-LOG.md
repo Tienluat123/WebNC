@@ -245,12 +245,47 @@ contract coverage for detail descriptions, profile ownership/persistence and gro
 defaults. Verified: focused contract/injection tests 17/17, full `npm test` 319/319,
 lint, typecheck, build, and Prettier on all changed text/code files passed.
 
+## 2026-12-21 — Post-mortem of the over-cap plan (#49)
+
+Tool: Claude Code drafted it from the commits, the two CI runs, the stored files of the red
+run and the code at `5a6a034`. Verified: times and numbers were read from git, the GitHub run
+logs and the report files; no commit or run was recreated. Still to confirm by the team: the
+owners of the follow-ups.
+
+## 2026-12-23 — Verify the incident timeline (#49)
+
+Codex checked Git, PR #29 and CI runs 49951092810 and 49952440024. The AI draft
+used the 08:39 job start for the green result. The scoring log shows 08:41:35
+UTC+7. Removed the unsupported claim that injection caused the model's choice.
+The saved evidence shows an over-cap plan and the CLI path that exported it.
+Updated the web logging follow-up from PR #59. All 9 agent reliability tests passed.
+Full `npm run check` passed on pa5/49-postmortem (321 tests, none skipped).
+
+## 2026-12-24 — PR #61 integration review (#49)
+
+Codex compared the incident amounts and commit times with the archived red eval
+report and Git history, then merged main 327522e into the PR branch without
+conflicts. Node 22.23.2 and npm 10.9.8: `npm run check` passed with 358 tests,
+none failed or skipped, plus lint, format, types and build.
+
 ## 2026-12-18 — PR #54 check fixes
 
 Tool: Codex. Changed: made Prettier preserve the repository's existing line endings,
 handled profile-save promises, marked component props readonly, and removed a nested
 ternary flagged by Sonar. Verified: `npm run format:check`, `npm run lint`,
 `npm run typecheck`, `npm test` (319/319), and `npm run build` all passed.
+
+## 2026-12-18 — Edit a shared schedule together (#44)
+
+Tool: Claude Code wrote the contract, tests, backend and web editor; the user chose that
+any group member may edit a saved schedule, while drafts stay private.
+Verified: `npm test` 321 pass, 0 fail, 1 skipped (already skipped before); lint, typecheck
+and build pass. The new HTTP tests cover a second editor from the same revision (409, first
+edit intact), two simultaneous edits (one 200, one 409), a rule-breaking edit (422, not
+stored) and outsiders (404).
+Not verified: the web editor in a browser, PostgreSQL `updateSaved`, and the real `eval`
+run (it runs in the PR).
+Known gap: a repeated Save with the old revision still returns the newest saved view.
 
 ## 2026-12-23 — Runtime version (#37)
 
@@ -347,6 +382,19 @@ Integration update: after the authorized merge of PR #59, merged current `main`
 into #41 and preserved both migration/log sections. The combined clean-source
 `npm run check` passed: 338/338 tests, lint, format, types and build. No cloud
 migration or account provisioning performed.
+
+## 2026-12-23 — Group insert and shared editing (#44)
+
+Codex merged main ce57958 locally, keeping both AI-LOG histories. PostgreSQL
+rejected five values for four group_members columns. Added interests to the
+INSERT used by both create and join. The earlier seeded group bypassed this
+failure, so the retest used the actual group APIs (201 create, 200 join).
+Two PA3 accounts signed in through Supabase Auth in separate Chrome contexts.
+On migrated local PostgreSQL 18 with fixture weather, A saved 09:05, B saw
+409 and A’s change, then retried with 11:40. Both reads returned 09:05–11:40
+at revision 7. No cloud migration or deployment test. The configured remote
+database lacked public.profiles during the initial check.
+Node 22.23.2, npm 10.9.8: npm run check passed (345 tests, none skipped).
 
 ## 2026-12-23 — Read-only dashboard and trace (#39)
 
@@ -465,3 +513,61 @@ pricing/reference configuration, live checks, SLO/alerts and submission remain p
   no test expectation, validator rule or privacy boundary was weakened.
 - `npm run check` passed with 358/358 tests, lint, format, types and build after
   the fixes. Only one full local check was run before this PR update.
+
+## 2026-12-24 — Session-scoped profile tool contract
+
+- CI on PR #56 and #61 exposed seven `get_profile` calls per eval run with `{}`
+  where the published eval expects a `member` string. The resulting structure
+  rates were 25/32 (78.1%) and 24/31 (77.4%), below the 80% gate; both PRs stayed
+  unmerged. No eval data, validator or recorded call count was changed.
+- With Văn's approval, changed the actual tool call to
+  `get_profile({ member: 'self' })`. The fixed marker cannot select a person or
+  group; the tool continues to read the verified backend session. Tests first
+  failed 4/41 focused cases; after the code change 41/41 passed. A fake-model
+  run was scored by the published eval with every logged tool call structurally
+  valid and the recorded call count matching the log.
+- Node 22.23.2 and npm 10.9.8: `npm run check` passed 359/359 tests, lint,
+  format, types and build. PR #69 CI checks and SonarCloud passed. The published
+  eval scored 21/21 calls valid (100%), then 28/28 on one bounded rerun; both
+  runs had zero plan violations. All seven travel requests ended on HTTP 429 in
+  each run, so the independent model-contribution gate failed at 0/7. The rerun
+  still had some successful model calls (41,378 input tokens) before the errors.
+  The PR stays Draft; no further provider calls were made.
+- The 429s point to the daily quota, not the per-minute one: the client retries a
+  per-minute 429 up to ten times but stops at once on a `PerDay` one, and most
+  requests stopped after a single attempt. The report does not store the quota id,
+  so this is inferred. Daily quotas reset at midnight Pacific time.
+- Văn then replaced the repository's `GEMINI_API_KEY` CI secret and authorized a
+  new run. The key's Google project was not checked here; the deployment's own
+  key was not touched.
+
+## 2026-12-24 — Shared editing on the profile contract fix (#44)
+
+- Merged main `2806682` (PR #69) into the #44 branch without conflicts. The earlier
+  eval on this PR failed the structure score on `get_profile` calls without
+  `member`, which that PR fixes. All seven requests in that run also ended on HTTP
+  429 (0/7 model plans). No eval data or validator was changed here.
+- Read the shared-edit store, service and web editor again; no change was needed.
+- Node 22.23.2, npm 10.9.8: lint, format, types, 366/366 tests and build passed.
+  The real-model eval runs in the PR.
+
+## 2026-12-24 — Post-mortem brought up to date (#49)
+
+- Merged main `606ac0c` (PR #69 and PR #56) into the #49 branch without conflicts.
+- Two statements had gone stale: #40 is now a merged model-request SLO, not a
+  proposal, and #38 recorded `validator_run` on the deployment. Reworded both; no
+  deployed `run_limited` evidence was found, and the document says so.
+- The previous eval on this PR failed on `get_profile` calls without `member` and
+  on HTTP 429 for all seven requests. No eval data or validator was changed.
+
+## 2026-12-24 — Stop reports on shared editing and the dashboard (#45)
+
+- Merged main `a0a761f` (PR #69, #56 and #61) into the #45 branch without
+  conflicts. Read the merged schedule view: shared editing (#44) and stop reports
+  both stay in place.
+- Review found that the admin trace (#39) had no case for `problem_reported` and
+  showed a report as "Mở form · Thủ công". It now shows the problem kind and place
+  ID, never the note. No automated test covers this label.
+- Node 22.23.2, npm 10.9.8: lint, format, types, 368/368 tests and build passed.
+  The merged screens were not opened in a browser again, and
+  `20261223020000_problem_reports.sql` has not been applied to the cloud database.

@@ -1,19 +1,13 @@
 import { useEffect, useState, useMemo } from 'react';
 import {
   reportClient,
+  reportKindLabels as labels,
   type StopReport,
   type ReportList,
   type RunEvent,
 } from '../../../api/reports';
 import type { PlannerSession } from '../../../api/plans';
 import './reports.css';
-
-const labels = {
-  closed: 'Đóng cửa',
-  wrong_price: 'Sai giá',
-  too_far: 'Quá xa',
-  poor_fit: 'Không phù hợp',
-};
 
 type Client = ReturnType<typeof reportClient>;
 type Stop = Pick<StopReport, 'dayIndex' | 'stopIndex' | 'placeId'>;

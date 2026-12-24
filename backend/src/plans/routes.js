@@ -121,6 +121,11 @@ export function createPlansRouter({ service, verifyToken, reports } = {}) {
       await service.updateSchedule(req.params.id, req.body, res.locals.session),
     ),
   );
+  router.put('/:id/shared', async (req, res) =>
+    res.json(
+      await service.updateShared(req.params.id, req.body, res.locals.session),
+    ),
+  );
   router.post('/:id/save', async (req, res) =>
     res.json(await service.save(req.params.id, req.body, res.locals.session)),
   );
