@@ -2,6 +2,7 @@ import { placeFrameWithinHours } from './schedule-frame.js';
 import { withDeadline } from './deadline.js';
 import { toolSchemas } from '../contracts/schemas.js';
 import { parsePlan, parseToolArgs } from '../contracts/validate.js';
+import { validationMetrics } from '../observability/metrics.js';
 
 export const AGENT_DEFAULTS = Object.freeze({
   maxRepairRounds: 2,
@@ -308,10 +309,26 @@ function withRequestedFrame(plan, days) {
 /**
  * Run one bounded agent interaction. The model must expose:
  * `generate({ system, contents, tools }) -> Promise<object>`.
- * @param {{ tools: Record<string, Function>, model: { generate: Function }, request: object, candidateConfirmation?: boolean, confirmedCandidateIds?: string[], confirmedCandidates?: import('../contracts/types.ts').PlaceSummary[], memberScoring?: boolean, retimeFrame?: boolean, getTravelTime?: (from: string, to: string) => number | Promise<number>, wetHours?: (date: string) => Set<number> | null, onProgress?: (progress: any) => void, initialState?: {toolCalls: number, repairRounds: number, elapsedMs: number, contents: any[], toolLog: any[]}, clock?: () => number, limits?: Partial<{ maxRepairRounds: number, maxToolCalls: number, timeoutMs: number }> }} options
+ * @param {{ tools: Record<string, Function>, model: { generate: Function }, request: object, candidateConfirmation?: boolean, confirmedCandidateIds?: string[], confirmedCandidates?: import('../contracts/types.ts').PlaceSummary[], memberScoring?: boolean, retimeFrame?: boolean, getTravelTime?: (from: string, to: string) => number | Promise<number>, wetHours?: (date: string) => Set<number> | null, onProgress?: (progress: any) => void, observe?: import('../observability/types.ts').Observe, initialState?: {toolCalls: number, repairRounds: number, elapsedMs: number, contents: any[], toolLog: any[]}, clock?: () => number, limits?: Partial<{ maxRepairRounds: number, maxToolCalls: number, timeoutMs: number }> }} options
  */
 export async function runAgent(options) {
-  return withDeadline(options, runAgentLoop);
+  const clock = options.clock || Date.now;
+  const started = options.observe ? clock() : 0;
+  const result = await withDeadline(options, runAgentLoop);
+  if (
+    options.observe &&
+    ['timeout', 'tool-limit', 'repair-limit'].includes(result.stopReason)
+  )
+    options.observe('run_limited', {
+      reason: result.stopReason,
+      elapsedMs: Math.max(
+        0,
+        clock() - started + (options.initialState?.elapsedMs ?? 0),
+      ),
+      toolCalls: result.toolCalls,
+      repairRounds: result.repairRounds,
+    });
+  return result;
 }
 
 /** @param {any} options */
@@ -346,8 +363,29 @@ async function runAgentLoop(options) {
     allowedTools,
     confirmedCandidateIds = null,
     source = 'model',
+    includeBackendResult = true,
   ) => {
     if (toolCalls >= limits.maxToolCalls || clock() >= deadline) return null;
+    const toolStarted = options.observe ? clock() : 0;
+    let schemaValid = false;
+    if (options.observe && Object.hasOwn(toolSchemas, call?.name)) {
+      try {
+        parseToolArgs(call.name, call?.args ?? {});
+        schemaValid = true;
+      } catch {
+        // Schema validity is separate from whether workflow policy permits the call.
+      }
+    }
+    const observeTool = (ok) => {
+      if (!options.observe) return;
+      options.observe('tool_call', {
+        tool: Object.hasOwn(toolSchemas, call?.name) ? call.name : 'unknown',
+        source,
+        durationMs: Math.max(0, clock() - toolStarted),
+        schemaValid,
+        ok,
+      });
+    };
     toolCalls += 1;
     options.onProgress({ toolCalls });
     const args = call?.args ?? {};
@@ -382,6 +420,7 @@ async function runAgentLoop(options) {
         );
       }
       parsedArgs = parseToolArgs(call.name, args);
+      schemaValid = true;
       if (parsedArgs.plan && confirmedCandidateIds) {
         if (
           parsedArgs.plan.days.some((day) =>
@@ -396,6 +435,7 @@ async function runAgentLoop(options) {
         options.onProgress({ plan: bestPlan });
       }
     } catch (error) {
+      observeTool(false);
       entry.error = sanitizeError(error);
       toolLog.push(entry);
       options.onProgress({ toolLog });
@@ -403,10 +443,20 @@ async function runAgentLoop(options) {
     }
     try {
       const result = await options.tools[call.name](parsedArgs);
+      observeTool(true);
+      if (call.name === 'validate_plan' && options.observe)
+        options.observe(
+          'validator_run',
+          validationMetrics(
+            result,
+            'agent',
+            Math.max(0, clock() - toolStarted),
+          ),
+        );
       entry.result = structuredClone(result);
       toolLog.push(entry);
       options.onProgress({ toolLog });
-      if (source === 'backend')
+      if (source === 'backend' && includeBackendResult)
         contents.push({
           role: 'user',
           parts: [
@@ -421,6 +471,7 @@ async function runAgentLoop(options) {
         candidateResults.push(...candidatePlaces(result));
       return result;
     } catch (error) {
+      observeTool(false);
       entry.error = sanitizeError(error);
       toolLog.push(entry);
       options.onProgress({ toolLog });
@@ -888,16 +939,22 @@ async function runAgentLoop(options) {
         break;
       }
     }
+    // Trace the final checks as backend calls; repair feedback below already
+    // supplies validation, so their results do not add conversation messages.
     const validation = await callTool(
       { name: 'validate_plan', args: { plan } },
       new Set(['validate_plan']),
       confirmedCandidateIds,
+      'backend',
+      false,
     );
     if (validation.valid) {
       const cost = await callTool(
         { name: 'compute_cost', args: { plan } },
         new Set(['compute_cost']),
         confirmedCandidateIds,
+        'backend',
+        false,
       );
       return {
         status: 'ready-to-save',
@@ -917,6 +974,7 @@ async function runAgentLoop(options) {
       break;
     }
     repairRounds += 1;
+    options.observe?.('repair_round', { round: repairRounds });
     options.onProgress({ repairRounds });
     // The model repairs the plan that was checked, as re-timed by the backend.
     if (framed)

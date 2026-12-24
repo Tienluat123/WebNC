@@ -6,6 +6,7 @@ import { createGroupsService } from './groups/service.js';
 import { createPlacesActivityService } from './places/activity-service.js';
 import { parseToolArgs, SchemaValidationError } from './contracts/validate.js';
 import { createProfilesService } from './profile/service.js';
+import { createObservabilityRouter } from './observability/routes.js';
 
 export function createApp(options) {
   const listPlaces = createPlacesService(options);
@@ -33,11 +34,32 @@ export function createApp(options) {
   app.disable('x-powered-by');
   app.enable('case sensitive routing');
   app.enable('strict routing');
+  app.use(
+    '/admin/observability',
+    createObservabilityRouter(options.observability),
+  );
   app.use('/groups/:groupId/plans', createPlansRouter(options.planner));
   app.use(express.json());
   app.get('/health', (_req, res) =>
     res.set('Cache-Control', 'no-store').json({ status: 'ok' }),
   );
+  app.get('/version', (req, res) => {
+    const params = new URL(req.originalUrl, 'http://localhost').searchParams;
+    if ([...params.keys()].length)
+      throw new Problem(
+        400,
+        'validation',
+        'Invalid request',
+        'Query parameters are not supported.',
+        [...new Set(params.keys())].map((parameter) => ({
+          parameter,
+          detail: 'is not supported',
+        })),
+      );
+    res
+      .set('Cache-Control', 'no-store')
+      .json({ commit: options.runtimeCommit || 'unknown' });
+  });
   app.get('/places', async (req, res) => {
     // URLSearchParams preserves duplicate names and does not interpret bracket notation.
     const params = new URL(req.originalUrl, 'http://localhost').searchParams;

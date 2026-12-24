@@ -219,6 +219,7 @@ a {
 }
 .app-nav {
   display: flex;
+  flex-wrap: wrap;
   gap: 4px;
   padding: 5px;
   background: #f2f5f0;
@@ -295,6 +296,10 @@ a {
   }
 }
 @media (max-width: 640px) {
+  .admin-nav button {
+    padding-inline: 8px;
+    font-size: 0.8rem;
+  }
   main {
     padding: 32px 18px;
   }
@@ -323,6 +328,18 @@ a {
   }
 }
 
+.runtime-version {
+  max-width: 1480px;
+  margin: 0 auto;
+  padding: 12px 18px 24px;
+  color: var(--muted);
+  font-size: 0.75rem;
+  text-align: center;
+}
+.runtime-version a {
+  color: inherit;
+  text-underline-offset: 3px;
+}
 .place-photo {
   display: block;
   width: 100%;

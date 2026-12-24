@@ -24,6 +24,7 @@ export interface CandidateProposal {
 
 export interface DraftRecord {
   id: string;
+  runId?: string;
   creatorId: string;
   groupId: string;
   revision: number;

@@ -2,6 +2,7 @@ import { createPlanValidator } from '../validator/index.js';
 import { Problem } from '../places.js';
 import { withForecastSnapshot } from '../data/weather.js';
 import { readPlace } from '../validator/existence.js';
+import { validationMetrics } from '../observability/metrics.js';
 
 /** An invented place can never be selected, so name the existence rule instead
  * of reporting only a selection conflict.
@@ -51,12 +52,14 @@ export function checkSelection(plan, draft) {
  * @param {import('../contracts/types.ts').Plan} plan
  * @param {import('../contracts/types.ts').SessionContext} session
  * @param {{ dataReader: import('../contracts/types.ts').DataReader,
- * computeCost: import('../validator/budget.js').ComputeCost, now: () => number }} options */
+ * computeCost: import('../validator/budget.js').ComputeCost, now: () => number,
+ * observe?: import('../observability/types.ts').Observe, phase?: 'review' | 'save' }} options */
 export async function reviewPlan(
   plan,
   session,
-  { dataReader, computeCost, now },
+  { dataReader, computeCost, now, observe, phase = 'review' },
 ) {
+  const started = observe ? Date.now() : 0;
   /** @type {import('../contracts/types.ts').Cost | null} */
   let cost = null;
   const validate = createPlanValidator({
@@ -68,6 +71,10 @@ export async function reviewPlan(
     },
   });
   const validation = await validate(plan, session);
+  observe?.(
+    'validator_run',
+    validationMetrics(validation, phase, Math.max(0, Date.now() - started)),
+  );
   return { plan: structuredClone(plan), cost, validation };
 }
 

@@ -39,6 +39,7 @@ export interface GroupBudget {
 
 export interface PrivateDraft {
   id: string;
+  runId?: string;
   revision: number;
   status: 'candidates' | 'confirmed' | 'review';
   candidatePlaceIds: string[];
@@ -54,6 +55,7 @@ export interface PrivateDraft {
 
 export interface SavedPlan {
   id: string;
+  runId?: string;
   revision: number;
   status: 'saved';
   plan: Plan;
@@ -87,11 +89,14 @@ const object = (properties: object, required = Object.keys(properties)) => ({
   additionalProperties: false,
 });
 const common = { id: text, revision: { ...money, minimum: 1 } };
+const runIdSchema = { type: 'string', format: 'uuid' };
+const validateRun = ajv.compile(object({ runId: runIdSchema }));
 const validateView = ajv.compile({
   oneOf: [
     object(
       {
         ...common,
+        runId: runIdSchema,
         status: { enum: ['candidates', 'confirmed', 'review'] },
         candidatePlaceIds: { ...ids, minItems: 8 },
         selectedPlaceIds: ids,
@@ -117,13 +122,17 @@ const validateView = ajv.compile({
         'savedAt',
       ],
     ),
-    object({
-      ...common,
-      status: { const: 'saved' },
-      plan: planSchema,
-      cost: toolSchemas.compute_cost.result,
-      savedAt: { ...text, format: 'date-time' },
-    }),
+    object(
+      {
+        ...common,
+        runId: runIdSchema,
+        status: { const: 'saved' },
+        plan: planSchema,
+        cost: toolSchemas.compute_cost.result,
+        savedAt: { ...text, format: 'date-time' },
+      },
+      ['id', 'revision', 'status', 'plan', 'cost', 'savedAt'],
+    ),
   ],
 });
 const validateGeneration = ajv.compile(
@@ -183,7 +192,7 @@ export class PlanApiError extends Error {
   }
 }
 
-export function createPlannerClient(session: PlannerSession) {
+export function createPlannerClient(session: PlannerSession, runId?: string) {
   const base = `/groups/${encodeURIComponent(session.groupId)}/plans`;
   async function fetchJson(
     method: string,
@@ -195,6 +204,7 @@ export function createPlannerClient(session: PlannerSession) {
       cache: 'no-store',
       headers: {
         Authorization: `Bearer ${session.accessToken}`,
+        ...(runId ? { 'X-Run-Id': runId } : {}),
         ...(body ? { 'Content-Type': 'application/json' } : {}),
       },
       ...(body ? { body: JSON.stringify(body) } : {}),
@@ -237,6 +247,12 @@ export function createPlannerClient(session: PlannerSession) {
     return view;
   }
   return {
+    openRun: async (mode: 'ai' | 'manual'): Promise<string> => {
+      const value = await fetchJson('POST', '/runs', { mode });
+      if (!validateRun(value))
+        throw new Error('Mã lần lập lịch trả về chưa đúng định dạng.');
+      return (value as { runId: string }).runId;
+    },
     propose: async (
       body: ProposalRequest,
     ): Promise<{ draft: PrivateDraft | null; warning: string | null }> => {

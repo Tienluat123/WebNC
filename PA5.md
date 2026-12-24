@@ -1,0 +1,159 @@
+# PA5 — AI Travel Planner
+
+Submission draft. Deadline: **24 December 2026, 22:00 Asia/Ho_Chi_Minh**.
+The final deployment must run the commit tagged `pa5` from 25 December through
+31 December 2026, 22:00. Final evidence and the submission tag are pending.
+
+## Deployment
+
+- Website: [AI Travel Planner](https://ai-travel-planner-pa3.onrender.com/).
+- Runtime commit: [`GET /version`](https://ai-travel-planner-pa3.onrender.com/version).
+- Health check: [`GET /health`](https://ai-travel-planner-pa3.onrender.com/health).
+- Service configuration: [render.yaml](render.yaml), Render Free, Singapore,
+  Node.js 22.23.2, branch `main`, automatic deploys off in the blueprint.
+- Build: `npm ci --include=dev && npm run check`. Start: `npm start`.
+
+The backend reads Render's automatically supplied `RENDER_GIT_COMMIT`; it returns
+`{"commit":"unknown"}` when that variable is absent or empty. The footer shows the
+first seven characters and links to the complete value. It never guesses a commit
+from the checkout or frontend build. See the [endpoint contract](docs/contract/version.md)
+and [Render's environment-variable documentation](https://render.com/docs/environment-variables).
+
+### Deploy a checked commit
+
+1. Merge the feature PR into `main` after the required checks pass. Record the full
+   merge commit SHA; for the final release it must match the `pa5` tag.
+2. Open the existing `ai-travel-planner-pa3` service in Render. Check the linked
+   repository, branch and commands against `render.yaml`; keep automatic deploys off
+   for the grading freeze.
+3. Select **Manual Deploy → Deploy a specific commit** and select the checked SHA.
+   For a current `main` release, **Deploy latest commit** is also available; verify
+   its SHA rather than assuming which commit is latest.
+4. Wait for **Live**, then check `/health`, `/version` and the footer. Compare the
+   full returned commit with the intended SHA and exercise sign-in and the Save flow.
+5. Record the deployment time, commit and actual results below. Keep the exact final
+   tagged deployment through the grading freeze.
+
+Source: [Render deployment instructions](https://render.com/docs/deploys).
+
+### Configuration locations
+
+| Location                                                       | Purpose                                                                           |
+| -------------------------------------------------------------- | --------------------------------------------------------------------------------- |
+| Render service → Environment                                   | Runtime database, Supabase, cursor and Gemini configuration. Keep values private. |
+| GitHub repository → Settings → Secrets and variables → Actions | CI-only secrets used by the eval workflow. These do not configure Render.         |
+| Ignored local `.env`                                           | Local development only. Never copy its contents into evidence or Git.             |
+| `.env.example` and `render.yaml`                               | Variable names and public configuration, without private values.                  |
+
+Do not set a replacement `RENDER_GIT_COMMIT` manually. The runtime endpoint exposes
+only the commit, not the service's environment or credentials.
+
+### Rollback
+
+1. Before the final grading freeze, record the current commit from `/version` and
+   choose a recent successful deployment with compatible database/configuration.
+2. In the service's **Deploys** page, use an enabled **Rollback** button for that
+   deployment and confirm **Rollback to this deploy**.
+3. After **Live**, check `/health`, sign-in and a saved schedule. If the target has
+   `/version`, verify that it reports the target SHA. A target predating `/version`
+   needs its SHA checked in Render's deployment details instead.
+4. Deploy the intended release again and verify its complete `/version` SHA. Record
+   both directions and the observed results; a written procedure is not a rollback test.
+
+Render reuses the selected build artifact and only some earlier configuration.
+Rollback does not restore database contents or undo migrations; check compatibility
+before selecting the target. It also disables automatic deploys. See
+[Render's rollback documentation](https://render.com/docs/rollbacks).
+
+### Verification evidence
+
+| Check                                 | Actual status on 23 December 2026                                                                                                                                                                                  |
+| ------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Endpoint contract tests               | Three tests failed with 404 before implementation; all three passed afterwards. Synthetic environment and fake model only.                                                                                         |
+| Project checks                        | Clean source copy: lint, format, types, 324/324 tests and frontend build passed. The original checkout includes an ignored IDE hook that fails ESLint; HTTP tests also require permission to open localhost ports. |
+| Browser footer                        | Local Chrome: seven-character commit, full SHA in link title, full `unknown`, explicit HTTP 503 failure state, footer within a 390 px viewport. External requests blocked.                                         |
+| Live deployment containing `/version` | Pending merge, deployment and live verification.                                                                                                                                                                   |
+| Actual rollback and restoration       | Pending an authorized Render operation; no rollback result claimed.                                                                                                                                                |
+| Final `pa5` tag and freeze            | Pending completion of the remaining PA5 issues.                                                                                                                                                                    |
+
+Other submission evidence is tracked in the [PA5 plan](docs/pa5/README.md).
+
+## Cut by the product owners
+
+None as of 23 December 2026. No product-owner post or decision was available to
+authorize cuts, so all brief items remain in scope. The scope review is recorded
+in [issue #36](https://github.com/Tienluat123/WebNC/issues/36#issuecomment-7999036688);
+the affected tasks #44, #46 and #47 remain open.
+
+## Observability — implementation draft
+
+Admin page: [Dashboard and trace](https://ai-travel-planner-pa3.onrender.com/?view=observability).
+This link is the intended deployed entry; #39 is verified locally and not yet
+deployed. The navigation appears only after the backend confirms admin access.
+Non-admin API requests return 404, and all observability operations are read-only.
+
+The page shows all eight metric groups: plans/hour, p50/p90 time to Save, tool
+schema share, repair rounds, blocked validator violations, unique timeout/tool
+limit runs, model failures/timeouts and estimated model cost versus a monitoring
+reference. Each trace event is a separate row, with pagination and run selection.
+See [definitions, privacy and verification](docs/contract/observability.md).
+
+Apply the run-event and account-role migrations before deployment, then provision
+and verify the admin grading account. Supabase user metadata does not grant a
+role. Credentials belong only in the ignored private `ACCESS.md` and submission ZIP.
+Four new dedicated grading accounts passed real password login and deployed
+profile requests at 2026-12-24T01:26:01.109Z. The admin gate returned 200
+for admin and 404 for the two members/business; both members read the same
+two-member group. Credentials remain only in private ACCESS.md.
+
+The optional backend `OBS_INPUT_USD_PER_MILLION`, `OBS_OUTPUT_USD_PER_MILLION`
+and `OBS_COST_CAP_USD` settings are unconfigured by default. Missing usage/prices,
+including incomplete retry usage, are shown as unknown. The reference does not
+enforce spending; no verified provider bill or current Free-tier state is claimed.
+
+Local validation: 348/348 tests and all project checks, disposable PostgreSQL and
+Chrome at desktop/390 px. The test database used a fake model, synthetic rates,
+a fixed clock and synthetic plan storage; those results are functional evidence,
+not the real-agent/manual study or live SLO evidence.
+
+## SLO and alert
+
+**SLO:** at least 90% of completed backend model requests succeed within 60,000 ms,
+measured over one hour with at least five samples. The measurement uses
+`model_call`, including provider retries/failures, and excludes user interaction.
+It is separate from the dashboard's time-to-Save metric.
+
+The opt-in [GitHub Actions watcher](.github/workflows/slo.yml) checks every
+15 minutes at minutes 07/22/37/52 UTC. Each check measures `[bucket end - 1 hour,
+bucket end)` at the preceding quarter-hour; history records the actual check time.
+Below five samples is insufficient, not healthy. A missed SLO sends one private
+SMTP email with a one-hour normal-alert cooldown and a persistent unique-bucket
+claim. `alert_fired` records the alert ID and exact relay-acceptance timestamp.
+Render Free's blocked SMTP ports are avoided by running the watcher in Actions.
+
+History is the **SLO and alert** section of the admin dashboard, backed by
+`GET /admin/observability/alerts`. It shows the latest measured check, stale results,
+and 20 pending/sent/failed records. Intentional tests are labelled separately and
+never create planner events or replace measured check history. No email address
+or SMTP credential is exposed by this API.
+
+**Verification:** 358/358 tests and all local checks passed. Disposable PostgreSQL
+verified concurrent claims, cooldown, browser-role denial and HTTP history; Chrome
+verified labelled delivery states, insufficient/stale warnings and a 390 px layout.
+All senders/events in those checks were synthetic. **Still required:** apply the
+migration on the deployment database, configure private GitHub database/SMTP
+secrets, enable the watcher and receive one real explicitly labelled test email.
+Record its alert ID and matching log/history timestamp here before claiming #40
+complete. No notification has been sent to a real recipient by this work.
+
+See the [SLO contract and setup](docs/contract/slo.md). No live alert evidence or
+completion credit is claimed yet.
+
+## Live run logging acceptance (#38)
+
+The deployment was verified at commit `67ca08a84247bb5908af9bf2e32093634b4b638d`
+with health/version HTTP 200. At 2026-12-23T18:03:20.127Z, a single database read
+verified run `698090f4-f625-489d-a6ea-3ed30a0f706c`: 23 ordered events from
+`request_opened` to `plan_saved`, including `validator_run` and `schedule_edited`.
+All event metrics passed the closed privacy schema. This is a real manual Save,
+not the ten-request AI/manual study or the final tagged-release evidence.
