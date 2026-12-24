@@ -156,10 +156,11 @@ The owner selected `OBS_COST_CAP_USD=0.10` as a monitoring reference. Whether th
 three values are set on Render has not been confirmed.
 See [prepared configuration](docs/contract/observability.md#prepared-runtime-prices--24-december-2026).
 No billing setting, real model request or deployment was made for this check.
-Real-model usage/cost evidence remains pending. The owner accepted #39's delivered
+Real agent runs were logged later that day: see
+[the cost of one plan](#model-and-cost-of-one-plan). The owner accepted #39's delivered
 dashboard/trace based on the deployed manual evidence and deferred new Gemini
-verification to #51. A check of the live trace order, runtime price/reference
-configuration and real-model usage/cost evidence remain explicit release tasks;
+verification to #51. A check of the runtime price/reference configuration remains an
+explicit release task: at 18:52 the live trace still returned no cost estimate;
 closing the delivery issue does not establish those results or full rubric credit.
 
 Local validation: 348/348 tests and all project checks, disposable PostgreSQL and
@@ -206,8 +207,10 @@ history API returned 200, passed its strict schema and showed the same intention
 sent record. **User confirmed the labelled email arrived in Inbox with the same alert ID.** No email address,
 password or transport secret is included in this evidence.
 
-The schedule itself is unproven: at 13:17 on 24 December (Vietnam time) the workflow
-history still showed only that manual dispatch and no scheduled run.
+**Scheduled check:** [run 51540467793](https://github.com/Tienluat123/WebNC/actions/runs/51540467793)
+started by schedule at 14:56 on 24 December (Vietnam time) and completed. It found fewer than
+five samples, so its result was insufficient. By 19:00 GitHub had started only this one
+scheduled run, far fewer than one every 15 minutes, so the interval is not reliable.
 
 See the [SLO contract and setup](docs/contract/slo.md).
 
@@ -264,14 +267,19 @@ sections, with evidence for each timeline entry and the status of each follow-up
 
 ## Agent against manual mode (#48)
 
-Pending. No comparison has been measured, so no result is claimed. Progress is in
-[issue #48](https://github.com/Tienluat123/WebNC/issues/48).
+[Ten requests in both modes on the deployed site](docs/manual-vs-agent.md), timed from the run
+log. **An automated script operated both modes, not a person.** The median of agent time ÷
+scripted manual time is 2.61, so the target of at most half is not met against that baseline.
+A person's manual time was not measured. The page includes the raw log lines, the failed runs
+and where the agent lost.
 
 ## Model and cost of one plan
 
-The deployed backend uses Google Gemini `gemini-3.5-flash-lite`. The real cost of one plan
-is not known yet: at 13:17 on 24 December the deployed log held one run, a manual one with
-no model call. It needs one AI plan saved on the deployment.
+The deployed backend uses Google Gemini `gemini-3.5-flash-lite`. Ten agent plans saved on the
+deployment on 24 December cost **USD 0.014 to 0.025 each, median 0.016**. One plan took 3 or 4
+model calls and about 31,000 to 45,000 input tokens. The tokens come from the `model_call` lines
+in [events.jsonl](docs/study/events.jsonl), the prices from the standard paid tier above
+(USD 0.30 and 2.50 per million). It is an estimate from measured tokens, not a bill.
 
 ## Video (#50)
 
