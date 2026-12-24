@@ -118,7 +118,8 @@ The log records input and output tokens for every model call. At the
 [standard paid prices](../PA5.md#model-and-cost-of-one-plan) of `gemini-3.5-flash-lite`, one
 saved plan cost **USD 0.014 to 0.025, median 0.016**. All 14 agent runs, including the four that
 failed, cost about USD 0.25 at those prices. This is calculated from measured tokens, not read
-from a bill.
+from a bill. Gemini returned no thinking-token count, which is priced as zero. The two failed
+provider attempts inside run `2763429a` have no token count and are not included.
 
 ## What is missing
 

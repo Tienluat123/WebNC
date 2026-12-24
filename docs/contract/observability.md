@@ -47,10 +47,12 @@ silently truncates the denominator. The eight metric groups are:
 8. Model cost: estimated USD from recorded input/output/thinking tokens and
    configured per-million prices, compared with a configured monitoring reference.
 
-No-call cost is zero. Any call with missing usage/pricing makes total cost
-unknown, with the unpriced-call count shown. A call with retries is also unknown:
-the final response does not report token usage of failed attempts. Thinking
-tokens use the output rate.
+No-call cost is zero. The total covers the calls that can be priced; with unpriced
+calls it is a lower bound and their count is shown beside it. If no call can be
+priced, the total is unknown. A call with missing input/output usage or price is
+unpriced, and so is a call with retries: the final response does not report token
+usage of failed attempts. Thinking tokens use the output rate. Gemini responses in
+the deployed log carry no thinking count; an absent count is priced as zero.
 With a zero or missing reference, the ratio is null, never Infinity or an
 invented percentage. A monitoring reference does not enforce spending or prove
 the provider's actual bill/Free-tier status.

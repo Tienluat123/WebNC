@@ -164,6 +164,18 @@ test('cost uses configured synthetic rates and marks incomplete usage or pricing
   assert.equal(retried.model.providerRequests, 2);
   assert.equal(retried.cost.estimatedUsd, null);
   assert.equal(retried.cost.unpricedCalls, 1);
+  const withoutThinking = { ...metrics, thinkingTokens: null };
+  const partial = summarizeEvents(
+    [
+      event('model_call', withoutThinking),
+      event('model_call', { ...metrics, providerRequests: 3 }),
+    ],
+    window,
+    { pricing, capUsd: 4 },
+  );
+  assert.equal(partial.cost.estimatedUsd, 2);
+  assert.equal(partial.cost.unpricedCalls, 1);
+  assert.equal(partial.cost.shareOfCap, 0.5);
   const failed = event('model_call', {
     ...metrics,
     ok: false,
