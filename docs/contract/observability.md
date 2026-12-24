@@ -17,7 +17,9 @@ POST/PUT/PATCH/DELETE return 404. No model or tool is invoked.
 Unknown/repeated parameters are 400, after authorization. Run IDs must be UUIDs;
 invalid IDs are 400 and missing runs are 404. `after` must fit a PostgreSQL bigint.
 The trace predicate always includes run ID, so a cursor cannot select another
-run. The UI replaces the old trace when selecting another run and appends only
+run. Event ordering uses the stored numeric bigint sequence, including across
+digit boundaries (9, 10, 99, 100), while response IDs remain decimal strings.
+The UI replaces the old trace when selecting another run and appends only
 the next page of the same trace.
 
 Only `runId`, initial mode and opening time appear in summaries. Events expose
@@ -58,6 +60,28 @@ the selected model together. `OBS_COST_CAP_USD` is an optional comparison refere
 All are backend-only, finite non-negative numbers; defaults are unconfigured.
 Do not supply or report a current provider price without verifying it. No billing
 limit, provider setting or paid service is changed by this feature.
+
+### Prepared runtime prices — 24 December 2026
+
+For `gemini-3.5-flash-lite`, Google's [Standard pricing table](https://ai.google.dev/gemini-api/docs/pricing#gemini-3.5-flash-lite)
+lists USD 0.30 per million input tokens and USD 2.50 per million output tokens,
+including thinking tokens. These are paid-tier-equivalent monitoring rates;
+they do not establish the project's actual bill or require enabling billing.
+The application uses the standard generateContent API, not Batch or Flex.
+
+| Backend variable             | Prepared value | Status                                    |
+| ---------------------------- | -------------- | ----------------------------------------- |
+| `OBS_INPUT_USD_PER_MILLION`  | `0.30`         | Verified reference; not applied to Render |
+| `OBS_OUTPUT_USD_PER_MILLION` | `2.50`         | Verified reference; not applied to Render |
+| `OBS_COST_CAP_USD`           | `0.10`         | Owner-selected reference; not applied     |
+
+Set both prices together in Render's service environment when an approved
+deployment is ready. Setting these variables does not itself invoke Gemini.
+Saving runtime configuration can redeploy the service; verify the intended
+commit and runtime health afterward. The comparison amount applies to the
+selected dashboard window (1, 6 or 24 hours), not a daily provider spending cap.
+The owner selected USD 0.10 as this comparison reference on 24 December.
+No production setting was changed while preparing these values.
 
 The admin UI reads the dashboard, changes the time window, refreshes, and opens a
 trace by a recent run or pasted run ID. It offers no mutation controls.

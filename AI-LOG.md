@@ -764,3 +764,45 @@ pricing/reference configuration, live checks, SLO/alerts and submission remain p
 - Verified: Node 22.23.2, lint, format, types, 380/380 tests and build. Local Chrome at
   1366 and 390 px passed 30 checks on synthetic sign-in, group and plan responses. No
   Supabase, model or deployment was used; the observability page was not opened.
+
+## 2026-12-24 — Live dashboard acceptance and numeric trace order (#39)
+
+- Luật supplied deployment screenshots at version 327522e showing admin-only
+  dashboard access, all eight metric cards, separate trace rows, successful
+  backend Save validation and the intentional email alert already received.
+  The 6-hour window starts at 03:53 ICT; the saved manual run ended at 01:02,
+  outside that window. Zero aggregates in this view do not show a lost Save.
+- The trace was visibly out of sequence. Read-only inspection of the existing
+  23-event run found no duplicate event groups. PostgreSQL ORDER BY id resolved
+  the projected id::text alias, producing 1,10,...,19,2,... and breaking cursor
+  completeness. Qualified both event queries with the stored numeric column;
+  response IDs, authorization and cursor contracts remain unchanged.
+- The actual SQL adapter failed numeric-order and cursor-completeness assertions
+  before the fix, and passed both afterward against those same 23 stored events
+  in READ ONLY transactions. Dashboard event ordering also passed afterward.
+  No cloud data was changed. Existing observability HTTP tests passed 7/7 and
+  source/contract formatting passed. No real model call or full-suite rerun.
+- Fix is local on pa5/39-trace-order; not pushed, merged or deployed. The issue
+  remains Testing pending deployment, 24-hour metric evidence and usage/pricing
+  acceptance. Existing SLO workflow history showed only the intentional dispatch;
+  periodic execution has not yet been established by the screenshot/history check.
+- Follow-up deployment screenshots at 09:59 ICT verify the 24-hour window:
+  1 saved plan (0.04/hour), p50/p90 872.77 seconds from one manual sample,
+  125 violations across 9 blocked/11 total validator invocations, and zero model
+  calls, tool samples, model repair rounds or limit events. The zero model cost
+  describes this no-call window; it does not verify pricing or Gemini latency.
+  Populated dashboard acceptance is now evidenced. Numeric trace deployment and
+  real model usage/pricing acceptance remain pending; no additional run was made.
+- Release preparation: one subsequent `npm run check` passed all 358/358 tests,
+  lint, format, types and build on this branch (which excludes unmerged #47).
+  Vite reported its existing large-chunk warning; the build succeeded. No real
+  model call, code push or CI rerun was made while quota is on hold.
+- Verified Google's current Standard pricing for gemini-3.5-flash-lite:
+  USD 0.30/million input and USD 2.50/million output/thinking tokens. Prepared
+  these paid-tier-equivalent monitoring values in the existing contract/report;
+  the runtime comparison amount remains unselected. No billing or Render setting
+  was changed, and no call or test was needed for this documentation update.
+- The owner selected USD 0.10 as the dashboard comparison reference. The prepared
+  input/output rates and reference remain unapplied on Render; billing is unchanged.
+- Later on 24 December: PR #71 (Nghi Văn) merged the same query fix with an automated
+  test, so PR #72 was closed as a duplicate. Only its documents were kept, here.

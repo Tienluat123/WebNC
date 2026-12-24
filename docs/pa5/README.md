@@ -57,6 +57,16 @@ deployment or changes to teammates' branches.
 
 ## Quy tắc
 
+### Delivery decision — 24 December 2026
+
+The owner accepted #39's deployed dashboard/trace delivery after inspecting all
+eight cards and the saved manual run. #39 no longer blocks preparation of #51.
+Its remaining release checks are tracked explicitly in #51: deploy the
+numeric-order fix (merged in PR #71), apply the verified prices and owner-selected USD 0.10 monitoring
+reference, and capture real-model usage/cost evidence when quota allows. No new
+Gemini run or CI waiver was performed. Final-release acceptance remains pending;
+the historical snapshot above is not a current release-completion claim.
+
 Giữ quy tắc nhánh và commit của [PA4](../pa4/README.md), với tên nhánh
 `pa5/<số issue>-<mô tả ngắn>`. Mỗi PR chạy `eval` bằng AI thật (khoảng 30 lượt gọi), nên
 gom việc nhỏ của cùng một issue vào một PR.

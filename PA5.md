@@ -85,11 +85,12 @@ authorize cuts, so all brief items remain in scope. The scope review is recorded
 in [issue #36](https://github.com/Tienluat123/WebNC/issues/36#issuecomment-7999036688);
 the affected tasks #44, #46 and #47 remain open.
 
-## Observability — implementation draft
+## Observability — delivered (#39), release follow-ups in #51
 
 Admin page: [Dashboard and trace](https://ai-travel-planner-pa3.onrender.com/?view=observability).
-This link is the intended deployed entry; #39 is verified locally and not yet
-deployed. The navigation appears only after the backend confirms admin access.
+Deployment screenshots at `327522e` on 24 December verify this entry, admin
+navigation, all eight metric cards and separate events for the saved manual run.
+The navigation appears only after the backend confirms admin access.
 Non-admin API requests return 404, and all observability operations are read-only.
 
 The page shows all eight metric groups: plans/hour, p50/p90 time to Save, tool
@@ -110,6 +111,30 @@ The optional backend `OBS_INPUT_USD_PER_MILLION`, `OBS_OUTPUT_USD_PER_MILLION`
 and `OBS_COST_CAP_USD` settings are unconfigured by default. Missing usage/prices,
 including incomplete retry usage, are shown as unknown. The reference does not
 enforce spending; no verified provider bill or current Free-tier state is claimed.
+
+The 24-hour view at 09:59 ICT showed 1 saved plan (0.04/hour), p50/p90 872.77
+seconds from one manual sample, and 125 violations across 9 blocked/11 total
+validator invocations. There were no model/tool calls in this window. The
+duration includes user interaction; it does not measure Gemini performance.
+Zero model cost here is a no-call result, not evidence of configured prices.
+
+A numeric trace-order defect was reproduced against the 23 stored events without
+writing data. [PR #71](https://github.com/Tienluat123/WebNC/pull/71) fixes numeric
+sequence and cursor completeness and adds a test. It is merged but not yet deployed,
+so ordered live trace acceptance remains pending.
+
+Standard paid-tier-equivalent monitoring prices were verified on 24 December:
+USD 0.30 per million input tokens and USD 2.50 per million output/thinking tokens.
+Source: [Google's model pricing table](https://ai.google.dev/gemini-api/docs/pricing#gemini-3.5-flash-lite).
+Both runtime prices remain unapplied. The owner selected `OBS_COST_CAP_USD=0.10`
+as a monitoring reference; this value has not been applied to Render either.
+See [prepared configuration](docs/contract/observability.md#prepared-runtime-prices--24-december-2026).
+No billing setting, real model request or deployment was made for this check.
+Real-model usage/cost evidence remains pending. The owner accepted #39's delivered
+dashboard/trace based on the deployed manual evidence and deferred new Gemini
+verification to #51. Deployment of the numeric-order fix, runtime price/reference
+configuration and real-model usage/cost evidence remain explicit release tasks;
+closing the delivery issue does not establish those results or full rubric credit.
 
 Local validation: 348/348 tests and all project checks, disposable PostgreSQL and
 Chrome at desktop/390 px. The test database used a fake model, synthetic rates,
