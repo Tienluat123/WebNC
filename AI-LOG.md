@@ -42,6 +42,16 @@ rejected and why, and what was verified. Leave out Rejected when nothing was.
 - Verified: `npm run check`, the frontend build, and Chrome at 1366, 1920 and
   390 px with synthetic data. Not tested on the deployment.
 
+**Missing map pins on the deployment · Claude Code**
+
+- Changed: the place and visited-place maps now bundle Leaflet's pin images.
+  The deployed site returned 404 for `marker-icon.png`, so the maps had no pin.
+- Rejected: Claude Code's earlier browser checks ran only on the dev server,
+  where the images resolve. A check of the live site after deploying `0608147`
+  caught it; the fix was tested on the production build.
+- Verified: `npm run check`, and Chrome on the production build with synthetic
+  sign-in: both maps show their pins and no image request fails.
+
 ## 2026-12-23 — PA5 implementation review for #51 (Nghi Văn)
 
 **Shared editing [#44](https://github.com/Tienluat123/WebNC/pull/56) · Claude Code and Codex**
