@@ -249,8 +249,13 @@ Block hides both directions; reporting records a fixed reason and hides the targ
 from its reporter. Visibility is checked again after model generation. See the
 [contract and privacy boundary](docs/contract/companions.md). All local checks passed with 366/366 tests; PostgreSQL and Chrome checks used
 synthetic identities/models only. The migration
-is on the deployment database and the feature is deployed with `efe85a3`. Signed-in
-scoring, block and report have not been confirmed on the deployment yet.
+is on the deployment database and the feature is deployed with `efe85a3`.
+
+**Use on the deployment:** on 24 December at 21:05 (UTC+7) an automated browser test, not a person, used
+the public site at `5abedba` with three temporary accounts. All three opted in and saw each other. One
+real AI request returned a score for both other people (100/100; all three had chosen the same
+interests). After A blocked B, neither saw the other. After A reported C, C was hidden from A, while C
+could still see A, as designed. The three accounts and their data were then deleted.
 
 ## Shared editing, stop reports and posts (#44, #45, #46)
 
@@ -293,11 +298,11 @@ sections, with evidence for each timeline entry and the status of each follow-up
 ## Agent against manual mode (#48)
 
 [Ten requests in both modes on the deployed site](docs/manual-vs-agent.md), timed from the run
-log. **An automated script operated both modes, not a person.** The median of agent time ÷
-scripted manual time is 2.61, so the target of at most half is not met against that baseline.
-One person, Đặng Nghi Văn, then did seven of the requests in both modes. The median ratio is
-0.39, so the target is met on those seven; s02 and s05 missed it. s06, s08 and s10 were not done
-by a person. The page includes the raw log lines, the failed runs and where the agent lost.
+log. One person, Đặng Nghi Văn, did all ten: the median of agent time ÷ manual time is **0.40**, so
+the target of at most half is met for that person. Six requests met it, four did not, and the
+agent lost s10. Two pairs, s05 and s10, differed from their request and are explained there. An
+earlier set driven by a script is reported separately, with a median of 2.61. The page includes
+the raw log lines, the failed runs and where the agent lost.
 
 ## Model and cost of one plan
 

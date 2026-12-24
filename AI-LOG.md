@@ -5,14 +5,14 @@ Earlier history: [PA3](docs/pa3/AI-LOG.md), [PA2](docs/pa2/AI-LOG.md).
 Each entry names the tool, the part it was used for, what changed, what the team
 rejected and why, and what was verified. Leave out Rejected when nothing was.
 
-## 2026-12-24 — Seven requests of the study done by a person (#48, Nghi Văn)
+## 2026-12-24 — Ten requests of the study done by a person (#48, Nghi Văn)
 
 **Person runs in both modes · Claude Code**
 
-- Changed: Nghi Văn did s01 to s05, s07 and s09 by hand on the deployment. Claude Code read
-  the run codes from the log, checked each plan against its request and wrote the table. Median 0.39.
-- Checked: s05 differed from its request (end hour, a filter). It is kept in the median and
-  explained, not repeated or dropped.
+- Changed: Nghi Văn did all ten requests by hand on the deployment. Claude Code read
+  the run codes from the log, checked each plan against its request and wrote the table. Median 0.40.
+- Checked: s05 (end hour, a filter) and s10 (start hour) differed from their request. Both are
+  kept in the median and explained, not repeated or dropped.
 - Rejected: merging these pairs with the scripted ones, and recording runs made by Claude Code
   under a teammate's name.
 - Wrong assistant output: Claude Code's report script dropped milliseconds on times read from
@@ -1007,3 +1007,11 @@ access tokens expire normally. ACCESS.md remains mode 0600 and untracked.
 - Changed: an absent thinking count is priced as zero, and the total covers the priced calls with
   the number left out shown beside it. The new test fails on the old code and passes now.
 - Checked on the captured log: 47 of 48 calls priced, USD 0.244.
+
+## 2026-12-24 — Travel companions on the deployment (#47)
+
+- Tool: Claude Code, with Luật's approval to create accounts on the deployment.
+- Luật believed this part was already checked. A count in the database showed no block and no report, so
+  it was tested before the claim was raised.
+- Verified by an automated browser test at `5abedba`: opt-in, one real AI score, block and report. The
+  three temporary accounts were deleted and the row counts returned to their earlier values.
