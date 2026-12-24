@@ -83,7 +83,9 @@ Other submission evidence is tracked in the [PA5 plan](docs/pa5/README.md).
 None as of 23 December 2026. No product-owner post or decision was available to
 authorize cuts, so all brief items remain in scope. The scope review is recorded
 in [issue #36](https://github.com/Tienluat123/WebNC/issues/36#issuecomment-7999036688);
-the affected tasks #44, #46 and #47 remain open.
+#44, #46 and #47 were implemented and merged (PRs [#56](https://github.com/Tienluat123/WebNC/pull/56),
+[#64](https://github.com/Tienluat123/WebNC/pull/64) and [#68](https://github.com/Tienluat123/WebNC/pull/68)); their
+checks on the deployment are pending.
 
 ## Observability — delivered (#39), release follow-ups in #51
 
@@ -196,5 +198,30 @@ are excluded from model input.
 Block hides both directions; reporting records a fixed reason and hides the target
 from its reporter. Visibility is checked again after model generation. See the
 [contract and privacy boundary](docs/contract/companions.md). All local checks passed with 366/366 tests; PostgreSQL and Chrome checks used
-synthetic identities/models only. The live companion migration,
-deployment and actual scoring/block/report acceptance are still pending.
+synthetic identities/models only. The companion migration was applied to Supabase on
+24 December; deployment and actual scoring/block/report acceptance are still pending.
+
+## Shared editing, stop reports and posts (#44, #45, #46)
+
+- **Edit together (#44):** any member of the group may edit a saved schedule. A stale
+  revision gets 409 with the latest version; the editor reads the other person's change
+  before continuing, so nothing is overwritten unseen. Every edit passes the backend validator and
+  is recorded in the run trace. See the [contract](docs/contract/plans.md#editing-a-shared-schedule).
+- **Report a stop (#45):** a member reports a closed, wrongly priced, too distant or
+  unsuitable stop. The group sees the list, and an admin can open the trace of that run.
+  See the [contract](docs/contract/problem-reports.md).
+- **Posts (#46):** members post moments; a business submits promotions that stay hidden
+  until an admin approves them; everyone signed in can like and comment. Promotions never
+  reach the agent's tools. See the [contract](docs/contract/posts.md).
+
+**Verification:** on 24 December, main `efe85a3` ran locally with a disposable PostgreSQL
+and synthetic accounts. API checks passed for all three. In the browser, a stale edit was
+merged and a stop report sent; the posts page was viewed at 375 px.
+The database migrations are applied on Supabase. The deployment still ran `327522e`, so
+none of the three has been verified live yet.
+
+## Post-mortem (#49)
+
+[An agent command wrote a schedule over the group's cap (17 December 2026)](docs/postmortem/2026-12-17-limited-draft-over-cap.md).
+CI blocked the pull request; no user saw the schedule. The document covers all seven
+sections, with evidence for each timeline entry and the status of each follow-up.
