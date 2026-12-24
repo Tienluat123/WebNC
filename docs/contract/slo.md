@@ -69,7 +69,9 @@ required for completion. Unit tests and the local fake sender do not count.
    (`SLO_SMTP_PORT` is optional). Set the repository **variable**
    `SLO_EMAIL_ENABLED` to `true` only when the private sender and recipient are ready.
    Keep these out of Vite variables, screenshots, chat, commits and public evidence.
-3. The workflow runs `npm run slo:check` using `.nvmrc`; no Gemini key is supplied.
+3. The workflow installs with `npm ci --ignore-scripts` and runs
+   `npm run slo:check` using `.nvmrc`; no Gemini key is supplied.
+   No dependency lifecycle scripts or frontend build are needed by the watcher.
    An unset/false enable flag skips the scheduled job. Missing required configuration
    fails explicitly; it is never reported as a healthy service.
 4. After approval to send, dispatch **SLO email watcher** with `intentional_test=true`
