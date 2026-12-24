@@ -337,6 +337,31 @@ Fixed that projection without changing refusals. Verified existence/selection
 refusal events and an over-budget Save with no `plan_saved`; the final combined
 clean-source check passed 333/333 tests, lint, format, types and build.
 
+## 2026-12-23 — Report a saved stop (#45)
+
+Codex added per-schedule reports and an admin trace for group members. Rejected
+client-supplied run IDs and reporter IDs. The server uses the saved plan and
+verified session. Notes stay out of metrics. Report and event commit together.
+Two HTTP tests failed with 404 before implementation. Node 22.23.2 and npm
+10.9.8 passed `npm run check` (340 tests, none skipped).
+
+Chrome, two PA3 logins and disposable PostgreSQL 18 with fixture weather:
+on mobile the first check looked for the button in map view. After selecting
+Lịch trình at 390 px the second member submitted a wrong-price report (201).
+Both accounts saw it. A local admin opened the matching run, a member got 404.
+Forcing the event insert to fail returned 503 and left the report count unchanged.
+Group membership was seeded locally because the group INSERT fix is on #44.
+No shared database or role changes. The general trace dashboard remains with #39.
+
+## 2026-12-24 — PR #62 integration review (#45)
+
+Codex integrated main 327522e locally. The event schema conflict was resolved by
+keeping main's exported `eventMetricSchemas` and adding `problem_reported` to it.
+Node 22.23.2 and npm 10.9.8: `npm run check` passed 360 tests, none failed or
+skipped, plus lint, format, types and build. A second run hit the existing SLO
+CLI test's five-second child-process timeout (359 pass, 1 fail); the focused
+test then passed in 1.9 seconds. CI on this integration is not run.
+
 ## 2026-12-23 — Role boundary and private access file (#41)
 
 Tool: Codex. Changed: member/business/admin profile roles, a backend
@@ -534,3 +559,15 @@ pricing/reference configuration, live checks, SLO/alerts and submission remain p
   deployed `run_limited` evidence was found, and the document says so.
 - The previous eval on this PR failed on `get_profile` calls without `member` and
   on HTTP 429 for all seven requests. No eval data or validator was changed.
+
+## 2026-12-24 — Stop reports on shared editing and the dashboard (#45)
+
+- Merged main `a0a761f` (PR #69, #56 and #61) into the #45 branch without
+  conflicts. Read the merged schedule view: shared editing (#44) and stop reports
+  both stay in place.
+- Review found that the admin trace (#39) had no case for `problem_reported` and
+  showed a report as "Mở form · Thủ công". It now shows the problem kind and place
+  ID, never the note. No automated test covers this label.
+- Node 22.23.2, npm 10.9.8: lint, format, types, 368/368 tests and build passed.
+  The merged screens were not opened in a browser again, and
+  `20261223020000_problem_reports.sql` has not been applied to the cloud database.

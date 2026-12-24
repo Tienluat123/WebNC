@@ -1,3 +1,4 @@
+import { reportKindLabels, type StopReport } from '../../api/reports';
 import { useEffect, useRef, useState, type FormEvent } from 'react';
 import {
   createObservabilityClient,
@@ -168,6 +169,15 @@ function EventDetails({ entry }: Readonly<{ entry: TraceEvent }>) {
         <>
           <strong>Lưu lịch · revision {metricText(m.revision)}</strong>
           <p>{duration(Number(m.elapsedMs))} từ mở form đến Save</p>
+        </>
+      );
+    case 'problem_reported':
+      return (
+        <>
+          <strong>
+            Báo lỗi điểm dừng · {reportKindLabels[m.kind as StopReport['kind']]}
+          </strong>
+          <p>Địa điểm {metricText(m.placeId)}</p>
         </>
       );
     default:

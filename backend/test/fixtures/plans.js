@@ -58,6 +58,7 @@ export function createTestPlansStore() {
 /** @param {import('node:test').TestContext} t
  * @param {{ reader?: Partial<import('../../src/contracts/types.ts').DataReader>,
  * computeCost?: import('../../src/validator/budget.js').ComputeCost,
+ * reports?: Record<string, any>,
  * store?: ReturnType<typeof createTestPlansStore>, configured?: boolean }} options */
 export async function servePlans(t, options = {}) {
   const baseReader = createMockDataReader();
@@ -84,6 +85,7 @@ export async function servePlans(t, options = {}) {
       options.configured === false
         ? undefined
         : {
+            ...options.reports,
             store,
             computeCost,
             verifyToken: async (token) => {

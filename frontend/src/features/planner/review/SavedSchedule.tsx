@@ -1,3 +1,8 @@
+import {
+  ReportButton,
+  ReportListPanel,
+  type useReportClient,
+} from './StopReports';
 import { useState } from 'react';
 import {
   createPlannerClient,
@@ -15,6 +20,7 @@ import PlannerBoard from '../map/PlannerBoard';
 import CopyButton from '../../../utils/CopyButton';
 
 export default function SavedSchedule({
+  reports,
   draft,
   places,
   details,
@@ -23,6 +29,7 @@ export default function SavedSchedule({
   session,
   onUpdated,
 }: {
+  reports: ReturnType<typeof useReportClient>;
   draft: SavedPlan;
   places: PlacePreview[];
   details: Record<string, PlannerPlace>;
@@ -235,7 +242,7 @@ export default function SavedSchedule({
               </h3>
               <ol>
                 {day.stops.map((stop, stopIndex) => (
-                  <li key={stopIndex}>
+                  <li key={activeDay + '-' + stopIndex}>
                     <strong>{placeName(stop.placeId)}</strong> ·{' '}
                     {editing ? (
                       <span className="planner-actions">
@@ -275,6 +282,17 @@ export default function SavedSchedule({
                     >
                       Xem trên bản đồ ↗
                     </button>
+                    {reports.client && draft.runId && (
+                      <ReportButton
+                        client={reports.client}
+                        stop={{
+                          dayIndex: activeDay,
+                          stopIndex,
+                          placeId: stop.placeId,
+                        }}
+                        onSent={reports.onSent}
+                      />
+                    )}
                     {stop.items.length > 0 && (
                       <ul>
                         {stop.items.map((item, itemIndex) => (
@@ -292,6 +310,17 @@ export default function SavedSchedule({
               </ol>
             </section>
           ))}
+        {reports.client && draft.runId && (
+          <ReportListPanel
+            key={reports.version}
+            client={reports.client}
+            placeName={placeName}
+            runId={draft.runId}
+          />
+        )}
+        {reports.client && !draft.runId && (
+          <p>Lịch cũ chưa có mã lần lập lịch để gửi báo lỗi.</p>
+        )}
         <CostSummary cost={draft.cost} memberRefs={memberRefs} />
       </section>
     </PlannerBoard>

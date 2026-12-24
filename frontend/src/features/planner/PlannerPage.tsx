@@ -13,6 +13,7 @@ import ProposalForm from './candidates/ProposalForm';
 import { tripDays } from './candidates/eligibility';
 import PlannerBoard from './map/PlannerBoard';
 import ScheduleEditor from './schedule/ScheduleEditor';
+import { useReportClient } from './review/StopReports';
 import SavedSchedule from './review/SavedSchedule';
 import { ruleLabels } from './review/SpendingReview';
 import { usePlanner, type PlannerAction } from './usePlanner';
@@ -80,6 +81,10 @@ function PlannerWorkspace({
     mode,
   );
   const { draft, busy, error, failedAction } = workflow;
+  const reports = useReportClient(
+    session,
+    draft?.status === 'saved' ? draft.id : undefined,
+  );
   const working = !!draft && draft.status !== 'saved';
   useEffect(() => onWorkingChange?.(working), [working, onWorkingChange]);
 
@@ -406,6 +411,8 @@ function PlannerWorkspace({
         </div>
       ) : draft?.status === 'saved' ? (
         <SavedSchedule
+          key={JSON.stringify([session?.userId, draft.id])}
+          reports={reports}
           draft={draft}
           places={allPlaces}
           details={details}
