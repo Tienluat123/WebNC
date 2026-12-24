@@ -819,5 +819,38 @@ pricing/reference configuration, live checks, SLO/alerts and submission remain p
 - Rejected: Claude Code's scenario script first reported the shared-edit trace as wrong.
   It compared JSON text, and PostgreSQL returns `jsonb` keys in its own order. The events
   were correct; the script now compares fields.
-- Changed: PA5.md links the post-mortem, describes #44, #45 and #46, and no longer
-  lists merged tasks as open. Live checks remain pending until the deployment.
+- Changed: PA5.md describes #44, #45 and #46 and summarises the post-mortem. Signed-in checks on the deployment remain pending.
+
+## 2026-12-24 — Approved real SLO email and deployed history (#40)
+
+- With explicit approval, merged PR #67 as `327522e`, applied the SLO migration
+  and verified RLS/browser denial, configured private GitHub Secrets and enabled
+  the 15-minute watcher. Gmail display-group spaces were removed privately from
+  the app password; no address, credential or raw SMTP error was printed.
+- Dispatched exactly one intentional test: Actions run 51484999161.
+  Gmail's relay accepted it; alert `8cca9a87-b8e6-4fa0-858b-e89b830426a3`
+  has sentAt `2026-12-24T01:44:00.339Z`, exactly matching alert_fired.
+  This is explicitly synthetic threshold verification, not a measured outage;
+  no planner events were fabricated and no model calls were made.
+- Render health/version returned 200 at `327522e`; the deployed admin history
+  returned 200, passed the strict schema and showed the same sent/test record.
+  User inbox confirmation is still pending before closing #40.
+- Luật confirmed the labelled email arrived in Inbox with the same alert ID.
+  #40 acceptance is complete. No second intentional email was dispatched.
+
+## 2026-12-24 — Deployment, rollback and restoration (#37)
+
+- Luật operated Render; Claude Code read the public site after each step. `/version`
+  returned `efe85a3`, then `327522e` after the rollback, then `efe85a3` again, each
+  with health 200. Times and full commits are in PA5.md. On the rolled-back version
+  Luật signed in and opened a saved schedule.
+- Corrected: the first check after the redeploy still returned `327522e`; GitHub showed
+  that deployment in progress, so it was not recorded until the commit changed. One
+  polling loop was also wrong: it added a query parameter, which `/version` refuses.
+- Before deploying, read-only transactions showed that the problem-report, post and
+  companion migrations were already on the deployment database. Columns, constraints,
+  indexes, RLS and browser-role denial match the files. Who applied them is not
+  recorded here; the earlier "not applied" notes were true when written.
+- The live JavaScript files contain none of the five backend secrets compared.
+- Not verified: signed-in posts, companions and dashboard on `efe85a3`, the runtime
+  model prices, and any scheduled SLO run.
