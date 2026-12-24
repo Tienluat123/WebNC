@@ -15,6 +15,7 @@ import { inviteUrl, parseInviteLink } from '../../utils/links';
 import InterestsForm from './InterestsForm';
 import SharedPlans from './SharedPlans';
 import { getProfile, updateProfile } from '../../api/profile';
+import Companions from './Companions';
 
 // --- Supabase client ---
 
@@ -590,6 +591,7 @@ export default function GroupsPage({
   const [groupError, setGroupError] = useState('');
   const [myGroups, setMyGroups] = useState<GroupView[] | null>(null);
   const [authReady, setAuthReady] = useState(false);
+  const [companionsOpen, setCompanionsOpen] = useState(false);
 
   // Read link params once; the token is removed from the URL after joining.
   const [link] = useState(() => {
@@ -776,6 +778,18 @@ export default function GroupsPage({
       </div>
 
       <AccountProfile token={accessToken} />
+      <details
+        className="companion-discovery"
+        open={companionsOpen}
+        onToggle={(event) => setCompanionsOpen(event.currentTarget.open)}
+      >
+        <summary>Tìm bạn đồng hành</summary>
+        <Companions
+          key={userId}
+          token={accessToken}
+          active={active && companionsOpen}
+        />
+      </details>
 
       {groupError && <p className="error">{groupError}</p>}
       {group ? (

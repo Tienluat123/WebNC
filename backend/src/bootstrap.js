@@ -14,6 +14,8 @@ import { createPostgresRunEventsStore } from './observability/postgres-store.js'
 import { createRunEvents } from './observability/service.js';
 import { createPostgresSloStore } from './observability/slo-store.js';
 import { createPostgresObservabilityReader } from './observability/read-store.js';
+import { createPostgresCompanionsStore } from './companions/postgres-store.js';
+import { createCompanionsService } from './companions/service.js';
 import { withGroupStore } from './data/group-reader.js';
 import { withLiveWeather } from './data/weather.js';
 import { calculatePlanCost } from './cost/index.js';
@@ -35,6 +37,11 @@ const WEB_MODEL_ATTEMPTS = 6;
  *   env?: NodeJS.ProcessEnv,
  *   development?: boolean,
  *   dataReader?: import('./contracts/types.ts').DataReader,
+ *   companions?: {
+ *     store?: import('./companions/types.ts').CompanionsStore,
+ *     model?: import('./companions/types.ts').CompanionModel|null,
+ *     verifyToken?: (token:string)=>Promise<{userId:string}|null>
+ *   },
  *   observability?: {
  *     verifyToken?: (token: string) => Promise<{userId: string}|null>,
  *     loadRole?: (id: string) => Promise<unknown>,
@@ -60,6 +67,7 @@ export function createBackend({
   planner,
   dataReader,
   observability,
+  companions,
   now = Date.now,
 } = {}) {
   const port = Number(env.PORT || 3000);
@@ -128,6 +136,9 @@ export function createBackend({
         })
       : null);
 
+  const companionsStore =
+    companions?.store ??
+    (database ? createPostgresCompanionsStore(database) : null);
   const app = createApp({
     runtimeCommit: env.RENDER_GIT_COMMIT || 'unknown',
     loadCatalogue: () => reader.listPlaces(),
@@ -142,6 +153,18 @@ export function createBackend({
     groupsStore,
     placesStore,
     profilesStore,
+    companions: {
+      verifyToken: companions?.verifyToken ?? verifyToken,
+      service: companionsStore
+        ? createCompanionsService({
+            store: companionsStore,
+            model:
+              /** @type {import('./companions/types.ts').CompanionModel|null} */ (
+                companions?.model !== undefined ? companions.model : model
+              ),
+          })
+        : undefined,
+    },
     observability: {
       verifyToken: observability?.verifyToken ?? verifyToken,
       loadRole:

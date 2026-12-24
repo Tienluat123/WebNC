@@ -7,6 +7,7 @@ import { createPlacesActivityService } from './places/activity-service.js';
 import { parseToolArgs, SchemaValidationError } from './contracts/validate.js';
 import { createProfilesService } from './profile/service.js';
 import { createObservabilityRouter } from './observability/routes.js';
+import { createCompanionsRouter } from './companions/routes.js';
 
 export function createApp(options) {
   const listPlaces = createPlacesService(options);
@@ -39,6 +40,7 @@ export function createApp(options) {
     createObservabilityRouter(options.observability),
   );
   app.use('/groups/:groupId/plans', createPlansRouter(options.planner));
+  app.use('/companions', createCompanionsRouter(options.companions));
   app.use(express.json());
   app.get('/health', (_req, res) =>
     res.set('Cache-Control', 'no-store').json({ status: 'ok' }),
