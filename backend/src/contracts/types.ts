@@ -106,7 +106,7 @@ export interface Dataset {
 }
 
 export interface ToolArgs {
-  get_profile: Record<string, never>;
+  get_profile: { member: 'self' };
   search_places: {
     type?: string;
     district?: string;
