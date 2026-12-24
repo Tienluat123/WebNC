@@ -288,8 +288,9 @@ sections, with evidence for each timeline entry and the status of each follow-up
 [Ten requests in both modes on the deployed site](docs/manual-vs-agent.md), timed from the run
 log. **An automated script operated both modes, not a person.** The median of agent time ÷
 scripted manual time is 2.61, so the target of at most half is not met against that baseline.
-A person's manual time was not measured. The page includes the raw log lines, the failed runs
-and where the agent lost.
+One person, Đặng Nghi Văn, then did three of the requests in both modes: ratios 0.60, 0.19 and
+0.27, median 0.27. Three pairs are too few for a conclusion about all ten. The page includes the
+raw log lines, the failed runs and where the agent lost.
 
 ## Model and cost of one plan
 
