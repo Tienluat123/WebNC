@@ -67,23 +67,43 @@ before selecting the target. It also disables automatic deploys. See
 
 ### Verification evidence
 
-| Check                                 | Actual status on 23 December 2026                                                                                                                                                                                  |
+| Check                                 | Actual status on 24 December 2026                                                                                                                                                                                  |
 | ------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
 | Endpoint contract tests               | Three tests failed with 404 before implementation; all three passed afterwards. Synthetic environment and fake model only.                                                                                         |
 | Project checks                        | Clean source copy: lint, format, types, 324/324 tests and frontend build passed. The original checkout includes an ignored IDE hook that fails ESLint; HTTP tests also require permission to open localhost ports. |
 | Browser footer                        | Local Chrome: seven-character commit, full SHA in link title, full `unknown`, explicit HTTP 503 failure state, footer within a 390 px viewport. External requests blocked.                                         |
-| Live deployment containing `/version` | Pending merge, deployment and live verification.                                                                                                                                                                   |
-| Actual rollback and restoration       | Pending an authorized Render operation; no rollback result claimed.                                                                                                                                                |
+| Live deployment containing `/version` | `/version` returned `efe85a3775d1401a72e1e159f749dca3c3a1cc97` with HTTP 200 and the footer showed `efe85a3`.                                                                                                      |
+| Actual rollback and restoration       | Done in both directions on 24 December; see the table below.                                                                                                                                                       |
 | Final `pa5` tag and freeze            | Pending completion of the remaining PA5 issues.                                                                                                                                                                    |
+
+### Rollback exercise — 24 December 2026
+
+Times are Vietnam time (UTC+7). Luật operated Render. "Started" is the deployment
+time recorded by GitHub; "checked" is when the public site was read.
+
+| Step                  | Started  | Checked  | Complete `/version` commit                 | `/health` |
+| --------------------- | -------- | -------- | ------------------------------------------ | --------- |
+| Deploy the new commit | 12:09:14 | 12:11:46 | `efe85a3775d1401a72e1e159f749dca3c3a1cc97` | 200       |
+| Roll back             | 12:15:08 | 12:16:51 | `327522e2abd25598967342f4b99ff7e26e3007f8` | 200       |
+| Deploy it again       | 12:18:06 | 12:23:12 | `efe85a3775d1401a72e1e159f749dca3c3a1cc97` | 200       |
+
+- GitHub recorded the last deployment as successful at 12:22:50. Until then the site
+  kept serving `327522e`, so the build caused no gap in the checks we made.
+- On the rolled-back version Luật signed in and opened a saved schedule. The place list
+  and sign-in form also loaded without a JavaScript error.
+- The rollback did not touch the database. The older commit ran with the newer tables
+  in place; it returned 404 for posts and companions, which it does not contain.
+- On `efe85a3`, requests without sign-in returned 401 for groups, profile, posts and
+  companions, and 404 for the admin access check.
 
 Other submission evidence is tracked in the [PA5 plan](docs/pa5/README.md).
 
 ## Cut by the product owners
 
-None as of 23 December 2026. No product-owner post or decision was available to
+None as of 24 December 2026. No product-owner post or decision was available to
 authorize cuts, so all brief items remain in scope. The scope review is recorded
 in [issue #36](https://github.com/Tienluat123/WebNC/issues/36#issuecomment-7999036688);
-the affected tasks #44, #46 and #47 remain open.
+#44, #46 and #47 are merged and part of the deployed commit `efe85a3`.
 
 ## Observability — delivered (#39), release follow-ups in #51
 
@@ -120,19 +140,19 @@ Zero model cost here is a no-call result, not evidence of configured prices.
 
 A numeric trace-order defect was reproduced against the 23 stored events without
 writing data. [PR #71](https://github.com/Tienluat123/WebNC/pull/71) fixes numeric
-sequence and cursor completeness and adds a test. It is merged but not yet deployed,
-so ordered live trace acceptance remains pending.
+sequence and cursor completeness and adds a test. It is deployed
+with `efe85a3`; the order of a live trace has not been checked again since then.
 
 Standard paid-tier-equivalent monitoring prices were verified on 24 December:
 USD 0.30 per million input tokens and USD 2.50 per million output/thinking tokens.
 Source: [Google's model pricing table](https://ai.google.dev/gemini-api/docs/pricing#gemini-3.5-flash-lite).
-Both runtime prices remain unapplied. The owner selected `OBS_COST_CAP_USD=0.10`
-as a monitoring reference; this value has not been applied to Render either.
+The owner selected `OBS_COST_CAP_USD=0.10` as a monitoring reference. Whether these
+three values are set on Render has not been confirmed.
 See [prepared configuration](docs/contract/observability.md#prepared-runtime-prices--24-december-2026).
 No billing setting, real model request or deployment was made for this check.
 Real-model usage/cost evidence remains pending. The owner accepted #39's delivered
 dashboard/trace based on the deployed manual evidence and deferred new Gemini
-verification to #51. Deployment of the numeric-order fix, runtime price/reference
+verification to #51. A check of the live trace order, runtime price/reference
 configuration and real-model usage/cost evidence remain explicit release tasks;
 closing the delivery issue does not establish those results or full rubric credit.
 
@@ -162,17 +182,28 @@ and 20 pending/sent/failed records. Intentional tests are labelled separately an
 never create planner events or replace measured check history. No email address
 or SMTP credential is exposed by this API.
 
-**Verification:** 358/358 tests and all local checks passed. Disposable PostgreSQL
-verified concurrent claims, cooldown, browser-role denial and HTTP history; Chrome
-verified labelled delivery states, insufficient/stale warnings and a 390 px layout.
-All senders/events in those checks were synthetic. **Still required:** apply the
-migration on the deployment database, configure private GitHub database/SMTP
-secrets, enable the watcher and receive one real explicitly labelled test email.
-Record its alert ID and matching log/history timestamp here before claiming #40
-complete. No notification has been sent to a real recipient by this work.
+**Verification:** 358/358 local tests and all project checks passed. PR #67 checks,
+real-model eval and Sonar passed before its approved merge as
+`327522e2abd25598967342f4b99ff7e26e3007f8`. The SLO migration is applied with
+RLS/browser access denial; the watcher is enabled with private GitHub Secrets.
 
-See the [SLO contract and setup](docs/contract/slo.md). No live alert evidence or
-completion credit is claimed yet.
+**Real intentional notification:** [Actions run 51484999161](https://github.com/Tienluat123/WebNC/actions/runs/51484999161)
+completed successfully. Gmail's SMTP relay accepted one email labelled
+`[PA5 INTENTIONAL TEST] Model-request SLO`. Alert ID:
+`8cca9a87-b8e6-4fa0-858b-e89b830426a3`. Its recorded send time
+`2026-12-24T01:44:00.339Z` matches `alert_fired` exactly
+(08:44:00 on 24 December, Vietnam time). No planner events were fabricated and
+this test is not claimed as a real outage or the agent/manual study.
+
+The deployment returned health/version 200 at the exact merge commit. The admin
+history API returned 200, passed its strict schema and showed the same intentional
+sent record. **User confirmed the labelled email arrived in Inbox with the same alert ID.** No email address,
+password or transport secret is included in this evidence.
+
+The schedule itself is unproven: at 12:25 on 24 December (Vietnam time) the workflow
+history still showed only that manual dispatch and no scheduled run.
+
+See the [SLO contract and setup](docs/contract/slo.md).
 
 ## Live run logging acceptance (#38)
 
@@ -183,7 +214,7 @@ verified run `698090f4-f625-489d-a6ea-3ed30a0f706c`: 23 ordered events from
 All event metrics passed the closed privacy schema. This is a real manual Save,
 not the ten-request AI/manual study or the final tagged-release evidence.
 
-## Companion discovery — local implementation (#47)
+## Companion discovery (#47)
 
 The group page includes **Tìm bạn đồng hành**, collapsed until opened. A signed-in
 user explicitly chooses fixed interests and opts in before appearing or discovering
@@ -196,5 +227,10 @@ are excluded from model input.
 Block hides both directions; reporting records a fixed reason and hides the target
 from its reporter. Visibility is checked again after model generation. See the
 [contract and privacy boundary](docs/contract/companions.md). All local checks passed with 366/366 tests; PostgreSQL and Chrome checks used
-synthetic identities/models only. The live companion migration,
-deployment and actual scoring/block/report acceptance are still pending.
+synthetic identities/models only. The migration
+is on the deployment database and the feature is deployed with `efe85a3`. Signed-in
+scoring, block and report have not been confirmed on the deployment yet.
+
+## Post-mortem
+
+[The agent command wrote an over-cap plan, 17 December 2026](docs/postmortem/2026-12-17-limited-draft-over-cap.md).
