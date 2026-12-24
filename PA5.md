@@ -261,8 +261,21 @@ scoring, block and report have not been confirmed on the deployment yet.
 **Verification:** on 24 December, main `efe85a3` ran locally with a disposable PostgreSQL
 and synthetic accounts. API checks passed for all three. In the browser, a stale edit was
 merged and a stop report sent; the posts page was viewed at 375 px.
-The database migrations are applied on Supabase. All three are deployed with
-`efe85a3`; signed-in use on the deployment has not been confirmed yet.
+The database migrations are applied on Supabase. All three are deployed since `efe85a3`.
+
+**Use on the deployment:** Nghi Văn tested all three signed in on the public site on
+24 December, 19:34 to about 19:55 (UTC+7). `/version` returned `f997f6a` shortly before the
+first check and `5abedba` at 19:56; the later commit changes only the dashboard cost.
+
+| Check                                                                                      | Result                                                                                     |
+| ------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------ |
+| Report a wrong price on stop 1, reload and open the schedule again (#45)                   | Listed with its run code; `problem_reported` is in the log of run `0f77f834` at 19:34:20   |
+| Post a moment, like, unlike, like again and comment, then reload (#46)                     | Posted 19:37, comment 19:38; the post, one like and one comment remained                   |
+| Edit one saved schedule in two open tabs and save both (#44)                               | The second Save was stopped and showed the first change; after review both edits were kept |
+| A business submits a promotion; a member looks before and after an admin approves it (#46) | Submitted 19:54; hidden from the member until approved, then in the feed                   |
+
+Reloading the page returns to the places list, so the open schedule must be opened again
+from the group page. Nothing was lost.
 
 ## Post-mortem (#49)
 
