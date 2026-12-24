@@ -194,6 +194,19 @@ function GroupCard({
               ))}
             </ul>
           </section>
+          <section className="group-section">
+            <h3>Link mời tham gia nhóm</h3>
+            <div className="invite-row">
+              <input
+                type="text"
+                readOnly
+                value={link}
+                className="invite-input"
+                onFocus={(e) => e.target.select()}
+              />
+              <CopyButton text={link} label="Sao chép" />
+            </div>
+          </section>
         </div>
         <div>
           <section className="group-section">
@@ -259,20 +272,6 @@ function GroupCard({
               onSaved={onRefresh}
             />
           </div>
-
-          <section className="group-section">
-            <h3>Link mời tham gia nhóm</h3>
-            <div className="invite-row">
-              <input
-                type="text"
-                readOnly
-                value={link}
-                className="invite-input"
-                onFocus={(e) => e.target.select()}
-              />
-              <CopyButton text={link} label="Sao chép" />
-            </div>
-          </section>
         </div>
       </div>
     </div>
@@ -799,19 +798,21 @@ export default function GroupsPage({
 
   return (
     <main className="groups-page">
-      <GroupsHeading intro={false} />
-      <div className="groups-topbar">
-        <div>
-          <span className="group-label">Đang đăng nhập</span>
-          <p>{session.user.email}</p>
-        </div>
-        <div className="groups-topbar-actions">
-          <button type="button" onClick={showCompanions}>
-            Tìm bạn đồng hành
-          </button>
-          <button type="button" onClick={handleLogout}>
-            Đăng xuất
-          </button>
+      <div className="groups-head">
+        <GroupsHeading intro={false} />
+        <div className="groups-topbar">
+          <div>
+            <span className="group-label">Đang đăng nhập</span>
+            <p>{session.user.email}</p>
+          </div>
+          <div className="groups-topbar-actions">
+            <button type="button" onClick={showCompanions}>
+              Tìm bạn đồng hành
+            </button>
+            <button type="button" onClick={handleLogout}>
+              Đăng xuất
+            </button>
+          </div>
         </div>
       </div>
 

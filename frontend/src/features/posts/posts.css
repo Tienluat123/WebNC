@@ -1,8 +1,21 @@
-.posts-page {
-  max-width: 780px;
+/* Writing and approvals on the left, the community feed on the right. */
+.posts-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 2fr);
+  gap: 24px;
+  align-items: start;
 }
 .posts-page h2 {
-  margin: 30px 0 16px;
+  margin: 0 0 16px;
+}
+.posts-head h1 {
+  margin: 0;
+}
+.posts-head {
+  margin-bottom: 24px;
+}
+.posts-page > [role='status']:not(:empty) {
+  margin-bottom: 16px;
 }
 .posts-page time,
 .posts-page small {
@@ -39,11 +52,11 @@
   border-radius: 999px;
 }
 .post-card {
-  padding: clamp(16px, 3vw, 24px);
+  padding: clamp(16px, 3vw, var(--inset));
   border-radius: var(--radius);
   background: var(--surface);
   border: 1px solid var(--line);
-  margin: 16px 0;
+  margin: 0 0 24px;
 }
 .post-copy {
   white-space: pre-wrap;
@@ -97,4 +110,10 @@
 }
 .post-comments p {
   margin: 0;
+}
+@media (max-width: 900px) {
+  .posts-layout {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0;
+  }
 }

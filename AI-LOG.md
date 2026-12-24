@@ -31,6 +31,17 @@ rejected and why, and what was verified. Leave out Rejected when nothing was.
   with synthetic data, including a 409 during a shared edit and a stop report.
   Not tested on the deployment.
 
+**One desktop grid for every page · Claude Code**
+
+- Changed: the header, footer and all pages share one 1280 px content width and
+  one inset. Posts use two columns, the catalogue four.
+- Rejected: Claude Code's earlier layout gave each page its own width. At
+  1366 px the content started at 24, 75, 83, 155 or 325 px depending on the
+  page, so it jumped sideways between tabs. Measuring the edges in Chrome
+  showed it; all now start at 43 px.
+- Verified: `npm run check`, the frontend build, and Chrome at 1366, 1920 and
+  390 px with synthetic data. Not tested on the deployment.
+
 ## 2026-12-23 — PA5 implementation review for #51 (Nghi Văn)
 
 **Shared editing [#44](https://github.com/Tienluat123/WebNC/pull/56) · Claude Code and Codex**

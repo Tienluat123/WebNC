@@ -1,7 +1,4 @@
 /* Sign-in, membership and the shared group budget. */
-.groups-page .page-header {
-  max-width: 600px;
-}
 .groups-topbar {
   display: flex;
   flex-wrap: wrap;
@@ -59,7 +56,7 @@
   border: 1px solid var(--line);
   border-radius: var(--radius);
   background: var(--surface);
-  padding: 28px;
+  padding: 24px;
 }
 .group-header {
   display: flex;
@@ -271,9 +268,9 @@
 .create-join {
   background: #fff;
   border: 1px solid var(--line);
-  padding: 28px;
+  padding: 24px;
   border-radius: var(--radius);
-  max-width: 560px;
+  max-width: 628px;
 }
 .create-join form {
   display: grid;
@@ -378,14 +375,10 @@
 .groups-page > .button-text {
   padding-inline: 0;
 }
-.groups-page .page-header {
-  margin-bottom: 24px;
-}
 .groups-page .groups-topbar {
-  padding: 0 0 16px;
+  margin: 0;
+  padding: 0;
   background: transparent;
-  border-bottom: 1px solid var(--line);
-  border-radius: 0;
 }
 .group-header > div:first-child {
   flex: 1 1 260px;
@@ -404,7 +397,7 @@
 .account-profile {
   display: grid;
   gap: 14px;
-  margin-top: 28px;
+  margin-top: 24px;
 }
 .account-profile > * {
   margin: 0;
@@ -430,40 +423,15 @@
 /* Plans and members on the left, money, interests and the invite on the right. */
 .group-columns {
   display: grid;
-  grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr);
-  gap: 32px;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 24px;
 }
 .group-columns > div + div {
-  padding-left: 32px;
+  padding-left: 24px;
   border-left: 1px solid var(--line);
 }
-.auth-frame {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  overflow: hidden;
-  background: var(--surface);
-  border: 1px solid var(--line);
-  border-radius: 18px;
-}
-.auth-frame .page-header {
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
-  margin: 0;
-  padding: 40px;
-  background: var(--sun);
-}
-.auth-frame .page-header .intro {
-  color: var(--ink);
-}
-.auth-frame .auth-form {
-  max-width: none;
-  padding: 40px;
-  border: 0;
-}
 @media (max-width: 800px) {
-  .group-columns,
-  .auth-frame {
+  .group-columns {
     grid-template-columns: minmax(0, 1fr);
   }
   .group-columns {
@@ -474,8 +442,17 @@
     border-left: 0;
     border-top: 1px solid var(--line);
   }
-  .auth-frame .page-header,
-  .auth-frame .auth-form {
-    padding: 24px;
-  }
+}
+/* Page title on the left, the account on the right, on one line. */
+.groups-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px 24px;
+  margin-bottom: 24px;
+}
+.groups-page .groups-head .page-header,
+.groups-head h1 {
+  margin: 0;
 }
