@@ -378,17 +378,102 @@ a {
   }
 }
 
-.runtime-version {
-  max-width: 1480px;
+/* The footer stays at the bottom of the window on short pages. */
+#root {
+  display: flex;
+  flex-direction: column;
+  min-height: calc(100dvh - var(--bottom-nav));
+}
+#main-content {
+  flex: 1;
+}
+.app-footer {
+  margin-top: 32px;
+  color: #d5e5e8;
+  background: var(--accent-dark);
+  font-size: 0.875rem;
+}
+.app-footer-inner {
+  display: grid;
+  grid-template-columns: 2fr 1fr 1fr;
+  gap: 32px;
+  max-width: 1280px;
   margin: 0 auto;
-  padding: 12px 18px 24px;
-  color: var(--muted);
+  padding: 36px 32px 28px;
+}
+.app-footer strong {
+  color: #fff;
+  font-size: 1.1rem;
+}
+.app-footer p {
+  max-width: 36ch;
+  margin: 8px 0 0;
+}
+.app-footer h2 {
+  margin: 0 0 8px;
+  color: #fff;
+  font-size: 0.875rem;
+}
+.app-footer ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.app-footer li a,
+.app-footer li button {
+  display: inline-block;
+  min-height: 32px;
+  padding: 4px 0;
+  color: inherit;
+  background: none;
+  border: 0;
+  font-weight: 400;
+  text-align: left;
+  text-decoration: none;
+}
+.app-footer li a:hover,
+.app-footer li button:hover {
+  color: #fff;
+  background: none;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.app-footer :focus-visible {
+  outline-color: var(--sun);
+}
+.app-footer .runtime-version {
+  max-width: 1216px;
+  margin: 0 auto;
+  padding: 14px 0 18px;
+  border-top: 1px solid #ffffff26;
   font-size: 0.8125rem;
-  text-align: center;
 }
 .runtime-version a {
   color: inherit;
   text-underline-offset: 3px;
+}
+@media (max-width: 1280px) {
+  .app-footer .runtime-version {
+    margin-inline: 32px;
+  }
+}
+@media (max-width: 640px) {
+  .app-footer-inner {
+    grid-template-columns: 1fr 1fr;
+    gap: 24px;
+    padding: 28px 18px 20px;
+  }
+  .app-footer-inner > :first-child {
+    grid-column: 1 / -1;
+  }
+  .app-footer li a,
+  .app-footer li button {
+    min-height: 40px;
+    padding: 9px 0;
+  }
+  .app-footer .runtime-version {
+    margin-inline: 18px;
+  }
 }
 .place-photo {
   display: block;

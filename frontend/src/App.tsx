@@ -7,7 +7,7 @@ import {
   useRef,
   useState,
 } from 'react';
-import RuntimeVersion from './RuntimeVersion';
+import AppFooter from './AppFooter';
 import PlacesPage from './features/places/PlacesPage';
 import GroupsPage from './features/groups/GroupsPage';
 import type { PlannerPageProps } from './features/planner/PlannerPage';
@@ -152,6 +152,14 @@ export default function App({
     setWorking(false);
     setPlannerOpened(true);
     setTab('planner');
+  }
+  /** From the footer: open a page at its top. */
+  function openPage(next: typeof tab) {
+    if (next !== 'groups') returnToPlanner.current = false;
+    if (next === 'planner') setPlannerOpened(true);
+    scrollByTab.current[next] = 0;
+    setTab(next);
+    window.scrollTo(0, 0);
   }
   function startNewPlan() {
     setOpenPlan((current) => ({
@@ -307,7 +315,14 @@ export default function App({
           />
         </div>
       </div>
-      <RuntimeVersion />
+      <AppFooter
+        pages={[
+          { label: 'Địa điểm', open: () => openPage('places') },
+          { label: 'Lập lịch', open: () => openPage('planner') },
+          { label: 'Nhóm', open: () => openPage('groups') },
+          { label: 'Bài đăng', open: () => openPage('posts') },
+        ]}
+      />
     </>
   );
 }

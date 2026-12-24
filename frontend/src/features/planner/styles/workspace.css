@@ -1,22 +1,28 @@
-/* Planner page, two-panel workspace and responsive view switching. */
+/* Planner page: one framed workspace, map on the left and the plan on the right. */
 .map-planner-page {
   max-width: 1480px;
-  padding-top: 24px;
+  padding: 16px 24px 0;
 }
-.map-planner-page > .page-header {
-  display: grid;
-  grid-template-columns: 1fr minmax(360px, 480px);
-  column-gap: 24px;
-  margin-bottom: 24px;
+.planner-frame {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 18px;
 }
-.map-planner-page > .page-header h1 {
-  font-size: 1.9rem;
-  margin: 5px 0 8px;
+.planner-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 20px;
+  min-height: 60px;
+  padding: 10px 20px;
+  border-bottom: 1px solid var(--line);
 }
-.map-planner-page > .page-header .intro {
-  font-size: 0.8rem;
+.planner-bar h1 {
+  margin: 0;
+  font-size: 1.25rem;
 }
 .planner-run {
+  margin: 0;
   color: var(--muted);
   font-size: 0.8125rem;
   min-width: 0;
@@ -25,25 +31,34 @@
   overflow-wrap: anywhere;
   user-select: all;
 }
-.map-planner-page > .page-header > :not(.planner-steps) {
-  grid-column: 1;
+.planner-bar .planner-steps {
+  display: flex;
+  gap: 8px 20px;
+  margin: 0 0 0 auto;
 }
-.map-planner-page > .page-header .planner-steps {
-  grid-column: 2;
-  grid-row: 1 / span 3;
-  align-self: center;
-  margin: 0;
+.planner-bar .planner-steps li {
+  flex-direction: row;
+  align-items: center;
   gap: 8px;
-}
-.map-planner-page .planner-steps li {
+  padding: 0;
+  border: 0;
   font-size: 0.8125rem;
-  padding: 12px;
+}
+/* Everything between the bar and the board: notices, start choices, actions. */
+.planner-frame > :not(.planner-bar, .planner-board, .planner-view-switch) {
+  margin: 12px 20px;
+}
+.planner-frame > .planner-start {
+  margin-block: 24px;
 }
 .planner-board {
   display: grid;
   grid-template-columns: minmax(0, 1.3fr) minmax(380px, 1fr);
-  gap: 24px;
   align-items: start;
+  border-top: 1px solid var(--line);
+}
+.planner-bar + .planner-board {
+  border-top: 0;
 }
 .planner-side-panel {
   min-width: 0;
@@ -68,13 +83,6 @@
 @media (max-width: 1050px) {
   .planner-board {
     grid-template-columns: minmax(0, 1fr) minmax(340px, 1fr);
-    gap: 18px;
-  }
-  .map-planner-page > .page-header {
-    display: block;
-  }
-  .map-planner-page > .page-header .planner-steps {
-    margin-top: 18px;
   }
 }
 @media (max-width: 800px) {
@@ -84,7 +92,7 @@
     padding: 5px;
     border-radius: 12px;
     background: #e5edef;
-    margin-bottom: 16px;
+    margin: 12px;
   }
   .planner-view-switch button {
     flex: 1;
@@ -106,35 +114,46 @@
   .planner-side-panel {
     max-height: none;
     overflow: visible;
-    padding: 0;
+    padding: 16px 14px 18px;
   }
 }
-@media (max-width: 420px) {
-  .map-planner-page > .page-header h1 {
-    font-size: 1.65rem;
+@media (max-width: 640px) {
+  .map-planner-page {
+    padding: 12px 12px 0;
+  }
+  .planner-bar {
+    padding: 12px 14px;
+  }
+  .planner-bar .planner-steps {
+    width: 100%;
+    justify-content: space-between;
+    gap: 8px;
+    margin: 6px 0 0;
+  }
+  .planner-frame > :not(.planner-bar, .planner-board, .planner-view-switch) {
+    margin-inline: 14px;
   }
 }
 @media (min-width: 801px) {
-  .map-planner-page {
-    display: flex;
-    flex-direction: column;
-    height: calc(100dvh - var(--header-height));
-    min-height: 780px;
-    padding-bottom: 24px;
+  /* The board fills the window under the header, bar and action row. */
+  .planner-board {
+    height: max(560px, calc(100dvh - var(--header-height) - 150px));
   }
-  .map-planner-page > .page-header,
-  .map-planner-page > .planner-actions {
-    flex-shrink: 0;
-  }
-  .map-planner-page > .planner-actions {
-    margin: 0 0 16px;
-  }
-  .map-planner-page > .planner-board {
-    flex: 1;
-    min-height: 500px;
+  .planner-board > .planner-map-panel {
+    position: static;
+    height: 100%;
+    max-height: none;
+    border: 0;
+    border-right: 1px solid var(--line);
+    border-radius: 0 0 0 17px;
   }
   .planner-side-panel {
+    /* Keeps the timeline line, drawn behind its cards, above this background. */
+    isolation: isolate;
     height: 100%;
-    max-height: 100%;
+    max-height: none;
+    padding: 16px 20px 24px;
+    background: #f8fafb;
+    border-radius: 0 0 17px;
   }
 }

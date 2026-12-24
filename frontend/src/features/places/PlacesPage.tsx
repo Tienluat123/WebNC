@@ -541,29 +541,6 @@ export default function PlacesPage({
       {accessToken && !showDetail && (
         <MyPlacesSection token={accessToken} onOpen={openPlace} />
       )}
-
-      <footer className="credits">
-        Dữ liệu địa điểm:{' '}
-        <a
-          href="https://www.openstreetmap.org/copyright"
-          target="_blank"
-          rel="noreferrer"
-        >
-          OpenStreetMap
-        </a>{' '}
-        ·{' '}
-        <a
-          href="https://commons.wikimedia.org"
-          target="_blank"
-          rel="noreferrer"
-        >
-          Wikimedia Commons
-        </a>{' '}
-        · Thời tiết:{' '}
-        <a href="https://open-meteo.com" target="_blank" rel="noreferrer">
-          Open-Meteo
-        </a>
-      </footer>
     </main>
   );
 }

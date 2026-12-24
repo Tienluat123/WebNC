@@ -1,7 +1,4 @@
 /* Sign-in, membership and the shared group budget. */
-.groups-page {
-  max-width: 960px;
-}
 .groups-page .page-header {
   max-width: 600px;
 }
@@ -429,4 +426,56 @@
   display: flex;
   flex-wrap: wrap;
   gap: 10px;
+}
+/* Plans and members on the left, money, interests and the invite on the right. */
+.group-columns {
+  display: grid;
+  grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr);
+  gap: 32px;
+}
+.group-columns > div + div {
+  padding-left: 32px;
+  border-left: 1px solid var(--line);
+}
+.auth-frame {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  overflow: hidden;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 18px;
+}
+.auth-frame .page-header {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  margin: 0;
+  padding: 40px;
+  background: var(--sun);
+}
+.auth-frame .page-header .intro {
+  color: var(--ink);
+}
+.auth-frame .auth-form {
+  max-width: none;
+  padding: 40px;
+  border: 0;
+}
+@media (max-width: 800px) {
+  .group-columns,
+  .auth-frame {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .group-columns {
+    gap: 28px;
+  }
+  .group-columns > div + div {
+    padding: 28px 0 0;
+    border-left: 0;
+    border-top: 1px solid var(--line);
+  }
+  .auth-frame .page-header,
+  .auth-frame .auth-form {
+    padding: 24px;
+  }
 }

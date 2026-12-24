@@ -50,3 +50,15 @@ export const PRICE_LEVEL_LABEL: Record<number, string> = {
   3: '150 – 400k',
   4: '> 400k',
 };
+
+const dayFormat = new Intl.DateTimeFormat('vi-VN', {
+  weekday: 'short',
+  day: 'numeric',
+  month: 'numeric',
+  year: 'numeric',
+  timeZone: 'UTC',
+});
+// A plan date has no time zone, so it is read and shown in UTC.
+export function dayLabel(date: string) {
+  return dayFormat.format(new Date(`${date}T00:00:00Z`));
+}
