@@ -227,7 +227,13 @@ test('the full serialized Gemini request contains only the validated profile too
     fetchImpl: async (_url, init) => {
       captured.push(JSON.parse(init.body));
       return Response.json({
-        candidates: [{ content: { parts: [{ text: scores().text }] } }],
+        candidates: [
+          {
+            content: {
+              parts: [{ text: '```json\n' + scores().text + '\n```' }],
+            },
+          },
+        ],
       });
     },
   });
