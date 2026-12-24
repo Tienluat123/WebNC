@@ -249,8 +249,13 @@ Block hides both directions; reporting records a fixed reason and hides the targ
 from its reporter. Visibility is checked again after model generation. See the
 [contract and privacy boundary](docs/contract/companions.md). All local checks passed with 366/366 tests; PostgreSQL and Chrome checks used
 synthetic identities/models only. The migration
-is on the deployment database and the feature is deployed with `efe85a3`. Signed-in
-scoring, block and report have not been confirmed on the deployment yet.
+is on the deployment database and the feature is deployed with `efe85a3`.
+
+**Use on the deployment:** on 24 December at 21:05 (UTC+7) an automated browser test, not a person, used
+the public site at `5abedba` with three temporary accounts. All three opted in and saw each other. One
+real AI request returned a score for both other people (100/100; all three had chosen the same
+interests). After A blocked B, neither saw the other. After A reported C, C was hidden from A, while C
+could still see A, as designed. The three accounts and their data were then deleted.
 
 ## Shared editing, stop reports and posts (#44, #45, #46)
 
