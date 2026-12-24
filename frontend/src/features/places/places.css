@@ -305,13 +305,14 @@
 .visited-place-list li:last-child {
   border-bottom: 0;
 }
-.visited-place-list span,
-.want-summary {
+.visited-place-list button {
+  align-self: flex-start;
+  padding-inline: 0;
+  text-align: left;
+}
+.visited-place-list span {
   color: var(--muted);
   font-size: 0.8rem;
-}
-.want-summary {
-  margin-bottom: 0;
 }
 .map-offline {
   position: absolute;

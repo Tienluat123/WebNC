@@ -387,3 +387,44 @@
     min-height: 160px;
   }
 }
+/* Stays in view: the button that starts an AI step can be far down the page. */
+.planner-wait {
+  position: sticky;
+  top: calc(var(--header-height) + 8px);
+  z-index: 10;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-block: 16px;
+  padding: 12px 16px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+}
+.planner-wait p {
+  flex: 1;
+  margin: 0;
+}
+.planner-wait > span:last-child {
+  flex: none;
+  font-variant-numeric: tabular-nums;
+}
+.wait-spinner {
+  flex: none;
+  width: 20px;
+  height: 20px;
+  border: 3px solid var(--accent-soft);
+  border-top-color: var(--accent);
+  border-radius: 50%;
+  animation: wait-spin 0.9s linear infinite;
+}
+@keyframes wait-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .wait-spinner {
+    animation: none;
+  }
+}

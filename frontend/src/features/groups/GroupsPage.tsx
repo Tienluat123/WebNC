@@ -1,4 +1,4 @@
-import { useState, useEffect, useCallback } from 'react';
+import { useState, useEffect, useCallback, useRef } from 'react';
 import { createClient, type Session } from '@supabase/supabase-js';
 import type { PlannerSession } from '../../api/plans';
 import './groups.css';
@@ -603,6 +603,7 @@ export default function GroupsPage({
   const [myGroups, setMyGroups] = useState<GroupView[] | null>(null);
   const [authReady, setAuthReady] = useState(false);
   const [companionsOpen, setCompanionsOpen] = useState(false);
+  const companionsRef = useRef<HTMLDetailsElement>(null);
 
   // Read link params once; the token is removed from the URL after joining.
   const [link] = useState(() => {
@@ -754,6 +755,17 @@ export default function GroupsPage({
     myGroups !== null &&
     !myGroups.some((entry) => entry.id === urlGroupId);
 
+  function showCompanions() {
+    setCompanionsOpen(true);
+    // Wait for the section to open, or a short page cannot scroll to it.
+    requestAnimationFrame(() => {
+      companionsRef.current?.scrollIntoView();
+      companionsRef.current
+        ?.querySelector('summary')
+        ?.focus({ preventScroll: true });
+    });
+  }
+
   async function handleLogout() {
     await supabase!.auth.signOut();
     setSession(null);
@@ -783,9 +795,14 @@ export default function GroupsPage({
           <span className="group-label">Đang đăng nhập</span>
           <p>{session.user.email}</p>
         </div>
-        <button type="button" onClick={handleLogout}>
-          Đăng xuất
-        </button>
+        <div className="groups-topbar-actions">
+          <button type="button" onClick={showCompanions}>
+            Tìm bạn đồng hành
+          </button>
+          <button type="button" onClick={handleLogout}>
+            Đăng xuất
+          </button>
+        </div>
       </div>
 
       {groupError && <p className="error">{groupError}</p>}
@@ -834,6 +851,7 @@ export default function GroupsPage({
 
       <AccountProfile token={accessToken} />
       <details
+        ref={companionsRef}
         className="companion-discovery"
         open={companionsOpen}
         onToggle={(event) => setCompanionsOpen(event.currentTarget.open)}

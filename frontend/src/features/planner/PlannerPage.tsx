@@ -16,6 +16,7 @@ import ScheduleEditor from './schedule/ScheduleEditor';
 import { useReportClient } from './review/StopReports';
 import SavedSchedule from './review/SavedSchedule';
 import { ruleLabels } from './review/SpendingReview';
+import WaitStatus from './WaitStatus';
 import { usePlanner, type PlannerAction } from './usePlanner';
 import './styles/index.css';
 import { BudgetContext } from './budget';
@@ -251,9 +252,13 @@ function PlannerWorkspace({
         </div>
       )}
       {busy && (
-        <p role="status">
-          {workflow.action ? BUSY_TEXT[workflow.action] : 'Đang tải…'}
-        </p>
+        <WaitStatus
+          key={workflow.action ?? 'load'}
+          text={workflow.action ? BUSY_TEXT[workflow.action] : 'Đang tải…'}
+          timed={
+            workflow.action === 'propose' || workflow.action === 'generate'
+          }
+        />
       )}
       {workflow.agentWarning && (!draft || draft.status === 'saved') && (
         <p className="agent-warning" role="alert">

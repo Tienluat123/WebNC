@@ -30,9 +30,15 @@ interface Props {
   readonly place: PlaceDetail;
   readonly onBack: () => void;
   readonly accessToken?: string | null;
+  readonly onSignIn?: () => void;
 }
 
-export default function PlaceDetailView({ place, onBack, accessToken }: Props) {
+export default function PlaceDetailView({
+  place,
+  onBack,
+  accessToken,
+  onSignIn,
+}: Props) {
   const [activity, setActivity] = useState<PlaceActivity | null>(null);
   const [activityError, setActivityError] = useState('');
   const [busy, setBusy] = useState(false);
@@ -131,6 +137,13 @@ export default function PlaceDetailView({ place, onBack, accessToken }: Props) {
               Vé vào cửa: <strong>{formatVnd(place.ticketPriceVnd)}</strong>
             </p>
           )}
+          {!accessToken && onSignIn && (
+            <div className="place-actions">
+              <button type="button" onClick={onSignIn}>
+                Đăng nhập để lưu và check-in
+              </button>
+            </div>
+          )}
           {accessToken && (
             <div className="place-actions" aria-label="Địa điểm của tôi">
               <button
@@ -207,6 +220,15 @@ export default function PlaceDetailView({ place, onBack, accessToken }: Props) {
             ))}
           </ul>
         </section>
+        {accessToken && activity && !activity.checkedInAt && (
+          <section className="detail-panel" aria-labelledby="review-heading">
+            <h3 id="review-heading">Đánh giá</h3>
+            <p>
+              Bạn chưa thể đánh giá nơi này. Hãy check-in trước, rồi viết nhận
+              xét.
+            </p>
+          </section>
+        )}
         {accessToken && activity?.checkedInAt && (
           <section className="detail-panel" aria-labelledby="review-heading">
             <h3 id="review-heading">Đánh giá sau check-in</h3>

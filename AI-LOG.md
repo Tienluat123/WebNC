@@ -5,6 +5,20 @@ Earlier history: [PA3](docs/pa3/AI-LOG.md), [PA2](docs/pa2/AI-LOG.md).
 Each entry names the tool, the part it was used for, what changed, what the team
 rejected and why, and what was verified. Leave out Rejected when nothing was.
 
+## 2026-12-24 — UX fixes before the PA5 tag for #51 (Luật)
+
+**Places, groups and planner screens · Claude Code**
+
+- Changed: a place without a check-in now says why it cannot be reviewed; the
+  form used to be hidden with no reason. Want-to-go and visited places open
+  their detail page. Signing in from a place returns to it. AI steps show the
+  seconds waited. The group page links to travel companions at the top.
+- Rejected: the first companions shortcut scrolled before the list had loaded
+  and stopped 450 px down the screen. A Chrome check caught it; the open section
+  now keeps one screen of height.
+- Verified: `npm run check`, the frontend build, and Chrome at 1366 and 390 px
+  with synthetic sign-in and API data. Not tested on the deployment.
+
 ## 2026-12-23 — PA5 implementation review for #51 (Nghi Văn)
 
 **Shared editing [#44](https://github.com/Tienluat123/WebNC/pull/56) · Claude Code and Codex**
