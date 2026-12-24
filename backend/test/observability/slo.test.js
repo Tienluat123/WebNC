@@ -244,3 +244,31 @@ test('SMTP transport requires TLS, disables raw logging and submits only fixed a
   assert.equal(mail.text.includes(credentials.pass), false);
   assert.equal(mail.text.includes(credentials.to), false);
 });
+
+test('SMTP configuration rejects oversized and ambiguous recipient addresses before creating a transport', () => {
+  const config = {
+    host: 'smtp.example.invalid',
+    user: 'synthetic-user',
+    pass: 'synthetic-password',
+    from: 'sender@example.invalid',
+    to: 'recipient@example.invalid',
+  };
+  let transports = 0;
+  const factory = () => {
+    transports++;
+    return { sendMail: async () => ({ accepted: [], rejected: [] }) };
+  };
+  for (const address of [
+    'first,last@example.invalid',
+    'first;last@example.invalid',
+    'sender@example.invalid\r\nBcc: second@example.invalid',
+    'two@@example.invalid',
+    `${'x'.repeat(255)}@example.invalid`,
+  ])
+    for (const field of ['from', 'to'])
+      assert.throws(
+        () => createEmailSender({ ...config, [field]: address }, factory),
+        /Invalid private SMTP configuration/,
+      );
+  assert.equal(transports, 0);
+});
