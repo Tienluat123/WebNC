@@ -231,6 +231,27 @@ synthetic identities/models only. The migration
 is on the deployment database and the feature is deployed with `efe85a3`. Signed-in
 scoring, block and report have not been confirmed on the deployment yet.
 
-## Post-mortem
+## Shared editing, stop reports and posts (#44, #45, #46)
+
+- **Edit together (#44):** any member of the group may edit a saved schedule. A stale
+  revision gets 409 with the latest version; the editor reads the other person's change
+  before continuing, so nothing is overwritten unseen. Every edit passes the backend validator and
+  is recorded in the run trace. See the [contract](docs/contract/plans.md#editing-a-shared-schedule).
+- **Report a stop (#45):** a member reports a closed, wrongly priced, too distant or
+  unsuitable stop. The group sees the list, and an admin can open the trace of that run.
+  See the [contract](docs/contract/problem-reports.md).
+- **Posts (#46):** members post moments; a business submits promotions that stay hidden
+  until an admin approves them; everyone signed in can like and comment. Promotions never
+  reach the agent's tools. See the [contract](docs/contract/posts.md).
+
+**Verification:** on 24 December, main `efe85a3` ran locally with a disposable PostgreSQL
+and synthetic accounts. API checks passed for all three. In the browser, a stale edit was
+merged and a stop report sent; the posts page was viewed at 375 px.
+The database migrations are applied on Supabase. All three are deployed with
+`efe85a3`; signed-in use on the deployment has not been confirmed yet.
+
+## Post-mortem (#49)
 
 [The agent command wrote an over-cap plan, 17 December 2026](docs/postmortem/2026-12-17-limited-draft-over-cap.md).
+CI blocked the pull request; no user saw the schedule. The document covers all seven
+sections, with evidence for each timeline entry and the status of each follow-up.

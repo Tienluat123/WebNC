@@ -807,6 +807,20 @@ pricing/reference configuration, live checks, SLO/alerts and submission remain p
 - Later on 24 December: PR #71 (Nghi Văn) merged the same query fix with an automated
   test, so PR #72 was closed as a duplicate. Only its documents were kept, here.
 
+## 2026-12-24 — Companion migration and final document check (#47, #51)
+
+- Tool: Claude Code, for Nghi Văn. Applied `20261224010000_companions.sql` unchanged from
+  main `adb61da` in one transaction, committed at 2026-12-24 04:49:16 UTC. Three new
+  tables have RLS and no browser-role access. All ten migrations are now on Supabase.
+- Verified: main `efe85a3`, after the interface refresh, on a disposable PostgreSQL 18
+  with synthetic accounts. API checks for #39, #44, #45, #46 and #47 passed. In the browser,
+  a stale edit was refused, reviewed and merged, and a stop report was sent; the posts
+  page was viewed at 375 px. No model was called.
+- Rejected: Claude Code's scenario script first reported the shared-edit trace as wrong.
+  It compared JSON text, and PostgreSQL returns `jsonb` keys in its own order. The events
+  were correct; the script now compares fields.
+- Changed: PA5.md describes #44, #45 and #46 and summarises the post-mortem. Signed-in checks on the deployment remain pending.
+
 ## 2026-12-24 — Approved real SLO email and deployed history (#40)
 
 - With explicit approval, merged PR #67 as `327522e`, applied the SLO migration
