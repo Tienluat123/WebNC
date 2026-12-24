@@ -854,3 +854,12 @@ pricing/reference configuration, live checks, SLO/alerts and submission remain p
 - The live JavaScript files contain none of the five backend secrets compared.
 - Not verified: signed-in posts, companions and dashboard on `efe85a3`, the runtime
   model prices, and any scheduled SLO run.
+
+## 2026-12-24 — PA5 self-assessment and open evidence (#51)
+
+- Tool: Claude Code. Wrote the PA5 self-assessment from the merged code, the public site,
+  GitHub and one read-only query of the deployed run log.
+- Rejected: claiming points for the agent/manual study before it is measured, and producing
+  its manual runs with a script. The study needs a person using the public site.
+- Found: the public site answered 502 at 12:49 and 12:58 and worked again at 13:17 (UTC+7);
+  the cause is unknown. The deployed log holds no AI run, and no scheduled SLO check has run.
