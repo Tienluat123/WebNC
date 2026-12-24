@@ -245,6 +245,29 @@ contract coverage for detail descriptions, profile ownership/persistence and gro
 defaults. Verified: focused contract/injection tests 17/17, full `npm test` 319/319,
 lint, typecheck, build, and Prettier on all changed text/code files passed.
 
+## 2026-12-21 — Post-mortem of the over-cap plan (#49)
+
+Tool: Claude Code drafted it from the commits, the two CI runs, the stored files of the red
+run and the code at `5a6a034`. Verified: times and numbers were read from git, the GitHub run
+logs and the report files; no commit or run was recreated. Still to confirm by the team: the
+owners of the follow-ups.
+
+## 2026-12-23 — Verify the incident timeline (#49)
+
+Codex checked Git, PR #29 and CI runs 49951092810 and 49952440024. The AI draft
+used the 08:39 job start for the green result. The scoring log shows 08:41:35
+UTC+7. Removed the unsupported claim that injection caused the model's choice.
+The saved evidence shows an over-cap plan and the CLI path that exported it.
+Updated the web logging follow-up from PR #59. All 9 agent reliability tests passed.
+Full `npm run check` passed on pa5/49-postmortem (321 tests, none skipped).
+
+## 2026-12-24 — PR #61 integration review (#49)
+
+Codex compared the incident amounts and commit times with the archived red eval
+report and Git history, then merged main 327522e into the PR branch without
+conflicts. Node 22.23.2 and npm 10.9.8: `npm run check` passed with 358 tests,
+none failed or skipped, plus lint, format, types and build.
+
 ## 2026-12-18 — PR #54 check fixes
 
 Tool: Codex. Changed: made Prettier preserve the repository's existing line endings,
@@ -502,3 +525,12 @@ pricing/reference configuration, live checks, SLO/alerts and submission remain p
 - Read the shared-edit store, service and web editor again; no change was needed.
 - Node 22.23.2, npm 10.9.8: lint, format, types, 366/366 tests and build passed.
   The real-model eval runs in the PR.
+
+## 2026-12-24 — Post-mortem brought up to date (#49)
+
+- Merged main `606ac0c` (PR #69 and PR #56) into the #49 branch without conflicts.
+- Two statements had gone stale: #40 is now a merged model-request SLO, not a
+  proposal, and #38 recorded `validator_run` on the deployment. Reworded both; no
+  deployed `run_limited` evidence was found, and the document says so.
+- The previous eval on this PR failed on `get_profile` calls without `member` and
+  on HTTP 429 for all seven requests. No eval data or validator was changed.
