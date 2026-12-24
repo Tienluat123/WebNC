@@ -440,3 +440,18 @@ pricing/reference configuration, live checks, SLO/alerts and submission remain p
   no test expectation, validator rule or privacy boundary was weakened.
 - `npm run check` passed with 358/358 tests, lint, format, types and build after
   the fixes. Only one full local check was run before this PR update.
+
+## 2026-12-24 — Session-scoped profile tool contract
+
+- CI on PR #56 and #61 exposed seven `get_profile` calls per eval run with `{}`
+  where the published eval expects a `member` string. The resulting structure
+  rates were 25/32 (78.1%) and 24/31 (77.4%), below the 80% gate; both PRs stayed
+  unmerged. No eval data, validator or recorded call count was changed.
+- With Văn's approval, changed the actual tool call to
+  `get_profile({ member: 'self' })`. The fixed marker cannot select a person or
+  group; the tool continues to read the verified backend session. Tests first
+  failed 4/41 focused cases; after the code change 41/41 passed. A fake-model
+  run was scored by the published eval with every logged tool call structurally
+  valid and the recorded call count matching the log.
+- Node 22.23.2 and npm 10.9.8: `npm run check` passed 359/359 tests, lint,
+  format, types and build. Real-model CI on the new PR is pending.
