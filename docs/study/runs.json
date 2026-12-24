@@ -1,0 +1,72 @@
+[
+  {
+    "id": "s01",
+    "operator": "account-1",
+    "seen": "",
+    "aiRun": "ec013a39-3166-4303-95df-b351dad7f91b",
+    "manualRun": "a9b9d3e0-1095-4ac6-8abb-21eb6a2ce189"
+  },
+  {
+    "id": "s02",
+    "operator": "account-1",
+    "seen": "",
+    "aiRun": "",
+    "manualRun": "fa14caaf-1c43-4460-8a30-f9dc287529bd"
+  },
+  {
+    "id": "s03",
+    "operator": "account-1",
+    "seen": "",
+    "aiRun": "cc618aa4-0520-4b1f-8990-5173eacf78c7",
+    "manualRun": ""
+  },
+  {
+    "id": "s04",
+    "operator": "account-1",
+    "seen": "",
+    "aiRun": "",
+    "manualRun": "84d16e0a-69e1-44a6-94dd-3884698fb227"
+  },
+  {
+    "id": "s05",
+    "operator": "",
+    "seen": "",
+    "aiRun": "",
+    "manualRun": ""
+  },
+  {
+    "id": "s06",
+    "operator": "",
+    "seen": "",
+    "aiRun": "",
+    "manualRun": ""
+  },
+  {
+    "id": "s07",
+    "operator": "",
+    "seen": "",
+    "aiRun": "",
+    "manualRun": ""
+  },
+  {
+    "id": "s08",
+    "operator": "",
+    "seen": "",
+    "aiRun": "",
+    "manualRun": ""
+  },
+  {
+    "id": "s09",
+    "operator": "",
+    "seen": "",
+    "aiRun": "",
+    "manualRun": ""
+  },
+  {
+    "id": "s10",
+    "operator": "",
+    "seen": "",
+    "aiRun": "",
+    "manualRun": ""
+  }
+]

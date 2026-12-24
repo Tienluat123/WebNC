@@ -1,0 +1,151 @@
+{
+  "groups": {
+    "A": {
+      "members": 1,
+      "totalBudgetVnd": 500000,
+      "capsVnd": [500000],
+      "interests": [["Bảo tàng", "Lịch sử"]]
+    },
+    "B": {
+      "members": 2,
+      "totalBudgetVnd": 1000000,
+      "capsVnd": [400000, 500000],
+      "interests": [
+        ["Cà phê", "Nghệ thuật"],
+        ["Món ăn đường phố", "Mua sắm"]
+      ]
+    }
+  },
+  "requests": [
+    {
+      "id": "s01",
+      "group": "A",
+      "dates": ["2026-12-26"],
+      "hours": {
+        "from": "09:00",
+        "to": "17:00"
+      },
+      "startingPoint": "p014",
+      "startName": "Bưu điện Trung tâm Sài Gòn",
+      "first": "ai",
+      "minStopsPerDay": 3
+    },
+    {
+      "id": "s02",
+      "group": "A",
+      "dates": ["2026-12-25"],
+      "hours": {
+        "from": "13:00",
+        "to": "21:00"
+      },
+      "startingPoint": "p017",
+      "startName": "Phố đi bộ Nguyễn Huệ",
+      "first": "manual",
+      "minStopsPerDay": 3
+    },
+    {
+      "id": "s03",
+      "group": "A",
+      "dates": ["2026-12-27"],
+      "hours": {
+        "from": "08:00",
+        "to": "12:00"
+      },
+      "startingPoint": "p020",
+      "startName": "Hồ Con Rùa (Công trường Quốc tế)",
+      "first": "ai",
+      "minStopsPerDay": 2
+    },
+    {
+      "id": "s04",
+      "group": "A",
+      "dates": ["2026-12-28"],
+      "hours": {
+        "from": "08:00",
+        "to": "18:00"
+      },
+      "startingPoint": "p004",
+      "startName": "Bảo tàng Thành phố Hồ Chí Minh",
+      "first": "manual",
+      "minStopsPerDay": 3
+    },
+    {
+      "id": "s05",
+      "group": "A",
+      "dates": ["2026-12-29"],
+      "hours": {
+        "from": "17:00",
+        "to": "22:30"
+      },
+      "startingPoint": "p017",
+      "startName": "Phố đi bộ Nguyễn Huệ",
+      "first": "ai",
+      "minStopsPerDay": 3
+    },
+    {
+      "id": "s06",
+      "group": "B",
+      "dates": ["2026-12-26"],
+      "hours": {
+        "from": "08:30",
+        "to": "20:00"
+      },
+      "startingPoint": "p013",
+      "startName": "Dinh Độc Lập",
+      "first": "manual",
+      "minStopsPerDay": 3
+    },
+    {
+      "id": "s07",
+      "group": "B",
+      "dates": ["2026-12-27"],
+      "hours": {
+        "from": "10:00",
+        "to": "19:00"
+      },
+      "startingPoint": "p079",
+      "startName": "Chợ Bến Thành",
+      "first": "ai",
+      "minStopsPerDay": 3
+    },
+    {
+      "id": "s08",
+      "group": "B",
+      "dates": ["2026-12-26", "2026-12-27"],
+      "hours": {
+        "from": "08:30",
+        "to": "19:00"
+      },
+      "startingPoint": "p013",
+      "startName": "Dinh Độc Lập",
+      "first": "manual",
+      "minStopsPerDay": 3
+    },
+    {
+      "id": "s09",
+      "group": "B",
+      "dates": ["2026-12-30"],
+      "hours": {
+        "from": "07:30",
+        "to": "11:30"
+      },
+      "startingPoint": "p030",
+      "startName": "Chùa Bà Thiên Hậu (Tuệ Thành Hội Quán)",
+      "first": "ai",
+      "minStopsPerDay": 2
+    },
+    {
+      "id": "s10",
+      "group": "B",
+      "dates": ["2026-12-28"],
+      "hours": {
+        "from": "13:00",
+        "to": "22:00"
+      },
+      "startingPoint": "p099",
+      "startName": "Phố ẩm thực Vĩnh Khánh",
+      "first": "manual",
+      "minStopsPerDay": 3
+    }
+  ]
+}
