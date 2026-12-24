@@ -1,8 +1,9 @@
 # PA5 — AI Travel Planner
 
-Submission draft. Deadline: **24 December 2026, 22:00 Asia/Ho_Chi_Minh**.
-The final deployment must run the commit tagged `pa5` from 25 December through
-31 December 2026, 22:00. Final evidence and the submission tag are pending.
+Deadline: **24 December 2026, 22:00 Asia/Ho_Chi_Minh**. The public site runs the commit tagged
+[`pa5`](https://github.com/Tienluat123/WebNC/tree/pa5), `5abedba35dbc0ab1c6ee5630578de63354fbe2a3`,
+and stays on it through 31 December 2026, 22:00. Commits on `main` after the tag change only documents and the study
+report script, not the website.
 
 ## Deployment
 
@@ -74,7 +75,7 @@ before selecting the target. It also disables automatic deploys. See
 | Browser footer                        | Local Chrome: seven-character commit, full SHA in link title, full `unknown`, explicit HTTP 503 failure state, footer within a 390 px viewport. External requests blocked.                                         |
 | Live deployment containing `/version` | `/version` returned `efe85a3775d1401a72e1e159f749dca3c3a1cc97` with HTTP 200 and the footer showed `efe85a3`.                                                                                                      |
 | Actual rollback and restoration       | Done in both directions on 24 December; see the table below.                                                                                                                                                       |
-| Final `pa5` tag and freeze            | Pending completion of the remaining PA5 issues.                                                                                                                                                                    |
+| Final `pa5` tag and freeze            | Tag pushed at 20:32 (UTC+7) on `5abedba`. `/version` returned the same full commit before and after. No deployment until 31 December, 22:00.                                                                       |
 
 ### Rollback exercise — 24 December 2026
 
@@ -109,7 +110,7 @@ Other submission evidence is tracked in the [PA5 plan](docs/pa5/README.md).
 None as of 24 December 2026. No product-owner post or decision was available to
 authorize cuts, so all brief items remain in scope. The scope review is recorded
 in [issue #36](https://github.com/Tienluat123/WebNC/issues/36#issuecomment-7999036688);
-#44, #46 and #47 are merged and part of the deployed commit `efe85a3`.
+#44, #46 and #47 are merged and part of the tagged deployment.
 
 ## Observability — delivered (#39), release follow-ups in #51
 
@@ -152,16 +153,22 @@ with `efe85a3`; the order of a live trace has not been checked again since then.
 Standard paid-tier-equivalent monitoring prices were verified on 24 December:
 USD 0.30 per million input tokens and USD 2.50 per million output/thinking tokens.
 Source: [Google's model pricing table](https://ai.google.dev/gemini-api/docs/pricing#gemini-3.5-flash-lite).
-The owner selected `OBS_COST_CAP_USD=0.10` as a monitoring reference. Whether these
-three values are set on Render has not been confirmed.
+The prices and `OBS_COST_CAP_USD=1` are set on Render. The earlier choice of USD 0.10 was
+raised because the study runs alone cost about USD 0.25.
 See [prepared configuration](docs/contract/observability.md#prepared-runtime-prices--24-december-2026).
 No billing setting, real model request or deployment was made for this check.
 Real agent runs were logged later that day: see
 [the cost of one plan](#model-and-cost-of-one-plan). The owner accepted #39's delivered
 dashboard/trace based on the deployed manual evidence and deferred new Gemini
-verification to #51. A check of the runtime price/reference configuration remains an
-explicit release task: at 18:52 the live trace still returned no cost estimate;
-closing the delivery issue does not establish those results or full rubric credit.
+verification to #51.
+
+**Live dashboard on the tagged commit:** at 19:35 on 24 December (Vietnam time) the one-hour view
+showed all eight metrics with real runs: 21 saved plans, p50 19.16 s and p90 44.41 s to Save, 127 of
+127 tool calls with the correct structure, 10 repair rounds, 29 blocked violations, 1 run stopped by
+the tool limit, 0 model errors in 54 calls, and **USD 0.274 of the USD 1 reference (27.45%)**. Two
+retried calls have incomplete usage and are left out of that cost. Most of these runs came from the
+[scripted comparison](docs/manual-vs-agent.md). The cost first appeared after
+[PR #85](https://github.com/Tienluat123/WebNC/pull/85) fixed the estimate.
 
 Local validation: 348/348 tests and all project checks, disposable PostgreSQL and
 Chrome at desktop/390 px. The test database used a fake model, synthetic rates,
@@ -304,4 +311,4 @@ in the log.
 
 ## Video (#50)
 
-Pending. It is recorded after the `pa5` tag is deployed.
+Pending: the walkthrough on the tagged commit is being recorded.
