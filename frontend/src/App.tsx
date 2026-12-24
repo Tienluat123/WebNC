@@ -14,6 +14,7 @@ import type { PlannerSession, Plan } from './api/plans';
 import type { PlacePreview } from './api/places';
 
 const TAB_KEY = 'travel-planner-tab';
+const PostsPage = lazy(() => import('./features/posts/PostsPage'));
 const PlannerPage = lazy(() => import('./features/planner/PlannerPage'));
 const ObservabilityPage = lazy(
   () => import('./features/observability/ObservabilityPage'),
@@ -42,12 +43,13 @@ export default function App({
     return planId ? { planId, groupId: link.get('group'), version: 0 } : null;
   });
   const [tab, setTab] = useState<
-    'places' | 'groups' | 'planner' | 'observability'
+    'places' | 'groups' | 'planner' | 'posts' | 'observability'
   >(() => {
     if (link.get('view') === 'observability') return 'observability';
     if (openPlan) return 'planner';
     if (link.get('token') || sessionStorage.getItem(TAB_KEY) === 'groups')
       return 'groups';
+    if (sessionStorage.getItem(TAB_KEY) === 'posts') return 'posts';
     return 'places';
   });
   // A reload on the group page stays there.
@@ -193,6 +195,16 @@ export default function App({
             >
               Lập lịch
             </button>
+            <button
+              type="button"
+              aria-pressed={tab === 'posts'}
+              onClick={() => {
+                returnToPlanner.current = false;
+                setTab('posts');
+              }}
+            >
+              Bài đăng
+            </button>
           </nav>
           <button
             className="workspace-status"
@@ -244,6 +256,11 @@ export default function App({
             </Suspense>
           )}
         </div>
+        {tab === 'posts' && (
+          <Suspense fallback={<p role="status">Đang tải bài đăng…</p>}>
+            <PostsPage token={accessToken} onSignIn={() => setTab('groups')} />
+          </Suspense>
+        )}
         <div hidden={tab !== 'groups'}>
           <GroupsPage
             onContextChange={handleContext}

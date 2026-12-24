@@ -30,7 +30,7 @@ export async function scoreCompanions(model, self, candidates) {
       })),
     ],
   }));
-  const profile = await profileTool({});
+  const profile = await profileTool({ member: 'self' });
   const signal = AbortSignal.timeout(30_000);
   let onAbort;
   try {

@@ -40,7 +40,7 @@ The list remains usable without model scoring; no fallback score is fabricated.
 
 ## Model boundary
 
-The backend executes the existing `get_profile({})` JSON tool against a trusted
+The backend executes the existing `get_profile({ member: 'self' })` JSON tool against a trusted
 consented snapshot before one bounded scoring request. Its existing result schema
 is unchanged: `members` contain only fresh aliases (`self`, `match-1`, etc.), fixed
 interest codes and empty `visitedPlaceIds`. No eighth tool or model-supplied actor
