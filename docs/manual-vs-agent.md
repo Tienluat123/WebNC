@@ -1,37 +1,52 @@
 # Agent against manual mode on ten requests
 
-**What this is, and what it is not.** On 24 December 2026 all ten requests were saved in both
-modes on the [deployed site](https://ai-travel-planner-pa3.onrender.com), commit `cd929ab`.
-**Both modes were driven by an automated script, not by a person.** Later that evening one
-person, Đặng Nghi Văn, did three of the ten requests in both modes. The two sets are reported
-separately. Three pairs from one person do not settle whether the agent takes at most half of
-a person's time.
+On 24 December 2026 one person, Đặng Nghi Văn, saved all ten requests in both modes on the
+[deployed site](https://ai-travel-planner-pa3.onrender.com). **The agent took a median of 0.40 of
+the manual time, so the target of at most half is met for this person.** It was met on six
+requests, missed on four, and the agent lost one, s10. An earlier set, driven by an automated
+script, is reported separately below.
 
-## Three requests done by a person
+## Ten requests done by a person
 
-Đặng Nghi Văn used both modes on the deployed site, commit `5abedba`, from 20:05 to 20:26
-(UTC+7) on 24 December.
+Commit `5abedba`, 20:05 to 21:28 (UTC+7). Odd requests were done with the agent first, even ones
+by hand first.
 
 | Request | First  | Agent (s) | Manual (s) | Agent ÷ manual | Blocked, agent / manual | Repairs | Edits | Runs, agent / manual    |
 | ------- | ------ | --------: | ---------: | -------------: | ----------------------: | ------: | ----: | ----------------------- |
+| s01     | Agent  |      55.6 |      229.7 |           0.24 |                   0 / 4 |       0 |     1 | `60807091` / `ef27b75a` |
 | s02     | Manual |      90.2 |      149.4 |           0.60 |                   0 / 3 |       0 |     1 | `d7ae623b` / `b7675468` |
 | s03     | Agent  |      76.7 |      411.6 |           0.19 |                  0 / 10 |       0 |     0 | `a1c07fa0` / `e9e09c3e` |
 | s04     | Manual |      56.6 |      210.6 |           0.27 |                   0 / 3 |       0 |     1 | `3bb736d3` / `11adacd8` |
+| s05     | Agent  |     274.5 |      458.0 |           0.60 |                 13 / 16 |       3 |     4 | `f18cce97` / `42329249` |
+| s06     | Manual |     137.5 |      209.1 |           0.66 |                  1 / 12 |       1 |     1 | `b50bfb45` / `651123cd` |
+| s07     | Agent  |      67.1 |      160.8 |           0.42 |                   1 / 2 |       1 |     0 | `263855cb` / `5ce2b3b8` |
+| s08     | Manual |      95.1 |      275.2 |           0.35 |                   0 / 0 |       0 |     1 | `47e0b594` / `f0eeb0f9` |
+| s09     | Agent  |     121.4 |      312.2 |           0.39 |                   1 / 6 |       1 |     1 | `2457f95a` / `1fc6f097` |
+| s10     | Manual |     158.7 |      155.6 |           1.02 |                   2 / 0 |       2 |     1 | `da59ab65` / `64148e0c` |
 
-- **Median ratio: 0.27.** The target of at most half was met on s03 and s04 and missed on s02.
-- All six schedules passed the validator at Save and matched the date, hours, starting point
-  and minimum stops of the request.
-- **s02 was the agent's worst result here.** The manual run was the quickest of the three.
-  After the agent's schedule was ready, reviewing it, one edit and Save took another 34 s.
-- **Limits.** One person, three requests chosen because time was short, all in group A. The
-  person had seen the requests and tested the site before. s03 was the first pair, so its manual time
-  includes learning the form. Claude Code gave the steps for using the screens, not places to pick.
-- **Incomplete attempt:** agent run `1e3a3c2a` was opened at 20:05 and left without a model call.
-  The reason was not recorded. It is not in the table.
+- **Where the agent lost: s10, 158.7 s against 155.6 s.** The person had the agent write the
+  schedule three times. The first two plans broke the rain rule and each needed a repair round.
+  The manual plan passed its first check, helped by a day that started two hours early (below).
+- **Also over half: s02, s05 and s06.** In s05 the person asked for new places twice with a filter
+  and the agent needed three repair rounds. In s06 the schedule was also generated a second time.
+  In s02 the manual run was the quickest of all ten.
+- **Two pairs did not follow the request exactly.** s05: the manual day ended at 21:30 instead of
+  22:30, and the saved agent plan used the café filter. s10: the manual day started at 11:00
+  instead of 13:00. Neither was repeated or dropped. Without them the median is 0.37.
+- The other sixteen schedules matched the dates, hours, starting point and minimum stops. All
+  twenty passed the validator at Save.
+- **Limits.** One person, using two test accounts, who had seen the requests and tested the site before, and
+  had seen an agent plan for s01. s03 was the first pair, so its manual time includes learning
+  the form. Claude Code gave the steps for using the screens, not places to pick.
+- **Not in the table:** agent run `1e3a3c2a`, opened at 20:05 and left without a model call. Two
+  more unsaved runs, `dfdf0e17` and `04e63e8a`, were opened while the manual run of s08 was in
+  progress; `04e63e8a` was not for a study request. Who opened them, and why, was not recorded.
+- **Cost:** USD 0.014 to 0.056 per agent run, median 0.023, at the prices given below.
 - **Raw lines:** [events.jsonl](study/person/events.jsonl) and [runs.json](study/person/runs.json).
   `node --env-file=.env scripts/study-report.mjs docs/study/person/runs.json` recalculates the table.
 
-Everything below is about the ten scripted pairs.
+Everything below, except the request list, is about the ten scripted pairs of commit `cd929ab`.
+**Those were driven by an automated script in both modes, not by a person.**
 
 ## Result of the ten scripted pairs
 
@@ -150,6 +165,5 @@ provider attempts inside run `2763429a` have no token count and are not included
 
 ## What is missing
 
-A person using both modes on the other seven requests, including every request of group B, and
-more than one person. We ran out of time before the deadline. Until that is done, the target
-"at most half the time a person takes" is supported by three pairs only, not proven.
+More than one person, ideally someone who has not seen the requests, and s05 and s10 done exactly
+as written. The result above holds for one person who already knew the site.

@@ -1,5 +1,12 @@
 [
   {
+    "id": "s01",
+    "operator": "Đặng Nghi Văn",
+    "seen": "yes",
+    "aiRun": "60807091-72ed-4251-8f55-296278ff9fd5",
+    "manualRun": "ef27b75a-383f-44b0-9a1e-72958abcb802"
+  },
+  {
     "id": "s02",
     "operator": "Đặng Nghi Văn",
     "seen": "yes",
@@ -19,5 +26,47 @@
     "seen": "yes",
     "aiRun": "3bb736d3-ac07-42dd-b412-c9768f2141fa",
     "manualRun": "11adacd8-4c3d-4d57-a4c4-ab443e6a5fca"
+  },
+  {
+    "id": "s05",
+    "operator": "Đặng Nghi Văn",
+    "seen": "yes",
+    "aiRun": "f18cce97-b28d-407b-a0d3-dff7484b9d73",
+    "manualRun": "42329249-b246-4bed-98df-4fb55d09b24f"
+  },
+  {
+    "id": "s06",
+    "operator": "Đặng Nghi Văn",
+    "seen": "yes",
+    "aiRun": "b50bfb45-a00d-4995-bd88-91e725bc7074",
+    "manualRun": "651123cd-f365-4bad-af65-64ee9eaa5474"
+  },
+  {
+    "id": "s07",
+    "operator": "Đặng Nghi Văn",
+    "seen": "yes",
+    "aiRun": "263855cb-f8c9-4e0d-8251-ba10de63c7e8",
+    "manualRun": "5ce2b3b8-e52d-430f-8c1d-831d270cde9c"
+  },
+  {
+    "id": "s08",
+    "operator": "Đặng Nghi Văn",
+    "seen": "yes",
+    "aiRun": "47e0b594-8c88-4fb8-ab62-0d48390538a5",
+    "manualRun": "f0eeb0f9-a937-4b4c-8811-e1f5086ad55e"
+  },
+  {
+    "id": "s09",
+    "operator": "Đặng Nghi Văn",
+    "seen": "yes",
+    "aiRun": "2457f95a-0eb7-476e-b232-e5a43e43f6e8",
+    "manualRun": "1fc6f097-8556-4847-a81c-7729a91703af"
+  },
+  {
+    "id": "s10",
+    "operator": "Đặng Nghi Văn",
+    "seen": "yes",
+    "aiRun": "da59ab65-f62e-4dbc-9abd-04050f7cf472",
+    "manualRun": "64148e0c-44f1-426a-9eff-a287b3631059"
   }
 ]
