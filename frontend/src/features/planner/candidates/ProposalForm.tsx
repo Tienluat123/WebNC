@@ -92,10 +92,7 @@ export default function ProposalForm({
     <details className="proposal-request" open={!existing}>
       <summary>{existing ? 'Yêu cầu chuyến đi' : 'Bạn muốn đi đâu?'}</summary>
       <form className="proposal-form" onSubmit={submit}>
-        <p>
-          Chọn ngày và bộ lọc. Có thể chọn một ngày hoặc nhiều ngày liên tiếp.
-          AI gợi ý 8–12 điểm cùng lý do, rồi bạn chọn nơi muốn giữ lại.
-        </p>
+        <p>AI gợi ý 8–12 điểm kèm lý do, rồi bạn chọn nơi muốn giữ lại.</p>
         <fieldset disabled={busy}>
           <legend className="sr-only">Yêu cầu chuyến đi</legend>
           <div className="proposal-fields">
@@ -135,49 +132,59 @@ export default function ProposalForm({
               end
               onChange={setEndMinute}
             />
-            <label>
-              Chỉ chọn loại địa điểm
-              <select
-                value={type}
-                onChange={(event) => setType(event.target.value)}
-              >
-                <option value="">Tất cả loại</option>
-                {types.map((value) => (
-                  <option key={value} value={value}>
-                    {typeLabel(value)}
-                  </option>
-                ))}
-              </select>
-            </label>
-            <label>
-              Khu vực
-              <select
-                value={district}
-                onChange={(event) => setDistrict(event.target.value)}
-              >
-                <option value="">Tất cả khu vực</option>
-                {districts.map((value) => (
-                  <option key={value} value={value}>
-                    {districtLabel(value)}
-                  </option>
-                ))}
-              </select>
-            </label>
-            <label>
-              Mức giá
-              <select
-                value={priceLevel}
-                onChange={(event) => setPriceLevel(event.target.value)}
-              >
-                <option value="">Tất cả mức giá</option>
-                {Object.entries(PRICE_LEVEL_LABEL).map(([value, label]) => (
-                  <option key={value} value={value}>
-                    {label}
-                  </option>
-                ))}
-              </select>
-            </label>
           </div>
+          <details
+            className="proposal-filters"
+            open={
+              !!(existing?.type || existing?.district || existing?.priceLevel)
+            }
+          >
+            <summary>Lọc thêm theo loại, khu vực, mức giá</summary>
+            <div className="proposal-fields">
+              <label>
+                Chỉ chọn loại địa điểm
+                <select
+                  value={type}
+                  onChange={(event) => setType(event.target.value)}
+                >
+                  <option value="">Tất cả loại</option>
+                  {types.map((value) => (
+                    <option key={value} value={value}>
+                      {typeLabel(value)}
+                    </option>
+                  ))}
+                </select>
+              </label>
+              <label>
+                Khu vực
+                <select
+                  value={district}
+                  onChange={(event) => setDistrict(event.target.value)}
+                >
+                  <option value="">Tất cả khu vực</option>
+                  {districts.map((value) => (
+                    <option key={value} value={value}>
+                      {districtLabel(value)}
+                    </option>
+                  ))}
+                </select>
+              </label>
+              <label>
+                Mức giá
+                <select
+                  value={priceLevel}
+                  onChange={(event) => setPriceLevel(event.target.value)}
+                >
+                  <option value="">Tất cả mức giá</option>
+                  {Object.entries(PRICE_LEVEL_LABEL).map(([value, label]) => (
+                    <option key={value} value={value}>
+                      {label}
+                    </option>
+                  ))}
+                </select>
+              </label>
+            </div>
+          </details>
           {error && <p role="alert">{error}</p>}
           {!!places.length && startMinute < endMinute && (
             <p role="status" className={tooNarrow ? 'error' : 'planner-note'}>

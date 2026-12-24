@@ -77,7 +77,7 @@
 .group-label {
   display: block;
   color: var(--muted);
-  font-size: 0.7rem;
+  font-size: 0.8125rem;
   font-weight: 600;
   letter-spacing: 0.06em;
 }
@@ -87,7 +87,7 @@
 }
 .group-id {
   margin: 8px 0 0;
-  font-size: 0.75rem;
+  font-size: 0.8125rem;
   color: var(--muted);
   overflow-wrap: anywhere;
 }
@@ -124,7 +124,7 @@
   justify-content: space-between;
   gap: 14px;
   padding: 14px 0;
-  border-bottom: 1px solid #edf1ea;
+  border-bottom: 1px solid #eaf0f1;
   font-size: 0.875rem;
 }
 .member-ref {
@@ -138,9 +138,9 @@
   width: 30px;
   height: 30px;
   border-radius: 50%;
-  background: #edf3e9;
+  background: #e9f1f3;
   color: var(--accent);
-  font-size: 0.75rem;
+  font-size: 0.8125rem;
   font-weight: 600;
   flex-shrink: 0;
 }
@@ -162,7 +162,7 @@
   flex-direction: column;
   gap: 12px;
   padding: 20px;
-  background: #f8faf6;
+  background: #f6f9fa;
   border: 1px solid var(--line);
   border-radius: 14px;
 }
@@ -221,7 +221,7 @@
 }
 .interest-list button:hover:not(:disabled) {
   background: transparent;
-  color: #cfe3d6;
+  color: #cfdfe3;
 }
 .interest-suggestions button {
   min-height: 34px;
@@ -249,7 +249,7 @@
 .invite-input {
   flex: 1;
   min-width: 0;
-  background: #f6f8f3;
+  background: #f3f7f8;
   font-size: 0.8rem;
 }
 .tab-bar {
@@ -257,7 +257,7 @@
   gap: 6px;
   padding: 5px;
   margin-bottom: 24px;
-  background: #f1f5ee;
+  background: #eef4f5;
   border-radius: 12px;
 }
 .tab {
@@ -373,8 +373,55 @@
 .self-badge {
   margin-left: 8px;
   padding: 2px 8px;
-  font-size: 0.72rem;
+  font-size: 0.8125rem;
   font-weight: 600;
   background: #eaf1e7;
   border-radius: 999px;
+}
+.groups-page > .button-text {
+  padding-inline: 0;
+}
+.groups-page .page-header {
+  margin-bottom: 24px;
+}
+.groups-page .groups-topbar {
+  padding: 0 0 16px;
+  background: transparent;
+  border-bottom: 1px solid var(--line);
+  border-radius: 0;
+}
+.group-header > div:first-child {
+  flex: 1 1 260px;
+}
+.group-header > .button-primary {
+  order: 3;
+  align-self: center;
+}
+.group-title {
+  margin-top: 0;
+  font-size: 1.35rem;
+}
+.shared-plan strong {
+  font-size: 1rem;
+}
+.account-profile {
+  display: grid;
+  gap: 14px;
+  margin-top: 28px;
+}
+.account-profile > * {
+  margin: 0;
+}
+.create-join .auth-form {
+  max-width: none;
+  padding: 0;
+  border: 0;
+}
+@media (max-width: 640px) {
+  .group-header > div:first-child {
+    flex: none;
+  }
+  .group-header > .button-primary {
+    align-self: stretch;
+  }
 }

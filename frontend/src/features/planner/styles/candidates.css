@@ -4,7 +4,7 @@
   border-radius: 6px;
   color: var(--accent);
   background: var(--accent-soft);
-  font-size: 0.7rem;
+  font-size: 0.8125rem;
   margin-left: 6px;
   vertical-align: middle;
 }
@@ -27,7 +27,7 @@
 }
 .planner-side-panel .candidate-grid p {
   margin-bottom: 12px;
-  font-size: 0.75rem;
+  font-size: 0.8125rem;
 }
 .planner-side-panel .candidate-grid .planner-actions {
   padding-top: 10px;
@@ -35,36 +35,36 @@
 }
 .planner-side-panel .candidate-grid [data-focused='true'] {
   border-color: var(--accent);
-  box-shadow: 0 0 0 2px #28634c15;
+  box-shadow: 0 0 0 2px #28586315;
 }
 .planner-side-panel .confirmation-bar {
   position: sticky;
   bottom: 0;
   padding: 14px;
-  box-shadow: 0 -4px 20px #1b49380a;
+  box-shadow: 0 -4px 20px #1b41490a;
   gap: 10px;
 }
 .planner-side-panel .confirmation-bar p {
-  font-size: 0.75rem;
+  font-size: 0.8125rem;
   margin: 0;
 }
 .planner-side-panel .confirmation-bar button {
   font-size: 0.8rem;
 }
 .planner-side-panel .planner-note {
-  font-size: 0.75rem;
+  font-size: 0.8125rem;
 }
 @media (max-width: 800px) {
   .planner-side-panel .confirmation-bar {
-    bottom: 10px;
+    bottom: calc(var(--bottom-nav) + 10px);
   }
 }
 
 .proposal-request {
   margin-bottom: 22px;
-  border: 1px solid #c5d9c4;
+  border: 1px solid var(--line);
   border-radius: 14px;
-  background: #f4f9f1;
+  background: var(--surface);
 }
 .proposal-request > summary {
   padding: 14px 16px;
@@ -82,7 +82,7 @@
 }
 .proposal-form > p,
 .proposal-form small {
-  font-size: 0.75rem;
+  font-size: 0.8125rem;
   line-height: 1.6;
   color: var(--muted);
 }
@@ -118,14 +118,14 @@
   margin: 14px 0;
   padding: 12px;
   border-radius: 12px;
-  background: #edf4e8;
+  background: #e8f2f4;
 }
 .proposal-frame > span {
   display: flex;
   flex-direction: column;
   gap: 5px;
   flex: 1;
-  font-size: 0.7rem;
+  font-size: 0.8125rem;
   color: var(--muted);
 }
 .proposal-frame strong {
@@ -133,14 +133,14 @@
 }
 .proposal-frame > small {
   width: 100%;
-  font-size: 0.65rem;
+  font-size: 0.8125rem;
   color: var(--muted);
   line-height: 1.5;
 }
 .candidate-score {
   border-top: 1px solid var(--line);
   padding: 12px 0;
-  font-size: 0.75rem;
+  font-size: 0.8125rem;
 }
 .candidate-score > div {
   display: flex;
@@ -151,7 +151,7 @@
 }
 .candidate-score > div > span {
   color: var(--muted);
-  font-size: 0.7rem;
+  font-size: 0.8125rem;
 }
 .candidate-score details > summary {
   cursor: pointer;
@@ -169,7 +169,7 @@
   background: transparent;
 }
 .planner-side-panel .candidate-score p {
-  font-size: 0.75rem;
+  font-size: 0.8125rem;
   margin: 8px 0 12px;
   line-height: 1.6;
 }
@@ -177,4 +177,18 @@
   .proposal-fields {
     grid-template-columns: minmax(0, 1fr);
   }
+}
+.proposal-filters {
+  margin-top: 14px;
+  padding-top: 12px;
+  border-top: 1px solid var(--line);
+}
+.proposal-filters > summary {
+  cursor: pointer;
+  color: var(--accent);
+  font-size: 0.875rem;
+  font-weight: 600;
+}
+.proposal-filters[open] > summary {
+  margin-bottom: 12px;
 }

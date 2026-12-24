@@ -726,3 +726,18 @@ pricing/reference configuration, live checks, SLO/alerts and submission remain p
 - Node 22.23.2, npm 10.9.8: lint, format, types, 380/380 tests and build passed. The
   merged screens were not opened in a browser again, and
   `20261224010000_companions.sql` has not been applied to the cloud database.
+
+## 2026-12-24 — Interface and usability refresh (#51)
+
+- Tool: Claude Code, asked by Luật. Frontend only: no API, confirmation step, validator
+  or test changed. Added one dependency, the self-hosted font Be Vietnam Pro.
+- Places: search by name with or without accents (in the browser, never sent to the API),
+  filters apply on change, 24 places at a time, back returns to the same scroll position.
+- Groups: the group, its shared schedules and a planning button come before the account
+  profile. Planner: two clear starting choices; optional AI filters are folded; a phone
+  opens the AI form first instead of the map. Phones get a bottom navigation bar.
+- Corrected: the first draft left a large gap in the group card on phones, lost the
+  active-tab mark on hover and repeated the first three places in the header photos.
+- Verified: Node 22.23.2, lint, format, types, 380/380 tests and build. Local Chrome at
+  1366 and 390 px passed 30 checks on synthetic sign-in, group and plan responses. No
+  Supabase, model or deployment was used; the observability page was not opened.

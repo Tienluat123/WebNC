@@ -23,6 +23,7 @@
     "slo:check": "node --env-file-if-exists=.env scripts/check-slo.mjs"
   },
   "dependencies": {
+    "@fontsource/be-vietnam-pro": "^5.3.1",
     "@supabase/supabase-js": "^2.120.0",
     "ajv": "6.15.0",
     "express": "5.1.0",

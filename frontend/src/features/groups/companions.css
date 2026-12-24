@@ -22,7 +22,7 @@
 .companions input[type='checkbox'] {
   width: auto;
   min-height: auto;
-  accent-color: #137448;
+  accent-color: #136274;
 }
 .companion-consent,
 .companion-actions,
@@ -45,7 +45,7 @@
   margin-block: 1rem;
 }
 .companion-card {
-  border: 1px solid #d5e5db;
+  border: 1px solid #d5e2e5;
   border-radius: 12px;
   padding: 1rem;
   min-width: 0;
@@ -58,8 +58,8 @@
   overflow-wrap: anywhere;
 }
 .companion-score {
-  color: #185f40;
-  background: #eaf6ee;
+  color: #18525f;
+  background: #eaf4f6;
   padding: 0.3rem 0.6rem;
   border-radius: 99px;
 }
@@ -72,17 +72,17 @@
   margin-block: 0.75rem;
 }
 .companion-tags li {
-  background: #f1f5f2;
+  background: #f1f4f5;
   border-radius: 6px;
   padding: 0.25rem 0.5rem;
 }
 .companion-actions span {
-  color: #506357;
+  color: #506063;
   font-size: 0.9rem;
 }
 .companions-message {
   display: block;
-  color: #185f40;
+  color: #18525f;
   margin-block: 0.75rem;
 }
 @media (max-width: 540px) {
@@ -107,7 +107,7 @@
 .companion-discovery > summary {
   cursor: pointer;
   padding: 1rem;
-  border: 1px solid #d5e5db;
+  border: 1px solid #d5e2e5;
   border-radius: 12px;
   font-weight: 600;
   margin-block: 1rem;

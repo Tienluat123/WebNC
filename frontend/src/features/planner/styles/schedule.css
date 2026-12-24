@@ -17,32 +17,32 @@
   display: block;
   margin-top: 4px;
   color: var(--muted);
-  font-size: 0.65rem;
+  font-size: 0.8125rem;
   font-weight: 400;
 }
 .day-tab[aria-pressed='true'] {
   color: var(--accent-dark);
-  border-color: #a2c4ac;
+  border-color: #a2bec4;
   background: var(--accent-soft);
 }
 .add-day {
   flex-shrink: 0;
   border-style: dashed;
   padding: 10px 12px;
-  font-size: 0.75rem;
+  font-size: 0.8125rem;
 }
 .pinned-note {
   padding: 9px 12px;
-  background: #edf3e7;
+  background: #e7f1f3;
   border-radius: 8px;
-  font-size: 0.7rem;
+  font-size: 0.8125rem;
   color: var(--accent-dark);
 }
 .generate-schedule {
   padding: 12px;
   margin-bottom: 14px;
-  background: #eef5ec;
-  border: 1px solid #c9ddc9;
+  background: #ecf3f5;
+  border: 1px solid #c9d9dd;
   border-radius: 12px;
 }
 .generate-schedule button {
@@ -52,7 +52,7 @@
 }
 .generate-schedule p {
   margin: 9px 0 0;
-  font-size: 0.7rem;
+  font-size: 0.8125rem;
   line-height: 1.5;
   color: var(--muted);
 }
@@ -87,7 +87,7 @@
   border: 1px solid var(--line);
   border-radius: 10px;
   background: #fff;
-  font-size: 0.75rem;
+  font-size: 0.8125rem;
 }
 .day-settings > summary {
   cursor: pointer;
@@ -96,7 +96,7 @@
 .day-settings > summary span {
   float: right;
   color: var(--accent);
-  font-size: 0.7rem;
+  font-size: 0.8125rem;
 }
 .day-settings > .planner-fields {
   padding: 14px;
@@ -124,11 +124,11 @@
   left: 14px;
   top: 28px;
   bottom: 0;
-  border-left: 1px dashed #c9d7c7;
+  border-left: 1px dashed #c7d4d7;
   z-index: -1;
 }
 .travel-leg {
-  font-size: 0.68rem;
+  font-size: 0.8125rem;
   color: var(--muted);
   margin: 0 0 10px 36px;
 }
@@ -139,8 +139,8 @@
   background: #fff;
 }
 .timeline-stop[data-focused='true'] .timeline-card {
-  border-color: #8fba9b;
-  background: #fbfdf9;
+  border-color: #8fb2ba;
+  background: #f9fcfd;
 }
 .timeline-card-heading {
   display: flex;
@@ -165,7 +165,7 @@
 .stop-expand-label {
   flex-shrink: 0;
   color: var(--muted);
-  font-size: 0.65rem;
+  font-size: 0.8125rem;
   padding-top: 4px;
 }
 .stop-expand-label::after {
@@ -183,14 +183,14 @@
   border-radius: 50%;
   background: var(--accent-soft);
   color: var(--accent);
-  font-size: 0.75rem;
+  font-size: 0.8125rem;
   font-weight: 600;
   flex-shrink: 0;
   margin-top: 3px;
 }
 .stop-time {
   color: var(--accent);
-  font-size: 0.75rem;
+  font-size: 0.8125rem;
   font-weight: 600;
 }
 .timeline-card h3 {
@@ -201,7 +201,7 @@
   display: block;
   margin-top: 3px;
   color: var(--muted);
-  font-size: 0.72rem;
+  font-size: 0.8125rem;
 }
 .stop-hours.outside {
   color: #9b3832;
@@ -214,7 +214,7 @@
   gap: 10px;
   padding: 10px 12px;
   margin: 0;
-  border-top: 1px solid #e6ede2;
+  border-top: 1px solid #e2ebed;
 }
 .stop-order-tools {
   display: flex;
@@ -229,8 +229,8 @@
   cursor: grab;
 }
 .stop-settings {
-  font-size: 0.75rem;
-  border-top: 1px solid #e6ede2;
+  font-size: 0.8125rem;
+  border-top: 1px solid #e2ebed;
   padding: 0 12px 12px;
 }
 .stop-settings .stop-editor {
@@ -240,7 +240,7 @@
   background: transparent;
 }
 .stop-settings .stop-editor legend {
-  font-size: 0.75rem;
+  font-size: 0.8125rem;
   padding: 0;
   margin-bottom: 12px;
 }
@@ -248,12 +248,12 @@
   grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
 }
 .stop-settings .planner-actions button {
-  font-size: 0.7rem;
+  font-size: 0.8125rem;
   padding: 8px 10px;
 }
 .timeline-hint {
   margin-top: 0;
-  font-size: 0.7rem;
+  font-size: 0.8125rem;
   color: var(--muted);
 }
 .unscheduled-places {
@@ -274,7 +274,7 @@
 }
 .unscheduled-places > p {
   color: var(--muted);
-  font-size: 0.7rem;
+  font-size: 0.8125rem;
   line-height: 1.5;
   margin: 10px 0;
 }
@@ -310,7 +310,7 @@
   gap: 8px;
   flex-wrap: wrap;
   color: var(--muted);
-  font-size: 0.65rem;
+  font-size: 0.8125rem;
   margin-top: 4px;
 }
 .unscheduled-pin {
@@ -319,10 +319,10 @@
 .unscheduled-add {
   min-height: 36px;
   padding: 6px 9px;
-  font-size: 0.7rem;
+  font-size: 0.8125rem;
   color: var(--accent-dark);
   background: var(--accent-soft);
-  border-color: #c3d7c3;
+  border-color: #c3d3d7;
 }
 .unscheduled-places .unscheduled-complete {
   color: var(--accent);

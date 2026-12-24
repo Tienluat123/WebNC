@@ -3,6 +3,7 @@ import {
   Suspense,
   useCallback,
   useEffect,
+  useLayoutEffect,
   useRef,
   useState,
 } from 'react';
@@ -54,6 +55,17 @@ export default function App({
   });
   // A reload on the group page stays there.
   useEffect(() => sessionStorage.setItem(TAB_KEY, tab), [tab]);
+  // Each tab keeps its own scroll position instead of inheriting the last one.
+  const scrollByTab = useRef<Partial<Record<typeof tab, number>>>({});
+  useLayoutEffect(() => {
+    const positions = scrollByTab.current;
+    window.scrollTo(0, positions[tab] ?? 0);
+    const remember = () => {
+      positions[tab] = window.scrollY;
+    };
+    window.addEventListener('scroll', remember, { passive: true });
+    return () => window.removeEventListener('scroll', remember);
+  }, [tab]);
   const [plannerOpened, setPlannerOpened] = useState(() => !!openPlan);
   const [working, setWorking] = useState(false);
   const [groupSession, setGroupSession] = useState<PlannerSession | null>(null);
@@ -159,15 +171,6 @@ export default function App({
             className={canObserve ? 'app-nav admin-nav' : 'app-nav'}
             aria-label="Điều hướng chính"
           >
-            {canObserve && (
-              <button
-                type="button"
-                aria-pressed={tab === 'observability'}
-                onClick={() => setTab('observability')}
-              >
-                Theo dõi
-              </button>
-            )}
             <button
               type="button"
               aria-pressed={tab === 'places'}
@@ -177,13 +180,6 @@ export default function App({
               }}
             >
               Địa điểm
-            </button>
-            <button
-              type="button"
-              aria-pressed={tab === 'groups'}
-              onClick={() => setTab('groups')}
-            >
-              Nhóm
             </button>
             <button
               type="button"
@@ -197,6 +193,13 @@ export default function App({
             </button>
             <button
               type="button"
+              aria-pressed={tab === 'groups'}
+              onClick={() => setTab('groups')}
+            >
+              Nhóm
+            </button>
+            <button
+              type="button"
               aria-pressed={tab === 'posts'}
               onClick={() => {
                 returnToPlanner.current = false;
@@ -205,9 +208,20 @@ export default function App({
             >
               Bài đăng
             </button>
+            {canObserve && (
+              <button
+                type="button"
+                aria-pressed={tab === 'observability'}
+                onClick={() => setTab('observability')}
+              >
+                Theo dõi
+              </button>
+            )}
           </nav>
           <button
-            className="workspace-status"
+            className={
+              signedIn ? 'workspace-status' : 'workspace-status signed-out'
+            }
             type="button"
             onClick={() => setTab('groups')}
           >
@@ -268,6 +282,10 @@ export default function App({
             onAccessTokenChange={setAccessToken}
             active={tab === 'groups'}
             onOpenPlan={showSharedPlan}
+            onStartPlanning={() => {
+              setPlannerOpened(true);
+              setTab('planner');
+            }}
           />
         </div>
       </div>

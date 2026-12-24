@@ -106,6 +106,7 @@ function GroupCard({
   onRefresh,
   active,
   onOpenPlan,
+  onStartPlanning,
 }: {
   group: GroupView;
   token: string;
@@ -113,6 +114,7 @@ function GroupCard({
   onRefresh: () => void;
   active: boolean;
   onOpenPlan: (planId: string) => void;
+  onStartPlanning: () => void;
 }) {
   const [capInput, setCapInput] = useState('');
   const [capError, setCapError] = useState('');
@@ -148,10 +150,16 @@ function GroupCard({
     <div className="group-card">
       <div className="group-header">
         <div>
-          <span className="group-label">Không gian chung</span>
-          <h2 className="group-title">Ngân sách chuyến đi</h2>
+          <h2 className="group-title">Chuyến đi của nhóm</h2>
           <p className="group-id">Mã nhóm: {group.id}</p>
         </div>
+        <button
+          type="button"
+          className="button-primary"
+          onClick={onStartPlanning}
+        >
+          Lập lịch cho nhóm
+        </button>
         <div className="group-budget">
           <span className="group-label">Tổng ngân sách</span>
           <strong>{formatVnd(group.totalBudgetVnd)}</strong>
@@ -180,6 +188,13 @@ function GroupCard({
           </p>
         )}
       </section>
+
+      <SharedPlans
+        groupId={group.id}
+        token={token}
+        active={active}
+        onOpen={onOpenPlan}
+      />
 
       <section className="group-section">
         <h3>Thành viên ({group.members.length})</h3>
@@ -240,13 +255,6 @@ function GroupCard({
           onSaved={onRefresh}
         />
       </div>
-
-      <SharedPlans
-        groupId={group.id}
-        token={token}
-        active={active}
-        onOpen={onOpenPlan}
-      />
 
       <section className="group-section">
         <h3>Link mời tham gia nhóm</h3>
@@ -469,7 +477,6 @@ function InviteCard({
 function GroupsHeading() {
   return (
     <header className="page-header">
-      <p className="eyebrow">Đi cùng nhau</p>
       <h1>Nhóm của bạn</h1>
       <p className="intro">
         Thống nhất ngân sách, mời bạn đồng hành và cùng lên kế hoạch.
@@ -528,8 +535,9 @@ function AccountProfile({ token }: { readonly token: string }) {
                   void save(interests.filter((item) => item !== interest))
                 }
                 disabled={busy}
+                aria-label={`Xóa ${interest}`}
               >
-                Xóa
+                ×
               </button>
             </li>
           ))}
@@ -546,6 +554,7 @@ function AccountProfile({ token }: { readonly token: string }) {
       >
         <input
           aria-label="Sở thích mới"
+          placeholder="Thêm sở thích, ví dụ: đi bộ"
           value={input}
           onChange={(event) => setInput(event.target.value)}
           maxLength={200}
@@ -572,6 +581,7 @@ export default function GroupsPage({
   onContextChange,
   active = true,
   onOpenPlan,
+  onStartPlanning,
   onAuthChange,
   onAccessTokenChange,
 }: {
@@ -580,6 +590,7 @@ export default function GroupsPage({
   onAccessTokenChange?: (token: string | null) => void;
   active?: boolean;
   onOpenPlan: (groupId: string, planId: string) => void;
+  onStartPlanning: () => void;
 }) {
   const [session, setSession] = useState<Session | null>(null);
   const [selection, setSelection] = useState<{
@@ -777,20 +788,6 @@ export default function GroupsPage({
         </button>
       </div>
 
-      <AccountProfile token={accessToken} />
-      <details
-        className="companion-discovery"
-        open={companionsOpen}
-        onToggle={(event) => setCompanionsOpen(event.currentTarget.open)}
-      >
-        <summary>Tìm bạn đồng hành</summary>
-        <Companions
-          key={userId}
-          token={accessToken}
-          active={active && companionsOpen}
-        />
-      </details>
-
       {groupError && <p className="error">{groupError}</p>}
       {group ? (
         <>
@@ -808,6 +805,7 @@ export default function GroupsPage({
             onRefresh={() => refreshGroup(group.id, accessToken, userId)}
             active={active}
             onOpenPlan={(planId) => onOpenPlan(group.id, planId)}
+            onStartPlanning={onStartPlanning}
           />
         </>
       ) : myGroups === null && !groupError ? (
@@ -833,6 +831,20 @@ export default function GroupsPage({
           <CreateOrJoinForm token={accessToken} onGroup={choose} />
         </>
       )}
+
+      <AccountProfile token={accessToken} />
+      <details
+        className="companion-discovery"
+        open={companionsOpen}
+        onToggle={(event) => setCompanionsOpen(event.currentTarget.open)}
+      >
+        <summary>Tìm bạn đồng hành</summary>
+        <Companions
+          key={userId}
+          token={accessToken}
+          active={active && companionsOpen}
+        />
+      </details>
     </main>
   );
 }
