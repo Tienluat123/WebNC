@@ -454,4 +454,8 @@ pricing/reference configuration, live checks, SLO/alerts and submission remain p
   run was scored by the published eval with every logged tool call structurally
   valid and the recorded call count matching the log.
 - Node 22.23.2 and npm 10.9.8: `npm run check` passed 359/359 tests, lint,
-  format, types and build. Real-model CI on the new PR is pending.
+  format, types and build. PR #69 CI checks and SonarCloud passed. The published
+  eval scored 21/21 calls valid (100%), then 28/28 on one bounded rerun; both
+  runs had zero plan violations. All seven provider requests returned HTTP 429
+  in each run, so the independent model-contribution gate failed at 0/7.
+  The PR stays Draft; no further provider calls were made.
