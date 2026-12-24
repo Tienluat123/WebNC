@@ -594,6 +594,39 @@ pricing/reference configuration, live checks, SLO/alerts and submission remain p
 - `npm run check` passed with 358/358 tests, lint, format, types and build after
   the fixes. Only one full local check was run before this PR update.
 
+## 2026-12-24 — Opt-in companion discovery (#47)
+
+- Added authenticated consent/preferences, 12-person discovery, explicit AI scoring,
+  mutual block and reporter-only hiding. Three new backend-only tables use RLS and
+  browser privilege revocation; ordered profile locks serialize restrictions.
+- Only fixed interest codes and fresh aliases enter the existing get_profile JSON
+  tool boundary. Its planner schema/behavior is unchanged; no eighth tool, identity,
+  public UUID, free text or private account fields reach Gemini. Scoring is bounded
+  to 30 seconds, strict JSON and one in-flight request per caller; no fallback score.
+  Visibility is queried again after generation, including caller withdrawal.
+- The group page has a collapsed discovery section, explicit consent, saved-interest
+  controls, AI button, block/report and real loading/error states. Account changes
+  clear local scores, model failures preserve saved selections, and the dev proxy
+  includes /companions. No provider/dependency was added.
+- Red evidence: missing routes returned 404, missing client module, and malformed
+  JSON returned an internal error. Added 8 meaningful HTTP/client cases; fixture
+  types were corrected separately without weakening assertions. Concurrent cases
+  have bounded waits so a missing route cannot leave a test running indefinitely.
+- Disposable PostgreSQL 14.20 verified the migration, consent, two-way blocking,
+  reporter-only hiding, duplicate requests, concurrent opposite blocks (204/404),
+  private identity projection and anon/authenticated table denial with one fake
+  model call. Local Chrome passed opt-in/out, explicit scoring, block/report,
+  account changes, error recovery and a 390 px layout without overflow; two fake
+  model calls, external HTTPS blocked. No production data or model was used.
+- Companion scores are separate from itinerary runs; no planner event/group was
+  fabricated. Cloud migration/deployment and a real user-triggered score remain
+  pending before closing #47.
+- The final parser uses bounded string framing for optional JSON fences rather
+  than an overlapping-whitespace regex, preventing another SMTP-style Sonar
+  backtracking finding. The serialized-provider case also exercises fenced JSON.
+- Final `npm run check` passed: 366/366 tests, lint, format, types and build.
+  Eight cases are new for #47; no real model call or cloud data change was made.
+
 ## 2026-12-24 — Session-scoped profile tool contract
 
 - CI on PR #56 and #61 exposed seven `get_profile` calls per eval run with `{}`
@@ -702,3 +735,17 @@ pricing/reference configuration, live checks, SLO/alerts and submission remain p
   twelve came back in order, both paged and in the metrics window.
 - The new unit test failed before the change and passed after. It checks the SQL text
   only; CI has no PostgreSQL. Not deployed.
+
+## 2026-12-24 — Companions on the merged main (#47)
+
+- The earlier PR #68 eval (run 51492355306) met HTTP 429 in all 7 requests: 0 model
+  plans, and 7/21 fallback calls lacked the `get_profile` `member` argument. PR #69
+  fixed that argument on main. No evaluator, data or validator was changed here.
+- Tool: Claude Code. Merged main `1dc408b` and kept both sides of the four conflicts
+  (posts and companions wiring, dev proxy, this log).
+- Found after the merge, with no Git conflict: scoring still called
+  `get_profile({})`, which the new contract refuses. Only 5/8 companion tests passed
+  (1 failed, 2 cancelled); with `{ member: 'self' }` 8/8 passed. Tests are unchanged.
+- Node 22.23.2, npm 10.9.8: lint, format, types, 380/380 tests and build passed. The
+  merged screens were not opened in a browser again, and
+  `20261224010000_companions.sql` has not been applied to the cloud database.

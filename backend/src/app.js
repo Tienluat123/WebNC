@@ -8,6 +8,7 @@ import { createPlacesActivityService } from './places/activity-service.js';
 import { parseToolArgs, SchemaValidationError } from './contracts/validate.js';
 import { createProfilesService } from './profile/service.js';
 import { createObservabilityRouter } from './observability/routes.js';
+import { createCompanionsRouter } from './companions/routes.js';
 
 export function createApp(options) {
   const listPlaces = createPlacesService(options);
@@ -40,6 +41,7 @@ export function createApp(options) {
     createObservabilityRouter(options.observability),
   );
   app.use('/groups/:groupId/plans', createPlansRouter(options.planner));
+  app.use('/companions', createCompanionsRouter(options.companions));
   if (requireAuth && options.postsStore && options.profilesStore) {
     app.use(
       '/posts',
