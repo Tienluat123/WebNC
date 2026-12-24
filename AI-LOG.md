@@ -713,6 +713,29 @@ pricing/reference configuration, live checks, SLO/alerts and submission remain p
 - Verified: the new HTTP test failed before the change (no events) and passed after.
   Node 22.23.2, npm 10.9.8: lint, format, types, 372/372 tests and build passed.
 
+## 2026-12-24 — Problem-report and post migrations on Supabase (#45, #46)
+
+- Tool: Claude Code, approved by Nghi Văn. Applied `20261223020000_problem_reports.sql`
+  and `20261223030000_posts.sql` unchanged from main `1dc408b` in one transaction,
+  committed at 2026-12-24 04:22:58 UTC.
+- Not used: `supabase db push`. The cloud migration history lists only the first two
+  files because later ones were applied directly, so a push would have tried to run
+  existing migrations again. The history was not changed.
+- Verified before and after commit: four new tables with RLS, no browser-role access,
+  and `problem_reported` accepted by `run_events`. No user records were read. The web
+  still ran `327522e`; the features were not tried on the deployment.
+
+## 2026-12-24 — Numeric order in the admin trace (#39)
+
+- Tool: Claude Code. While reviewing main, found that `ORDER BY id` in the dashboard
+  reader sorted by the `id::text` output column. Luật had recorded the same bug and a
+  local fix in #51, but it was not on GitHub, so this is a separate fix.
+- Reproduced with the real reader on a disposable PostgreSQL 18, events 995–1006 and
+  pages of five: events 995–999 were missing. After ordering by `run_events.id`, all
+  twelve came back in order, both paged and in the metrics window.
+- The new unit test failed before the change and passed after. It checks the SQL text
+  only; CI has no PostgreSQL. Not deployed.
+
 ## 2026-12-24 — Companions on the merged main (#47)
 
 - The earlier PR #68 eval (run 51492355306) met HTTP 429 in all 7 requests: 0 model
