@@ -22,12 +22,9 @@ export function evaluateSlo(events, end) {
     ({ metrics }) => metrics.ok && metrics.durationMs <= SLO.maxDurationMs,
   ).length;
   const goodShare = samples.length ? good / samples.length : null;
-  const status =
-    samples.length < SLO.minSamples
-      ? 'insufficient'
-      : goodShare >= SLO.targetShare
-        ? 'met'
-        : 'missed';
+  let status = /** @type {'met'|'missed'|'insufficient'} */ ('insufficient');
+  if (samples.length >= SLO.minSamples)
+    status = goodShare >= SLO.targetShare ? 'met' : 'missed';
   return {
     sloId: 'model-requests-60s',
     windowStart: new Date(end - SLO.windowMs).toISOString(),

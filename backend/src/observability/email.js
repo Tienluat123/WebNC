@@ -1,21 +1,35 @@
 import nodemailer from 'nodemailer';
 
+/** A bounded plain address, not a display name or recipient list. */
+function validAddress(value) {
+  if (typeof value !== 'string' || value.length > 254) return false;
+  const parts = value.split('@');
+  if (parts.length !== 2) return false;
+  const [local, domain] = parts;
+  return (
+    /^[a-z\d._%+-]+$/i.test(local) &&
+    /^[a-z\d.-]+$/i.test(domain) &&
+    domain.includes('.') &&
+    !domain.startsWith('.') &&
+    !domain.endsWith('.')
+  );
+}
+
 /** @param {{host:string;port?:number;user:string;pass:string;from:string;to:string}} options
  * @param {(options:any)=>{sendMail:(message:any)=>Promise<any>}} transportFactory */
 export function createEmailSender(
   { host, port = 587, user, pass, from, to },
   transportFactory = nodemailer.createTransport,
 ) {
-  const email = /^[^\s@<>]+@[^\s@<>]+\.[^\s@<>]+$/;
   if (
-    !/^[a-z0-9.-]+$/i.test(host) ||
+    !/^[a-z\d.-]+$/i.test(host) ||
     !Number.isInteger(port) ||
     port < 1 ||
     port > 65535 ||
     !user ||
     !pass ||
-    !email.test(from) ||
-    !email.test(to)
+    !validAddress(from) ||
+    !validAddress(to)
   )
     throw new Error('Invalid private SMTP configuration.');
   let transport;
