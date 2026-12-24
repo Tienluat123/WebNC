@@ -473,3 +473,10 @@ pricing/reference configuration, live checks, SLO/alerts and submission remain p
   lint, format, types and build on this branch (which excludes unmerged #47).
   Vite reported its existing large-chunk warning; the build succeeded. No real
   model call, code push or CI rerun was made while quota is on hold.
+- Verified Google's current Standard pricing for gemini-3.5-flash-lite:
+  USD 0.30/million input and USD 2.50/million output/thinking tokens. Prepared
+  these paid-tier-equivalent monitoring values in the existing contract/report;
+  the runtime comparison amount remains unselected. No billing or Render setting
+  was changed, and no call or test was needed for this documentation update.
+- The owner selected USD 0.10 as the dashboard comparison reference. The prepared
+  input/output rates and reference remain unapplied on Render; billing is unchanged.
