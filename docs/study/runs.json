@@ -1,72 +1,72 @@
 [
   {
     "id": "s01",
-    "operator": "account-1",
-    "seen": "",
-    "aiRun": "ec013a39-3166-4303-95df-b351dad7f91b",
-    "manualRun": "a9b9d3e0-1095-4ac6-8abb-21eb6a2ce189"
+    "operator": "automated script",
+    "seen": "yes",
+    "aiRun": "eab9d140-db2a-46f9-9fdb-d892b36f8d86",
+    "manualRun": "cfb17730-ad63-41ee-86de-ccde837f04bb"
   },
   {
     "id": "s02",
-    "operator": "account-1",
-    "seen": "",
-    "aiRun": "",
-    "manualRun": "fa14caaf-1c43-4460-8a30-f9dc287529bd"
+    "operator": "automated script",
+    "seen": "yes",
+    "aiRun": "1d76b64a-24b6-4d60-a2e4-6d6ad33da134",
+    "manualRun": "6b4ab5f6-ad3d-43d1-b8c4-c4929a4be5c0"
   },
   {
     "id": "s03",
-    "operator": "account-1",
-    "seen": "",
-    "aiRun": "cc618aa4-0520-4b1f-8990-5173eacf78c7",
-    "manualRun": ""
+    "operator": "automated script",
+    "seen": "yes",
+    "aiRun": "179e3ccb-c866-4b6c-8c0c-660cc8e0044e",
+    "manualRun": "6a89d67b-38a8-4bea-8b2e-ceff81d27be0"
   },
   {
     "id": "s04",
-    "operator": "account-1",
-    "seen": "",
-    "aiRun": "",
-    "manualRun": "84d16e0a-69e1-44a6-94dd-3884698fb227"
+    "operator": "automated script",
+    "seen": "yes",
+    "aiRun": "7042c193-f166-4d6c-8497-053b783df679",
+    "manualRun": "f2258132-558d-4bab-9b86-11a003a7e3a2"
   },
   {
     "id": "s05",
-    "operator": "",
-    "seen": "",
-    "aiRun": "",
-    "manualRun": ""
+    "operator": "automated script",
+    "seen": "yes",
+    "aiRun": "eb868e5c-3381-4423-98f9-17dfa91401e3",
+    "manualRun": "a4fdc116-2f71-42b5-ab91-479a9a7219a1"
   },
   {
     "id": "s06",
-    "operator": "",
-    "seen": "",
-    "aiRun": "",
-    "manualRun": ""
+    "operator": "automated script",
+    "seen": "yes",
+    "aiRun": "2763429a-003b-4f80-bea4-bd5b3e2d4eee",
+    "manualRun": "195f1c88-1e68-4cdf-b757-7b245d6589a5"
   },
   {
     "id": "s07",
-    "operator": "",
-    "seen": "",
-    "aiRun": "",
-    "manualRun": ""
+    "operator": "automated script",
+    "seen": "yes",
+    "aiRun": "44f87dde-92cb-48fd-a4ae-5e7d47780205",
+    "manualRun": "9c4c770d-39e9-4070-a087-4374bf04f2f5"
   },
   {
     "id": "s08",
-    "operator": "",
-    "seen": "",
-    "aiRun": "",
-    "manualRun": ""
+    "operator": "automated script",
+    "seen": "yes",
+    "aiRun": "572f4155-297e-4f7d-a4d6-5e04a3b90c88",
+    "manualRun": "37a1afcd-e8f7-4e72-bcb0-254b469d6c15"
   },
   {
     "id": "s09",
-    "operator": "",
-    "seen": "",
-    "aiRun": "",
-    "manualRun": ""
+    "operator": "automated script",
+    "seen": "yes",
+    "aiRun": "5231ac01-a816-450b-89cd-6db512c96964",
+    "manualRun": "6a681f85-4779-43a5-93d9-fddf9f87e2d7"
   },
   {
     "id": "s10",
-    "operator": "",
-    "seen": "",
-    "aiRun": "",
-    "manualRun": ""
+    "operator": "automated script",
+    "seen": "yes",
+    "aiRun": "b0346197-fd29-45aa-b373-c2cc4b279e6e",
+    "manualRun": "d6bf17ba-2f63-42b8-8103-9edd2b663dbc"
   }
 ]

@@ -1,71 +1,126 @@
-# So sánh AI với làm tay (#48)
+# Agent against manual mode on ten requests
 
-**Trạng thái: chưa có kết quả.** Mười request và cách đo được chốt trước khi chạy. Chưa có
-lượt nào được ghi, nên tài liệu này chưa đưa ra kết luận.
+**What this is, and what it is not.** On 24 December 2026 all ten requests were saved in both
+modes on the [deployed site](https://ai-travel-planner-pa3.onrender.com), commit `cd929ab`.
+**Both modes were driven by an automated script, not by a person.** We did not measure how
+long a person needs in manual mode, so this page does not answer whether the agent takes at
+most half of a person's time. It compares the agent with a script filling in the manual form.
 
-Câu hỏi: AI có giúp lưu một lịch không vi phạm trong **không quá nửa** thời gian làm tay không?
+## Result
 
-## Mười request
+- Median of agent time ÷ scripted manual time: **2.61**. Against this baseline the "at most
+  half" target is **not met**. For a real person the ratio is unknown.
+- The agent was slower in 9 of 10 pairs.
+- The agent saved a valid schedule at the first attempt in 6 of 10 requests. The other four
+  were saved at a second attempt.
+- All 20 saved schedules passed the backend validator at Save. Nobody edited an agent
+  schedule before Save, because the script does not edit.
 
-Nhóm tự viết, dựa trên dạng request của dev set. Ngày đi nằm trong 25–30/12/2026 vì web chỉ
-có dự báo mưa cho 7 ngày.
+## The ten requests
 
-| Nhóm | Số người | Tổng ngân sách | Hạn mức từng người   | Sở thích                                                        |
-| ---- | -------- | -------------- | -------------------- | --------------------------------------------------------------- |
-| A    | 1        | 500.000 đ      | 500.000 đ            | Bảo tàng, Lịch sử                                               |
-| B    | 2        | 1.000.000 đ    | 400.000 đ; 500.000 đ | Người 1: Cà phê, Nghệ thuật. Người 2: Món ăn đường phố, Mua sắm |
+We wrote them ourselves, following the form of the dev set. The dates stay within the 7-day
+rain forecast. Machine-readable copy: [requests.json](study/requests.json).
 
-| Request | Nhóm | Ngày           | Giờ         | Điểm bắt đầu                                  | Số điểm tối thiểu mỗi ngày | Thứ tự   |
-| ------- | ---- | -------------- | ----------- | --------------------------------------------- | -------------------------: | -------- |
-| s01     | A    | 26/12          | 09:00–17:00 | Bưu điện Trung tâm Sài Gòn (p014)             |                          3 | AI → tay |
-| s02     | A    | 25/12          | 13:00–21:00 | Phố đi bộ Nguyễn Huệ (p017)                   |                          3 | Tay → AI |
-| s03     | A    | 27/12          | 08:00–12:00 | Hồ Con Rùa (Công trường Quốc tế) (p020)       |                          2 | AI → tay |
-| s04     | A    | 28/12          | 08:00–18:00 | Bảo tàng Thành phố Hồ Chí Minh (p004)         |                          3 | Tay → AI |
-| s05     | A    | 29/12          | 17:00–22:30 | Phố đi bộ Nguyễn Huệ (p017)                   |                          3 | AI → tay |
-| s06     | B    | 26/12          | 08:30–20:00 | Dinh Độc Lập (p013)                           |                          3 | Tay → AI |
-| s07     | B    | 27/12          | 10:00–19:00 | Chợ Bến Thành (p079)                          |                          3 | AI → tay |
-| s08     | B    | 26/12 và 27/12 | 08:30–19:00 | Dinh Độc Lập (p013)                           |                          3 | Tay → AI |
-| s09     | B    | 30/12          | 07:30–11:30 | Chùa Bà Thiên Hậu (Tuệ Thành Hội Quán) (p030) |                          2 | AI → tay |
-| s10     | B    | 28/12          | 13:00–22:00 | Phố ẩm thực Vĩnh Khánh (p099)                 |                          3 | Tay → AI |
+| Group | Members | Total budget  | Cap per member          | Interests                                |
+| ----- | ------- | ------------- | ----------------------- | ---------------------------------------- |
+| A     | 1       | 500,000 VND   | 500,000 VND             | Museums, history                         |
+| B     | 2       | 1,000,000 VND | 400,000 and 500,000 VND | 1: coffee, art. 2: street food, shopping |
 
-Request lẻ làm AI trước, request chẵn làm tay trước, để việc đã biết request không luôn có lợi
-cho cùng một cách làm. Bản máy đọc: [requests.json](study/requests.json).
+| Request | Group | Date (2026)   | Hours       | Starting point                    | Minimum stops per day |
+| ------- | ----- | ------------- | ----------- | --------------------------------- | --------------------: |
+| s01     | A     | 26 Dec        | 09:00–17:00 | Saigon Central Post Office (p014) |                     3 |
+| s02     | A     | 25 Dec        | 13:00–21:00 | Nguyễn Huệ walking street (p017)  |                     3 |
+| s03     | A     | 27 Dec        | 08:00–12:00 | Turtle Lake (p020)                |                     2 |
+| s04     | A     | 28 Dec        | 08:00–18:00 | Ho Chi Minh City Museum (p004)    |                     3 |
+| s05     | A     | 29 Dec        | 17:00–22:30 | Nguyễn Huệ walking street (p017)  |                     3 |
+| s06     | B     | 26 Dec        | 08:30–20:00 | Independence Palace (p013)        |                     3 |
+| s07     | B     | 27 Dec        | 10:00–19:00 | Bến Thành Market (p079)           |                     3 |
+| s08     | B     | 26 and 27 Dec | 08:30–19:00 | Independence Palace (p013)        |                     3 |
+| s09     | B     | 30 Dec        | 07:30–11:30 | Bà Thiên Hậu Temple (p030)        |                     2 |
+| s10     | B     | 28 Dec        | 13:00–22:00 | Vĩnh Khánh food street (p099)     |                     3 |
 
-## Cách chạy
+## How it was measured
 
-**Chuẩn bị một lần:** tạo nhóm A và nhóm B mới trên web, không dùng nhóm của tài khoản chấm
-điểm. Đặt đúng ngân sách, hạn mức và sở thích như bảng trên. Giữ nguyên trong cả buổi.
+- **Times come from the system log**, not a stopwatch: from `request_opened` to the first
+  `plan_saved` of the same run. They include every click of the script and the waiting time.
+- **Operator:** an automated script. The requests were fixed before the runs, so nothing here
+  shows how someone reacts to a new request.
+- **Order:** planned to alternate, odd requests agent first and even requests manual first.
+  Four agent runs failed and were repeated at the end. As a result the saved agent run came
+  first only for s01 and s03. "First" below is the order in the log.
+- **Raw lines:** [events.jsonl](study/events.jsonl) has all 305 events of the 25 runs,
+  including the failed ones. [runs.json](study/runs.json) names the 20 runs in the table.
+  [automation-results.jsonl](study/automation-results.jsonl) is the script's own output. The
+  screenshots it names are not in the repository.
+- `node --env-file=.env scripts/study-report.mjs docs/study/runs.json` recalculates the table
+  from the deployed log.
 
-**Mỗi lượt**, một người làm liền một mạch trên [web thật](https://ai-travel-planner-pa3.onrender.com):
+## Results per request
 
-1. Chọn đúng nhóm, vào **Lập lịch**. Đồng hồ trong log chạy từ lúc bấm **Gợi ý bằng AI** hoặc
-   **Tự xếp lịch**, nên hãy đọc request trước khi bấm.
-2. Nhập đúng ngày, giờ và điểm bắt đầu. Không dùng bộ lọc thêm.
-3. Lượt AI: duyệt điểm, để AI xếp lịch, chỉ sửa nếu cần để lưu được. Lượt tay: tự chọn điểm và
-   xếp lịch, không chép từ lượt AI của cùng request.
-4. Đủ số điểm tối thiểu rồi bấm **Lưu**. Chép **Mã lần lập lịch** vào `docs/study/runs.json`.
+Blocked violations are those the validator refused before Save, in the saved run. "Repairs"
+are rounds in which the agent corrected its own plan. "Edits" are user edits to the agent's
+schedule before Save.
 
-**Quy tắc:** không chọn lại lượt đẹp hơn. Lượt bị lỗi hoặc bỏ dở vẫn phải ghi ở mục Lượt hỏng,
-kèm mã và lý do, rồi mới chạy lại. `seen` ghi người làm đã thấy request trước lượt đầu chưa.
+| Request | First  | Agent (s) | Scripted manual (s) | Agent ÷ manual | Blocked, agent / manual | Repairs | Edits | Runs, agent / manual    |
+| ------- | ------ | --------: | ------------------: | -------------: | ----------------------: | ------: | ----: | ----------------------- |
+| s01     | Agent  |      19.1 |                87.8 |           0.22 |                   0 / 0 |       0 |     0 | `eab9d140` / `cfb17730` |
+| s02     | Manual |      28.9 |                 8.0 |           3.62 |                   2 / 0 |       1 |     0 | `1d76b64a` / `6b4ab5f6` |
+| s03     | Agent  |      23.9 |                 8.7 |           2.75 |                   0 / 0 |       0 |     0 | `179e3ccb` / `6a89d67b` |
+| s04     | Manual |      21.1 |                 8.2 |           2.59 |                   0 / 0 |       0 |     0 | `7042c193` / `f2258132` |
+| s05     | Manual |      15.2 |                10.3 |           1.47 |                   0 / 0 |       0 |     0 | `eb868e5c` / `a4fdc116` |
+| s06     | Manual |      44.3 |                 9.5 |           4.68 |                   2 / 0 |       1 |     0 | `2763429a` / `195f1c88` |
+| s07     | Manual |      19.7 |                 8.4 |           2.33 |                   0 / 0 |       0 |     0 | `44f87dde` / `9c4c770d` |
+| s08     | Manual |      24.7 |                10.9 |           2.26 |                   3 / 0 |       1 |     0 | `572f4155` / `37a1afcd` |
+| s09     | Manual |      27.5 |                 8.4 |           3.27 |                   0 / 0 |       0 |     0 | `5231ac01` / `6a681f85` |
+| s10     | Manual |      22.0 |                 8.4 |           2.63 |                   1 / 0 |       1 |     0 | `b0346197` / `d6bf17ba` |
 
-## Cách tính
+The s01 manual time includes stopping to repair the script. It is not evidence that the agent
+won that request.
 
-```text
-node --env-file=.env scripts/study-report.mjs docs/study/runs.json
-```
+## Failed runs
 
-Script chỉ đọc `run_events`, đo từ `request_opened` tới `plan_saved` đầu tiên, ghi các dòng log
-thô vào `docs/study/events.jsonl` và in bảng kết quả. Nó từ chối lượt chưa lưu, sai chế độ hoặc
-bị dùng hai lần. Thời gian gồm cả lúc người dùng đọc và thao tác, không chỉ thời gian model chạy.
+The times above do not include these attempts.
 
-## Kết quả
+| Request | Mode   | Run        | What happened                                                                                 |
+| ------- | ------ | ---------- | --------------------------------------------------------------------------------------------- |
+| s02     | Agent  | `11d0bd2d` | Valid plan, but 2 stops instead of 3. Not saved.                                              |
+| s05     | Agent  | `c4332f80` | Still broke opening hours after two repair rounds. Stopped at the repair limit and not saved. |
+| s07     | Agent  | `bf77be87` | The place proposal was refused with `502 /problems/agent-result` after one model call.        |
+| s09     | Agent  | `cdd3f113` | Valid plan after one rain repair, but 1 stop instead of 2. Not saved.                         |
+| s05     | Manual | `13d0b750` | The script timed out after the run opened.                                                    |
 
-Chưa có.
+For the second attempts of s02, s05, s07 and s09 the script also pinned the minimum number of
+places at the candidate review. The first attempts did not, so those four pairs had extra help.
+Six more script attempts stopped before a run was opened or were continued in the same run;
+they are in the script output.
 
-## Lượt hỏng
+An earlier session the same day saved a few runs but completed no reliable pair. Those runs are
+described in [AI-LOG.md](../AI-LOG.md) and are not used here.
 
-Chưa có.
+## Where the agent lost
 
-## AI thua ở đâu
+**s06 was the worst: 44.3 s against 9.5 s.** The log of run `2763429a` shows why:
 
-Chưa có.
+1. The first model call took 20.2 s and needed three provider requests.
+2. The validator blocked the first plan with two violations of the rain rule,
+   and the agent used one repair round, a further model call of 7.4 s.
+3. Four model calls took 35.3 s in total, about 80% of the run.
+
+**s02, s05, s07 and s09** cost a whole extra attempt. Two of those failures were valid plans
+with too few stops: the validator checks the five rules, not the number of stops wanted.
+
+The scripted manual mode has none of these costs. It makes no model call and spends no time
+reading or choosing, which a person would. That is why it is not a fair stand-in for a person.
+
+## Cost of one agent plan
+
+The log records input and output tokens for every model call. At the
+[standard paid prices](../PA5.md#model-and-cost-of-one-plan) of `gemini-3.5-flash-lite`, one
+saved plan cost **USD 0.014 to 0.025, median 0.016**. All 14 agent runs, including the four that
+failed, cost about USD 0.25 at those prices. This is calculated from measured tokens, not read
+from a bill.
+
+## What is missing
+
+A named person using both modes on the ten requests. We ran out of time before the deadline.
+Until that is done, the target "at most half the time a person takes" stays unproven.

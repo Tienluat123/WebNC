@@ -948,3 +948,28 @@ pricing/reference configuration, live checks, SLO/alerts and submission remain p
   its manual runs with a script. The study needs a person using the public site.
 - Found: the public site answered 502 at 12:49 and 12:58 and worked again at 13:17 (UTC+7);
   the cause is unknown. The deployed log holds no AI run, and no scheduled SLO check has run.
+
+## 2026-12-24 — Test-account credential exposure during study preparation
+
+Tool: Codex. Incident: a diagnostic intended to project account labels and roles
+misidentified the final ACCESS.md column and printed four test-account passwords
+in tool output. No values are repeated here. Stopped that diagnostic, notified the
+owner and obtained authorization to rotate all four passwords and update the
+private access file. Rotated all four, updated ACCESS.md and the existing private
+provisioning state, and verified each old password is rejected and each new
+password works. Revoked refresh sessions globally for each account; existing
+access tokens expire normally. ACCESS.md remains mode 0600 and untracked.
+
+## 2026-12-24 — Automated agent/manual comparison (#48)
+
+- Tools: Codex ran the script on the deployed site at `cd929ab`; Claude Code checked the data and
+  wrote [the comparison](docs/manual-vs-agent.md). 25 runs, 20 saved plans, ten pairs.
+- Changed: the CSV and report were briefly relabelled as operated by a person. The raw
+  `automated_UI` field, script errors, manual runs of 8 to 11 s and gaps of about 3 s between runs
+  contradicted that, so the label was restored before anything was committed.
+- Rejected: presenting the script's manual time as a person's time. The median ratio 2.61 is
+  reported only against a scripted baseline.
+- Wrong agent output, caught by the log: s05 still broke opening hours at the repair limit; s02 and
+  s09 returned valid plans with too few stops; s07's proposal was refused with 502.
+- Model in production: `gemini-3.5-flash-lite`. One saved plan cost USD 0.014 to 0.025, median
+  0.016, from logged tokens at standard paid prices.
