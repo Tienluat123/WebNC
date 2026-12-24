@@ -1,24 +1,49 @@
+import {
+  ReportButton,
+  ReportListPanel,
+  type useReportClient,
+} from './StopReports';
 import { useState } from 'react';
-import type { PlannerPlace, SavedPlan } from '../../../api/plans';
+import {
+  createPlannerClient,
+  PlanApiError,
+  type Plan,
+  type PlannerPlace,
+  type PlannerSession,
+  type SavedPlan,
+} from '../../../api/plans';
 import type { PlacePreview } from '../../../api/places';
 import { CostSummary } from './SpendingReview';
-import { formatTime } from '../schedule/TimeField';
+import TimeField, { formatTime } from '../schedule/TimeField';
+import { describeChanges, rebaseEdit } from './shared-edit';
 import PlannerBoard from '../map/PlannerBoard';
 import CopyButton from '../../../utils/CopyButton';
 
 export default function SavedSchedule({
+  reports,
   draft,
   places,
   details,
   memberRefs,
   shareUrl,
+  session,
+  onUpdated,
 }: {
+  reports: ReturnType<typeof useReportClient>;
   draft: SavedPlan;
   places: PlacePreview[];
   details: Record<string, PlannerPlace>;
   memberRefs: string[];
   shareUrl?: string;
+  session?: PlannerSession | null;
+  onUpdated?: (view: SavedPlan) => void;
 }) {
+  // Working copy while a member edits the shared schedule; null when reading.
+  const [editing, setEditing] = useState<Plan | null>(null);
+  const [saving, setSaving] = useState(false);
+  const [problem, setProblem] = useState<PlanApiError | Error | null>(null);
+  // The version someone else saved first, kept until the editor has read it.
+  const [theirs, setTheirs] = useState<SavedPlan | null>(null);
   const [activeDay, setActiveDay] = useState(0);
   const [focusedId, setFocusedId] = useState<string | null>(null);
   const routeIds =
@@ -31,6 +56,61 @@ export default function SavedSchedule({
       places.find((place) => place.id === id)?.name ??
       'Chưa tải được thông tin địa điểm'
     );
+  }
+  const shown = editing ?? draft.plan;
+  const canEdit = !!session && !!onUpdated;
+  function setStopTime(
+    day: number,
+    stop: number,
+    field: 'startMinute' | 'endMinute',
+    value: number,
+  ) {
+    setEditing((plan) => {
+      if (!plan) return plan;
+      const next = structuredClone(plan);
+      next.days[day].stops[stop][field] = value;
+      return next;
+    });
+  }
+  const invalidTime =
+    !!editing &&
+    editing.days.some((day) =>
+      day.stops.some(
+        (stop) =>
+          !Number.isFinite(stop.startMinute) ||
+          !Number.isFinite(stop.endMinute) ||
+          stop.startMinute >= stop.endMinute,
+      ),
+    );
+  async function saveEdit() {
+    if (!session || !onUpdated || !editing || saving) return;
+    setSaving(true);
+    setProblem(null);
+    try {
+      const updated = await createPlannerClient(session).updateShared(
+        draft.id,
+        draft.revision,
+        editing,
+      );
+      onUpdated(updated);
+      setEditing(null);
+      setTheirs(null);
+    } catch (cause) {
+      if (
+        cause instanceof PlanApiError &&
+        cause.status === 409 &&
+        cause.current
+      )
+        setTheirs(cause.current);
+      else
+        setProblem(
+          cause instanceof Error
+            ? cause
+            : new Error('Không lưu được thay đổi.'),
+        );
+    } finally {
+      setSaving(false);
+    }
   }
   return (
     <PlannerBoard
@@ -49,6 +129,95 @@ export default function SavedSchedule({
             <small>Thành viên trong nhóm đăng nhập là mở được.</small>
           </div>
         )}
+        {canEdit && (
+          <div className="planner-actions">
+            {editing ? (
+              <>
+                <button
+                  type="button"
+                  className="button-primary"
+                  disabled={saving || invalidTime || !!theirs}
+                  onClick={saveEdit}
+                >
+                  {saving ? 'Đang lưu…' : 'Lưu thay đổi cho cả nhóm'}
+                </button>
+                <button
+                  type="button"
+                  disabled={saving}
+                  onClick={() => {
+                    setEditing(null);
+                    setTheirs(null);
+                    setProblem(null);
+                  }}
+                >
+                  Hủy chỉnh sửa
+                </button>
+              </>
+            ) : (
+              <button
+                type="button"
+                onClick={() => setEditing(structuredClone(draft.plan))}
+              >
+                Chỉnh lịch cùng nhóm
+              </button>
+            )}
+          </div>
+        )}
+        {theirs && (
+          <div className="planner-panel error" role="alert">
+            <p>
+              <strong>Người khác vừa sửa lịch này.</strong> Thay đổi của bạn
+              chưa được lưu. Xem thay đổi của họ trước khi sửa tiếp:
+            </p>
+            <ul>
+              {describeChanges(draft.plan, theirs.plan, placeName).map(
+                (change) => (
+                  <li key={change}>{change}</li>
+                ),
+              )}
+            </ul>
+            <div className="planner-actions">
+              <button
+                type="button"
+                className="button-primary"
+                onClick={() => {
+                  // Keep my changes on top of their version, now that I have read it.
+                  setEditing((mine) =>
+                    mine ? rebaseEdit(draft.plan, mine, theirs.plan) : mine,
+                  );
+                  onUpdated?.(theirs);
+                  setTheirs(null);
+                }}
+              >
+                Đã xem, giữ chỉnh sửa của tôi
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  onUpdated?.(theirs);
+                  setEditing(null);
+                  setTheirs(null);
+                }}
+              >
+                Bỏ chỉnh sửa, dùng bản mới
+              </button>
+            </div>
+          </div>
+        )}
+        {problem && (
+          <div className="planner-panel error" role="alert">
+            <p>{problem.message}</p>
+            {problem instanceof PlanApiError && problem.issues.length > 0 && (
+              <ul>
+                {[...new Set(problem.issues.map((issue) => issue.detail))].map(
+                  (detail) => (
+                    <li key={detail}>{detail}</li>
+                  ),
+                )}
+              </ul>
+            )}
+          </div>
+        )}
         <div className="day-tabs" aria-label="Chọn ngày đã lưu">
           {draft.plan.days.map((day, index) => (
             <button
@@ -63,7 +232,7 @@ export default function SavedSchedule({
             </button>
           ))}
         </div>
-        {draft.plan.days
+        {shown.days
           .filter((_, index) => index === activeDay)
           .map((day, dayIndex) => (
             <section className="planner-panel" key={dayIndex}>
@@ -73,9 +242,39 @@ export default function SavedSchedule({
               </h3>
               <ol>
                 {day.stops.map((stop, stopIndex) => (
-                  <li key={stopIndex}>
+                  <li key={activeDay + '-' + stopIndex}>
                     <strong>{placeName(stop.placeId)}</strong> ·{' '}
-                    {formatTime(stop.startMinute)}–{formatTime(stop.endMinute)}
+                    {editing ? (
+                      <span className="planner-actions">
+                        <TimeField
+                          label="Bắt đầu"
+                          value={stop.startMinute}
+                          onChange={(value) =>
+                            setStopTime(
+                              activeDay,
+                              stopIndex,
+                              'startMinute',
+                              value,
+                            )
+                          }
+                        />
+                        <TimeField
+                          label="Kết thúc"
+                          end
+                          value={stop.endMinute}
+                          onChange={(value) =>
+                            setStopTime(
+                              activeDay,
+                              stopIndex,
+                              'endMinute',
+                              value,
+                            )
+                          }
+                        />
+                      </span>
+                    ) : (
+                      `${formatTime(stop.startMinute)}–${formatTime(stop.endMinute)}`
+                    )}
                     <button
                       type="button"
                       className="map-link"
@@ -83,6 +282,17 @@ export default function SavedSchedule({
                     >
                       Xem trên bản đồ ↗
                     </button>
+                    {reports.client && draft.runId && (
+                      <ReportButton
+                        client={reports.client}
+                        stop={{
+                          dayIndex: activeDay,
+                          stopIndex,
+                          placeId: stop.placeId,
+                        }}
+                        onSent={reports.onSent}
+                      />
+                    )}
                     {stop.items.length > 0 && (
                       <ul>
                         {stop.items.map((item, itemIndex) => (
@@ -100,6 +310,17 @@ export default function SavedSchedule({
               </ol>
             </section>
           ))}
+        {reports.client && draft.runId && (
+          <ReportListPanel
+            key={reports.version}
+            client={reports.client}
+            placeName={placeName}
+            runId={draft.runId}
+          />
+        )}
+        {reports.client && !draft.runId && (
+          <p>Lịch cũ chưa có mã lần lập lịch để gửi báo lỗi.</p>
+        )}
         <CostSummary cost={draft.cost} memberRefs={memberRefs} />
       </section>
     </PlannerBoard>

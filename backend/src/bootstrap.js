@@ -1,3 +1,4 @@
+import { createReportStore } from './reports/postgres-store.js';
 import { loadPlaceImages } from './data/place-images.js';
 import { randomBytes } from 'node:crypto';
 import { isIP } from 'node:net';
@@ -8,10 +9,13 @@ import { createSupabaseVerifier } from './auth/middleware.js';
 import { createDatabase } from './database.js';
 import { createPostgresGroupsStore } from './groups/postgres-store.js';
 import { createPostgresPlacesStore } from './places/postgres-store.js';
+import { createPostsStore } from './posts/postgres-store.js';
 import { createPostgresProfilesStore } from './profile/postgres-store.js';
 import { createPostgresPlansStore } from './plans/postgres-store.js';
 import { createPostgresRunEventsStore } from './observability/postgres-store.js';
 import { createRunEvents } from './observability/service.js';
+import { createPostgresSloStore } from './observability/slo-store.js';
+import { createPostgresObservabilityReader } from './observability/read-store.js';
 import { withGroupStore } from './data/group-reader.js';
 import { withLiveWeather } from './data/weather.js';
 import { calculatePlanCost } from './cost/index.js';
@@ -33,11 +37,21 @@ const WEB_MODEL_ATTEMPTS = 6;
  *   env?: NodeJS.ProcessEnv,
  *   development?: boolean,
  *   dataReader?: import('./contracts/types.ts').DataReader,
+ *   observability?: {
+ *     verifyToken?: (token: string) => Promise<{userId: string}|null>,
+ *     loadRole?: (id: string) => Promise<unknown>,
+ *     reader?: import('./observability/dashboard-types.ts').ObservabilityReader,
+ *     pricing?: import('./observability/dashboard-types.ts').CostOptions['pricing'],
+ *     sloStore?: Pick<import('./observability/slo-types.ts').SloStore,'lastCheck'|'listAlerts'>,
+ *     capUsd?: number|null
+ *   },
  *   planner?: {
  *     verifyToken?: (token: string) => Promise<{ userId: string } | null>,
  *     computeCost?: import('./validator/budget.js').ComputeCost,
  *     model?: { generate: Function, model?: string },
  *     store?: import('./plans/types.ts').PlansStore,
+ *     reportStore?: import('./reports/types.ts').ReportStore,
+ *     loadRole?: (id:string)=>Promise<string>,
  *     runStore?: import('./observability/types.ts').RunEventsStore,
  *     writeEvent?: (line: string) => void
  *   },
@@ -49,6 +63,7 @@ export function createBackend({
   development = false,
   planner,
   dataReader,
+  observability,
   now = Date.now,
 } = {}) {
   const port = Number(env.PORT || 3000);
@@ -98,6 +113,8 @@ export function createBackend({
   const planStore =
     planner?.store ?? (database ? createPostgresPlansStore(database) : null);
   const planVerifier = planner?.verifyToken ?? verifyToken;
+  const reportStore =
+    planner?.reportStore ?? (database ? createReportStore(database) : null);
   const runStore =
     planner?.runStore ??
     (database ? createPostgresRunEventsStore(database) : null);
@@ -131,6 +148,28 @@ export function createBackend({
     groupsStore,
     placesStore,
     profilesStore,
+    postsStore: database ? createPostsStore(database) : undefined,
+    observability: {
+      verifyToken: observability?.verifyToken ?? verifyToken,
+      loadRole:
+        observability?.loadRole ??
+        (async (id) => {
+          if (!profilesStore) throw new Error('Role storage unavailable');
+          return profilesStore.getRole(id);
+        }),
+      reader:
+        observability?.reader ??
+        (database ? createPostgresObservabilityReader(database) : null),
+      now,
+      sloStore:
+        observability?.sloStore ??
+        (database ? createPostgresSloStore(database) : null),
+      ...observabilityCosts(env),
+      ...(observability?.pricing ? { pricing: observability.pricing } : {}),
+      ...(observability?.capUsd !== undefined
+        ? { capUsd: observability.capUsd }
+        : {}),
+    },
     frontendDir:
       env.SERVE_FRONTEND === 'true'
         ? fileURLToPath(new URL('../../dist/', import.meta.url))
@@ -139,6 +178,15 @@ export function createBackend({
       planStore && planVerifier
         ? {
             verifyToken: planVerifier,
+            reports: reportStore
+              ? {
+                  store: reportStore,
+                  now,
+                  writeEvent: planner?.writeEvent,
+                  loadRole:
+                    planner?.loadRole ?? ((id) => profilesStore.getRole(id)),
+                }
+              : undefined,
             service: createPlansService({
               dataReader: reader,
               computeCost,
@@ -159,5 +207,35 @@ export function createBackend({
     supabaseConfigured: !!verifyToken,
     // Startup metadata intentionally excludes the key.
     config: { port, host, temporaryCursorSecret },
+  };
+}
+
+/** Optional monitoring configuration, independent of provider billing controls. */
+function observabilityCosts(env) {
+  const optional = (name) => {
+    const raw = env[name];
+    if (raw === undefined || raw === '') return null;
+    if (!/^(?:0|[1-9]\d*)(?:\.\d+)?$/.test(raw))
+      throw new Error('Invalid observability cost configuration.');
+    const value = Number(raw);
+    if (!Number.isFinite(value) || value > 1_000_000_000)
+      throw new Error('Invalid observability cost configuration.');
+    return value;
+  };
+  const input = optional('OBS_INPUT_USD_PER_MILLION');
+  const output = optional('OBS_OUTPUT_USD_PER_MILLION');
+  if ((input === null) !== (output === null))
+    throw new Error('Both observability prices must be configured together.');
+  return {
+    pricing:
+      input === null
+        ? {}
+        : {
+            [env.GEMINI_MODEL || 'gemini-3.5-flash-lite']: {
+              inputPerMillionUsd: input,
+              outputPerMillionUsd: output,
+            },
+          },
+    capUsd: optional('OBS_COST_CAP_USD'),
   };
 }

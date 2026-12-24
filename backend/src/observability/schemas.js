@@ -1,5 +1,6 @@
 import Ajv from 'ajv';
 import { toolSchemas } from '../contracts/schemas.js';
+import { reportLabels } from '../reports/schemas.js';
 
 const number = { type: 'number', minimum: 0 };
 const integer = {
@@ -25,7 +26,8 @@ export const RULE_LABELS = [
   'selection',
 ];
 export const MODEL_LABELS = ['gemini-3.5-flash-lite', 'synthetic', 'unknown'];
-const metrics = {
+export const eventMetricSchemas = {
+  problem_reported: object(reportLabels),
   request_opened: object({ mode: label('ai', 'manual') }),
   model_call: object({
     model: label(...MODEL_LABELS),
@@ -75,7 +77,10 @@ const metrics = {
 };
 const ajv = new Ajv({ allErrors: true });
 const validators = new Map(
-  Object.entries(metrics).map(([name, schema]) => [name, ajv.compile(schema)]),
+  Object.entries(eventMetricSchemas).map(([name, schema]) => [
+    name,
+    ajv.compile(schema),
+  ]),
 );
 
 /** Reject unexpected fields instead of attempting to redact arbitrary content. */

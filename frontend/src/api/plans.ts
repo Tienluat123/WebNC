@@ -181,14 +181,18 @@ const validatePlace = ajv.compile({
 export class PlanApiError extends Error {
   status: number;
   issues: { detail: string; rule?: string }[];
+  /** The latest shared schedule, sent with a 409 for a stale shared edit. */
+  current?: SavedPlan;
   constructor(
     status: number,
     detail: string,
     issues: { detail: string; rule?: string }[] = [],
+    current?: SavedPlan,
   ) {
     super(detail);
     this.status = status;
     this.issues = issues;
+    this.current = current;
   }
 }
 
@@ -216,7 +220,16 @@ export function createPlannerClient(session: PlannerSession, runId?: string) {
       throw new Error('Phản hồi của máy chủ chưa đúng định dạng.');
     }
     if (!response.ok) {
-      const problem = value as { detail?: unknown; errors?: unknown };
+      const problem = value as {
+        detail?: unknown;
+        errors?: unknown;
+        current?: unknown;
+      };
+      const current =
+        validateView(problem?.current) &&
+        (problem.current as PlanView).status === 'saved'
+          ? (problem.current as SavedPlan)
+          : undefined;
       const issues = Array.isArray(problem?.errors)
         ? problem.errors.filter(
             (entry) => entry && typeof entry.detail === 'string',
@@ -228,6 +241,7 @@ export function createPlannerClient(session: PlannerSession, runId?: string) {
           ? problem.detail
           : 'Không xử lý được yêu cầu.',
         issues,
+        current,
       );
     }
     return value;
@@ -324,6 +338,19 @@ export function createPlannerClient(session: PlannerSession, runId?: string) {
         throw new Error('Kết quả tạo lịch chưa đúng định dạng.');
       return value as GenerationResult;
     },
+    // Any group member edits the shared schedule; a stale revision is a 409
+    // whose error carries the latest version (`PlanApiError.current`).
+    updateShared: async (
+      id: string,
+      revision: number,
+      plan: Plan,
+    ): Promise<SavedPlan> =>
+      (await request(
+        'PUT',
+        `/${encodeURIComponent(id)}/shared`,
+        { revision, plan },
+        'saved',
+      )) as SavedPlan,
     save: (id: string, revision: number) =>
       request('POST', `/${encodeURIComponent(id)}/save`, { revision }, 'saved'),
   };

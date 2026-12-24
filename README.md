@@ -61,6 +61,12 @@ Mac dùng Homebrew node@22: `PATH=/opt/homebrew/opt/node@22/bin:$PATH npm run de
 | Build frontend vào `dist/` | `npm run build`        |
 | Toàn bộ checks             | `npm run check`        |
 | Chạy API server            | `npm start`            |
+| SLO email watcher (opt-in) | `npm run slo:check`    |
+
+The opt-in [SLO watcher](docs/contract/slo.md) uses `npm run slo:check` in
+[its scheduled workflow](.github/workflows/slo.yml); it never calls the model.
+Configure its database/SMTP secrets privately before enabling the repository
+variable `SLO_EMAIL_ENABLED=true`. The web server does not send SMTP from Render.
 
 `npm run check` và [CI](.github/workflows/ci.yml) cùng chạy lint, format, types,
 tests và build. `npm run format` dùng để sửa format.

@@ -1,0 +1,41 @@
+.report-form,
+.report-list article {
+  padding: 1rem;
+  margin-block: 0.75rem;
+  border-radius: 12px;
+  background: var(--accent-soft);
+}
+.report-form,
+.report-form label,
+.report-list article {
+  display: grid;
+  gap: 0.5rem;
+}
+.report-form textarea {
+  width: 100%;
+  border: 1px solid var(--line);
+  font: inherit;
+  padding: 0.6rem;
+  border-radius: 8px;
+  resize: vertical;
+}
+.report-list {
+  overflow-wrap: anywhere;
+}
+.report-list article p,
+.report-list .planner-actions h3 {
+  margin: 0;
+}
+.report-list small {
+  color: var(--muted);
+}
+.report-list a {
+  color: var(--accent-dark);
+  text-decoration: underline;
+}
+.report-list article p {
+  white-space: pre-wrap;
+}
+.report-list code {
+  font-size: 0.8rem;
+}

@@ -29,20 +29,24 @@ export function createPostgresRunEventsStore(pool) {
     },
     async append(entry) {
       try {
-        await pool.query(
-          `INSERT INTO public.run_events (run_id,time,level,service,event,metrics) VALUES ($1,$2,$3,$4,$5,$6::jsonb)`,
-          [
-            entry.runId,
-            entry.time,
-            entry.level,
-            entry.service,
-            entry.event,
-            JSON.stringify(entry.metrics),
-          ],
-        );
+        await appendEvent(pool, entry);
       } catch {
         throw databaseUnavailable();
       }
     },
   };
+}
+
+export async function appendEvent(db, entry) {
+  await db.query(
+    `INSERT INTO public.run_events (run_id,time,level,service,event,metrics) VALUES ($1,$2,$3,$4,$5,$6::jsonb)`,
+    [
+      entry.runId,
+      entry.time,
+      entry.level,
+      entry.service,
+      entry.event,
+      JSON.stringify(entry.metrics),
+    ],
+  );
 }
