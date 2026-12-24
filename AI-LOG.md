@@ -5,6 +5,17 @@ Earlier history: [PA3](docs/pa3/AI-LOG.md), [PA2](docs/pa2/AI-LOG.md).
 Each entry names the tool, the part it was used for, what changed, what the team
 rejected and why, and what was verified. Leave out Rejected when nothing was.
 
+## 2026-12-24 — Three requests of the study done by a person (#48, Nghi Văn)
+
+**Person runs in both modes · Claude Code**
+
+- Changed: Nghi Văn did s02, s03 and s04 by hand on the deployment. Claude Code read the run
+  codes from the log, checked each plan against its request and wrote the table. Median 0.27.
+- Rejected: merging these pairs with the scripted ones, and recording runs made by Claude Code
+  under a teammate's name.
+- Wrong assistant output: Claude Code's report script dropped milliseconds on times read from
+  the database, so every duration was a whole second. The table showed it; fixed.
+
 ## 2026-12-24 — Use on the deployment for #44, #45 and #46 (Nghi Văn)
 
 **Manual checks on the public site · Claude Code**

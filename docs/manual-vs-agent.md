@@ -2,14 +2,41 @@
 
 **What this is, and what it is not.** On 24 December 2026 all ten requests were saved in both
 modes on the [deployed site](https://ai-travel-planner-pa3.onrender.com), commit `cd929ab`.
-**Both modes were driven by an automated script, not by a person.** We did not measure how
-long a person needs in manual mode, so this page does not answer whether the agent takes at
-most half of a person's time. It compares the agent with a script filling in the manual form.
+**Both modes were driven by an automated script, not by a person.** Later that evening one
+person, Đặng Nghi Văn, did three of the ten requests in both modes. The two sets are reported
+separately. Three pairs from one person do not settle whether the agent takes at most half of
+a person's time.
 
-## Result
+## Three requests done by a person
+
+Đặng Nghi Văn used both modes on the deployed site, commit `5abedba`, from 20:05 to 20:26
+(UTC+7) on 24 December.
+
+| Request | First  | Agent (s) | Manual (s) | Agent ÷ manual | Blocked, agent / manual | Repairs | Edits | Runs, agent / manual    |
+| ------- | ------ | --------: | ---------: | -------------: | ----------------------: | ------: | ----: | ----------------------- |
+| s02     | Manual |      90.2 |      149.4 |           0.60 |                   0 / 3 |       0 |     1 | `d7ae623b` / `b7675468` |
+| s03     | Agent  |      76.7 |      411.6 |           0.19 |                  0 / 10 |       0 |     0 | `a1c07fa0` / `e9e09c3e` |
+| s04     | Manual |      56.6 |      210.6 |           0.27 |                   0 / 3 |       0 |     1 | `3bb736d3` / `11adacd8` |
+
+- **Median ratio: 0.27.** The target of at most half was met on s03 and s04 and missed on s02.
+- All six schedules passed the validator at Save and matched the date, hours, starting point
+  and minimum stops of the request.
+- **s02 was the agent's worst result here.** The manual run was the quickest of the three.
+  After the agent's schedule was ready, reviewing it, one edit and Save took another 34 s.
+- **Limits.** One person, three requests chosen because time was short, all in group A. The
+  person had seen the requests and tested the site before. s03 was the first pair, so its manual time
+  includes learning the form. Claude Code gave the steps for using the screens, not places to pick.
+- **Incomplete attempt:** agent run `1e3a3c2a` was opened at 20:05 and left without a model call.
+  The reason was not recorded. It is not in the table.
+- **Raw lines:** [events.jsonl](study/person/events.jsonl) and [runs.json](study/person/runs.json).
+  `node --env-file=.env scripts/study-report.mjs docs/study/person/runs.json` recalculates the table.
+
+Everything below is about the ten scripted pairs.
+
+## Result of the ten scripted pairs
 
 - Median of agent time ÷ scripted manual time: **2.61**. Against this baseline the "at most
-  half" target is **not met**. For a real person the ratio is unknown.
+  half" target is **not met**.
 - The agent was slower in 9 of 10 pairs.
 - The agent saved a valid schedule at the first attempt in 6 of 10 requests. The other four
   were saved at a second attempt.
@@ -123,5 +150,6 @@ provider attempts inside run `2763429a` have no token count and are not included
 
 ## What is missing
 
-A named person using both modes on the ten requests. We ran out of time before the deadline.
-Until that is done, the target "at most half the time a person takes" stays unproven.
+A person using both modes on the other seven requests, including every request of group B, and
+more than one person. We ran out of time before the deadline. Until that is done, the target
+"at most half the time a person takes" is supported by three pairs only, not proven.
