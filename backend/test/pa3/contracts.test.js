@@ -20,7 +20,7 @@ const { menu, ...summary } = dataset.places[0];
 const examples = [
   [
     'get_profile',
-    {},
+    { member: 'self' },
     {
       members: [
         { memberRef: 'member-1', interests: ['cafe'], visitedPlaceIds: [] },
@@ -66,6 +66,21 @@ const examples = [
     },
   ],
 ];
+
+test('profile tool accepts only the current-session scope marker', () => {
+  assert.deepEqual(parseToolArgs('get_profile', { member: 'self' }), {
+    member: 'self',
+  });
+  for (const args of [
+    {},
+    { member: 'member-2' },
+    { member: 'self', userId: 'x' },
+  ])
+    assert.throws(
+      () => parseToolArgs('get_profile', args),
+      SchemaValidationError,
+    );
+});
 
 test('internal schemas cover exactly the seven brief tools and accept shared examples', () => {
   assert.deepEqual(

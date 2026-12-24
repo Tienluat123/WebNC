@@ -39,6 +39,16 @@ const notFound = () =>
   new Problem(404, 'not-found', 'Not found', 'The plan is unavailable.');
 const conflict = (detail) => new Problem(409, 'conflict', 'Conflict', detail);
 
+/** 409 for an edit made from an old revision; carries the latest saved view.
+ * @param {import('./types.ts').DraftRecord} latest */
+function staleEdit(latest) {
+  const problem = conflict(
+    'Someone else changed this schedule. Review their change before editing again.',
+  );
+  problem.body.current = toPlanView(latest);
+  return problem;
+}
+
 /** Compose the reader, cost function and store for the planner API operations.
  * @param {{
  * dataReader: import('../contracts/types.ts').DataReader,
@@ -61,7 +71,7 @@ export function createPlansService({
     !dataReader ||
     typeof computeCost !== 'function' ||
     !store ||
-    ['create', 'get', 'listSaved', 'compareAndSwap'].some(
+    ['create', 'get', 'listSaved', 'compareAndSwap', 'updateSaved'].some(
       (method) => typeof store[method] !== 'function',
     )
   )
@@ -285,6 +295,43 @@ export function createPlansService({
     } finally {
       await run?.flush();
     }
+  }
+
+  /** Let any group member edit a schedule that is already shared. A stale
+   * revision is refused with the latest version, never overwritten.
+   * @param {string} id @param {{ revision: number, plan: import('../contracts/types.ts').Plan }} body
+   * @param {import('../contracts/types.ts').SessionContext} context */
+  async function updateShared(id, body, context) {
+    parseBody('schedule', body);
+    const { revision, plan } = structuredClone(body);
+    const { draft, session } = await loadAccessibleDraft(id, context);
+    if (draft.status !== 'saved')
+      throw conflict(
+        'Only a saved schedule can be edited together. Finish this draft with Save.',
+      );
+    if (draft.revision !== revision) throw staleEdit(draft);
+    await checkPlacesExist(plan, draft, dataReader);
+    checkSelection(plan, draft);
+    const reviewed = await reviewPlan(plan, session, {
+      dataReader,
+      computeCost,
+      now,
+    });
+    if (!reviewed.validation.valid)
+      throw new Problem(
+        422,
+        'plan-invalid',
+        'Invalid plan',
+        'The plan violates backend rules.',
+        reviewed.validation.violations,
+      );
+    const updated = await store.updateSaved(
+      { ...draft, ...reviewed, revision: revision + 1 },
+      revision,
+    );
+    if (updated) return toPlanView(updated);
+    // Someone else committed first: show their version instead of replacing it.
+    throw staleEdit((await store.get(id)) ?? draft);
   }
 
   /** Generate only after the creator confirms candidates. Never share here.
@@ -562,6 +609,7 @@ export function createPlansService({
     confirm,
     reopen,
     updateSchedule,
+    updateShared,
     generate,
     save,
     get,

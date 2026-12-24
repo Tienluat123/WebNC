@@ -168,6 +168,9 @@ test('logged arguments use the eval names and keep a malformed call malformed', 
     },
   );
   assert.deepEqual(evalToolArgs('get_profile', {}, ['me']), {});
+  assert.deepEqual(evalToolArgs('get_profile', { member: 'self' }, ['me']), {
+    member: 'self',
+  });
   assert.equal(evalToolArgs('get_menu', '{"placeId":', ['me']), '{"placeId":');
 });
 
@@ -243,6 +246,7 @@ test('a fake-model run writes files that eval.mjs reads without schema, count or
   });
   assert.equal(plans.length, 1);
   assert.equal(plans[0].toolCalls, toolLog.length);
+  assert.deepEqual(toolLog[0].args, { member: 'self' });
   assert.deepEqual(
     toolLog.slice(0, 3).map(({ tool }) => tool),
     ['get_profile', 'search_places', 'get_menu'],
@@ -280,6 +284,10 @@ test('a fake-model run writes files that eval.mjs reads without schema, count or
       `${rule}: ${JSON.stringify(summary.violations)}`,
     );
   assert.equal(summary.metrics.toolStructure.total, toolLog.length);
+  assert.equal(
+    summary.metrics.toolStructure.correct,
+    summary.metrics.toolStructure.total,
+  );
 });
 
 test('a provider error still writes a plan line and keeps the calls already made', async (t) => {

@@ -52,10 +52,10 @@ vì PR #26 chờ gate chạy trước khi có nó.
 - **Cái gì không phát hiện:** `run-report.json` của lần đỏ đã ghi `w08` là `limited`,
   `repair-limit`, nhưng không có gì đọc trường đó. `npm run check` cũng qua vì chưa có test nào
   cho lệnh agent với một bản nháp bị từ chối.
-- **Cảnh báo hiện tại có bắt được không?** [#40](https://github.com/Tienluat123/WebNC/issues/40)
-  đề xuất theo dõi thời gian trả lịch trên web qua `run_events`. Lần chạy này diễn ra ở CLI
-  trong CI, ngoài nguồn dữ liệu đó. Ngay cả khi tính cả CLI, `w08` chỉ mất 13 giây, dưới ngưỡng
-  ví dụ 60 giây. Để phát hiện lịch vượt cap, CI cần chấm chính file đầu ra bằng `eval.mjs`.
+- **Cảnh báo hiện tại có bắt được không?** Không. Cảnh báo của
+  [#40](https://github.com/Tienluat123/WebNC/issues/40) đo tỷ lệ request model của backend thành
+  công trong 60 giây (ít nhất 90% mỗi giờ), đọc từ `run_events`. Lần chạy này diễn ra ở CLI trong
+  CI, ngoài nguồn dữ liệu đó, và chỉ số này không xét lịch có vượt cap hay không. Để phát hiện lịch vượt cap, CI cần chấm chính file đầu ra bằng `eval.mjs`.
 
 ## Root cause
 
@@ -88,12 +88,12 @@ Lỗi có thể xác định từ code là lệnh CLI vẫn xuất bản nháp s
 
 ## Follow-up
 
-| Việc                                                                                                 | Người làm | Trạng thái                                                                                     |
-| ---------------------------------------------------------------------------------------------------- | --------- | ---------------------------------------------------------------------------------------------- |
-| **Đổi cách phát hiện:** CI đỏ khi model làm dưới 1/3 số lịch, vì lịch dự phòng có thể che model hỏng | Luật      | Xong: [`afdaaa9`](https://github.com/Tienluat123/WebNC/commit/afdaaa9)                         |
-| Test giữ quy tắc: bản nháp vượt cap của model không bao giờ được ghi                                 | Nghi Văn  | Xong: [test 8799b1e](https://github.com/Tienluat123/WebNC/commit/8799b1e)                      |
-| `eval` là check bắt buộc trên `main`                                                                 | Luật      | Xong: PR #29 bị chặn khi đỏ ([PA4.md](../../PA4.md#the-pull-request-the-gate-blocked))         |
-| Ghi lý do dừng qua `run_limited` và số lỗi qua `validator_run` trên web                              | Luật      | Đã merge [PR #59](https://github.com/Tienluat123/WebNC/pull/59), chưa xác minh trên deployment |
+| Việc                                                                                                 | Người làm | Trạng thái                                                                                                                                            |
+| ---------------------------------------------------------------------------------------------------- | --------- | ----------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Đổi cách phát hiện:** CI đỏ khi model làm dưới 1/3 số lịch, vì lịch dự phòng có thể che model hỏng | Luật      | Xong: [`afdaaa9`](https://github.com/Tienluat123/WebNC/commit/afdaaa9)                                                                                |
+| Test giữ quy tắc: bản nháp vượt cap của model không bao giờ được ghi                                 | Nghi Văn  | Xong: [test 8799b1e](https://github.com/Tienluat123/WebNC/commit/8799b1e)                                                                             |
+| `eval` là check bắt buộc trên `main`                                                                 | Luật      | Xong: PR #29 bị chặn khi đỏ ([PA4.md](../../PA4.md#the-pull-request-the-gate-blocked))                                                                |
+| Ghi lý do dừng qua `run_limited` và số lỗi qua `validator_run` trên web                              | Luật      | Đã merge [PR #59](https://github.com/Tienluat123/WebNC/pull/59), `validator_run` đã thấy trên deployment (#38), `run_limited` chưa có bằng chứng ở đó |
 
 Bước CI ở dòng đầu không bắt lại chính lỗi này (đó là việc của `eval.mjs` và test). Nó chặn hệ
 quả của bản sửa: từ khi có lịch dự phòng, một model hỏng vẫn có thể cho CI xanh.
