@@ -464,3 +464,6 @@ pricing/reference configuration, live checks, SLO/alerts and submission remain p
   per-minute 429 up to ten times but stops at once on a `PerDay` one, and most
   requests stopped after a single attempt. The report does not store the quota id,
   so this is inferred. Daily quotas reset at midnight Pacific time.
+- Văn then replaced the repository's `GEMINI_API_KEY` CI secret and authorized a
+  new run. The key's Google project was not checked here; the deployment's own
+  key was not touched.
