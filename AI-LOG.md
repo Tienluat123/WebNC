@@ -840,3 +840,29 @@ pricing/reference configuration, live checks, SLO/alerts and submission remain p
 - The live JavaScript files contain none of the five backend secrets compared.
 - Not verified: signed-in posts, companions and dashboard on `efe85a3`, the runtime
   model prices, and any scheduled SLO run.
+
+## 2026-12-24 - PA5 #48 live study attempts
+
+- Recorded four saved partial attempts in `docs/study/runs.json` using the
+  deployed web app. No complete AI/manual pair exists yet, so no comparison
+  result is claimed.
+- The s02 manual attempt was saved with one stop and therefore does not meet
+  its three-stop requirement; it must not be counted as a valid result.
+- The s05 AI attempt was not saved. The AI repair limit was reached and the
+  resulting draft still violated validation: first an outdoor-weather forecast
+  was unavailable, then a stop was scheduled at 17:40 for a place closing at
+  17:30. The failed run id is recorded here for traceability only.
+- A replacement s05 manual attempt (`a9b9d3e0-1095-4ac6-8abb-21eb6a2ce189`)
+  was abandoned before Save because the initially selected places were not
+  suitable for the late-evening window and the late-food picker remained
+  disabled. It is not included as a saved result.
+- The same draft was later reused for s01 after changing the request fields and
+  selecting three valid stops. It passed the schedule/cost check and was saved
+  and shared; `a9b9d3e0-1095-4ac6-8abb-21eb6a2ce189` is now the valid s01 manual run.
+- Reran s02 manually in a new draft (`fa14caaf-1c43-4460-8a30-f9dc287529bd`)
+  with three stops, the requested 2026-12-25 13:00–21:00 window and p017 start.
+  The schedule/cost check passed and it was saved/shared. The earlier one-stop
+  s02 run remains invalid and is replaced in `runs.json`.
+- Started s03 manual draft `7448021d-1102-418d-996b-724e293a3da2` and set the
+  requested date/window/start. The initial museum stop could not fit the 08:00–12:00
+  window because it opens at 09:00; this draft was not saved or counted.
