@@ -35,6 +35,7 @@ Duplicate/unknown interest codes and more than eight selections are 400. Unverif
 callers receive 401; malformed UUID/body/query is 400; scoring/restricting without
 opt-in is 409. Concurrent scoring for one caller is 429. Missing storage/provider,
 invalid stored data, timeout or invalid model JSON is an explicit redacted 503.
+Malformed JSON is 400, unsupported media type 415 and a body over 4 KB is 413.
 The list remains usable without model scoring; no fallback score is fabricated.
 
 ## Model boundary
@@ -44,13 +45,13 @@ consented snapshot before one bounded scoring request. Its existing result schem
 is unchanged: `members` contain only fresh aliases (`self`, `match-1`, etc.), fixed
 interest codes and empty `visitedPlaceIds`. No eighth tool or model-supplied actor
 selector is introduced. A shared profile-tool wrapper validates arguments and
-projects/validates this same boundary for the planner and companions.
+results at this same boundary for the planner and companions.
 
 Only that validated tool result and a constant instruction reach Gemini. No free
 text, real name, email, authentication ID, public companion ID, group ID, report
 or private account data enters the request. Function calling is disabled for the
 single scoring response; it must return each supplied match alias exactly once,
-with an integer score 0–100 and no extra fields. The request has a 30-second bound.
+with an integer score 0–100 and no extra fields. The model generation (including provider retries) has a 30-second bound.
 Eligibility is queried again after the response; withdrawn/blocked/reported people
 are removed before returning scores. Scores are not persisted or cached.
 
@@ -66,3 +67,7 @@ spoofing, strict requests, provider failure and captured model contents. Synthet
 models only. Published place data, money rules and the seven-tool contract remain
 unchanged. A real deployment/migration and user-triggered score still need separate
 verification before this issue is closed.
+
+Companion scoring is not an itinerary run. The existing planner dashboard/SLO
+continues to use planner run events; no artificial group or planner run is created
+for a companion score.
