@@ -163,7 +163,8 @@ export const datasetSchema = object({
 
 // Only shape validation here. The five business rules remain the validator task.
 export const toolSchemas = {
-  get_profile: { args: object({}), result: profile },
+  // A fixed marker for the authenticated session, never a member selector.
+  get_profile: { args: object({ member: { const: 'self' } }), result: profile },
   search_places: {
     args: {
       ...object(
