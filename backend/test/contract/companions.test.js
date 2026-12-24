@@ -45,6 +45,7 @@ async function serve(
   });
   return {
     store,
+    url: `http://127.0.0.1:${server.address().port}/companions`,
     /** @param {string} [path] @param {{method?:string,token?:string,body?:unknown}} [options] */
     call(path = '', { method = 'GET', token = 'a', body } = {}) {
       return fetch(
@@ -114,6 +115,27 @@ test('preference writes reject spoofing, duplicate/free-text interests and unkno
     await api.call('/scores', { method: 'POST', token: 'c', body: {} }),
     409,
     'consent-required',
+  );
+  await problem(
+    await fetch(`${api.url}/self`, {
+      method: 'PATCH',
+      headers: {
+        Authorization: 'Bearer c',
+        'Content-Type': 'application/json',
+      },
+      body: '{',
+    }),
+    400,
+    'validation',
+  );
+  await problem(
+    await fetch(`${api.url}/self`, {
+      method: 'PATCH',
+      headers: { Authorization: 'Bearer c', 'Content-Type': 'text/plain' },
+      body: '{}',
+    }),
+    415,
+    'unsupported-media-type',
   );
   const enabled = await api.call('/self', {
     method: 'PATCH',
