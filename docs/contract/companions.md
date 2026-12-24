@@ -23,13 +23,13 @@ Block/report requests are idempotent for an existing own restriction while both
 participants remain opted in. Unknown, self or otherwise hidden targets are 404.
 There is no public moderation/identity lookup endpoint.
 
-| Route | Request | Success |
-| --- | --- | --- |
-| `GET /companions` | None | 200 `{ self: { enabled, interests }, candidates: [{ id, interests }], limit: 12 }` |
-| `PATCH /companions/self` | `{ enabled: boolean, interests: InterestCode[] }` | 200 `{ enabled, interests }` |
-| `POST /companions/scores` | `{}` | 200 `{ basis: "interests-only", scores: [{ id, score }] }` |
-| `POST /companions/:id/block` | `{}` | 204 |
-| `POST /companions/:id/report` | `{ reason }` | 204 |
+| Route                         | Request                                           | Success                                                                            |
+| ----------------------------- | ------------------------------------------------- | ---------------------------------------------------------------------------------- |
+| `GET /companions`             | None                                              | 200 `{ self: { enabled, interests }, candidates: [{ id, interests }], limit: 12 }` |
+| `PATCH /companions/self`      | `{ enabled: boolean, interests: InterestCode[] }` | 200 `{ enabled, interests }`                                                       |
+| `POST /companions/scores`     | `{}`                                              | 200 `{ basis: "interests-only", scores: [{ id, score }] }`                         |
+| `POST /companions/:id/block`  | `{}`                                              | 204                                                                                |
+| `POST /companions/:id/report` | `{ reason }`                                      | 204                                                                                |
 
 Duplicate/unknown interest codes and more than eight selections are 400. Unverified
 callers receive 401; malformed UUID/body/query is 400; scoring/restricting without
