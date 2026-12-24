@@ -1005,3 +1005,11 @@ access tokens expire normally. ACCESS.md remains mode 0600 and untracked.
 - Changed: an absent thinking count is priced as zero, and the total covers the priced calls with
   the number left out shown beside it. The new test fails on the old code and passes now.
 - Checked on the captured log: 47 of 48 calls priced, USD 0.244.
+
+## 2026-12-24 — Travel companions on the deployment (#47)
+
+- Tool: Claude Code, with Luật's approval to create accounts on the deployment.
+- Luật believed this part was already checked. A count in the database showed no block and no report, so
+  it was tested before the claim was raised.
+- Verified by an automated browser test at `5abedba`: opt-in, one real AI score, block and report. The
+  three temporary accounts were deleted and the row counts returned to their earlier values.
