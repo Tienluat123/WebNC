@@ -108,6 +108,24 @@ export default function App({
       setTab('planner');
     }
   }, []);
+  // Signing in from a place comes back to that place, still open.
+  const returnToPlaces = useRef(false);
+  const handleAccessToken = useCallback((token: string | null) => {
+    setAccessToken(token);
+    if (token && returnToPlaces.current) {
+      returnToPlaces.current = false;
+      setTab('places');
+    }
+  }, []);
+  function signInFromPlace() {
+    returnToPlanner.current = false;
+    returnToPlaces.current = true;
+    setTab('groups');
+  }
+  // Any other way to leave the sign-in form drops the return to the place.
+  useEffect(() => {
+    if (tab !== 'groups') returnToPlaces.current = false;
+  }, [tab]);
   function signIn() {
     returnToPlanner.current = true;
     setTab('groups');
@@ -244,7 +262,7 @@ export default function App({
           </Suspense>
         )}
         <div hidden={tab !== 'places'}>
-          <PlacesPage accessToken={accessToken} />
+          <PlacesPage accessToken={accessToken} onSignIn={signInFromPlace} />
         </div>
         <div hidden={tab !== 'planner'}>
           {plannerOpened && (
@@ -279,7 +297,7 @@ export default function App({
           <GroupsPage
             onContextChange={handleContext}
             onAuthChange={setSignedIn}
-            onAccessTokenChange={setAccessToken}
+            onAccessTokenChange={handleAccessToken}
             active={tab === 'groups'}
             onOpenPlan={showSharedPlan}
             onStartPlanning={() => {

@@ -223,7 +223,13 @@ function PlaceCard({
   );
 }
 
-function MyPlacesSection({ token }: { readonly token: string }) {
+function MyPlacesSection({
+  token,
+  onOpen,
+}: {
+  readonly token: string;
+  readonly onOpen: (placeId: string) => void;
+}) {
   const [mine, setMine] = useState<MyPlaces | null>(null);
   const [error, setError] = useState('');
 
@@ -271,7 +277,13 @@ function MyPlacesSection({ token }: { readonly token: string }) {
           <ul className="visited-place-list">
             {mine.checkIns.map(({ place, checkedInAt }) => (
               <li key={place.id}>
-                <strong>{place.name}</strong>
+                <button
+                  type="button"
+                  className="button-text"
+                  onClick={() => onOpen(place.id)}
+                >
+                  {place.name}
+                </button>
                 <span>{new Date(checkedInAt).toLocaleDateString('vi-VN')}</span>
               </li>
             ))}
@@ -280,10 +292,27 @@ function MyPlacesSection({ token }: { readonly token: string }) {
       ) : (
         <p className="empty-state">Bạn chưa check-in địa điểm nào.</p>
       )}
-      {mine.wantToGo.length > 0 && (
-        <p className="want-summary">
-          <strong>{mine.wantToGo.length}</strong> địa điểm trong danh sách muốn
-          đi.
+      <h3>Muốn đi ({mine.wantToGo.length})</h3>
+      {mine.wantToGo.length > 0 ? (
+        <ul className="visited-place-list">
+          {mine.wantToGo.map((place) => (
+            <li key={place.id}>
+              <button
+                type="button"
+                className="button-text"
+                onClick={() => onOpen(place.id)}
+              >
+                {place.name}
+              </button>
+              <span>
+                {typeLabel(place.type)} · {districtLabel(place.district)}
+              </span>
+            </li>
+          ))}
+        </ul>
+      ) : (
+        <p className="empty-state">
+          Mở một địa điểm và bấm “Muốn đi” để lưu vào đây.
         </p>
       )}
     </section>
@@ -292,8 +321,10 @@ function MyPlacesSection({ token }: { readonly token: string }) {
 
 export default function PlacesPage({
   accessToken = null,
+  onSignIn,
 }: {
   readonly accessToken?: string | null;
+  readonly onSignIn?: () => void;
 }) {
   const [filters, setFilters] = useState<PlaceFilters>({});
   const [places, setPlaces] = useState<PlacePreview[]>([]);
@@ -446,6 +477,7 @@ export default function PlacesPage({
               place={detail}
               onBack={closePlace}
               accessToken={accessToken}
+              onSignIn={onSignIn}
             />
           ) : null}
         </section>
@@ -506,7 +538,9 @@ export default function PlacesPage({
         </section>
       )}
 
-      {accessToken && !showDetail && <MyPlacesSection token={accessToken} />}
+      {accessToken && !showDetail && (
+        <MyPlacesSection token={accessToken} onOpen={openPlace} />
+      )}
 
       <footer className="credits">
         Dữ liệu địa điểm:{' '}
