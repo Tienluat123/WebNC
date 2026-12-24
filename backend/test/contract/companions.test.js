@@ -45,6 +45,7 @@ async function serve(
   });
   return {
     store,
+    /** @param {string} [path] @param {{method?:string,token?:string,body?:unknown}} [options] */
     call(path = '', { method = 'GET', token = 'a', body } = {}) {
       return fetch(
         `http://127.0.0.1:${server.address().port}/companions${path}`,
@@ -274,6 +275,7 @@ test(
   'a concurrent score is refused and opt-out during scoring removes the person before returning',
   { timeout: 5000 },
   async (t) => {
+    /** @type {(value:ReturnType<typeof scores>)=>void} */
     let finish;
     let started;
     const ready = new Promise((resolve) => {
@@ -310,6 +312,7 @@ test(
   'withdrawn caller consent during scoring prevents returning matches',
   { timeout: 5000 },
   async (t) => {
+    /** @type {(value:ReturnType<typeof scores>)=>void} */
     let finish;
     let started;
     const ready = new Promise((resolve) => {

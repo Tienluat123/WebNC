@@ -12,7 +12,10 @@ export function companionFixture() {
       {
         id: companionIds[index],
         enabled: letter !== 'c',
-        interests: index === 3 ? ['parks'] : ['museum'],
+        interests:
+          /** @type {import('../../src/companions/types.ts').Interest[]} */ (
+            index === 3 ? ['parks'] : ['museum']
+          ),
         userId: `synthetic-user-${letter}`,
         email: companionPrivateText,
         name: companionPrivateText,
