@@ -456,6 +456,11 @@ pricing/reference configuration, live checks, SLO/alerts and submission remain p
 - Node 22.23.2 and npm 10.9.8: `npm run check` passed 359/359 tests, lint,
   format, types and build. PR #69 CI checks and SonarCloud passed. The published
   eval scored 21/21 calls valid (100%), then 28/28 on one bounded rerun; both
-  runs had zero plan violations. All seven provider requests returned HTTP 429
-  in each run, so the independent model-contribution gate failed at 0/7.
+  runs had zero plan violations. All seven travel requests ended on HTTP 429 in
+  each run, so the independent model-contribution gate failed at 0/7. The rerun
+  still had some successful model calls (41,378 input tokens) before the errors.
   The PR stays Draft; no further provider calls were made.
+- The 429s point to the daily quota, not the per-minute one: the client retries a
+  per-minute 429 up to ten times but stops at once on a `PerDay` one, and most
+  requests stopped after a single attempt. The report does not store the quota id,
+  so this is inferred. Daily quotas reset at midnight Pacific time.
