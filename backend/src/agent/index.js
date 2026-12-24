@@ -218,6 +218,7 @@ function systemPrompt(phase) {
     'Never request or output user IDs, group IDs, names or email addresses.',
     'Money is calculated only by compute_cost; do not calculate or provide totals yourself.',
     'All tool arguments must use the exact schemas provided.',
+    'For get_profile, member is always "self": the backend resolves the group from the authenticated session, never from this argument.',
   ];
   if (phase === 'candidates') {
     return [
@@ -608,7 +609,11 @@ async function runAgentLoop(options) {
       let limited = false;
       for (const name of ['get_profile', 'search_places', 'get_menu']) {
         const args =
-          name === 'get_menu' ? { placeId: candidateResults[0]?.id } : {};
+          name === 'get_profile'
+            ? { member: 'self' }
+            : name === 'get_menu'
+              ? { placeId: candidateResults[0]?.id }
+              : {};
         const result = await callTool(
           { name, args },
           CANDIDATE_TOOLS,
@@ -737,7 +742,7 @@ async function runAgentLoop(options) {
         continue;
       if (toolCalls >= scheduleToolCap) break;
       const result = await callTool(
-        { name, args: {} },
+        { name, args: name === 'get_profile' ? { member: 'self' } : {} },
         new Set([name]),
         null,
         'backend',

@@ -184,7 +184,7 @@ test('publishing an ad leaves all seven planner tool results unchanged', async (
   const { call, feed, post, reader } = await serve(t);
   const plan = createMockPlan();
   const args = {
-    get_profile: {},
+    get_profile: { member: 'self' },
     search_places: {},
     get_menu: { placeId: 'mock-place-1' },
     get_weather: { date: '2026-12-01' },

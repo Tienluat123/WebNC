@@ -30,7 +30,7 @@ Dùng [types.ts](types.ts), [schemas.js](schemas.js) và [validate.js](validate.
 
 | Tool              | Args                                                             | Result                                                                |
 | ----------------- | ---------------------------------------------------------------- | --------------------------------------------------------------------- |
-| `get_profile`     | `{}`                                                             | Members: alias, interests, visitedPlaceIds                            |
+| `get_profile`     | `{ member: 'self' }`                                             | Members: alias, interests, visitedPlaceIds                            |
 | `search_places`   | type/district/priceLevel tùy chọn; date và atMinute phải cùng có | datasetVersion + places, không có menu hay nhóm                       |
 | `get_menu`        | placeId                                                          | placeId, ticketPriceVnd, items                                        |
 | `get_travel_time` | fromPlaceId, toPlaceId                                           | minutes từ matrix                                                     |
@@ -41,6 +41,9 @@ Dùng [types.ts](types.ts), [schemas.js](schemas.js) và [validate.js](validate.
 Chạy `parseToolArgs(name, args)` trước khi thực thi tool và `parseToolResult(name, result)`
 trước khi gửi kết quả cho model. Lỗi schema có code `INVALID_SCHEMA` và danh sách
 path/keyword; lỗi data reader có code cụ thể, không tự bịa dữ liệu thiếu.
+`member: 'self'` là dấu hiệu cố định cho session hiện tại để khớp định dạng tool
+log của eval. Nó không chọn thành viên: `get_profile` luôn đọc nhóm từ
+`SessionContext` đã xác thực và từ chối mọi giá trị `member` khác.
 
 [Mock](../data/mock/dataset.js): 12 nơi, 2 ca/ngày, một ca đóng Chủ nhật, matrix có
 `mock-start`, forecast cố định 01–07/12/2026 (02/12 lúc 15:00 mưa 80%), 4 người khác caps
