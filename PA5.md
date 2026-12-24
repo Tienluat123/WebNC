@@ -101,7 +101,10 @@ See [definitions, privacy and verification](docs/contract/observability.md).
 Apply the run-event and account-role migrations before deployment, then provision
 and verify the admin grading account. Supabase user metadata does not grant a
 role. Credentials belong only in the ignored private `ACCESS.md` and submission ZIP.
-The four live sign-ins remain unverified.
+Four new dedicated grading accounts passed real password login and deployed
+profile requests at 2026-12-24T01:26:01.109Z. The admin gate returned 200
+for admin and 404 for the two members/business; both members read the same
+two-member group. Credentials remain only in private ACCESS.md.
 
 The optional backend `OBS_INPUT_USD_PER_MILLION`, `OBS_OUTPUT_USD_PER_MILLION`
 and `OBS_COST_CAP_USD` settings are unconfigured by default. Missing usage/prices,
@@ -112,3 +115,45 @@ Local validation: 348/348 tests and all project checks, disposable PostgreSQL an
 Chrome at desktop/390 px. The test database used a fake model, synthetic rates,
 a fixed clock and synthetic plan storage; those results are functional evidence,
 not the real-agent/manual study or live SLO evidence.
+
+## SLO and alert
+
+**SLO:** at least 90% of completed backend model requests succeed within 60,000 ms,
+measured over one hour with at least five samples. The measurement uses
+`model_call`, including provider retries/failures, and excludes user interaction.
+It is separate from the dashboard's time-to-Save metric.
+
+The opt-in [GitHub Actions watcher](.github/workflows/slo.yml) checks every
+15 minutes at minutes 07/22/37/52 UTC. Each check measures `[bucket end - 1 hour,
+bucket end)` at the preceding quarter-hour; history records the actual check time.
+Below five samples is insufficient, not healthy. A missed SLO sends one private
+SMTP email with a one-hour normal-alert cooldown and a persistent unique-bucket
+claim. `alert_fired` records the alert ID and exact relay-acceptance timestamp.
+Render Free's blocked SMTP ports are avoided by running the watcher in Actions.
+
+History is the **SLO and alert** section of the admin dashboard, backed by
+`GET /admin/observability/alerts`. It shows the latest measured check, stale results,
+and 20 pending/sent/failed records. Intentional tests are labelled separately and
+never create planner events or replace measured check history. No email address
+or SMTP credential is exposed by this API.
+
+**Verification:** 358/358 tests and all local checks passed. Disposable PostgreSQL
+verified concurrent claims, cooldown, browser-role denial and HTTP history; Chrome
+verified labelled delivery states, insufficient/stale warnings and a 390 px layout.
+All senders/events in those checks were synthetic. **Still required:** apply the
+migration on the deployment database, configure private GitHub database/SMTP
+secrets, enable the watcher and receive one real explicitly labelled test email.
+Record its alert ID and matching log/history timestamp here before claiming #40
+complete. No notification has been sent to a real recipient by this work.
+
+See the [SLO contract and setup](docs/contract/slo.md). No live alert evidence or
+completion credit is claimed yet.
+
+## Live run logging acceptance (#38)
+
+The deployment was verified at commit `67ca08a84247bb5908af9bf2e32093634b4b638d`
+with health/version HTTP 200. At 2026-12-23T18:03:20.127Z, a single database read
+verified run `698090f4-f625-489d-a6ea-3ed30a0f706c`: 23 ordered events from
+`request_opened` to `plan_saved`, including `validator_run` and `schedule_edited`.
+All event metrics passed the closed privacy schema. This is a real manual Save,
+not the ten-request AI/manual study or the final tagged-release evidence.

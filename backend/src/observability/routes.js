@@ -1,4 +1,9 @@
 import express from 'express';
+import Ajv from 'ajv';
+import { SLO, sloHistorySchema } from './slo-schemas.js';
+const validSloHistory = new Ajv({ allErrors: true, format: 'full' }).compile(
+  sloHistorySchema,
+);
 import { createAuthMiddleware } from '../auth/middleware.js';
 import { requireRole } from '../auth/roles.js';
 import { Problem } from '../errors.js';
@@ -65,7 +70,7 @@ function projectEvent(value) {
   };
 }
 
-/** @param {{verifyToken?: (token:string)=>Promise<{userId:string}|null>, loadRole?: (id:string)=>Promise<unknown>, reader?: import('./dashboard-types.ts').ObservabilityReader, now?:()=>number, pricing?: import('./dashboard-types.ts').CostOptions['pricing'], capUsd?: number|null}} options */
+/** @param {{verifyToken?: (token:string)=>Promise<{userId:string}|null>, loadRole?: (id:string)=>Promise<unknown>, reader?: import('./dashboard-types.ts').ObservabilityReader, now?:()=>number, pricing?: import('./dashboard-types.ts').CostOptions['pricing'], capUsd?: number|null, sloStore?: Pick<import('./slo-types.ts').SloStore,'lastCheck'|'listAlerts'>}} options */
 export function createObservabilityRouter({
   verifyToken,
   loadRole,
@@ -73,6 +78,7 @@ export function createObservabilityRouter({
   now = Date.now,
   pricing = {},
   capUsd = null,
+  sloStore,
 } = {}) {
   const router = express.Router({ caseSensitive: true, strict: true });
   const authenticate = createAuthMiddleware(verifyToken ?? (async () => null));
@@ -127,6 +133,21 @@ export function createObservabilityRouter({
         metrics,
         runs,
       });
+    } catch {
+      throw unavailable();
+    }
+  });
+  router.get('/alerts', async (req, res) => {
+    parameters(req, []);
+    if (!sloStore) throw unavailable();
+    try {
+      const [lastCheck, alerts] = await Promise.all([
+        sloStore.lastCheck(),
+        sloStore.listAlerts(),
+      ]);
+      const history = { definition: SLO, lastCheck, alerts };
+      if (!validSloHistory(history)) throw unavailable();
+      res.json(history);
     } catch {
       throw unavailable();
     }

@@ -128,3 +128,25 @@
     margin-top: 6px;
   }
 }
+
+.obs-alerts {
+  margin-block: 1.5rem;
+  padding: 1rem;
+  border: 1px solid var(--border, #d7e5dc);
+  border-radius: 12px;
+}
+.obs-alert-list {
+  padding-left: 1.25rem;
+}
+.obs-alert-list li {
+  padding: 0.75rem;
+  margin-block: 0.5rem;
+  border-bottom: 1px solid var(--border, #d7e5dc);
+}
+.obs-alert-list code {
+  overflow-wrap: anywhere;
+}
+.obs-slo-check,
+.obs-alerts .obs-warning {
+  padding: 0.75rem;
+}

@@ -52,3 +52,24 @@ test('admin client sends read-only authenticated requests and refuses private or
     (error) => error instanceof ObservabilityError && error.status === 404,
   );
 });
+
+test('alert-history client uses the authenticated read boundary and rejects private extra fields', async (t) => {
+  const original = globalThis.fetch;
+  t.after(() => {
+    globalThis.fetch = original;
+  });
+  const { SLO } = await import('../../src/observability/slo-schemas.js');
+  const history = { definition: SLO, lastCheck: null, alerts: [] };
+  globalThis.fetch = async (url, options) => {
+    assert.equal(String(url), '/admin/observability/alerts');
+    assert.equal(options.method, 'GET');
+    assert.equal(options.headers.Authorization, 'Bearer synthetic-admin');
+    assert.equal(options.body, undefined);
+    return Response.json(history);
+  };
+  const client = createObservabilityClient('synthetic-admin');
+  assert.deepEqual(await client.alerts(), history);
+  globalThis.fetch = async () =>
+    Response.json({ ...history, email: 'private@example.invalid' });
+  await assert.rejects(client.alerts(), /đúng định dạng/);
+});

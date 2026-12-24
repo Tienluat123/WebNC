@@ -12,6 +12,7 @@ import { createPostgresProfilesStore } from './profile/postgres-store.js';
 import { createPostgresPlansStore } from './plans/postgres-store.js';
 import { createPostgresRunEventsStore } from './observability/postgres-store.js';
 import { createRunEvents } from './observability/service.js';
+import { createPostgresSloStore } from './observability/slo-store.js';
 import { createPostgresObservabilityReader } from './observability/read-store.js';
 import { withGroupStore } from './data/group-reader.js';
 import { withLiveWeather } from './data/weather.js';
@@ -39,6 +40,7 @@ const WEB_MODEL_ATTEMPTS = 6;
  *     loadRole?: (id: string) => Promise<unknown>,
  *     reader?: import('./observability/dashboard-types.ts').ObservabilityReader,
  *     pricing?: import('./observability/dashboard-types.ts').CostOptions['pricing'],
+ *     sloStore?: Pick<import('./observability/slo-types.ts').SloStore,'lastCheck'|'listAlerts'>,
  *     capUsd?: number|null
  *   },
  *   planner?: {
@@ -152,6 +154,9 @@ export function createBackend({
         observability?.reader ??
         (database ? createPostgresObservabilityReader(database) : null),
       now,
+      sloStore:
+        observability?.sloStore ??
+        (database ? createPostgresSloStore(database) : null),
       ...observabilityCosts(env),
       ...(observability?.pricing ? { pricing: observability.pricing } : {}),
       ...(observability?.capUsd !== undefined
