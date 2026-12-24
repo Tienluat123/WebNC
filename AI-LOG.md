@@ -496,8 +496,9 @@ pricing/reference configuration, live checks, SLO/alerts and submission remain p
 ## 2026-12-24 — Shared editing on the profile contract fix (#44)
 
 - Merged main `2806682` (PR #69) into the #44 branch without conflicts. The earlier
-  eval on this PR failed only on `get_profile` calls without `member`, which that
-  PR fixes; no eval data or validator was changed here.
+  eval on this PR failed the structure score on `get_profile` calls without
+  `member`, which that PR fixes. All seven requests in that run also ended on HTTP
+  429 (0/7 model plans). No eval data or validator was changed here.
 - Read the shared-edit store, service and web editor again; no change was needed.
 - Node 22.23.2, npm 10.9.8: lint, format, types, 366/366 tests and build passed.
   The real-model eval runs in the PR.
