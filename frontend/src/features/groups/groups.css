@@ -176,6 +176,7 @@
 }
 .inline-form input {
   flex: 1;
+  min-width: 0;
 }
 .inline-form button {
   flex-shrink: 0;
@@ -327,7 +328,63 @@
 .my-groups small {
   color: var(--muted);
 }
-.groups-page > .create-join {
+/* The group list and the forms share a row of equal height; the profile takes
+   the next row, so both edges of the page stay flush. */
+.groups-overview {
+  display: grid;
+  gap: 24px;
+}
+.groups-overview > .group-card,
+.groups-overview > .create-join {
+  min-width: 0;
+  max-width: none;
+  margin: 0;
+}
+.groups-overview h2 {
+  margin: 0;
+}
+.groups-overview .my-groups {
+  margin-top: 16px;
+}
+@media (min-width: 801px) {
+  .groups-overview {
+    grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
+  }
+  .groups-overview > .account-profile {
+    grid-column: 1 / -1;
+  }
+  /* The row keeps its height on either form tab and for any number of groups. */
+  .groups-overview > .create-join {
+    min-height: 344px;
+  }
+  .my-groups,
+  .shared-plans {
+    margin-inline: -4px;
+    padding: 4px;
+    overflow-y: auto;
+    scrollbar-width: thin;
+    scrollbar-color: #b9c8cb transparent;
+  }
+  /* Part of the next entry stays visible to show that the list scrolls. */
+  .my-groups {
+    max-height: 249px;
+  }
+  .groups-overview .my-groups {
+    margin-top: 12px;
+  }
+  .shared-plans {
+    max-height: 400px;
+  }
+  /* Without a group the forms come first, beside the profile. */
+  .groups-overview.no-groups {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .groups-overview.no-groups > .account-profile {
+    grid-column: auto;
+    align-content: start;
+  }
+}
+.groups-overview + .companion-discovery > summary {
   margin-top: 24px;
 }
 
@@ -346,7 +403,20 @@
 }
 
 .invite-card {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px 24px;
   margin-bottom: 24px;
+}
+.invite-card h2,
+.invite-card p {
+  margin: 0;
+}
+.invite-card h2 + p {
+  margin-top: 6px;
+  color: var(--muted);
 }
 
 .budget-facts {
@@ -396,6 +466,7 @@
 }
 .account-profile {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: 14px;
   margin-top: 24px;
 }
