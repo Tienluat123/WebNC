@@ -5,6 +5,21 @@ Earlier history: [PA3](docs/pa3/AI-LOG.md), [PA2](docs/pa2/AI-LOG.md).
 Each entry names the tool, the part it was used for, what changed, what the team
 rejected and why, and what was verified. Leave out Rejected when nothing was.
 
+## 2026-12-29 — An aligned place page for #119 (Luật)
+
+**Place detail · Claude Code**
+
+- Changed: Luật saw that the page looked off balance. The photo and the summary now start
+  and end on the same lines, opening hours and menu share one height, the review takes a
+  full row, and every gap is 24 px. Long names use the full width before wrapping.
+  At Luật's request the opening hours mark today, by the date in Ho Chi Minh City,
+  the top card says when the place next closes or opens, and a button opens directions.
+- Rejected: fixing only the top card, as Claude Code first proposed. Screenshots showed the
+  larger gap at the bottom, beside the review.
+- Verified: 8 new tests for the hours and the directions link, written first; 403/403 tests, lint, format, types and build. Chrome
+  with the class places from 320 to 1440 px: a long name, no photo, free entry and a
+  checked-in place. Not tested on the deployment.
+
 ## 2026-12-29 — A balanced group page for #117 (Luật)
 
 **Group page and local proxy · Claude Code**

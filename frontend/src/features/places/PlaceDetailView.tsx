@@ -13,7 +13,8 @@ import {
   PRICE_LEVEL_LABEL,
 } from '../../utils/labels';
 import PlacePhoto from '../../utils/PlacePhoto';
-import { isOpenAt } from '../../utils/openNow';
+import { isOpenAt, nextChangeText, weekdayAt } from '../../utils/openNow';
+import { directionsUrl } from '../../utils/links';
 import PlaceMap from './PlaceMap';
 
 const DAY_NAMES = ['Thứ 2', 'Thứ 3', 'Thứ 4', 'Thứ 5', 'Thứ 6', 'Thứ 7', 'CN'];
@@ -102,6 +103,9 @@ export default function PlaceDetailView({
     );
   }
 
+  const nextChange = nextChangeText(place.openingHours);
+  const directions = directionsUrl(place);
+
   return (
     <div className="place-detail">
       <button className="back-btn" onClick={onBack}>
@@ -128,6 +132,7 @@ export default function PlaceDetailView({
             >
               {isOpenAt(place.openingHours) ? 'Đang mở' : 'Đang đóng'}
             </span>
+            {nextChange && <span className="next-change">{nextChange}</span>}
             {place.typicalDurationMinutes && (
               <span>Ghé khoảng {place.typicalDurationMinutes} phút</span>
             )}
@@ -137,39 +142,49 @@ export default function PlaceDetailView({
               Vé vào cửa: <strong>{formatVnd(place.ticketPriceVnd)}</strong>
             </p>
           )}
-          {!accessToken && onSignIn && (
-            <div className="place-actions">
+          <div className="place-actions">
+            {!accessToken && onSignIn && (
               <button type="button" onClick={onSignIn}>
                 Đăng nhập để lưu và check-in
               </button>
-            </div>
-          )}
-          {accessToken && (
-            <div className="place-actions" aria-label="Địa điểm của tôi">
-              <button
-                type="button"
-                className={activity?.wantToGo ? 'button-primary' : ''}
-                disabled={busy || !activity}
-                onClick={() =>
-                  updateActivity(() =>
-                    setWantToGo(accessToken, place.id, !activity?.wantToGo),
-                  )
-                }
+            )}
+            {accessToken && (
+              <>
+                <button
+                  type="button"
+                  className={activity?.wantToGo ? 'button-primary' : ''}
+                  disabled={busy || !activity}
+                  onClick={() =>
+                    updateActivity(() =>
+                      setWantToGo(accessToken, place.id, !activity?.wantToGo),
+                    )
+                  }
+                >
+                  {activity?.wantToGo ? 'Bỏ khỏi muốn đi' : 'Muốn đi'}
+                </button>
+                <button
+                  type="button"
+                  className={activity?.checkedInAt ? 'button-primary' : ''}
+                  disabled={busy || !activity || !!activity.checkedInAt}
+                  onClick={() =>
+                    updateActivity(() => checkIn(accessToken, place.id))
+                  }
+                >
+                  {activity?.checkedInAt ? 'Đã check-in' : 'Check-in tại đây'}
+                </button>
+              </>
+            )}
+            {directions && (
+              <a
+                className="button-link"
+                href={directions}
+                target="_blank"
+                rel="noreferrer"
               >
-                {activity?.wantToGo ? 'Bỏ khỏi muốn đi' : 'Muốn đi'}
-              </button>
-              <button
-                type="button"
-                className={activity?.checkedInAt ? 'button-primary' : ''}
-                disabled={busy || !activity || !!activity.checkedInAt}
-                onClick={() =>
-                  updateActivity(() => checkIn(accessToken, place.id))
-                }
-              >
-                {activity?.checkedInAt ? 'Đã check-in' : 'Check-in tại đây'}
-              </button>
-            </div>
-          )}
+                Chỉ đường
+              </a>
+            )}
+          </div>
         </div>
       </div>
 
@@ -189,17 +204,27 @@ export default function PlaceDetailView({
           <table className="hours-table">
             <tbody>
               {place.openingHours.map((day) => (
-                <tr key={day.weekday}>
+                <tr
+                  key={day.weekday}
+                  aria-current={
+                    day.weekday === weekdayAt() ? 'date' : undefined
+                  }
+                >
                   <th scope="row">{DAY_NAMES[day.weekday - 1]}</th>
                   <td>
-                    {day.intervals.length === 0
-                      ? 'Đóng cửa'
-                      : day.intervals
-                          .map(
-                            (iv) =>
-                              `${toTime(iv.startMinute)} – ${toTime(iv.endMinute)}`,
-                          )
-                          .join(', ')}
+                    <span>
+                      {day.intervals.length === 0
+                        ? 'Đóng cửa'
+                        : day.intervals
+                            .map(
+                              (iv) =>
+                                `${toTime(iv.startMinute)} – ${toTime(iv.endMinute)}`,
+                            )
+                            .join(', ')}
+                    </span>
+                    {day.weekday === weekdayAt() && (
+                      <span className="today-badge">Hôm nay</span>
+                    )}
                   </td>
                 </tr>
               ))}

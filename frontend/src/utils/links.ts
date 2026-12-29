@@ -1,3 +1,5 @@
+import type { PlacePreview } from '../api/places';
+
 export function inviteUrl(groupId: string, inviteToken: string) {
   return `${window.location.origin}/?group=${encodeURIComponent(groupId)}&token=${encodeURIComponent(inviteToken)}`;
 }
@@ -56,4 +58,17 @@ export function parseInviteLink(value: string) {
   } catch {
     return null;
   }
+}
+
+/** Google Maps directions; rough coordinates give way to the address. */
+export function directionsUrl(
+  place: Pick<PlacePreview, 'name' | 'address' | 'location'>,
+) {
+  const { name, address, location } = place;
+  const destination =
+    location && (location.precision === 'poi' || !address)
+      ? `${location.latitude},${location.longitude}`
+      : address && `${name}, ${address}`;
+  if (!destination) return null;
+  return `https://www.google.com/maps/dir/?${new URLSearchParams({ api: '1', destination })}`;
 }
