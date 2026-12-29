@@ -69,5 +69,11 @@ export function emailParts(email: string): [string, string] {
   return at < 0 ? [email, ''] : [email.slice(0, at), email.slice(at)];
 }
 
+/** The letter shown for an account: the first letter or digit of its name. */
+export function accountInitial(email: string | null): string {
+  const [name] = emailParts(email ?? '');
+  return /[\p{L}\p{N}]/u.exec(name)?.[0].toLocaleUpperCase('vi-VN') ?? '?';
+}
+
 /** The short group code shown in the group list and the header. */
 export const groupCode = (groupId: string) => groupId.slice(0, 8);

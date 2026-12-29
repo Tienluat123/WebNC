@@ -7,13 +7,15 @@ import {
   useRef,
   useState,
 } from 'react';
+import AccountMenu from './AccountMenu';
 import AppFooter from './AppFooter';
 import PlacesPage from './features/places/PlacesPage';
 import GroupsPage from './features/groups/GroupsPage';
 import type { PlannerPageProps } from './features/planner/PlannerPage';
 import type { PlannerSession, Plan } from './api/plans';
 import type { PlacePreview } from './api/places';
-import { emailParts, groupCode } from './utils/labels';
+import { supabase } from './api/supabase';
+import { signOut } from './utils/signOut';
 import { startTab, withoutPlan, withPlan, type AppTab } from './utils/links';
 
 const TAB_KEY = 'travel-planner-tab';
@@ -80,7 +82,6 @@ export default function App({
   const [groupSession, setGroupSession] = useState<PlannerSession | null>(null);
   const [signedIn, setSignedIn] = useState(false);
   const [email, setEmail] = useState<string | null>(null);
-  const [emailName, emailDomain] = emailParts(email ?? 'Đã đăng nhập');
   const [accessToken, setAccessToken] = useState<string | null>(null);
   const authToken = plannerSession?.accessToken ?? accessToken;
   const [adminToken, setAdminToken] = useState<string | null>(null);
@@ -196,6 +197,22 @@ export default function App({
     // A reload must not reopen the plan that was just left.
     setAddress('');
   }
+  /** Signing out closes the open plan and shows the sign-in form. */
+  async function leaveAccount() {
+    if (
+      working &&
+      !window.confirm(
+        'Đăng xuất sẽ đóng lịch đang lập trên màn hình. Tiếp tục?',
+      )
+    )
+      return true;
+    if (!supabase || !(await signOut(supabase))) return false;
+    returnToPlanner.current = false;
+    startNewPlan();
+    setWorking(false);
+    openPage('groups');
+    return true;
+  }
   return (
     <>
       <a className="skip-link" href="#main-content">
@@ -271,40 +288,34 @@ export default function App({
               </button>
             )}
           </nav>
-          <button
-            className={
-              signedIn ? 'workspace-status' : 'workspace-status signed-out'
-            }
-            type="button"
-            title={signedIn ? (email ?? undefined) : undefined}
-            onClick={() => setTab('groups')}
-          >
-            <span
-              className={session ? 'status-dot connected' : 'status-dot'}
-              aria-hidden="true"
+          {signedIn ? (
+            <AccountMenu
+              email={email}
+              groupId={session?.groupId}
+              admin={canObserve}
+              onGroups={() => setTab('groups')}
+              onSignOut={leaveAccount}
             />
-            {signedIn ? (
-              <span className="account-text">
-                <span className="account-email">
-                  <span>{emailName}</span>
-                  <span>{emailDomain}</span>
-                </span>
-                <small>
-                  {session
-                    ? `Nhóm ${groupCode(session.groupId)}`
-                    : 'Chưa chọn nhóm'}
-                  {canObserve && <span className="admin-badge">Admin</span>}
-                </small>
-              </span>
-            ) : (
-              'Đăng nhập'
-            )}
-          </button>
+          ) : (
+            <button
+              className="workspace-status signed-out"
+              type="button"
+              onClick={() => setTab('groups')}
+            >
+              Đăng nhập
+            </button>
+          )}
         </div>
       </header>
       <div id="main-content" tabIndex={-1}>
         {tab === 'observability' && (
-          <Suspense fallback={<output>Đang mở trang theo dõi…</output>}>
+          <Suspense
+            fallback={
+              <main className="page-loading">
+                <output>Đang mở trang theo dõi…</output>
+              </main>
+            }
+          >
             <ObservabilityPage token={authToken} />
           </Suspense>
         )}
@@ -315,7 +326,7 @@ export default function App({
           {plannerOpened && (
             <Suspense
               fallback={
-                <main>
+                <main className="page-loading">
                   <p role="status">Đang mở không gian lập lịch…</p>
                 </main>
               }
@@ -337,7 +348,13 @@ export default function App({
           )}
         </div>
         {tab === 'posts' && (
-          <Suspense fallback={<p role="status">Đang tải bài đăng…</p>}>
+          <Suspense
+            fallback={
+              <main className="page-loading">
+                <p role="status">Đang tải bài đăng…</p>
+              </main>
+            }
+          >
             <PostsPage token={accessToken} onSignIn={() => setTab('groups')} />
           </Suspense>
         )}
