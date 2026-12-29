@@ -376,6 +376,20 @@
   font-weight: 500;
   width: 72px;
 }
+.hours-table tr[aria-current] > * {
+  color: var(--accent-dark);
+  font-weight: 700;
+}
+.today-badge {
+  float: right;
+  margin-left: 8px;
+  padding: 0 8px;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  color: var(--accent-dark);
+  background: var(--accent-soft);
+  border-radius: 999px;
+}
 .menu-list {
   list-style: none;
   padding: 0;
