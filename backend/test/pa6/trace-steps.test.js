@@ -5,6 +5,8 @@ import {
   countSteps,
   durationShare,
   longestStep,
+  stepFailed,
+  stepTime,
   stepKind,
 } from '../../../frontend/src/utils/traceSteps.ts';
 
@@ -63,4 +65,25 @@ test('the legend counts the four kinds and leaves the others out', () => {
     ]),
     { model: 0, tool: 2, validator: 1, repair: 0 },
   );
+});
+
+test('only steps that went wrong are marked as failed', () => {
+  const failed = (event, metrics) => stepFailed({ event, metrics });
+  assert.equal(failed('model_call', { ok: true }), false);
+  assert.equal(failed('model_call', { ok: false }), true);
+  assert.equal(failed('tool_call', { ok: true, schemaValid: true }), false);
+  assert.equal(failed('tool_call', { ok: true, schemaValid: false }), true);
+  assert.equal(failed('tool_call', { ok: false, schemaValid: true }), true);
+  assert.equal(failed('validator_run', { valid: true }), false);
+  assert.equal(failed('validator_run', { valid: false }), true);
+  assert.equal(failed('run_limited', { reason: 'timeout' }), true);
+  assert.equal(failed('repair_round', { round: 1 }), false);
+});
+
+test('short durations read in milliseconds and long ones in seconds', () => {
+  assert.equal(stepTime(12.31), '12 ms');
+  assert.equal(stepTime(0.4), '< 1 ms');
+  assert.equal(stepTime(999.7), '1 giây');
+  assert.equal(stepTime(2134.52), '2,1 giây');
+  assert.equal(stepTime(0), '0 ms');
 });

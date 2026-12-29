@@ -3,6 +3,7 @@ import {
   createObservabilityClient,
   type SloHistory,
 } from '../../api/observability';
+import Meter from './Meter';
 
 const time = (value: string) =>
   new Intl.DateTimeFormat('vi-VN', {
@@ -11,11 +12,13 @@ const time = (value: string) =>
     timeStyle: 'medium',
   }).format(new Date(value));
 const delivery = {
-  pending: 'Đang chờ xác nhận gửi',
-  sent: 'Máy chủ email đã chấp nhận',
-  failed: 'Gửi thất bại',
+  pending: 'Đang chờ gửi email',
+  sent: 'Đã gửi email',
+  failed: 'Email gửi lỗi',
 };
 const status = { met: 'Đạt', missed: 'Không đạt', insufficient: 'Chưa đủ mẫu' };
+
+const tone = { met: 'obs-good', missed: 'obs-bad', insufficient: '' };
 
 export default function AlertHistory({
   token,
@@ -52,86 +55,110 @@ export default function AlertHistory({
     return () => controller.abort();
   }, [token, refresh]);
   return (
-    <section className="obs-alerts" aria-label="SLO và lịch sử cảnh báo">
-      <h2>SLO và cảnh báo</h2>
-      <p>
-        Ít nhất 90% lượt gọi model thành công trong 60 giây, trên cửa sổ 1 giờ
-        và tối thiểu 5 mẫu. Kiểm tra mỗi 15 phút; không tính thời gian thao tác
-        của người dùng.
-      </p>
-      {loading && <output>Đang tải lịch sử cảnh báo…</output>}
-      {error && (
-        <p role="alert" className="error">
-          {error}
-        </p>
-      )}
-      {data && (
-        <>
-          {data.lastCheck ? (
-            <div
-              className={
-                data.lastCheck.status === 'missed'
-                  ? 'obs-warning'
-                  : 'obs-slo-check'
-              }
-            >
-              <strong>
-                {status[data.lastCheck.status]} · {data.lastCheck.good}/
-                {data.lastCheck.samples} mẫu đạt
-              </strong>
-              <p>
-                Kiểm tra lúc {time(data.lastCheck.checkedAt)} · Cửa sổ{' '}
-                {time(data.lastCheck.windowStart)} —{' '}
-                {time(data.lastCheck.windowEnd)}
-              </p>
-              {!data.lastCheck.deliveryConfigured && (
-                <p>Chưa cấu hình gửi email cho lần kiểm tra này.</p>
-              )}
-              {Date.now() - Date.parse(data.lastCheck.checkedAt) >
-                35 * 60_000 && (
-                <p className="error">
-                  Kết quả đã cũ hơn 35 phút. Cần kiểm tra job định kỳ.
-                </p>
-              )}
-            </div>
-          ) : (
-            <p>
-              Chưa có lần kiểm tra định kỳ nào. Trạng thái SLO chưa được xác
-              định.
-            </p>
-          )}
-          <h3>20 cảnh báo gần nhất</h3>
-          {data.alerts.length ? (
-            <ol className="obs-alert-list">
-              {data.alerts.map((alert) => (
-                <li key={alert.id}>
-                  <strong>
-                    {alert.intentional
-                      ? 'INTENTIONAL TEST — kiểm tra có chủ đích'
-                      : 'SLO không đạt'}
-                  </strong>
-                  <p>
-                    {delivery[alert.status]} · {alert.check.good}/
-                    {alert.check.samples} mẫu đạt
-                  </p>
-                  <p>
-                    Kiểm tra: {time(alert.check.checkedAt)}
-                    {alert.sentAt &&
-                      ` · Chấp nhận email: ${time(alert.sentAt)}`}
-                  </p>
-                  <code>{alert.id}</code>
-                </li>
-              ))}
-            </ol>
-          ) : (
-            <p>Chưa có cảnh báo được ghi nhận.</p>
-          )}
-          <p className="obs-note">
-            Giờ Việt Nam. “Đã chấp nhận” là phản hồi từ máy chủ email; chưa xác
-            nhận người nhận đã đọc. Cảnh báo thử không phải sự cố đo được.
+    <section
+      className="obs-panel obs-alerts"
+      aria-label="SLO và lịch sử cảnh báo"
+    >
+      <div>
+        <h2>SLO model</h2>
+        <p>90% lượt gọi model xong trong 60 giây</p>
+        {loading && <output>Đang tải lịch sử cảnh báo…</output>}
+        {error && (
+          <p role="alert" className="error">
+            {error}
           </p>
-        </>
-      )}
+        )}
+        {data && !data.lastCheck && (
+          <p className="obs-empty">Chưa có lần kiểm tra định kỳ nào.</p>
+        )}
+        {data?.lastCheck && (
+          <div className="obs-slo" data-status={data.lastCheck.status}>
+            <p className="obs-slo-result">
+              <strong>
+                {data.lastCheck.good}/{data.lastCheck.samples}
+              </strong>{' '}
+              lượt đạt{' '}
+              <span className={`obs-badge ${tone[data.lastCheck.status]}`}>
+                {status[data.lastCheck.status]}
+              </span>
+            </p>
+            {data.lastCheck.goodShare !== null && (
+              <Meter share={data.lastCheck.goodShare} />
+            )}
+            <p
+              title={`Từ ${time(data.lastCheck.windowStart)} đến ${time(data.lastCheck.windowEnd)}`}
+            >
+              Kiểm tra lúc {time(data.lastCheck.checkedAt)}
+            </p>
+            {!data.lastCheck.deliveryConfigured && (
+              <p>Chưa cấu hình gửi email cho lần kiểm tra này.</p>
+            )}
+            {Date.now() - Date.parse(data.lastCheck.checkedAt) >
+              35 * 60_000 && (
+              <p className="error">
+                Kết quả đã cũ hơn 35 phút. Cần kiểm tra job định kỳ.
+              </p>
+            )}
+          </div>
+        )}
+      </div>
+      <div>
+        <h2>20 cảnh báo gần nhất</h2>
+        {data && !data.alerts.length && (
+          <p className="obs-empty">Chưa có cảnh báo được ghi nhận.</p>
+        )}
+        {data && data.alerts.length > 0 && (
+          <ol className="obs-alert-list obs-scroll">
+            {data.alerts.map((alert) => (
+              <li key={alert.id}>
+                <details>
+                  <summary>
+                    <span
+                      className={`obs-badge ${alert.intentional ? '' : 'obs-bad'}`}
+                    >
+                      {alert.intentional
+                        ? 'INTENTIONAL TEST (thử có chủ đích)'
+                        : 'SLO không đạt'}
+                    </span>
+                    <span>
+                      <strong>
+                        {alert.check.good}/{alert.check.samples}
+                      </strong>{' '}
+                      lượt đạt
+                    </span>
+                    <span
+                      className={`obs-badge ${alert.status === 'failed' ? 'obs-bad' : alert.status === 'sent' ? 'obs-good' : ''}`}
+                    >
+                      {delivery[alert.status]}
+                    </span>
+                    <time dateTime={alert.createdAt}>
+                      {time(alert.createdAt)}
+                    </time>
+                  </summary>
+                  <dl className="obs-facts">
+                    <div>
+                      <dt>Kiểm tra lúc</dt>
+                      <dd>{time(alert.check.checkedAt)}</dd>
+                    </div>
+                    {alert.sentAt && (
+                      <div>
+                        <dt>Máy chủ email nhận lúc</dt>
+                        <dd>{time(alert.sentAt)}</dd>
+                      </div>
+                    )}
+                    <div>
+                      <dt>Mã cảnh báo</dt>
+                      <dd>
+                        <code>{alert.id}</code>
+                      </dd>
+                    </div>
+                  </dl>
+                </details>
+              </li>
+            ))}
+          </ol>
+        )}
+      </div>
     </section>
   );
 }

@@ -50,3 +50,24 @@ export function countSteps(steps: Step[]) {
   }
   return counts;
 }
+
+export function stepFailed({ event, metrics }: Step): boolean {
+  const m = metrics as { ok?: boolean; schemaValid?: boolean; valid?: boolean };
+  switch (event) {
+    case 'model_call':
+      return m.ok !== true;
+    case 'tool_call':
+      return m.ok !== true || m.schemaValid !== true;
+    case 'validator_run':
+      return m.valid !== true;
+    default:
+      return event === 'run_limited';
+  }
+}
+
+export function stepTime(milliseconds: number): string {
+  if (milliseconds > 0 && milliseconds < 1) return '< 1 ms';
+  const rounded = Math.round(milliseconds);
+  if (rounded < 1000) return `${rounded} ms`;
+  return `${new Intl.NumberFormat('vi-VN', { maximumFractionDigits: 1 }).format(milliseconds / 1000)} giây`;
+}
