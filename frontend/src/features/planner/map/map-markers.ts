@@ -123,7 +123,7 @@ export function placeChooserContent(
   for (const place of places) {
     const choice = document.createElement('button');
     choice.type = 'button';
-    choice.textContent = `${place.name} · ${typeLabel(place.type)}`;
+    choice.textContent = `${place.name} (${typeLabel(place.type)})`;
     choice.setAttribute('data-place-id', place.id);
     choice.addEventListener('click', () => onChoose(place.id));
     content.append(choice);

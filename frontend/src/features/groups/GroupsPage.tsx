@@ -11,6 +11,7 @@ import {
   type GroupView,
 } from '../../api/groups';
 import CopyButton from '../../utils/CopyButton';
+import { groupCode } from '../../utils/labels';
 import { inviteUrl, parseInviteLink } from '../../utils/links';
 import InterestsForm from './InterestsForm';
 import SharedPlans from './SharedPlans';
@@ -125,6 +126,7 @@ function GroupCard({
     (m) => m.memberRef === group.selfMemberRef,
   )?.capVnd;
   const lowestCap = Math.min(...group.members.map((m) => m.capVnd));
+  const capsDiffer = group.members.some((m) => m.capVnd !== lowestCap);
 
   async function handleCapSubmit(e: React.FormEvent) {
     e.preventDefault();
@@ -151,7 +153,9 @@ function GroupCard({
       <div className="group-header">
         <div>
           <h2 className="group-title">Chuyến đi của nhóm</h2>
-          <p className="group-id">Mã nhóm: {group.id}</p>
+          <p className="tags">
+            <span title={group.id}>Mã {groupCode(group.id)}</span>
+          </p>
         </div>
         <button
           type="button"
@@ -188,6 +192,9 @@ function GroupCard({
                     {m.memberRef === group.selfMemberRef && (
                       <span className="self-badge">Bạn</span>
                     )}
+                    {capsDiffer && m.capVnd === lowestCap && (
+                      <span className="lowest-badge">Thấp nhất</span>
+                    )}
                   </span>
                   <span className="member-cap">{formatVnd(m.capVnd)}</span>
                 </li>
@@ -212,10 +219,6 @@ function GroupCard({
           <section className="group-section">
             <dl className="budget-facts">
               <div>
-                <dt>Giới hạn của bạn</dt>
-                <dd>{ownCap === undefined ? '—' : formatVnd(ownCap)}</dd>
-              </div>
-              <div>
                 <dt>Mức đang áp dụng cho mỗi người</dt>
                 <dd>{formatVnd(lowestCap)}</dd>
               </div>
@@ -236,9 +239,6 @@ function GroupCard({
           <div className="own-settings group-section">
             <section className="own-panel">
               <h3>Giới hạn chi tiêu của bạn</h3>
-              <p className="budget-note">
-                Số tiền tối đa bạn muốn chi cho chuyến đi.
-              </p>
               <p className="own-value">
                 {ownCap === undefined ? '—' : formatVnd(ownCap)}
               </p>
@@ -420,16 +420,19 @@ function MyGroups({
 }) {
   return (
     <section className="group-card group-section" aria-label="Nhóm của tôi">
-      <h2>Nhóm của tôi</h2>
+      <h2>Nhóm của tôi ({groups.length})</h2>
       <ul className="my-groups">
         {groups.map((group) => (
           <li key={group.id}>
             <button type="button" onClick={() => onSelect(group)}>
-              <strong>
-                Ngân sách {formatVnd(group.totalBudgetVnd)} ·{' '}
-                {group.members.length} thành viên
-              </strong>
-              <small>Mã nhóm {group.id.slice(0, 8)}</small>
+              <span>
+                <small>Ngân sách</small>
+                <strong>{formatVnd(group.totalBudgetVnd)}</strong>
+              </span>
+              <span className="tags">
+                <span>{group.members.length} thành viên</span>
+                <span>Mã {groupCode(group.id)}</span>
+              </span>
             </button>
           </li>
         ))}
@@ -461,10 +464,12 @@ function InviteCard({
     }
   }
   return (
-    <section className="auth-form invite-card">
-      <h2>Bạn được mời vào một nhóm</h2>
-      <p>Tham gia để cùng xem ngân sách và lịch của nhóm.</p>
-      {error && <p className="error">{error}</p>}
+    <section className="group-card invite-card">
+      <div>
+        <h2>Bạn được mời vào một nhóm</h2>
+        <p>Tham gia để cùng xem ngân sách và lịch của nhóm.</p>
+        {error && <p className="error">{error}</p>}
+      </div>
       <button
         type="button"
         className="button-primary"
@@ -493,7 +498,8 @@ function GroupsHeading({ intro = true }: { readonly intro?: boolean }) {
 }
 
 function AccountProfile({ token }: { readonly token: string }) {
-  const [interests, setInterests] = useState<string[]>([]);
+  // Null until loaded: adding to an unknown list would replace the saved one.
+  const [interests, setInterests] = useState<string[] | null>(null);
   const [input, setInput] = useState('');
   const [error, setError] = useState('');
   const [busy, setBusy] = useState(true);
@@ -531,7 +537,9 @@ function AccountProfile({ token }: { readonly token: string }) {
       <p className="budget-note">
         Sở thích này được dùng mặc định khi bạn tạo hoặc tham gia nhóm mới.
       </p>
-      {interests.length > 0 ? (
+      {interests === null ? (
+        !error && <p className="interest-empty">Đang tải sở thích…</p>
+      ) : interests.length > 0 ? (
         <ul className="interest-list" aria-label="Sở thích hồ sơ">
           {interests.map((interest) => (
             <li key={interest}>
@@ -556,7 +564,7 @@ function AccountProfile({ token }: { readonly token: string }) {
         className="inline-form"
         onSubmit={(event) => {
           event.preventDefault();
-          if (input.trim()) void save([...interests, input]);
+          if (interests && input.trim()) void save([...interests, input]);
         }}
       >
         <input
@@ -565,14 +573,16 @@ function AccountProfile({ token }: { readonly token: string }) {
           value={input}
           onChange={(event) => setInput(event.target.value)}
           maxLength={200}
-          disabled={busy || interests.length >= 10}
+          disabled={busy || !interests || interests.length >= 10}
         />
         <button
           className="button-primary"
           type="submit"
-          disabled={busy || !input.trim() || interests.length >= 10}
+          disabled={
+            busy || !input.trim() || !interests || interests.length >= 10
+          }
         >
-          {busy ? 'Đang lưu…' : 'Thêm'}
+          {busy && interests ? 'Đang lưu…' : 'Thêm'}
         </button>
       </form>
       {error && (
@@ -590,10 +600,12 @@ export default function GroupsPage({
   onOpenPlan,
   onStartPlanning,
   onAuthChange,
+  onEmailChange,
   onAccessTokenChange,
 }: {
   onContextChange?: (session: PlannerSession | null) => void;
   onAuthChange?: (signedIn: boolean) => void;
+  onEmailChange?: (email: string | null) => void;
   onAccessTokenChange?: (token: string | null) => void;
   active?: boolean;
   onOpenPlan: (groupId: string, planId: string) => void;
@@ -623,6 +635,8 @@ export default function GroupsPage({
   const urlGroupId = link.groupId;
   const signedIn = !!session;
   useEffect(() => onAuthChange?.(signedIn), [signedIn, onAuthChange]);
+  const email = session?.user.email ?? null;
+  useEffect(() => onEmailChange?.(email), [email, onEmailChange]);
   useEffect(
     () => onAccessTokenChange?.(session?.access_token ?? null),
     [session?.access_token, onAccessTokenChange],
@@ -759,6 +773,8 @@ export default function GroupsPage({
 
   const userId = session.user.id;
   const accessToken = session.access_token;
+  // No group is open yet: show the list, the forms and the profile together.
+  const choosing = !group && (myGroups !== null || !!groupError);
   const outsideLinkedGroup =
     !!urlGroupId &&
     myGroups !== null &&
@@ -801,10 +817,6 @@ export default function GroupsPage({
       <div className="groups-head">
         <GroupsHeading intro={false} />
         <div className="groups-topbar">
-          <div>
-            <span className="group-label">Đang đăng nhập</span>
-            <p>{session.user.email}</p>
-          </div>
           <div className="groups-topbar-actions">
             <button type="button" onClick={showCompanions}>
               Tìm bạn đồng hành
@@ -839,31 +851,40 @@ export default function GroupsPage({
       ) : myGroups === null && !groupError ? (
         <p role="status">Đang tải nhóm của bạn…</p>
       ) : (
-        <>
-          {outsideLinkedGroup &&
-            (link.token ? (
-              <InviteCard
-                token={accessToken}
-                invite={{ groupId: urlGroupId, token: link.token }}
-                onGroup={choose}
-              />
-            ) : (
-              <p className="error">
-                Bạn chưa là thành viên của nhóm trong link này. Hãy xin trưởng
-                nhóm link mời.
-              </p>
-            ))}
-          {!!myGroups?.length && (
-            <MyGroups groups={myGroups} onSelect={choose} />
-          )}
-          <CreateOrJoinForm token={accessToken} onGroup={choose} />
-        </>
+        outsideLinkedGroup &&
+        (link.token ? (
+          <InviteCard
+            token={accessToken}
+            invite={{ groupId: urlGroupId, token: link.token }}
+            onGroup={choose}
+          />
+        ) : (
+          <p className="error">
+            Bạn chưa là thành viên của nhóm trong link này. Hãy xin trưởng nhóm
+            link mời.
+          </p>
+        ))
       )}
 
-      <AccountProfile token={accessToken} />
+      <div
+        className={
+          !choosing
+            ? undefined
+            : myGroups?.length
+              ? 'groups-overview'
+              : 'groups-overview no-groups'
+        }
+      >
+        {choosing && !!myGroups?.length && (
+          <MyGroups groups={myGroups} onSelect={choose} />
+        )}
+        {choosing && <CreateOrJoinForm token={accessToken} onGroup={choose} />}
+        <AccountProfile token={accessToken} />
+      </div>
       <details
         ref={companionsRef}
         className="companion-discovery"
+        hidden={!companionsOpen}
         open={companionsOpen}
         onToggle={(event) => setCompanionsOpen(event.currentTarget.open)}
       >

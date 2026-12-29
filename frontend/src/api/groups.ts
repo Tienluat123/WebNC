@@ -1,3 +1,4 @@
+import { problemMessage } from '../utils/problemMessage.ts';
 export interface MemberView {
   memberRef: string;
   capVnd: number;
@@ -25,7 +26,7 @@ async function handleResponse<T>(res: Response): Promise<T> {
   } catch {
     // ignore
   }
-  throw new Error(detail);
+  throw new Error(problemMessage(res.status, detail));
 }
 
 export async function createGroup(

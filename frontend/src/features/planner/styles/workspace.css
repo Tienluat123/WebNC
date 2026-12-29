@@ -140,8 +140,7 @@
   }
   .planner-board .map-toolbar,
   .planner-board .map-search,
-  .planner-board .map-caption,
-  .planner-board .map-hint {
+  .planner-board .map-caption {
     padding-inline: var(--inset);
   }
   .planner-board > .planner-map-panel {

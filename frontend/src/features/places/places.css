@@ -149,8 +149,18 @@
 .place-card .place-photo.placeholder {
   border-radius: 0;
 }
+/* The credit sits on the photo, so every card starts its text on one line. */
+.place-card .place-photo {
+  position: relative;
+}
 .place-card .place-photo small {
-  padding-inline: 16px;
+  position: absolute;
+  inset: auto 0 0;
+  margin: 0;
+  padding: 3px 16px;
+  color: #fff;
+  background: #12262cb8;
+  font-weight: 400;
 }
 .place-card > .open-badge {
   position: absolute;
@@ -172,10 +182,6 @@
   gap: 8px;
   margin-bottom: 8px;
 }
-.place-setting {
-  font-size: 0.8125rem;
-  color: var(--muted);
-}
 .place-card h3 {
   margin-block: 0;
   font-size: 1.05rem;
@@ -183,14 +189,13 @@
   letter-spacing: -0.015em;
 }
 .place-location {
-  font-size: 0.82rem;
-  color: var(--muted);
-  margin-block: 4px 12px;
+  margin-block: 8px 12px;
 }
 .place-card-bottom {
   display: flex;
   flex-wrap: wrap;
-  gap: 4px 14px;
+  align-items: center;
+  gap: 4px 10px;
   margin-block: auto 0;
   font-size: 0.875rem;
 }
@@ -207,7 +212,6 @@
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 24px;
-  align-items: center;
   padding: var(--inset);
   margin-bottom: 24px;
   border: 1px solid var(--line);
@@ -221,13 +225,12 @@
   margin-block: 12px 16px;
 }
 .detail-header h1 {
+  text-wrap: pretty;
   font-size: clamp(1.4rem, 3vw, 2rem);
   letter-spacing: -0.025em;
   margin: 16px 0 8px;
 }
 .detail-meta {
-  color: var(--muted);
-  font-size: 0.9rem;
   margin: 0;
 }
 .ticket-price {
@@ -243,7 +246,10 @@
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 24px;
-  align-items: start;
+}
+/* The review takes its own row, so the page ends flush on both sides. */
+.detail-sections > :nth-child(3) {
+  grid-column: 1 / -1;
 }
 .review-form {
   display: grid;
@@ -328,14 +334,14 @@
   font-size: 0.8125rem;
 }
 .detail-description {
-  margin-bottom: 22px;
+  margin-bottom: 24px;
 }
 .detail-description p {
   margin: 0;
   white-space: pre-line;
 }
 .detail-map-panel {
-  margin-bottom: 22px;
+  margin-bottom: 24px;
 }
 .place-map {
   height: 300px;
@@ -373,6 +379,40 @@
   font-weight: 500;
   width: 72px;
 }
+.hours-table tr[aria-current] > * {
+  color: var(--accent-dark);
+  font-weight: 700;
+}
+.next-change {
+  color: var(--ink);
+  font-weight: 600;
+}
+.place-actions .button-link {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 10px 16px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  color: var(--ink);
+  background: var(--surface);
+  font-weight: 600;
+  text-decoration: none;
+}
+.place-actions .button-link:hover {
+  background: #eff4f5;
+  border-color: #afc1c5;
+}
+.today-badge {
+  float: right;
+  margin-left: 8px;
+  padding: 0 8px;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  color: var(--accent-dark);
+  background: var(--accent-soft);
+  border-radius: 999px;
+}
 .menu-list {
   list-style: none;
   padding: 0;
@@ -390,6 +430,29 @@
 .menu-item-price {
   font-weight: 600;
   white-space: nowrap;
+}
+/* Side by side, the photo and the summary start and end on the same lines. */
+@media (min-width: 641px) {
+  .detail-header .place-photo:not(.placeholder),
+  .detail-summary {
+    display: flex;
+    flex-direction: column;
+  }
+  .detail-header .place-photo img {
+    flex: 1 0 auto;
+    aspect-ratio: 16 / 9;
+  }
+  .detail-header .place-photo.placeholder {
+    aspect-ratio: 16 / 9;
+    height: 100%;
+  }
+  .detail-summary {
+    align-items: flex-start;
+  }
+  .detail-summary .place-actions {
+    margin-top: auto;
+    padding-top: 20px;
+  }
 }
 @media (max-width: 1180px) {
   .places {
@@ -446,4 +509,12 @@
   .detail-panel {
     padding: 20px;
   }
+}
+.place-card-bottom strong {
+  font-size: 1rem;
+  color: var(--accent-dark);
+}
+.place-card-bottom .ticket-tag {
+  color: #76470e;
+  background: #fff1d6;
 }

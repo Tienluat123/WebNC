@@ -5,6 +5,113 @@ Earlier history: [PA3](docs/pa3/AI-LOG.md), [PA2](docs/pa2/AI-LOG.md).
 Each entry names the tool, the part it was used for, what changed, what the team
 rejected and why, and what was verified. Leave out Rejected when nothing was.
 
+## 2026-12-29 — Cost and Save stay in view for #101 (Luật)
+
+**Schedule review · Claude Code**
+
+- Changed: a bar under the board always shows the check result, the amount per person, the
+  limit and "Lưu và chia sẻ", on the map view of a phone too. An edited schedule says "Chưa
+  kiểm tra" and hides the old cost. The problem count jumps to the list of problems. The
+  check button moved from the end of the form into the bar.
+- Rejected: placing the bar inside the schedule panel, as the issue suggested. A phone hides
+  that panel while the map is open.
+- Wrong assistant output: the first jump put the heading under the sticky page header. A
+  Chrome check found it.
+- Verified: 4 new tests, written first. One compares the Save lock with the old rule in all
+  192 combinations; 417/417 tests, lint, format, types and build. Chrome with synthetic data
+  from 320 to 1440 px: edit, check, save and jump to problems. Not tested on the deployment.
+
+## 2026-12-29 — Less repeated text for #122 (Luật)
+
+**Places, groups, posts and planner · Claude Code**
+
+- Changed: Luật found the pages wordy and plain. Facts once joined by "·" are now short
+  tags, and prices, budgets, post kinds and report kinds stand out. The group page no longer
+  repeats the email, the user's limit or the full group id, and marks the lowest limit. Photo
+  credits sit on the photo in place cards. The feed shows ten posts at a time. Dates in the
+  schedule editor use the Vietnamese format.
+- Found while checking: an expired session showed the server's English sentence. It now says
+  so in Vietnamese on the places, groups and profile requests.
+- The report log printed raw JSON. It now uses the same step rows as the admin page.
+- Left alone: the candidate card (#103), the items in a saved plan (#102) and the cost
+  summary (#101), which have their own issues.
+- Verified: 2 new tests, written first; 413/413 tests, lint, format, types and build. Chrome
+  with synthetic data at 320, 820 and 1440 px. Not tested on the deployment.
+
+## 2026-12-29 — The trace comes first for #104 (Luật)
+
+**Admin page · Claude Code**
+
+- Changed: the run-code box and the trace moved from the bottom of the page to right under
+  the metrics, beside the run list. Model, tool, validator and repair steps have their own
+  colour, filter and, when timed, a bar scaled to the longest step. Tokens, cost and schema
+  open with a click. Metrics are tinted cards, and long lists scroll inside their card.
+- Rejected: Claude Code's first version only moved and coloured the trace. Luật found it
+  plain, wordy, full of "·" separators and uneven, with boxes around some parts only. Its
+  first blue and purple were also too close for colour-blind viewers.
+- Verified: 7 new tests, written first; 411/411 tests, lint, format, types and build.
+  Chrome with a synthetic 26-event run from 320 to 1440 px: no run, an unknown run, a
+  timeout, a repair round and the Save check. Not tested on the deployment.
+
+## 2026-12-29 — An aligned place page for #119 (Luật)
+
+**Place detail · Claude Code**
+
+- Changed: Luật saw that the page looked off balance. The photo and the summary now start
+  and end on the same lines, opening hours and menu share one height, the review takes a
+  full row, and every gap is 24 px. Long names use the full width before wrapping.
+  At Luật's request the opening hours mark today, by the date in Ho Chi Minh City,
+  the top card says when the place next closes or opens, and a button opens directions.
+- Rejected: fixing only the top card, as Claude Code first proposed. Screenshots showed the
+  larger gap at the bottom, beside the review.
+- Verified: 8 new tests for the hours and the directions link, written first; 403/403 tests, lint, format, types and build. Chrome
+  with the class places from 320 to 1440 px: a long name, no photo, free entry and a
+  checked-in place. Not tested on the deployment.
+
+## 2026-12-29 — A balanced group page for #117 (Luật)
+
+**Group page and local proxy · Claude Code**
+
+- Changed: Luật reported the empty space beside "Tạo nhóm mới" and a JSON error in the
+  profile. The list and the forms now share one row of equal height, with the profile
+  below; phones keep one column. On desktop, long group and shared-plan lists scroll
+  inside their card and show a count. Vite now proxies `/profile`; it returned the page's HTML before.
+  Interests cannot be added until the saved list has loaded, or the save would replace it.
+- Rejected: Claude Code's first layout put list and profile on the left. The right column
+  ended 130 px earlier, and Luật saw the gap.
+- Wrong assistant output: Claude Code first named the config file `vite.config.js`, so the
+  new test failed for a missing file. Fixed, then seen to fail for the missing path.
+- Verified: 1 new test, written first; 396/396 tests, lint, format, types and build.
+  Chrome with synthetic data from 320 to 1440 px: no group, two, six, one open, an
+  invitation and a failed profile. Not tested on the deployment.
+
+## 2026-12-29 — The header names the account in use for #100 (Luật)
+
+**App header · Claude Code**
+
+- Changed: the header shows the signed-in email, the short group code and an Admin
+  label, instead of "Đã chọn nhóm". On narrow screens the domain is cut before the name.
+- Rejected: Claude Code's first layout passed its size checks, but the screenshots showed
+  the Admin label outside its box and the name cut before the domain. Both were fixed
+  and added to the check.
+- Verified: 2 new tests, written first; 395/395 tests, lint, format, types and build.
+  Chrome with synthetic accounts from 320 to 1440 px, and signing out removes the email.
+  Not tested on the deployment. The group page itself still overflows at 320 px.
+
+## 2026-12-29 — A reload keeps the open plan for #97 (Luật)
+
+**Planner address and start tab · Claude Code**
+
+- Changed: a plan with an id is written to the address as `?group=&plan=`, so a
+  reload opens it again. A reload also stays on the tab in use. Choosing another
+  group, signing out or starting a new plan removes the link.
+- Rejected: writing the link alone. A reload on the group page would have jumped to
+  the planner, and an unsaved draft would have reopened with no way to leave it;
+  drafts now have a "Lập lịch mới" button too.
+- Verified: 7 new tests, written first; 393/393 tests, lint, format, types and build.
+  Chrome with synthetic data: candidates, review and saved plans reload in place, and
+  a draft link answered with 404 stays closed. Not tested on the deployment.
+
 ## 2026-12-24 — Ten requests of the study done by a person (#48, Nghi Văn)
 
 **Person runs in both modes · Claude Code**

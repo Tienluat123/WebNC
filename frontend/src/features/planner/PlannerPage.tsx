@@ -15,7 +15,7 @@ import PlannerBoard from './map/PlannerBoard';
 import ScheduleEditor from './schedule/ScheduleEditor';
 import { useReportClient } from './review/StopReports';
 import SavedSchedule from './review/SavedSchedule';
-import { ruleLabels } from './review/SpendingReview';
+import { ruleLabels } from './ruleLabels';
 import WaitStatus from './WaitStatus';
 import { usePlanner, type PlannerAction } from './usePlanner';
 import './styles/index.css';
@@ -33,6 +33,8 @@ export interface PlannerPageProps {
   signedIn?: boolean;
   /** Start an empty plan; the saved one stays in the group's list. */
   onNewPlan?: () => void;
+  /** A plan is on screen and has an id to open it with. */
+  onPlanOpen?: (groupId: string, planId: string) => void;
 }
 
 const BUSY_TEXT: Record<PlannerAction, string> = {
@@ -59,6 +61,7 @@ function PlannerWorkspace({
   onSignIn,
   signedIn = false,
   onNewPlan,
+  onPlanOpen,
 }: PlannerPageProps) {
   const [catalogue, setCatalogue] = useState<PlacePreview[]>(
     proposedPlaces ?? [],
@@ -88,6 +91,11 @@ function PlannerWorkspace({
   );
   const working = !!draft && draft.status !== 'saved';
   useEffect(() => onWorkingChange?.(working), [working, onWorkingChange]);
+  const groupId = session?.groupId;
+  const draftId = draft?.id;
+  useEffect(() => {
+    if (groupId && draftId) onPlanOpen?.(groupId, draftId);
+  }, [groupId, draftId, onPlanOpen]);
 
   useEffect(() => {
     if (proposedPlaces) {
@@ -311,7 +319,7 @@ function PlannerWorkspace({
         )}
         {draft && draft.status !== 'saved' && (
           <div className="planner-actions draft-bar">
-            <span className="plan-state">Bản nháp · chỉ bạn thấy</span>
+            <span className="plan-state">Bản nháp chỉ bạn thấy</span>
             {workflow.agentWarning && (
               <p className="agent-warning" role="alert">
                 {workflow.agentWarning}
@@ -341,6 +349,22 @@ function PlannerWorkspace({
             >
               Tải lại bản nháp
             </button>
+            {onNewPlan && (
+              <button
+                type="button"
+                disabled={busy}
+                onClick={() => {
+                  if (
+                    window.confirm(
+                      'Đóng bản nháp này để lập lịch mới? Bản nháp chưa chia sẻ sẽ không còn hiện lại.',
+                    )
+                  )
+                    onNewPlan();
+                }}
+              >
+                Lập lịch mới
+              </button>
+            )}
           </div>
         )}
         {draft?.status === 'saved' && (
@@ -417,6 +441,11 @@ function PlannerWorkspace({
             >
               Thử mở lại
             </button>
+            {onNewPlan && error && (
+              <button type="button" disabled={busy} onClick={onNewPlan}>
+                Lập lịch mới
+              </button>
+            )}
           </div>
         ) : draft?.status === 'saved' ? (
           <SavedSchedule

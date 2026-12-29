@@ -7,6 +7,8 @@ import {
   type RunEvent,
 } from '../../../api/reports';
 import type { PlannerSession } from '../../../api/plans';
+import { longestStep } from '../../../utils/traceSteps';
+import TraceSteps from '../../observability/TraceSteps';
 import './reports.css';
 
 type Client = ReturnType<typeof reportClient>;
@@ -134,20 +136,15 @@ function RunTrace({
     };
   }, [client, runId]);
   return (
-    <section id={'trace-' + runId} tabIndex={-1}>
-      <h4>Nhật ký lần lập lịch · {runId}</h4>
+    <section
+      className="obs-root report-trace"
+      id={'trace-' + runId}
+      tabIndex={-1}
+    >
+      <h4>Nhật ký lần lập lịch</h4>
       {failed && <p role="alert">Không tải được nhật ký.</p>}
       {!events && !failed && <p role="status">Đang tải nhật ký…</p>}
-      <ol>
-        {events?.map((entry, i) => (
-          <li key={i}>
-            <strong>{entry.event}</strong> ·{' '}
-            {new Date(entry.time).toLocaleTimeString('vi-VN')}
-            <br />
-            <code>{JSON.stringify(entry.metrics)}</code>
-          </li>
-        ))}
-      </ol>
+      {events && <TraceSteps steps={events} longest={longestStep(events)} />}
     </section>
   );
 }
@@ -202,20 +199,23 @@ export function ReportListPanel({
       {data?.reports.length === 0 && <p>Chưa có báo lỗi cho lịch này.</p>}
       {data?.reports.map((r) => (
         <article key={r.id}>
-          <strong>
-            {placeName(r.placeId)} · {labels[r.kind]}
-          </strong>
-          <small>
-            Ngày {r.dayIndex + 1}, điểm {r.stopIndex + 1} ·{' '}
-            {new Date(r.createdAt).toLocaleString('vi-VN')}
-          </small>
+          <div className="report-title">
+            <strong>{placeName(r.placeId)}</strong>
+            <span className="report-kind">{labels[r.kind]}</span>
+          </div>
+          <div className="tags">
+            <span>
+              Ngày {r.dayIndex + 1}, điểm {r.stopIndex + 1}
+            </span>
+            <span>{new Date(r.createdAt).toLocaleString('vi-VN')}</span>
+          </div>
           {r.note && <p>{r.note}</p>}
           {data.canTrace ? (
             <a href={'#trace-' + r.runId} onClick={() => setTrace(true)}>
-              Xem nhật ký · {r.runId}
+              Xem nhật ký {r.runId}
             </a>
           ) : (
-            <small>Mã lần lập lịch · {r.runId}</small>
+            <small>Mã lần lập lịch: {r.runId}</small>
           )}
         </article>
       ))}
