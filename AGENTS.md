@@ -27,6 +27,7 @@ entries short; omit routine documentation, task-assignment and scheduling edits.
 - Format check: `npm run format:check`
 - Type check: `npm run typecheck`
 - Tests: `npm test`
+- Published eval files unchanged: `npm run check:protected`
 - All checks: `npm run check`
 - Start the server: `npm start`
 
@@ -104,7 +105,9 @@ Rules that trace to something that actually went wrong in PA3 (details in
   unverified places in a schedule.
 - Never send names or email addresses to the model.
 - Never edit `eval.mjs` or the published place data; keep both byte-for-byte as
-  published.
+  published. CI compares their hashes (`scripts/check-protected.mjs`) and also fails a PR
+  that edits or deletes an old test. Never add the `test-change-approved` label yourself:
+  a member other than the PR author decides.
 - Never let a tool take the user, member or group from the model's arguments;
   tools read them from the backend session only.
 - Never write `toolCalls` or `seconds` in `plans.jsonl` that differ from the
