@@ -7,6 +7,14 @@ import {
   type TraceResult,
 } from '../../api/observability';
 import type { TraceEvent } from '../../../../backend/src/observability/dashboard-types';
+import {
+  countSteps,
+  durationShare,
+  longestStep,
+  stepDuration,
+  stepKind,
+  stepLabels,
+} from '../../utils/traceSteps';
 import './styles.css';
 import AlertHistory from './AlertHistory';
 
@@ -108,8 +116,7 @@ function EventDetails({ entry }: Readonly<{ entry: TraceEvent }>) {
         <>
           <strong>Model · {metricText(m.model)}</strong>
           <p>
-            {number(Number(m.durationMs))} ms · Input{' '}
-            {metricText(m.inputTokens ?? '?')} / output{' '}
+            Input {metricText(m.inputTokens ?? '?')} / output{' '}
             {metricText(m.outputTokens ?? '?')} / thinking{' '}
             {metricText(m.thinkingTokens ?? '?')} token ·{' '}
             {money(entry.costEstimateUsd)}
@@ -125,7 +132,6 @@ function EventDetails({ entry }: Readonly<{ entry: TraceEvent }>) {
         <>
           <strong>Tool · {metricText(m.tool)}</strong>
           <p>
-            {number(Number(m.durationMs))} ms ·{' '}
             {m.schemaValid ? 'Đúng schema' : 'Sai schema'} ·{' '}
             {m.ok ? 'Thành công' : 'Lỗi hoặc bị từ chối'} ·{' '}
             {metricText(m.source)}
@@ -140,8 +146,7 @@ function EventDetails({ entry }: Readonly<{ entry: TraceEvent }>) {
             {m.phase === 'save' ? 'Save — backend' : metricText(m.phase)}
           </strong>
           <p>
-            {m.valid ? 'Đạt' : `${metricText(m.violations)} vi phạm bị chặn`} ·{' '}
-            {number(Number(m.durationMs))} ms
+            {m.valid ? 'Đạt' : `${metricText(m.violations)} vi phạm bị chặn`}
           </p>
           {Array.isArray(m.rules) && m.rules.length > 0 && (
             <small>Rule: {m.rules.join(', ')}</small>
@@ -186,6 +191,44 @@ function EventDetails({ entry }: Readonly<{ entry: TraceEvent }>) {
     default:
       return <strong>Mở form · {m.mode === 'ai' ? 'AI' : 'Thủ công'}</strong>;
   }
+}
+
+function StepLegend({ data }: Readonly<{ data: TraceResult }>) {
+  const counts = countSteps(data.events);
+  return (
+    <div className="obs-legend">
+      <ul aria-label="Số bước theo loại">
+        {(Object.keys(stepLabels) as (keyof typeof stepLabels)[]).map(
+          (kind) => (
+            <li key={kind} data-kind={kind}>
+              {stepLabels[kind]} <strong>{counts[kind]}</strong>
+            </li>
+          ),
+        )}
+      </ul>
+      <p className="obs-note">
+        Thanh thời lượng so với bước lâu nhất
+        {data.nextAfter ? ' trong các sự kiện đã tải' : ''}.
+      </p>
+    </div>
+  );
+}
+
+function StepDuration({
+  entry,
+  longest,
+}: Readonly<{ entry: TraceEvent; longest: number }>) {
+  const value = stepDuration(entry);
+  const width = durationShare(entry, longest);
+  if (value === null || width === null) return null;
+  return (
+    <div className="obs-duration">
+      <span className="obs-bar" aria-hidden="true">
+        <span style={{ width: `${width * 100}%` }} />
+      </span>
+      <span>{number(value)} ms</span>
+    </div>
+  );
 }
 
 function Trace({ token, runId }: Readonly<{ token: string; runId: string }>) {
@@ -243,6 +286,7 @@ function Trace({ token, runId }: Readonly<{ token: string; runId: string }>) {
       if (!controller.current?.signal.aborted) setLoading(false);
     }
   }
+  const longest = longestStep(data?.events ?? []);
   return (
     <section className="obs-trace" aria-label="Trace từng bước">
       <h2>Trace từng bước</h2>
@@ -259,17 +303,20 @@ function Trace({ token, runId }: Readonly<{ token: string; runId: string }>) {
           {error}
         </p>
       )}
+      {data && data.events.length > 0 && <StepLegend data={data} />}
       {data && (
         <ol className="obs-event-list">
           {data.events.map((entry) => (
             <li
               key={entry.id}
               data-event={entry.event}
+              data-kind={stepKind(entry.event)}
               className={entry.level === 'warn' ? 'obs-warning' : ''}
             >
               <div className="obs-event-content">
                 <EventDetails entry={entry} />
               </div>
+              <StepDuration entry={entry} longest={longest} />
               <time dateTime={entry.time}>{time(entry.time)}</time>
             </li>
           ))}
@@ -296,6 +343,8 @@ function ObservabilityWorkspace({ token }: Readonly<{ token: string | null }>) {
     () => new URLSearchParams(location.search).get('run') ?? '',
   );
   const [input, setInput] = useState(runId);
+  const [opened, setOpened] = useState(0);
+  const traceForm = useRef<HTMLFormElement>(null);
   useEffect(() => {
     if (!token) return;
     const controller = new AbortController();
@@ -329,10 +378,15 @@ function ObservabilityWorkspace({ token }: Readonly<{ token: string | null }>) {
   function chooseRun(id: string) {
     setRunId(id);
     setInput(id);
+    setOpened((value) => value + 1);
     const url = new URL(location.href);
     url.searchParams.set('view', 'observability');
     url.searchParams.set('run', id);
     history.replaceState(null, '', url);
+  }
+  function chooseListedRun(id: string) {
+    chooseRun(id);
+    traceForm.current?.scrollIntoView();
   }
   function submit(event: FormEvent) {
     event.preventDefault();
@@ -393,6 +447,30 @@ function ObservabilityWorkspace({ token }: Readonly<{ token: string | null }>) {
             chỉ dùng theo dõi, không chặn chi tiêu. Dấu ? hoặc “chưa đủ dữ liệu”
             là thông tin còn thiếu.
           </p>
+        </>
+      )}
+      <form ref={traceForm} className="obs-trace-form" onSubmit={submit}>
+        <label>
+          Mã run cần xem{' '}
+          <input
+            value={input}
+            onChange={(event) => setInput(event.target.value.trim())}
+            required
+            pattern="[0-9a-fA-F]{8}(-[0-9a-fA-F]{4}){3}-[0-9a-fA-F]{12}"
+            placeholder="Dán mã lần lập lịch"
+          />
+        </label>
+        <button type="submit">Mở trace</button>
+      </form>
+      {runId && (
+        <Trace
+          key={`${token}:${runId}:${opened}`}
+          token={token}
+          runId={runId}
+        />
+      )}
+      {data && (
+        <>
           <section className="obs-runs">
             <h2>20 run gần nhất</h2>
             {data.runs.length ? (
@@ -402,7 +480,8 @@ function ObservabilityWorkspace({ token }: Readonly<{ token: string | null }>) {
                     <button
                       type="button"
                       className="button-text"
-                      onClick={() => chooseRun(run.runId)}
+                      aria-current={run.runId === runId ? 'true' : undefined}
+                      onClick={() => chooseListedRun(run.runId)}
                     >
                       <code>{run.runId}</code>
                     </button>
@@ -417,23 +496,9 @@ function ObservabilityWorkspace({ token }: Readonly<{ token: string | null }>) {
               <p>Chưa có lần lập lịch nào.</p>
             )}
           </section>
+          <AlertHistory token={token} refresh={refresh} />
         </>
       )}
-      {data && <AlertHistory token={token} refresh={refresh} />}
-      <form className="obs-trace-form" onSubmit={submit}>
-        <label>
-          Mã run cần xem{' '}
-          <input
-            value={input}
-            onChange={(event) => setInput(event.target.value)}
-            required
-            pattern="[0-9a-fA-F]{8}(-[0-9a-fA-F]{4}){3}-[0-9a-fA-F]{12}"
-            placeholder="Dán mã lần lập lịch"
-          />
-        </label>
-        <button type="submit">Mở trace</button>
-      </form>
-      {runId && <Trace key={`${token}:${runId}`} token={token} runId={runId} />}
     </main>
   );
 }
