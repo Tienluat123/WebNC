@@ -207,7 +207,6 @@
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 24px;
-  align-items: center;
   padding: var(--inset);
   margin-bottom: 24px;
   border: 1px solid var(--line);
@@ -221,6 +220,7 @@
   margin-block: 12px 16px;
 }
 .detail-header h1 {
+  text-wrap: pretty;
   font-size: clamp(1.4rem, 3vw, 2rem);
   letter-spacing: -0.025em;
   margin: 16px 0 8px;
@@ -243,7 +243,10 @@
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 24px;
-  align-items: start;
+}
+/* The review takes its own row, so the page ends flush on both sides. */
+.detail-sections > :nth-child(3) {
+  grid-column: 1 / -1;
 }
 .review-form {
   display: grid;
@@ -328,14 +331,14 @@
   font-size: 0.8125rem;
 }
 .detail-description {
-  margin-bottom: 22px;
+  margin-bottom: 24px;
 }
 .detail-description p {
   margin: 0;
   white-space: pre-line;
 }
 .detail-map-panel {
-  margin-bottom: 22px;
+  margin-bottom: 24px;
 }
 .place-map {
   height: 300px;
@@ -390,6 +393,29 @@
 .menu-item-price {
   font-weight: 600;
   white-space: nowrap;
+}
+/* Side by side, the photo and the summary start and end on the same lines. */
+@media (min-width: 641px) {
+  .detail-header .place-photo:not(.placeholder),
+  .detail-summary {
+    display: flex;
+    flex-direction: column;
+  }
+  .detail-header .place-photo img {
+    flex: 1 0 auto;
+    aspect-ratio: 16 / 9;
+  }
+  .detail-header .place-photo.placeholder {
+    aspect-ratio: 16 / 9;
+    height: 100%;
+  }
+  .detail-summary {
+    align-items: flex-start;
+  }
+  .detail-summary .place-actions {
+    margin-top: auto;
+    padding-top: 20px;
+  }
 }
 @media (max-width: 1180px) {
   .places {
