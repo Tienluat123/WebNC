@@ -13,8 +13,21 @@ import GroupsPage from './features/groups/GroupsPage';
 import type { PlannerPageProps } from './features/planner/PlannerPage';
 import type { PlannerSession, Plan } from './api/plans';
 import type { PlacePreview } from './api/places';
+import { startTab, withoutPlan, withPlan, type AppTab } from './utils/links';
 
 const TAB_KEY = 'travel-planner-tab';
+
+function wasReloaded() {
+  const [entry] = performance.getEntriesByType('navigation');
+  return (
+    entry instanceof PerformanceNavigationTiming && entry.type === 'reload'
+  );
+}
+
+function setAddress(search: string) {
+  window.history.replaceState(null, '', window.location.pathname + search);
+}
+
 const PostsPage = lazy(() => import('./features/posts/PostsPage'));
 const PlannerPage = lazy(() => import('./features/planner/PlannerPage'));
 const ObservabilityPage = lazy(
@@ -43,17 +56,10 @@ export default function App({
     const planId = link.get('plan');
     return planId ? { planId, groupId: link.get('group'), version: 0 } : null;
   });
-  const [tab, setTab] = useState<
-    'places' | 'groups' | 'planner' | 'posts' | 'observability'
-  >(() => {
-    if (link.get('view') === 'observability') return 'observability';
-    if (openPlan) return 'planner';
-    if (link.get('token') || sessionStorage.getItem(TAB_KEY) === 'groups')
-      return 'groups';
-    if (sessionStorage.getItem(TAB_KEY) === 'posts') return 'posts';
-    return 'places';
-  });
-  // A reload on the group page stays there.
+  const [tab, setTab] = useState<AppTab>(() =>
+    startTab(link, sessionStorage.getItem(TAB_KEY), wasReloaded()),
+  );
+  // A reload stays on the same tab.
   useEffect(() => sessionStorage.setItem(TAB_KEY, tab), [tab]);
   // Each tab keeps its own scroll position instead of inheriting the last one.
   const scrollByTab = useRef<Partial<Record<typeof tab, number>>>({});
@@ -66,7 +72,9 @@ export default function App({
     window.addEventListener('scroll', remember, { passive: true });
     return () => window.removeEventListener('scroll', remember);
   }, [tab]);
-  const [plannerOpened, setPlannerOpened] = useState(() => !!openPlan);
+  const [plannerOpened, setPlannerOpened] = useState(
+    () => !!openPlan || tab === 'planner',
+  );
   const [working, setWorking] = useState(false);
   const [groupSession, setGroupSession] = useState<PlannerSession | null>(null);
   const [signedIn, setSignedIn] = useState(false);
@@ -103,10 +111,26 @@ export default function App({
   const returnToPlanner = useRef(false);
   const handleContext = useCallback((next: PlannerSession | null) => {
     setGroupSession(next);
+    // Choosing another group leaves the plan in the address behind.
+    const shown = new URLSearchParams(window.location.search);
+    if (next && shown.get('group') !== next.groupId)
+      setAddress(withoutPlan(window.location.search));
     if (next && returnToPlanner.current) {
       returnToPlanner.current = false;
       setTab('planner');
     }
+  }, []);
+  // Signing out closes the plan, so the next account does not reload into it.
+  const wasSignedIn = useRef(false);
+  const handleAuth = useCallback((next: boolean) => {
+    if (wasSignedIn.current && !next)
+      setAddress(withoutPlan(window.location.search));
+    wasSignedIn.current = next;
+    setSignedIn(next);
+  }, []);
+  // Keep the open plan in the address, so a reload opens it again.
+  const handlePlanOpen = useCallback((groupId: string, planId: string) => {
+    setAddress(withPlan(window.location.search, groupId, planId));
   }, []);
   // Signing in from a place comes back to that place, still open.
   const returnToPlaces = useRef(false);
@@ -167,7 +191,7 @@ export default function App({
       version: (current?.version ?? 0) + 1,
     }));
     // A reload must not reopen the plan that was just left.
-    window.history.replaceState(null, '', window.location.pathname);
+    setAddress('');
   }
   return (
     <>
@@ -286,6 +310,7 @@ export default function App({
                 onWorkingChange={setWorking}
                 onSignIn={signIn}
                 onNewPlan={startNewPlan}
+                onPlanOpen={handlePlanOpen}
                 signedIn={signedIn}
                 session={session}
                 proposedPlaces={proposedPlaces}
@@ -304,7 +329,7 @@ export default function App({
         <div hidden={tab !== 'groups'}>
           <GroupsPage
             onContextChange={handleContext}
-            onAuthChange={setSignedIn}
+            onAuthChange={handleAuth}
             onAccessTokenChange={handleAccessToken}
             active={tab === 'groups'}
             onOpenPlan={showSharedPlan}

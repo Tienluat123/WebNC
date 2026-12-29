@@ -5,6 +5,20 @@ Earlier history: [PA3](docs/pa3/AI-LOG.md), [PA2](docs/pa2/AI-LOG.md).
 Each entry names the tool, the part it was used for, what changed, what the team
 rejected and why, and what was verified. Leave out Rejected when nothing was.
 
+## 2026-12-29 — A reload keeps the open plan for #97 (Luật)
+
+**Planner address and start tab · Claude Code**
+
+- Changed: a plan with an id is written to the address as `?group=&plan=`, so a
+  reload opens it again. A reload also stays on the tab in use. Choosing another
+  group, signing out or starting a new plan removes the link.
+- Rejected: writing the link alone. A reload on the group page would have jumped to
+  the planner, and an unsaved draft would have reopened with no way to leave it;
+  drafts now have a "Lập lịch mới" button too.
+- Verified: 7 new tests, written first; 393/393 tests, lint, format, types and build.
+  Chrome with synthetic data: candidates, review and saved plans reload in place, and
+  a draft link answered with 404 stays closed. Not tested on the deployment.
+
 ## 2026-12-24 — Ten requests of the study done by a person (#48, Nghi Văn)
 
 **Person runs in both modes · Claude Code**
