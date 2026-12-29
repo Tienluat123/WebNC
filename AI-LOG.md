@@ -5,6 +5,22 @@ Earlier history: [PA3](docs/pa3/AI-LOG.md), [PA2](docs/pa2/AI-LOG.md).
 Each entry names the tool, the part it was used for, what changed, what the team
 rejected and why, and what was verified. Leave out Rejected when nothing was.
 
+## 2026-12-29 — Cost and Save stay in view for #101 (Luật)
+
+**Schedule review · Claude Code**
+
+- Changed: a bar under the board always shows the check result, the amount per person, the
+  limit and "Lưu và chia sẻ", on the map view of a phone too. An edited schedule says "Chưa
+  kiểm tra" and hides the old cost. The problem count jumps to the list of problems. The
+  check button moved from the end of the form into the bar.
+- Rejected: placing the bar inside the schedule panel, as the issue suggested. A phone hides
+  that panel while the map is open.
+- Wrong assistant output: the first jump put the heading under the sticky page header. A
+  Chrome check found it.
+- Verified: 4 new tests, written first. One compares the Save lock with the old rule in all
+  192 combinations; 417/417 tests, lint, format, types and build. Chrome with synthetic data
+  from 320 to 1440 px: edit, check, save and jump to problems. Not tested on the deployment.
+
 ## 2026-12-29 — Less repeated text for #122 (Luật)
 
 **Places, groups, posts and planner · Claude Code**

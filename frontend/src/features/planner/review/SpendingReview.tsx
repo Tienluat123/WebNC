@@ -1,12 +1,18 @@
 import { locateViolation } from '../schedule/retime';
 import { memberLabel, useBudget } from '../budget';
 import { ruleLabels } from '../ruleLabels';
-import type { Cost, ValidationResult } from '../../../api/plans';
+import type { Cost } from '../../../api/plans';
+import type { ReviewState } from './saveState';
 
 export const formatMoney = (amount: number) =>
   `${amount.toLocaleString('vi-VN')} ₫`;
-const remaining = (amount: number) =>
-  amount >= 0 ? `còn ${formatMoney(amount)}` : `vượt ${formatMoney(-amount)}`;
+function Remaining({ amount }: Readonly<{ amount: number }>) {
+  return amount >= 0 ? (
+    <span>còn {formatMoney(amount)}</span>
+  ) : (
+    <span className="tag-over">vượt {formatMoney(-amount)}</span>
+  );
+}
 
 export function CostSummary({
   cost,
@@ -33,9 +39,9 @@ export function CostSummary({
         )}
       </div>
       {budget && (
-        <p>
-          Ngân sách nhóm {formatMoney(budget.totalBudgetVnd)} ·{' '}
-          {remaining(budget.totalBudgetVnd - cost.totalVnd)}
+        <p className="tags">
+          Ngân sách nhóm {formatMoney(budget.totalBudgetVnd)}{' '}
+          <Remaining amount={budget.totalBudgetVnd - cost.totalVnd} />
         </p>
       )}
       {lowestCap !== null && (
@@ -46,11 +52,12 @@ export function CostSummary({
       )}
       <ul>
         {cost.perMember.map((member) => (
-          <li key={member.memberRef}>
-            {memberLabel(member.memberRef, memberRefs, budget?.selfMemberRef)}:{' '}
-            {formatMoney(member.amountVnd)}
-            {lowestCap !== null &&
-              ` · ${remaining(lowestCap - member.amountVnd)}`}
+          <li key={member.memberRef} className="tags">
+            {memberLabel(member.memberRef, memberRefs, budget?.selfMemberRef)}
+            <strong>{formatMoney(member.amountVnd)}</strong>
+            {lowestCap !== null && (
+              <Remaining amount={lowestCap - member.amountVnd} />
+            )}
           </li>
         ))}
       </ul>
@@ -58,31 +65,15 @@ export function CostSummary({
   );
 }
 
-interface Props {
-  cost: Cost | null;
-  validation: ValidationResult | null;
-  memberRefs: string[];
-  dirty: boolean;
-  busy: boolean;
-  reviewed: boolean;
-  ready: boolean;
-  blocked: boolean;
-  onSave: () => void;
-  onLocate?: (day: number, stop?: number) => void;
-}
-
 export default function SpendingReview({
-  cost,
-  validation,
+  review: { cost, validation, dirty, reviewed, blocked },
   memberRefs,
-  dirty,
-  busy,
-  reviewed,
-  ready,
-  blocked,
-  onSave,
   onLocate,
-}: Props) {
+}: Readonly<{
+  review: ReviewState;
+  memberRefs: string[];
+  onLocate?: (day: number, stop?: number) => void;
+}>) {
   return (
     <section
       className="planner-panel spending-panel"
@@ -92,8 +83,8 @@ export default function SpendingReview({
       <h3 id="spending-heading">Chi phí và kiểm tra lịch</h3>
       {dirty || !reviewed ? (
         <p>
-          Lịch có thay đổi chưa được kiểm tra. Bấm “Kiểm tra lịch và chi phí”
-          trước khi lưu và chia sẻ.
+          Lịch có thay đổi chưa được kiểm tra. Bấm “Kiểm tra lịch” trước khi lưu
+          và chia sẻ.
         </p>
       ) : (
         <>
@@ -133,22 +124,6 @@ export default function SpendingReview({
           )}
         </>
       )}
-      <button
-        type="button"
-        className="planner-primary"
-        disabled={
-          busy ||
-          dirty ||
-          blocked ||
-          !reviewed ||
-          !ready ||
-          !cost ||
-          !validation?.valid
-        }
-        onClick={onSave}
-      >
-        Lưu và chia sẻ
-      </button>
     </section>
   );
 }

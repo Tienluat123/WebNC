@@ -21,6 +21,8 @@ interface Props {
   /** Which half a phone shows first. */
   initialView?: 'map' | 'list';
   listLabel?: string;
+  /** Stays in view under the board; the argument opens the list on a phone. */
+  footer?: (showList: () => void) => ReactNode;
 }
 
 export default function PlannerBoard({
@@ -37,6 +39,7 @@ export default function PlannerBoard({
   hint,
   initialView = 'list',
   listLabel = 'Lịch trình',
+  footer,
 }: Props) {
   const { panel, expanded, setExpanded } = useMapExpansion();
   const [view, setView] = useState<'map' | 'list'>(initialView);
@@ -225,6 +228,7 @@ export default function PlannerBoard({
           {children}
         </section>
       </div>
+      {footer?.(() => setView('list'))}
     </>
   );
 }
