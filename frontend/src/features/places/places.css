@@ -380,6 +380,26 @@
   color: var(--accent-dark);
   font-weight: 700;
 }
+.next-change {
+  color: var(--ink);
+  font-weight: 600;
+}
+.place-actions .button-link {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 10px 16px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  color: var(--ink);
+  background: var(--surface);
+  font-weight: 600;
+  text-decoration: none;
+}
+.place-actions .button-link:hover {
+  background: #eff4f5;
+  border-color: #afc1c5;
+}
 .today-badge {
   float: right;
   margin-left: 8px;
