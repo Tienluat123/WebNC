@@ -450,3 +450,9 @@
     gap: 8px;
   }
 }
+.stop-hours strong {
+  margin-left: 8px;
+  padding: 2px 8px;
+  border-radius: 6px;
+  background: #fbe3e1;
+}

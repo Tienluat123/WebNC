@@ -201,21 +201,21 @@ function PlaceCard({
         </span>
         <div className="place-card-top">
           <span className="place-type">{typeLabel(place.type)}</span>
-          <span className="place-setting">
-            {place.indoor ? 'Trong nhà' : 'Ngoài trời'}
-          </span>
         </div>
         <h3>{place.name}</h3>
-        <p className="place-location">
-          {districtLabel(place.district)}
-          {place.typicalDurationMinutes
-            ? ` · ghé khoảng ${place.typicalDurationMinutes} phút`
-            : ''}
+        <p className="tags place-location">
+          <span>{districtLabel(place.district)}</span>
+          <span>{place.indoor ? 'Trong nhà' : 'Ngoài trời'}</span>
+          {place.typicalDurationMinutes && (
+            <span>{place.typicalDurationMinutes} phút</span>
+          )}
         </p>
         <p className="place-card-bottom">
           <strong>{PRICE_LEVEL_LABEL[place.priceLevel]}</strong>
           {place.ticketPriceVnd > 0 && (
-            <span>Vé {place.ticketPriceVnd.toLocaleString('vi-VN')} ₫</span>
+            <span className="ticket-tag">
+              Vé {place.ticketPriceVnd.toLocaleString('vi-VN')} ₫
+            </span>
           )}
         </p>
       </button>
@@ -304,8 +304,9 @@ function MyPlacesSection({
               >
                 {place.name}
               </button>
-              <span>
-                {typeLabel(place.type)} · {districtLabel(place.district)}
+              <span className="tags">
+                <span>{typeLabel(place.type)}</span>
+                <span>{districtLabel(place.district)}</span>
               </span>
             </li>
           ))}

@@ -96,12 +96,6 @@
   margin: -6px -6px 4px 8px;
   font-size: 20px;
 }
-.map-hint {
-  padding: 10px 14px;
-  margin: 0;
-  color: var(--muted);
-  font-size: 0.8125rem;
-}
 .map-place-heading {
   display: flex;
   align-items: center;
@@ -478,7 +472,6 @@
 }
 .map-search,
 .map-caption,
-.map-hint,
 .map-selection {
   flex-shrink: 0;
 }

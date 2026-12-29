@@ -1,3 +1,4 @@
+import { problemMessage } from '../utils/problemMessage.ts';
 import type { PlacePreview } from './places';
 
 export interface PlaceReview {
@@ -40,7 +41,7 @@ async function response<T>(res: Response): Promise<T> {
       typeof body.detail === 'string'
         ? body.detail
         : 'Không thể cập nhật địa điểm của bạn.';
-    throw new Error(detail);
+    throw new Error(problemMessage(res.status, detail));
   }
   return body as T;
 }

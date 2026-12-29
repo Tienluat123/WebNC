@@ -5,6 +5,23 @@ Earlier history: [PA3](docs/pa3/AI-LOG.md), [PA2](docs/pa2/AI-LOG.md).
 Each entry names the tool, the part it was used for, what changed, what the team
 rejected and why, and what was verified. Leave out Rejected when nothing was.
 
+## 2026-12-29 — Less repeated text for #122 (Luật)
+
+**Places, groups, posts and planner · Claude Code**
+
+- Changed: Luật found the pages wordy and plain. Facts once joined by "·" are now short
+  tags, and prices, budgets, post kinds and report kinds stand out. The group page no longer
+  repeats the email, the user's limit or the full group id, and marks the lowest limit. Photo
+  credits sit on the photo in place cards. The feed shows ten posts at a time. Dates in the
+  schedule editor use the Vietnamese format.
+- Found while checking: an expired session showed the server's English sentence. It now says
+  so in Vietnamese on the places, groups and profile requests.
+- The report log printed raw JSON. It now uses the same step rows as the admin page.
+- Left alone: the candidate card (#103), the items in a saved plan (#102) and the cost
+  summary (#101), which have their own issues.
+- Verified: 2 new tests, written first; 413/413 tests, lint, format, types and build. Chrome
+  with synthetic data at 320, 820 and 1440 px. Not tested on the deployment.
+
 ## 2026-12-29 — The trace comes first for #104 (Luật)
 
 **Admin page · Claude Code**

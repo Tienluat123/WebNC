@@ -100,7 +100,7 @@ export default function StopEditor({
               )}
               {place?.menu.map((entry) => (
                 <option key={entry.id} value={entry.id}>
-                  {entry.name} · {formatMoney(entry.priceVnd)}
+                  {entry.name} ({formatMoney(entry.priceVnd)})
                 </option>
               ))}
             </select>

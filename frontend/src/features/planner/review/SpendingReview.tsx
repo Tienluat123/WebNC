@@ -1,14 +1,8 @@
 import { locateViolation } from '../schedule/retime';
 import { memberLabel, useBudget } from '../budget';
+import { ruleLabels } from '../ruleLabels';
 import type { Cost, ValidationResult } from '../../../api/plans';
 
-export const ruleLabels: Record<string, string> = {
-  existence: 'Địa điểm / món / thành viên',
-  'opening-hours': 'Giờ mở cửa',
-  'travel-gap': 'Thời gian di chuyển',
-  budget: 'Ngân sách',
-  rain: 'Thời tiết',
-};
 export const formatMoney = (amount: number) =>
   `${amount.toLocaleString('vi-VN')} ₫`;
 const remaining = (amount: number) =>
