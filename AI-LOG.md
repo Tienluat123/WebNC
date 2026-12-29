@@ -1,9 +1,32 @@
-# AI-LOG — PA4 and PA5
+# AI-LOG — PA4, PA5 and PA6
 
 Earlier history: [PA3](docs/pa3/AI-LOG.md), [PA2](docs/pa2/AI-LOG.md).
 
 Each entry names the tool, the part it was used for, what changed, what the team
 rejected and why, and what was verified. Leave out Rejected when nothing was.
+
+## 2026-12-29 — CI stops edits to the eval files and old tests (#98, Nghi Văn)
+
+**Guard script, its tests and the CI step · Claude Code**
+
+- Changed: `checks` compares the hashes of `travel-eval/` and `backend/data/class/`. On a PR it
+  also fails when an old test or eval request is edited, deleted, moved or skipped. New tests pass.
+- Rejected: relying on the hash list alone. A change can update the file and its hash together;
+  a test showed the hashes pass then, so the diff with the base is checked too.
+- Rejected: accepting the approval label from anyone. An assistant uses the author's own GitHub
+  account, so the label counts only when another member added it.
+- Verified on this machine, one space added to the end of `eval.mjs`, then removed:
+
+  ```text
+  Protected files check FAILED:
+    travel-eval/eval.mjs: published file was changed
+  exit 1
+  Protected files check passed: 20 published files match.
+  exit 0
+  ```
+
+- Limit: a PR runs its own copy of the workflow, so removing the step from `ci.yml` is caught
+  only by the person who reviews the PR.
 
 ## 2026-12-24 — Ten requests of the study done by a person (#48, Nghi Văn)
 

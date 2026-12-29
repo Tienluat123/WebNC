@@ -56,26 +56,30 @@ hay model key. Đăng nhập dùng các biến Supabase trong `.env.example`. Fr
 Dev tạo cursor key tạm nếu chưa có `CURSOR_SECRET`, không ghi key ra file/log.
 Mac dùng Homebrew node@22: `PATH=/opt/homebrew/opt/node@22/bin:$PATH npm run dev`.
 
-| Việc                       | Lệnh                   |
-| -------------------------- | ---------------------- |
-| Cài dependencies           | `npm ci`               |
-| Chạy frontend + API        | `npm run dev`          |
-| Lint                       | `npm run lint`         |
-| Kiểm tra format            | `npm run format:check` |
-| Kiểm tra kiểu              | `npm run typecheck`    |
-| Tests                      | `npm test`             |
-| Build frontend vào `dist/` | `npm run build`        |
-| Toàn bộ checks             | `npm run check`        |
-| Chạy API server            | `npm start`            |
-| SLO email watcher (opt-in) | `npm run slo:check`    |
+| Việc                       | Lệnh                      |
+| -------------------------- | ------------------------- |
+| Cài dependencies           | `npm ci`                  |
+| Chạy frontend + API        | `npm run dev`             |
+| Lint                       | `npm run lint`            |
+| Kiểm tra format            | `npm run format:check`    |
+| Kiểm tra kiểu              | `npm run typecheck`       |
+| Tests                      | `npm test`                |
+| File chấm không bị sửa     | `npm run check:protected` |
+| Build frontend vào `dist/` | `npm run build`           |
+| Toàn bộ checks             | `npm run check`           |
+| Chạy API server            | `npm start`               |
+| SLO email watcher (opt-in) | `npm run slo:check`       |
 
 The opt-in [SLO watcher](docs/contract/slo.md) uses `npm run slo:check` in
 [its scheduled workflow](.github/workflows/slo.yml); it never calls the model.
 Configure its database/SMTP secrets privately before enabling the repository
 variable `SLO_EMAIL_ENABLED=true`. The web server does not send SMTP from Render.
 
-`npm run check` và [CI](.github/workflows/ci.yml) cùng chạy lint, format, types,
-tests và build. `npm run format` dùng để sửa format.
+`npm run check` và [CI](.github/workflows/ci.yml) cùng chạy kiểm tra file chấm, lint, format, types,
+tests và build. Trên PR, CI còn báo đỏ khi test cũ hoặc `eval-inputs/` bị sửa hay xóa; thêm test
+mới thì vẫn xanh. Nếu sửa test cũ là đúng, một thành viên **khác tác giả PR** gắn nhãn
+`test-change-approved` rồi chạy lại job `checks`. Nhãn không cho phép sửa `travel-eval/` hay
+`backend/data/class/`. `npm run format` dùng để sửa format.
 
 `npm start` và `npm run dev` dùng chung bootstrap/data reader với 150 địa điểm lớp.
 Copy `.env.example` thành `.env`, đặt `PORT`, `HOST` và

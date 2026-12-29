@@ -19,12 +19,23 @@ jobs:
     name: checks
     runs-on: ubuntu-latest
     timeout-minutes: 10
+    permissions:
+      contents: read
+      pull-requests: read # the approval label
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 2 # the merge commit and its parent, the base of the PR
       - uses: actions/setup-node@v4
         with:
           node-version-file: .nvmrc
           cache: npm
+      # Only Node and Git are needed, so this runs before any installed package.
+      - name: Published eval files and old tests are unchanged
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+          PR_NUMBER: ${{ github.event.pull_request.number }}
+        run: npm run check:protected -- ${{ github.event_name == 'pull_request' && '--base HEAD^1' || '' }}
       - run: npm ci
       - run: npm run lint
       - run: npm run format:check
