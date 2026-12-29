@@ -5,6 +5,18 @@ Earlier history: [PA3](docs/pa3/AI-LOG.md), [PA2](docs/pa2/AI-LOG.md).
 Each entry names the tool, the part it was used for, what changed, what the team
 rejected and why, and what was verified. Leave out Rejected when nothing was.
 
+## 2026-12-29 — Open Sans and a short run code (#126, Luật)
+
+**Font and Lập lịch header · Claude Code**
+
+- Changed: the web uses Open Sans instead of Be Vietnam Pro. Luật chose it from six fonts rendered
+  on the real pages: lighter, and less rounded than Nunito.
+- Changed: Lập lịch and the report list show the first 8 characters of the run code, as Theo dõi
+  does. "Sao chép mã" copies the full code.
+- Rejected: removing the code. #38 needs it on the planning screen so a grader can note it.
+- Verified in Chrome with synthetic data: nine screens fit at 320, 390, 820 and 1440 px, all
+  Vietnamese text renders in Open Sans, and the copied code opens its trace in Theo dõi.
+
 ## 2026-12-29 — Header stays still, account menu (#125, Luật)
 
 **Header, sign-out and Nhóm page · Claude Code**

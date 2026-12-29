@@ -18,14 +18,26 @@
   font-size: 1.25rem;
 }
 .planner-run {
-  margin: 0;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
   color: var(--muted);
   font-size: 0.8125rem;
   min-width: 0;
 }
 .planner-run code {
-  overflow-wrap: anywhere;
-  user-select: all;
+  padding: 2px 8px;
+  border-radius: 6px;
+  color: var(--ink);
+  background: var(--ground);
+}
+.planner-run button {
+  padding: 0 4px;
+  border: 0;
+  background: none;
+  color: var(--accent);
+  font-size: 0.8125rem;
 }
 .planner-bar .planner-steps {
   display: flex;
