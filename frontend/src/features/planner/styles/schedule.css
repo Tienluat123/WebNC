@@ -402,6 +402,15 @@
 .saved-stop-body > .planner-actions {
   margin: 0;
 }
+.saved-item > summary {
+  padding: 4px 0;
+  cursor: pointer;
+}
+.saved-item > ul {
+  margin: 0 0 6px;
+  padding-left: 18px;
+  list-style: none;
+}
 .saved-stop-actions {
   display: flex;
   flex-wrap: wrap;

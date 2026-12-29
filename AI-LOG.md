@@ -1122,3 +1122,13 @@ access tokens expire normally. ACCESS.md remains mode 0600 and untracked.
   it was tested before the claim was raised.
 - Verified by an automated browser test at `5abedba`: opt-in, one real AI score, block and report. The
   three temporary accounts were deleted and the row counts returned to their earlier values.
+
+## 2026-12-29 — The saved schedule says whose item it is (#102, Nghi Văn)
+
+**Grouping function, its tests and the saved view · Claude Code**
+
+- Changed: equal items of a stop share one line, such as "Vé người lớn × 3"; opening it lists the
+  quantity of each member. An item only one member has shows that member on the same line.
+- Verified: new tests compare the quantity of every member and item before and after grouping. A
+  temporary page with synthetic data was read in a browser, also at 390 px wide. Not yet
+  checked signed in or on the deployment.
