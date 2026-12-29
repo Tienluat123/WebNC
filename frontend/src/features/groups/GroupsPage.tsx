@@ -11,6 +11,7 @@ import {
   type GroupView,
 } from '../../api/groups';
 import CopyButton from '../../utils/CopyButton';
+import { groupCode } from '../../utils/labels';
 import { inviteUrl, parseInviteLink } from '../../utils/links';
 import InterestsForm from './InterestsForm';
 import SharedPlans from './SharedPlans';
@@ -429,7 +430,7 @@ function MyGroups({
                 Ngân sách {formatVnd(group.totalBudgetVnd)} ·{' '}
                 {group.members.length} thành viên
               </strong>
-              <small>Mã nhóm {group.id.slice(0, 8)}</small>
+              <small>Mã nhóm {groupCode(group.id)}</small>
             </button>
           </li>
         ))}
@@ -590,10 +591,12 @@ export default function GroupsPage({
   onOpenPlan,
   onStartPlanning,
   onAuthChange,
+  onEmailChange,
   onAccessTokenChange,
 }: {
   onContextChange?: (session: PlannerSession | null) => void;
   onAuthChange?: (signedIn: boolean) => void;
+  onEmailChange?: (email: string | null) => void;
   onAccessTokenChange?: (token: string | null) => void;
   active?: boolean;
   onOpenPlan: (groupId: string, planId: string) => void;
@@ -623,6 +626,8 @@ export default function GroupsPage({
   const urlGroupId = link.groupId;
   const signedIn = !!session;
   useEffect(() => onAuthChange?.(signedIn), [signedIn, onAuthChange]);
+  const email = session?.user.email ?? null;
+  useEffect(() => onEmailChange?.(email), [email, onEmailChange]);
   useEffect(
     () => onAccessTokenChange?.(session?.access_token ?? null),
     [session?.access_token, onAccessTokenChange],

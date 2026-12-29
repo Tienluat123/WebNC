@@ -285,6 +285,46 @@ a {
 .workspace-status.signed-out .status-dot {
   display: none;
 }
+.workspace-status {
+  min-width: 0;
+  max-width: 100%;
+}
+.account-text {
+  min-width: 0;
+  text-align: left;
+  line-height: 1.3;
+}
+.account-email {
+  display: flex;
+}
+.account-email > span {
+  flex: none;
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+/* The name tells accounts apart, so the domain gives way first. */
+.account-email > span:last-child {
+  flex: 0 1 auto;
+  min-width: 0;
+  color: var(--muted);
+}
+.account-text small {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  white-space: nowrap;
+  font-size: 0.75rem;
+  color: var(--muted);
+}
+.admin-badge {
+  padding: 0 6px;
+  border-radius: 999px;
+  color: #fff;
+  background: var(--accent-dark);
+  font-weight: 600;
+}
 .status-dot {
   width: 7px;
   height: 7px;
@@ -619,5 +659,30 @@ textarea {
   .auth-frame .auth-form,
   .auth-action {
     padding: 24px;
+  }
+}
+
+/* Give the account the brand's room where the header is tight. */
+@media (min-width: 721px) and (max-width: 1080px) {
+  .app-header-inner {
+    grid-template-columns: auto auto minmax(0, 1fr);
+    gap: 12px;
+  }
+}
+@media (max-width: 1080px) {
+  .workspace-status {
+    padding-inline: 12px;
+  }
+  .workspace-status .status-dot {
+    display: none;
+  }
+}
+@media (min-width: 721px) and (max-width: 1080px), (max-width: 389px) {
+  .app-brand > div {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
   }
 }

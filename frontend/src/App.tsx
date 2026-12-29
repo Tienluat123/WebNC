@@ -13,6 +13,7 @@ import GroupsPage from './features/groups/GroupsPage';
 import type { PlannerPageProps } from './features/planner/PlannerPage';
 import type { PlannerSession, Plan } from './api/plans';
 import type { PlacePreview } from './api/places';
+import { emailParts, groupCode } from './utils/labels';
 import { startTab, withoutPlan, withPlan, type AppTab } from './utils/links';
 
 const TAB_KEY = 'travel-planner-tab';
@@ -78,6 +79,8 @@ export default function App({
   const [working, setWorking] = useState(false);
   const [groupSession, setGroupSession] = useState<PlannerSession | null>(null);
   const [signedIn, setSignedIn] = useState(false);
+  const [email, setEmail] = useState<string | null>(null);
+  const [emailName, emailDomain] = emailParts(email ?? 'Đã đăng nhập');
   const [accessToken, setAccessToken] = useState<string | null>(null);
   const authToken = plannerSession?.accessToken ?? accessToken;
   const [adminToken, setAdminToken] = useState<string | null>(null);
@@ -273,17 +276,29 @@ export default function App({
               signedIn ? 'workspace-status' : 'workspace-status signed-out'
             }
             type="button"
+            title={signedIn ? (email ?? undefined) : undefined}
             onClick={() => setTab('groups')}
           >
             <span
               className={session ? 'status-dot connected' : 'status-dot'}
               aria-hidden="true"
             />
-            {session
-              ? 'Đã chọn nhóm'
-              : signedIn
-                ? 'Chọn nhóm của bạn'
-                : 'Đăng nhập'}
+            {signedIn ? (
+              <span className="account-text">
+                <span className="account-email">
+                  <span>{emailName}</span>
+                  <span>{emailDomain}</span>
+                </span>
+                <small>
+                  {session
+                    ? `Nhóm ${groupCode(session.groupId)}`
+                    : 'Chưa chọn nhóm'}
+                  {canObserve && <span className="admin-badge">Admin</span>}
+                </small>
+              </span>
+            ) : (
+              'Đăng nhập'
+            )}
           </button>
         </div>
       </header>
@@ -330,6 +345,7 @@ export default function App({
           <GroupsPage
             onContextChange={handleContext}
             onAuthChange={handleAuth}
+            onEmailChange={setEmail}
             onAccessTokenChange={handleAccessToken}
             active={tab === 'groups'}
             onOpenPlan={showSharedPlan}
