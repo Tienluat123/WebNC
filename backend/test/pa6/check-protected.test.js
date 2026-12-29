@@ -122,7 +122,7 @@ test('updating the hash list together with eval.mjs is still refused', (t) => {
   );
   assert.equal(repo.run().status, 0, 'the hashes alone cannot see this');
   assert.equal(repo.commit().published.length, 2);
-  assert.equal(repo.run('--base', 'base').status, 1);
+  assert.equal(repo.run('--base', 'HEAD^1').status, 1);
 });
 
 test('new test files and tests added to an old file pass', (t) => {
@@ -130,7 +130,7 @@ test('new test files and tests added to an old file pass', (t) => {
   writeFileSync(repo.path('backend/test/new.test.js'), "test('b');\n");
   appendFileSync(repo.path(oldTest), "test('c', () => {});\n");
   assert.deepEqual(repo.commit(), { published: [], tests: [] });
-  assert.equal(repo.run('--base', 'base').status, 0);
+  assert.equal(repo.run('--base', 'HEAD^1').status, 0);
 });
 
 /** @type {[string, (repo: ReturnType<typeof repository>) => void][]} */
@@ -152,7 +152,7 @@ for (const [name, change] of weakened)
     const repo = repository(t);
     change(repo);
     assert.equal(repo.commit().tests.length, 1);
-    const red = repo.run('--base', 'base');
+    const red = repo.run('--base', 'HEAD^1');
     assert.equal(red.status, 1);
     assert.match(red.stderr, new RegExp(APPROVAL_LABEL));
   });
@@ -193,6 +193,9 @@ test('only the label from someone other than the author approves', async () => {
 
 test('a base that git would read as an option is refused', (t) => {
   const repo = repository(t);
-  assert.throws(() => checkDiff(repo.root, '--output=x'), /not a Git ref/);
-  assert.equal(repo.run('--base=--output=x').status, 1);
+  for (const base of ['--output=x', '', 'other']) {
+    const red = repo.run(`--base=${base}`);
+    assert.equal(red.status, 1);
+    assert.match(red.stderr, /--base must be/);
+  }
 });

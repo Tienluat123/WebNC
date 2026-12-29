@@ -26,7 +26,8 @@ rejected and why, and what was verified. Leave out Rejected when nothing was.
   ```
 
 - Wrong assistant output: the first version passed `--base` to Git unchecked, so a value starting
-  with `-` would be read as an option. SonarCloud failed the PR; now refused, with a test.
+  with `-` would be read as an option. SonarCloud failed the PR, and failed
+  it again after a pattern check. Now only two fixed bases are accepted, with a test.
 - Limit: a PR runs its own copy of the workflow, so removing the step from `ci.yml` is caught
   only by the person who reviews the PR.
 

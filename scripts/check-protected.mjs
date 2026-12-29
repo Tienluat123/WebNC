@@ -1,6 +1,6 @@
 // Stop a change that edits the published eval files or weakens an old test.
 //   node scripts/check-protected.mjs                 compare hashes only
-//   node scripts/check-protected.mjs --base <ref>    also check the diff with <ref>
+//   node scripts/check-protected.mjs --base HEAD^1   also check the diff (or origin/main)
 //   node scripts/check-protected.mjs --write         print a new hash list
 // In a CI pull request, an approval label from someone other than the author
 // lets old tests change. Nothing lets the published files change.
@@ -12,6 +12,8 @@ import { fileURLToPath } from 'node:url';
 import { parseArgs } from 'node:util';
 
 export const APPROVAL_LABEL = 'test-change-approved';
+// A fixed list, so an argument can never reach Git as an option.
+const BASES = ['HEAD^1', 'origin/main'];
 const HASH_LIST = 'scripts/protected-files.json';
 const PUBLISHED = ['travel-eval/', 'backend/data/class/'];
 // This script is guarded like a test, so a pull request cannot quietly relax it.
@@ -57,10 +59,21 @@ export function compareHashes(expected, actual) {
 }
 
 /** Only additions to an old test pass, unless an added line can disable tests.
- * @param {string} root @param {string} base */
+ * @param {string} diff @returns {string | null} the problem, or null */
+function weakens(diff) {
+  const lines = diff
+    .split('\n@@')
+    .slice(1)
+    .flatMap((hunk) => hunk.split('\n').slice(1));
+  if (!lines.length || lines.some((line) => line.startsWith('-')))
+    return 'lines of an old test or eval file were changed';
+  return lines.some((line) => line.startsWith('+') && DISABLES_TEST.test(line))
+    ? 'an added line can turn tests off'
+    : null;
+}
+
+/** @param {string} root @param {string} base */
 export function checkDiff(root, base) {
-  // A base such as "--output=file" would be read by git as an option.
-  if (!/^\w[\w./^~-]*$/.test(base)) throw new Error('--base is not a Git ref.');
   const git = (...args) =>
     execFileSync('git', ['-c', 'core.quotepath=off', ...args], {
       cwd: root,
@@ -68,32 +81,25 @@ export function checkDiff(root, base) {
       maxBuffer: 64 * 1024 * 1024,
     });
   const from = git('merge-base', base, 'HEAD').trim();
+  // Without rename detection a moved file counts as a deletion. New files pass.
+  const changes = git('diff', '--name-status', '--no-renames', from, 'HEAD')
+    .split('\n')
+    .filter((line) => line && !line.startsWith('A'))
+    .map((line) => line.split('\t'));
   const published = [];
   const tests = [];
-  // Without rename detection a moved file counts as a deletion.
-  const changes = git('diff', '--name-status', '--no-renames', from, 'HEAD');
-  for (const change of changes.split('\n').filter(Boolean)) {
-    const [status, name] = change.split('\t');
-    if (name === HASH_LIST || PUBLISHED.some((path) => name.startsWith(path))) {
-      if (status !== 'A') published.push(`${name}: published file or its hash`);
-    } else if (
-      status !== 'A' &&
-      GUARDED.some((path) => name === path || name.startsWith(path))
-    ) {
-      if (status === 'D') {
-        tests.push(`${name}: old test or eval file was deleted or moved`);
-        continue;
-      }
-      const lines = git('diff', '-U0', '--no-renames', from, 'HEAD', '--', name)
-        .split('\n@@')
-        .slice(1)
-        .flatMap((hunk) => hunk.split('\n').slice(1));
-      if (lines.some((line) => line.startsWith('-')) || !lines.length)
-        tests.push(`${name}: lines of an old test or eval file were changed`);
-      else if (
-        lines.some((line) => line.startsWith('+') && DISABLES_TEST.test(line))
-      )
-        tests.push(`${name}: an added line can turn tests off`);
+  for (const [status, name] of changes) {
+    const inside = (paths) => paths.some((path) => name.startsWith(path));
+    if (inside([HASH_LIST, ...PUBLISHED]))
+      published.push(`${name}: published file or its hash`);
+    else if (inside(GUARDED)) {
+      const problem =
+        status === 'D'
+          ? 'old test or eval file was deleted or moved'
+          : weakens(
+              git('diff', '-U0', '--no-renames', from, 'HEAD', '--', name),
+            );
+      if (problem) tests.push(`${name}: ${problem}`);
     }
   }
   return { published, tests };
@@ -143,8 +149,10 @@ async function main() {
     JSON.parse(readFileSync(join(root, HASH_LIST), 'utf8')),
     actual,
   );
-  if (values.base) {
-    const { published, tests } = checkDiff(root, values.base);
+  if (values.base !== undefined) {
+    const base = BASES.find((ref) => ref === values.base);
+    if (!base) throw new Error(`--base must be ${BASES.join(' or ')}.`);
+    const { published, tests } = checkDiff(root, base);
     failures.push(...published);
     if (tests.length) {
       const { GITHUB_REPOSITORY: repo, PR_NUMBER: number } = process.env;
