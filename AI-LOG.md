@@ -21,6 +21,21 @@ rejected and why, and what was verified. Leave out Rejected when nothing was.
 - Verified: 2 new tests, written first; 406/406 tests, lint, format, types and build. Chrome
   with synthetic data at 320, 820 and 1440 px. Not tested on the deployment.
 
+## 2026-12-29 — The trace comes first for #104 (Luật)
+
+**Admin page · Claude Code**
+
+- Changed: the run-code box and the trace moved from the bottom of the page to right under
+  the metrics, beside the run list. Model, tool, validator and repair steps have their own
+  colour, filter and, when timed, a bar scaled to the longest step. Tokens, cost and schema
+  open with a click. Metrics are tinted cards, and long lists scroll inside their card.
+- Rejected: Claude Code's first version only moved and coloured the trace. Luật found it
+  plain, wordy, full of "·" separators and uneven, with boxes around some parts only. Its
+  first blue and purple were also too close for colour-blind viewers.
+- Verified: 7 new tests, written first; 411/411 tests, lint, format, types and build.
+  Chrome with a synthetic 26-event run from 320 to 1440 px: no run, an unknown run, a
+  timeout, a repair round and the Save check. Not tested on the deployment.
+
 ## 2026-12-29 — An aligned place page for #119 (Luật)
 
 **Place detail · Claude Code**
