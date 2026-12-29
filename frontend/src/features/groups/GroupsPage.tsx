@@ -421,7 +421,7 @@ function MyGroups({
 }) {
   return (
     <section className="group-card group-section" aria-label="Nhóm của tôi">
-      <h2>Nhóm của tôi</h2>
+      <h2>Nhóm của tôi ({groups.length})</h2>
       <ul className="my-groups">
         {groups.map((group) => (
           <li key={group.id}>

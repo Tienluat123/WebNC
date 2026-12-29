@@ -11,7 +11,8 @@ rejected and why, and what was verified. Leave out Rejected when nothing was.
 
 - Changed: Luật reported the empty space beside "Tạo nhóm mới" and a JSON error in the
   profile. The list and the forms now share one row of equal height, with the profile
-  below; phones keep one column. Vite now proxies `/profile`; it returned the page's HTML before.
+  below; phones keep one column. On desktop, long group and shared-plan lists scroll
+  inside their card and show a count. Vite now proxies `/profile`; it returned the page's HTML before.
   Interests cannot be added until the saved list has loaded, or the save would replace it.
 - Rejected: Claude Code's first layout put list and profile on the left. The right column
   ended 130 px earlier, and Luật saw the gap.
