@@ -5,6 +5,19 @@ Earlier history: [PA3](docs/pa3/AI-LOG.md), [PA2](docs/pa2/AI-LOG.md).
 Each entry names the tool, the part it was used for, what changed, what the team
 rejected and why, and what was verified. Leave out Rejected when nothing was.
 
+## 2026-12-29 — The header names the account in use for #100 (Luật)
+
+**App header · Claude Code**
+
+- Changed: the header shows the signed-in email, the short group code and an Admin
+  label, instead of "Đã chọn nhóm". On narrow screens the domain is cut before the name.
+- Rejected: Claude Code's first layout passed its size checks, but the screenshots showed
+  the Admin label outside its box and the name cut before the domain. Both were fixed
+  and added to the check.
+- Verified: 2 new tests, written first; 395/395 tests, lint, format, types and build.
+  Chrome with synthetic accounts from 320 to 1440 px, and signing out removes the email.
+  Not tested on the deployment. The group page itself still overflows at 320 px.
+
 ## 2026-12-29 — A reload keeps the open plan for #97 (Luật)
 
 **Planner address and start tab · Claude Code**
