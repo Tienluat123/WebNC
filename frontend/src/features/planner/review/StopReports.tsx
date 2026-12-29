@@ -7,6 +7,8 @@ import {
   type RunEvent,
 } from '../../../api/reports';
 import type { PlannerSession } from '../../../api/plans';
+import { longestStep } from '../../../utils/traceSteps';
+import TraceSteps from '../../observability/TraceSteps';
 import './reports.css';
 
 type Client = ReturnType<typeof reportClient>;
@@ -134,20 +136,15 @@ function RunTrace({
     };
   }, [client, runId]);
   return (
-    <section id={'trace-' + runId} tabIndex={-1}>
-      <h4>Nhật ký lần lập lịch · {runId}</h4>
+    <section
+      className="obs-root report-trace"
+      id={'trace-' + runId}
+      tabIndex={-1}
+    >
+      <h4>Nhật ký lần lập lịch</h4>
       {failed && <p role="alert">Không tải được nhật ký.</p>}
       {!events && !failed && <p role="status">Đang tải nhật ký…</p>}
-      <ol>
-        {events?.map((entry, i) => (
-          <li key={i}>
-            <strong>{entry.event}</strong> ·{' '}
-            {new Date(entry.time).toLocaleTimeString('vi-VN')}
-            <br />
-            <code>{JSON.stringify(entry.metrics)}</code>
-          </li>
-        ))}
-      </ol>
+      {events && <TraceSteps steps={events} longest={longestStep(events)} />}
     </section>
   );
 }

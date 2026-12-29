@@ -16,9 +16,10 @@ rejected and why, and what was verified. Leave out Rejected when nothing was.
   schedule editor use the Vietnamese format.
 - Found while checking: an expired session showed the server's English sentence. It now says
   so in Vietnamese on the places, groups and profile requests.
+- The report log printed raw JSON. It now uses the same step rows as the admin page.
 - Left alone: the candidate card (#103), the items in a saved plan (#102) and the cost
-  summary (#101), which have their own issues. The raw report log waits for #104 to merge.
-- Verified: 2 new tests, written first; 406/406 tests, lint, format, types and build. Chrome
+  summary (#101), which have their own issues.
+- Verified: 2 new tests, written first; 413/413 tests, lint, format, types and build. Chrome
   with synthetic data at 320, 820 and 1440 px. Not tested on the deployment.
 
 ## 2026-12-29 — The trace comes first for #104 (Luật)

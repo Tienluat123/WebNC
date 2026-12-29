@@ -1,35 +1,37 @@
-.observability-page {
+.obs-root {
   --bad: #a8322d;
   --good: #1f6b45;
+}
+.observability-page {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
   gap: 20px;
 }
-.observability-page [data-kind],
-.observability-page [data-status] {
+.obs-root [data-kind],
+.obs-root [data-status] {
   --step: #5f7f87;
 }
-.observability-page [data-kind='plan'] {
+.obs-root [data-kind='plan'] {
   --step: var(--accent);
 }
-.observability-page [data-kind='model'] {
+.obs-root [data-kind='model'] {
   --step: #2a78d6;
 }
-.observability-page [data-kind='tool'] {
+.obs-root [data-kind='tool'] {
   --step: #0f8f78;
 }
-.observability-page [data-kind='validator'] {
+.obs-root [data-kind='validator'] {
   --step: #8a2a8f;
 }
-.observability-page [data-kind='repair'] {
+.obs-root [data-kind='repair'] {
   --step: #d9591c;
 }
-.observability-page [data-kind='failed'],
-.observability-page .obs-card-alert,
-.observability-page [data-status='missed'] {
+.obs-root [data-kind='failed'],
+.obs-root .obs-card-alert,
+.obs-root [data-status='missed'] {
   --step: var(--bad);
 }
-.observability-page [data-status='met'] {
+.obs-root [data-status='met'] {
   --step: var(--good);
 }
 .observability-page h2 {
@@ -236,6 +238,10 @@
 .obs-event-list + button {
   margin-top: 12px;
 }
+/* Narrow lists stack each step: phones, and the planner's side panel. */
+.obs-event-list {
+  container-type: inline-size;
+}
 .obs-step {
   display: grid;
   grid-template-columns: 128px minmax(0, 1fr) 210px 62px 10px;
@@ -266,7 +272,7 @@ summary.obs-step:hover,
 .obs-alert-list summary:hover {
   background: #eff4f5;
 }
-.observability-page summary:focus-visible {
+.obs-root summary:focus-visible {
   outline: 3px solid #81aeb8;
   outline-offset: -3px;
 }
@@ -303,7 +309,7 @@ summary.obs-step:hover,
   grid-column: 4;
   text-align: right;
 }
-.observability-page time {
+.obs-root time {
   font-size: 0.8rem;
   color: var(--muted);
   white-space: nowrap;
@@ -417,6 +423,11 @@ summary.obs-step:hover,
   .obs-panel {
     padding: 14px;
   }
+  .obs-alert-list time {
+    margin-left: 0;
+  }
+}
+@container (max-width: 620px) {
   .obs-step {
     grid-template-columns: minmax(0, 1fr) auto 10px;
     gap: 6px 10px;
@@ -433,8 +444,5 @@ summary.obs-step:hover,
   summary.obs-step::after {
     grid-row: 1;
     grid-column: 3;
-  }
-  .obs-alert-list time {
-    margin-left: 0;
   }
 }

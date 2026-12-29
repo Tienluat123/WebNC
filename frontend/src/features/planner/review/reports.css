@@ -36,9 +36,6 @@
 .report-list article p {
   white-space: pre-wrap;
 }
-.report-list code {
-  font-size: 0.8rem;
-}
 .report-title {
   display: flex;
   flex-wrap: wrap;
@@ -54,5 +51,13 @@
   background: #fbe3e1;
 }
 .report-list .tags > span {
+  background: #fff;
+}
+.report-trace {
+  scroll-margin-top: calc(var(--header-height) + 12px);
+}
+.report-trace .obs-event-list {
+  max-height: 480px;
+  overflow-y: auto;
   background: #fff;
 }

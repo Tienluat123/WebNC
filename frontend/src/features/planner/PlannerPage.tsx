@@ -15,7 +15,7 @@ import PlannerBoard from './map/PlannerBoard';
 import ScheduleEditor from './schedule/ScheduleEditor';
 import { useReportClient } from './review/StopReports';
 import SavedSchedule from './review/SavedSchedule';
-import { ruleLabels } from './review/SpendingReview';
+import { ruleLabels } from './ruleLabels';
 import WaitStatus from './WaitStatus';
 import { usePlanner, type PlannerAction } from './usePlanner';
 import './styles/index.css';
