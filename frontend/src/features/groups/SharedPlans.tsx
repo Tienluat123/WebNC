@@ -39,13 +39,13 @@ export default function SharedPlans({
 
   return (
     <section className="group-section">
-      <h3>Lịch đã chia sẻ</h3>
+      <h3>Lịch đã chia sẻ{plans?.length ? ` (${plans.length})` : ''}</h3>
       {error && <p className="error">{error}</p>}
       {plans === null && !error && <p role="status">Đang tải…</p>}
       {plans?.length === 0 && (
         <p>Chưa có lịch nào. Lịch đã lưu của nhóm sẽ hiện ở đây.</p>
       )}
-      <ul className="member-list">
+      <ul className="member-list shared-plans">
         {plans?.map((plan) => (
           <li key={plan.id} className="member-row shared-plan">
             <span>

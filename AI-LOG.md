@@ -5,6 +5,23 @@ Earlier history: [PA3](docs/pa3/AI-LOG.md), [PA2](docs/pa2/AI-LOG.md).
 Each entry names the tool, the part it was used for, what changed, what the team
 rejected and why, and what was verified. Leave out Rejected when nothing was.
 
+## 2026-12-29 — A balanced group page for #117 (Luật)
+
+**Group page and local proxy · Claude Code**
+
+- Changed: Luật reported the empty space beside "Tạo nhóm mới" and a JSON error in the
+  profile. The list and the forms now share one row of equal height, with the profile
+  below; phones keep one column. On desktop, long group and shared-plan lists scroll
+  inside their card and show a count. Vite now proxies `/profile`; it returned the page's HTML before.
+  Interests cannot be added until the saved list has loaded, or the save would replace it.
+- Rejected: Claude Code's first layout put list and profile on the left. The right column
+  ended 130 px earlier, and Luật saw the gap.
+- Wrong assistant output: Claude Code first named the config file `vite.config.js`, so the
+  new test failed for a missing file. Fixed, then seen to fail for the missing path.
+- Verified: 1 new test, written first; 396/396 tests, lint, format, types and build.
+  Chrome with synthetic data from 320 to 1440 px: no group, two, six, one open, an
+  invitation and a failed profile. Not tested on the deployment.
+
 ## 2026-12-29 — The header names the account in use for #100 (Luật)
 
 **App header · Claude Code**
