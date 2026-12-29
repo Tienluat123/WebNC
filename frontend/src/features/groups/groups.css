@@ -328,8 +328,8 @@
 .my-groups small {
   color: var(--muted);
 }
-/* Groups and profile on the left, the create and join forms on the right.
-   The last row takes the spare height, so the left cards stay together. */
+/* The group list and the forms share a row of equal height; the profile takes
+   the next row, so both edges of the page stay flush. */
 .groups-overview {
   display: grid;
   gap: 24px;
@@ -349,20 +349,21 @@
 @media (min-width: 801px) {
   .groups-overview {
     grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
-    grid-template-rows: auto 1fr;
-    align-items: start;
   }
-  .groups-overview > .create-join {
-    grid-row: span 2;
+  .groups-overview > .account-profile {
+    grid-column: 1 / -1;
   }
   /* Without a group the forms come first, beside the profile. */
   .groups-overview.no-groups {
     grid-template-columns: repeat(2, minmax(0, 1fr));
-    grid-template-rows: auto;
   }
-  .groups-overview.no-groups > .create-join {
-    grid-row: auto;
+  .groups-overview.no-groups > .account-profile {
+    grid-column: auto;
+    align-content: start;
   }
+}
+.groups-overview + .companion-discovery > summary {
+  margin-top: 24px;
 }
 
 .shared-plan {

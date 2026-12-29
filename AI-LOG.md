@@ -10,9 +10,11 @@ rejected and why, and what was verified. Leave out Rejected when nothing was.
 **Group page and local proxy · Claude Code**
 
 - Changed: Luật reported the empty space beside "Tạo nhóm mới" and a JSON error in the
-  profile. The list and profile now sit on the left and the forms on the right; phones
-  keep one column. Vite now proxies `/profile`; it returned the page's HTML before.
+  profile. The list and the forms now share one row of equal height, with the profile
+  below; phones keep one column. Vite now proxies `/profile`; it returned the page's HTML before.
   Interests cannot be added until the saved list has loaded, or the save would replace it.
+- Rejected: Claude Code's first layout put list and profile on the left. The right column
+  ended 130 px earlier, and Luật saw the gap.
 - Wrong assistant output: Claude Code first named the config file `vite.config.js`, so the
   new test failed for a missing file. Fixed, then seen to fail for the missing path.
 - Verified: 1 new test, written first; 396/396 tests, lint, format, types and build.
