@@ -21,7 +21,8 @@ switching tabs retains the current edits.
 | `candidates/ProposalForm.tsx`                                                      | Collect the date, day window, start location and optional filters.                   |
 | `candidates/CandidateReview.tsx`                                                   | Show overall/member scores and day frame; remove/pin and confirm.                    |
 | `schedule/ScheduleEditor.tsx`, `schedule/StopEditor.tsx`, `schedule/TimeField.tsx` | Edit dates, stops, times, items, members and quantities.                             |
-| `review/SpendingReview.tsx`                                                        | Display backend cost/violations; second confirmation through Save.                   |
+| `review/SpendingReview.tsx`                                                        | Display backend cost/violations.                                                     |
+| `review/SaveBar.tsx`, `review/saveState.ts`                                        | Check button and second confirmation through Save, always in view.                   |
 | `review/SavedSchedule.tsx`                                                         | Read-only saved schedule and spending.                                               |
 | `../../api/plans.ts`                                                               | Typed requests and schema-validated API responses.                                   |
 

@@ -1,4 +1,4 @@
-import { useState, type FormEvent } from 'react';
+import { useId, useState, type FormEvent } from 'react';
 import { getTravelMinutes, type PlacePreview } from '../../../api/places';
 import type {
   Plan,
@@ -9,6 +9,7 @@ import type {
 import { dayLabel } from '../../../utils/labels';
 import PlannerBoard from '../map/PlannerBoard';
 import StopEditor from './StopEditor';
+import SaveBar from '../review/SaveBar';
 import SpendingReview from '../review/SpendingReview';
 import TimeField, { formatTime } from './TimeField';
 import { useTravelTimes } from './useTravelTimes';
@@ -78,9 +79,19 @@ export default function ScheduleEditor({
   const [addingId, setAddingId] = useState<string | null>(null);
   const [expandedStop, setExpandedStop] = useState<number | null>(null);
   const [editError, setEditError] = useState('');
+  const formId = useId();
   const day = plan.days[activeDay];
   const travel = useTravelTimes(day);
   const locked = busy || addingId !== null;
+  const review = {
+    dirty,
+    reviewed: draft.status === 'review',
+    blocked: saveBlocked,
+    ready,
+    busy: locked,
+    cost: draft.cost,
+    validation: draft.validation,
+  };
   const scheduledIds = new Set(
     plan.days.flatMap((value) => value.stops.map((stop) => stop.placeId)),
   );
@@ -212,6 +223,28 @@ export default function ScheduleEditor({
       onFocus={setFocusedId}
       details={details}
       actionError={editError}
+      footer={(showList) => (
+        <SaveBar
+          review={review}
+          checkForm={formId}
+          canCheck={
+            !locked &&
+            ready &&
+            plan.days.length > 0 &&
+            plan.days.every((value) => value.stops.length)
+          }
+          onShowProblems={() => {
+            showList();
+            // Wait for the list, which a phone hides behind the map.
+            requestAnimationFrame(() =>
+              document
+                .getElementById('spending-heading')
+                ?.scrollIntoView({ behavior: 'smooth' }),
+            );
+          }}
+          onSave={onSave}
+        />
+      )}
       action={(place) => (
         <button
           type="button"
@@ -309,7 +342,7 @@ export default function ScheduleEditor({
             {editError}
           </p>
         )}
-        <form onSubmit={submit}>
+        <form id={formId} onSubmit={submit}>
           <fieldset className="planner-editor" disabled={locked}>
             <legend className="sr-only">Chỉnh sửa lịch</legend>
             {day ? (
@@ -542,29 +575,11 @@ export default function ScheduleEditor({
                 <p>Bấm “Thêm ngày” để bắt đầu.</p>
               </div>
             )}
-            <button
-              className="button-primary review-plan"
-              type="submit"
-              disabled={
-                !ready ||
-                !plan.days.length ||
-                plan.days.some((value) => !value.stops.length)
-              }
-            >
-              Kiểm tra lịch và chi phí
-            </button>
           </fieldset>
         </form>
         <SpendingReview
-          cost={draft.cost}
-          validation={draft.validation}
+          review={review}
           memberRefs={memberRefs}
-          dirty={dirty}
-          busy={locked}
-          reviewed={draft.status === 'review'}
-          ready={ready}
-          blocked={saveBlocked}
-          onSave={onSave}
           onLocate={locate}
         />
       </section>
