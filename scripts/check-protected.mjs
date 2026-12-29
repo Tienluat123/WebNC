@@ -47,20 +47,20 @@ export function hashPublished(root) {
  * @param {Record<string, string>} actual */
 export function compareHashes(expected, actual) {
   return [...new Set([...Object.keys(expected), ...Object.keys(actual)])]
-    .sort()
+    .sort((a, b) => a.localeCompare(b))
     .filter((name) => expected[name] !== actual[name])
-    .map((name) =>
-      !actual[name]
-        ? `${name}: published file is missing`
-        : !expected[name]
-          ? `${name}: extra file in a published folder`
-          : `${name}: published file was changed`,
-    );
+    .map((name) => {
+      if (!actual[name]) return `${name}: published file is missing`;
+      if (!expected[name]) return `${name}: extra file in a published folder`;
+      return `${name}: published file was changed`;
+    });
 }
 
 /** Only additions to an old test pass, unless an added line can disable tests.
  * @param {string} root @param {string} base */
 export function checkDiff(root, base) {
+  // A base such as "--output=file" would be read by git as an option.
+  if (!/^\w[\w./^~-]*$/.test(base)) throw new Error('--base is not a Git ref.');
   const git = (...args) =>
     execFileSync('git', ['-c', 'core.quotepath=off', ...args], {
       cwd: root,

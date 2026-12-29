@@ -190,3 +190,9 @@ test('only the label from someone other than the author approves', async () => {
   assert.equal(await approver([], [labeled('member')]), null, 'label removed');
   assert.equal(await approver(['pa6'], []), null);
 });
+
+test('a base that git would read as an option is refused', (t) => {
+  const repo = repository(t);
+  assert.throws(() => checkDiff(repo.root, '--output=x'), /not a Git ref/);
+  assert.equal(repo.run('--base=--output=x').status, 1);
+});
