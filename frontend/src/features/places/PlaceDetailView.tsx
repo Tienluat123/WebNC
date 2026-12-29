@@ -117,10 +117,10 @@ export default function PlaceDetailView({
         <div className="detail-summary">
           <span className="place-type">{typeLabel(place.type)}</span>
           <h1 id="detail-heading">{place.name}</h1>
-          <p className="detail-meta">
-            {districtLabel(place.district)} ·{' '}
-            {place.indoor ? 'Trong nhà' : 'Ngoài trời'} ·{' '}
-            {PRICE_LEVEL_LABEL[place.priceLevel]}
+          <p className="tags detail-meta">
+            <span>{districtLabel(place.district)}</span>
+            <span>{place.indoor ? 'Trong nhà' : 'Ngoài trời'}</span>
+            <span>{PRICE_LEVEL_LABEL[place.priceLevel]}</span>
           </p>
           <p className="place-facts">
             <span

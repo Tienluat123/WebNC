@@ -239,8 +239,7 @@ export default function SavedSchedule({
           .map((day, dayIndex) => (
             <section className="saved-day" key={dayIndex}>
               <h3>
-                {dayLabel(day.date)} · {formatTime(day.startMinute)}–
-                {formatTime(day.endMinute)}
+                Từ {formatTime(day.startMinute)} đến {formatTime(day.endMinute)}
               </h3>
               <ol className="saved-stops">
                 {day.stops.map((stop, stopIndex) => (

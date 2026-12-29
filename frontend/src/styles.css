@@ -686,3 +686,26 @@ textarea {
     clip-path: inset(50%);
   }
 }
+
+/* Short facts side by side, instead of one sentence joined by dots. */
+.tags {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+.tags > span,
+.lowest-badge,
+.ticket-tag {
+  padding: 2px 8px;
+  border-radius: 6px;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  line-height: 1.5;
+  color: #3d5157;
+  background: #e9eff0;
+}
+.tags > .tag-money {
+  color: var(--accent-dark);
+  background: var(--accent-soft);
+}

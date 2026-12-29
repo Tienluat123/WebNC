@@ -319,7 +319,7 @@ function PlannerWorkspace({
         )}
         {draft && draft.status !== 'saved' && (
           <div className="planner-actions draft-bar">
-            <span className="plan-state">Bản nháp · chỉ bạn thấy</span>
+            <span className="plan-state">Bản nháp chỉ bạn thấy</span>
             {workflow.agentWarning && (
               <p className="agent-warning" role="alert">
                 {workflow.agentWarning}

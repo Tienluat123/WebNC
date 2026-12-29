@@ -149,8 +149,18 @@
 .place-card .place-photo.placeholder {
   border-radius: 0;
 }
+/* The credit sits on the photo, so every card starts its text on one line. */
+.place-card .place-photo {
+  position: relative;
+}
 .place-card .place-photo small {
-  padding-inline: 16px;
+  position: absolute;
+  inset: auto 0 0;
+  margin: 0;
+  padding: 3px 16px;
+  color: #fff;
+  background: #12262cb8;
+  font-weight: 400;
 }
 .place-card > .open-badge {
   position: absolute;
@@ -172,10 +182,6 @@
   gap: 8px;
   margin-bottom: 8px;
 }
-.place-setting {
-  font-size: 0.8125rem;
-  color: var(--muted);
-}
 .place-card h3 {
   margin-block: 0;
   font-size: 1.05rem;
@@ -183,14 +189,13 @@
   letter-spacing: -0.015em;
 }
 .place-location {
-  font-size: 0.82rem;
-  color: var(--muted);
-  margin-block: 4px 12px;
+  margin-block: 8px 12px;
 }
 .place-card-bottom {
   display: flex;
   flex-wrap: wrap;
-  gap: 4px 14px;
+  align-items: center;
+  gap: 4px 10px;
   margin-block: auto 0;
   font-size: 0.875rem;
 }
@@ -226,8 +231,6 @@
   margin: 16px 0 8px;
 }
 .detail-meta {
-  color: var(--muted);
-  font-size: 0.9rem;
   margin: 0;
 }
 .ticket-price {
@@ -506,4 +509,12 @@
   .detail-panel {
     padding: 20px;
   }
+}
+.place-card-bottom strong {
+  font-size: 1rem;
+  color: var(--accent-dark);
+}
+.place-card-bottom .ticket-tag {
+  color: #76470e;
+  background: #fff1d6;
 }

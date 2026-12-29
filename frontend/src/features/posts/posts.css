@@ -43,9 +43,13 @@
   flex-wrap: wrap;
   color: var(--accent-dark);
 }
-.post-badges span {
+.post-badges .post-pending {
   background: #fff1d6;
   color: #76470e;
+}
+.post-badges > * {
+  background: #e9eff0;
+  color: #3d5157;
   font-weight: 600;
   font-size: 0.8rem;
   padding: 0.3rem 0.65rem;
@@ -116,4 +120,26 @@
     grid-template-columns: minmax(0, 1fr);
     gap: 0;
   }
+}
+.post-badges .post-kind-moment {
+  background: var(--accent-soft);
+  color: var(--accent-dark);
+}
+.post-badges .post-kind-promotion {
+  background: #f1e6f5;
+  color: #6d2174;
+}
+.post-count {
+  padding: 1px 8px;
+  border-radius: 999px;
+  font-size: 0.85em;
+  color: var(--accent-dark);
+  background: var(--accent-soft);
+}
+.post-actions [aria-pressed='true'] .post-count {
+  color: #fff;
+  background: var(--accent);
+}
+.post-actions [aria-pressed='true'] > span {
+  color: var(--danger);
 }

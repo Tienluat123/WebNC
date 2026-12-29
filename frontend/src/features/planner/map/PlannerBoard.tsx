@@ -185,14 +185,15 @@ export default function PlannerBoard({
               />
             )}
           </PlannerMap>
-          <div className="map-caption">
-            {visiblePlaces.filter((place) => place.location).length} điểm trên
-            bản đồ ·{' '}
+          <div className="tags map-caption">
+            <span>
+              {visiblePlaces.filter((place) => place.location).length} điểm trên
+              bản đồ
+            </span>
             {routeIds?.length
-              ? 'Đường nối thể hiện thứ tự ghé, không phải chỉ đường.'
-              : 'Chọn một điểm để khám phá.'}
+              ? 'Đường nối là thứ tự ghé, không phải chỉ đường.'
+              : (!focused && hint) || 'Chọn một điểm để khám phá.'}
           </div>
-          {!focused && hint && <p className="map-hint">{hint}</p>}
           {expanded && selectedIds.length > 0 && (
             <details className="map-selection">
               <summary>Điểm đã chọn ({selectedIds.length})</summary>

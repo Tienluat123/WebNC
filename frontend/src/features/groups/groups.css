@@ -10,13 +10,6 @@
   background: #eaf1e7;
   border-radius: 12px;
 }
-.groups-topbar p {
-  margin: 0;
-  font-size: 0.875rem;
-}
-.groups-topbar .group-label {
-  margin-bottom: 3px;
-}
 .auth-form {
   display: flex;
   flex-direction: column;
@@ -78,12 +71,6 @@
 .group-title {
   margin: 6px 0;
   font-size: 1.15rem;
-}
-.group-id {
-  margin: 8px 0 0;
-  font-size: 0.8125rem;
-  color: var(--muted);
-  overflow-wrap: anywhere;
 }
 .group-budget {
   padding: 14px 18px;
@@ -299,9 +286,6 @@
   .group-budget {
     width: 100%;
   }
-  .group-id {
-    max-width: 100%;
-  }
   .invite-row {
     flex-wrap: wrap;
   }
@@ -319,11 +303,17 @@
 }
 .my-groups button {
   display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  gap: 4px;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px 16px;
   width: 100%;
   text-align: left;
+}
+.my-groups strong {
+  display: block;
+  font-size: 1.15rem;
+  color: var(--accent-dark);
 }
 .my-groups small {
   color: var(--muted);
@@ -392,9 +382,8 @@
   flex-wrap: wrap;
   gap: 10px;
 }
-.shared-plan small {
-  display: block;
-  color: var(--muted);
+.shared-plan .tags {
+  margin-top: 6px;
 }
 .shared-plan-actions {
   display: flex;
@@ -526,4 +515,15 @@
 .groups-page .groups-head .page-header,
 .groups-head h1 {
   margin: 0;
+}
+.self-badge + .lowest-badge {
+  margin-left: 0;
+}
+.member-ref .lowest-badge {
+  color: #76470e;
+  background: #fff1d6;
+}
+.budget-facts dd {
+  font-size: 1.45rem;
+  color: var(--accent-dark);
 }

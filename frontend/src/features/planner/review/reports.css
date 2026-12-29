@@ -39,3 +39,20 @@
 .report-list code {
   font-size: 0.8rem;
 }
+.report-title {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+.report-kind {
+  padding: 2px 8px;
+  border-radius: 6px;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  color: var(--danger);
+  background: #fbe3e1;
+}
+.report-list .tags > span {
+  background: #fff;
+}

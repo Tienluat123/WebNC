@@ -126,6 +126,7 @@ function GroupCard({
     (m) => m.memberRef === group.selfMemberRef,
   )?.capVnd;
   const lowestCap = Math.min(...group.members.map((m) => m.capVnd));
+  const capsDiffer = group.members.some((m) => m.capVnd !== lowestCap);
 
   async function handleCapSubmit(e: React.FormEvent) {
     e.preventDefault();
@@ -152,7 +153,9 @@ function GroupCard({
       <div className="group-header">
         <div>
           <h2 className="group-title">Chuyến đi của nhóm</h2>
-          <p className="group-id">Mã nhóm: {group.id}</p>
+          <p className="tags">
+            <span title={group.id}>Mã {groupCode(group.id)}</span>
+          </p>
         </div>
         <button
           type="button"
@@ -189,6 +192,9 @@ function GroupCard({
                     {m.memberRef === group.selfMemberRef && (
                       <span className="self-badge">Bạn</span>
                     )}
+                    {capsDiffer && m.capVnd === lowestCap && (
+                      <span className="lowest-badge">Thấp nhất</span>
+                    )}
                   </span>
                   <span className="member-cap">{formatVnd(m.capVnd)}</span>
                 </li>
@@ -213,10 +219,6 @@ function GroupCard({
           <section className="group-section">
             <dl className="budget-facts">
               <div>
-                <dt>Giới hạn của bạn</dt>
-                <dd>{ownCap === undefined ? '—' : formatVnd(ownCap)}</dd>
-              </div>
-              <div>
                 <dt>Mức đang áp dụng cho mỗi người</dt>
                 <dd>{formatVnd(lowestCap)}</dd>
               </div>
@@ -237,9 +239,6 @@ function GroupCard({
           <div className="own-settings group-section">
             <section className="own-panel">
               <h3>Giới hạn chi tiêu của bạn</h3>
-              <p className="budget-note">
-                Số tiền tối đa bạn muốn chi cho chuyến đi.
-              </p>
               <p className="own-value">
                 {ownCap === undefined ? '—' : formatVnd(ownCap)}
               </p>
@@ -426,11 +425,14 @@ function MyGroups({
         {groups.map((group) => (
           <li key={group.id}>
             <button type="button" onClick={() => onSelect(group)}>
-              <strong>
-                Ngân sách {formatVnd(group.totalBudgetVnd)} ·{' '}
-                {group.members.length} thành viên
-              </strong>
-              <small>Mã nhóm {groupCode(group.id)}</small>
+              <span>
+                <small>Ngân sách</small>
+                <strong>{formatVnd(group.totalBudgetVnd)}</strong>
+              </span>
+              <span className="tags">
+                <span>{group.members.length} thành viên</span>
+                <span>Mã {groupCode(group.id)}</span>
+              </span>
             </button>
           </li>
         ))}
@@ -815,10 +817,6 @@ export default function GroupsPage({
       <div className="groups-head">
         <GroupsHeading intro={false} />
         <div className="groups-topbar">
-          <div>
-            <span className="group-label">Đang đăng nhập</span>
-            <p>{session.user.email}</p>
-          </div>
           <div className="groups-topbar-actions">
             <button type="button" onClick={showCompanions}>
               Tìm bạn đồng hành
@@ -886,6 +884,7 @@ export default function GroupsPage({
       <details
         ref={companionsRef}
         className="companion-discovery"
+        hidden={!companionsOpen}
         open={companionsOpen}
         onToggle={(event) => setCompanionsOpen(event.currentTarget.open)}
       >

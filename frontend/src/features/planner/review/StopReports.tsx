@@ -202,20 +202,23 @@ export function ReportListPanel({
       {data?.reports.length === 0 && <p>Chưa có báo lỗi cho lịch này.</p>}
       {data?.reports.map((r) => (
         <article key={r.id}>
-          <strong>
-            {placeName(r.placeId)} · {labels[r.kind]}
-          </strong>
-          <small>
-            Ngày {r.dayIndex + 1}, điểm {r.stopIndex + 1} ·{' '}
-            {new Date(r.createdAt).toLocaleString('vi-VN')}
-          </small>
+          <div className="report-title">
+            <strong>{placeName(r.placeId)}</strong>
+            <span className="report-kind">{labels[r.kind]}</span>
+          </div>
+          <div className="tags">
+            <span>
+              Ngày {r.dayIndex + 1}, điểm {r.stopIndex + 1}
+            </span>
+            <span>{new Date(r.createdAt).toLocaleString('vi-VN')}</span>
+          </div>
           {r.note && <p>{r.note}</p>}
           {data.canTrace ? (
             <a href={'#trace-' + r.runId} onClick={() => setTrace(true)}>
-              Xem nhật ký · {r.runId}
+              Xem nhật ký {r.runId}
             </a>
           ) : (
-            <small>Mã lần lập lịch · {r.runId}</small>
+            <small>Mã lần lập lịch: {r.runId}</small>
           )}
         </article>
       ))}

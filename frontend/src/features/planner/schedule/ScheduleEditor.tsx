@@ -6,6 +6,7 @@ import type {
   PrivateDraft,
   ScheduleDays,
 } from '../../../api/plans';
+import { dayLabel } from '../../../utils/labels';
 import PlannerBoard from '../map/PlannerBoard';
 import StopEditor from './StopEditor';
 import SpendingReview from '../review/SpendingReview';
@@ -251,7 +252,7 @@ export default function ScheduleEditor({
               }}
             >
               Ngày {index + 1}
-              <small>{value.date || 'Chọn ngày'}</small>
+              <small>{value.date ? dayLabel(value.date) : 'Chọn ngày'}</small>
             </button>
           ))}
           <button
@@ -315,8 +316,8 @@ export default function ScheduleEditor({
               <>
                 <details className="day-settings">
                   <summary>
-                    Ngày {activeDay + 1} · {day.date || 'Chọn ngày'}{' '}
-                    <span>Đổi ngày / giờ</span>
+                    Từ {formatTime(day.startMinute)} đến{' '}
+                    {formatTime(day.endMinute)} <span>Đổi ngày / giờ</span>
                   </summary>
                   <div className="planner-fields">
                     <label>
@@ -593,7 +594,7 @@ function StopHours({
   return (
     <span className={fits ? 'stop-hours' : 'stop-hours outside'}>
       {text}
-      {!fits && ' · ngoài giờ mở cửa'}
+      {!fits && <strong>Ngoài giờ mở cửa</strong>}
     </span>
   );
 }

@@ -28,13 +28,14 @@ export default function PlacePhoto({
             <a href={image.sourceUrl} target="_blank" rel="noreferrer">
               {image.author}
             </a>{' '}
-            ·{' '}
+            (
             <a href={image.licenseUrl} target="_blank" rel="noreferrer">
               {image.license}
             </a>
+            )
           </>
         ) : (
-          `${image.author} · ${image.license}`
+          `${image.author} (${image.license})`
         )}
       </small>
     </span>

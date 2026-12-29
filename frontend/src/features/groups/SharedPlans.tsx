@@ -50,10 +50,12 @@ export default function SharedPlans({
           <li key={plan.id} className="member-row shared-plan">
             <span>
               <strong>{plan.dates.map(dayLabel).join(', ')}</strong>
-              <small>
-                {plan.stopCount} điểm dừng ·{' '}
-                {plan.totalVnd.toLocaleString('vi-VN')} ₫
-              </small>
+              <span className="tags">
+                <span>{plan.stopCount} điểm dừng</span>
+                <span className="tag-money">
+                  {plan.totalVnd.toLocaleString('vi-VN')} ₫
+                </span>
+              </span>
             </span>
             <span className="shared-plan-actions">
               <button type="button" onClick={() => onOpen(plan.id)}>
