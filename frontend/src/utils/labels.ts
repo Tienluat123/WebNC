@@ -62,3 +62,12 @@ const dayFormat = new Intl.DateTimeFormat('vi-VN', {
 export function dayLabel(date: string) {
   return dayFormat.format(new Date(`${date}T00:00:00Z`));
 }
+
+/** Name and domain apart, so a narrow header can cut the domain first. */
+export function emailParts(email: string): [string, string] {
+  const at = email.lastIndexOf('@');
+  return at < 0 ? [email, ''] : [email.slice(0, at), email.slice(at)];
+}
+
+/** The short group code shown in the group list and the header. */
+export const groupCode = (groupId: string) => groupId.slice(0, 8);
