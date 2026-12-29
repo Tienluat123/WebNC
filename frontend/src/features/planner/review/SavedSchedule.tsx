@@ -15,6 +15,8 @@ import {
 import type { PlacePreview } from '../../../api/places';
 import { CostSummary } from './SpendingReview';
 import TimeField, { formatTime } from '../schedule/TimeField';
+import { groupItems } from './group-items';
+import { memberLabel, useBudget } from '../budget';
 import { describeChanges, rebaseEdit } from './shared-edit';
 import PlannerBoard from '../map/PlannerBoard';
 import CopyButton from '../../../utils/CopyButton';
@@ -62,6 +64,15 @@ export default function SavedSchedule({
   function photoOf(id: string) {
     const place = places.find((entry) => entry.id === id);
     return place && <PlacePhoto place={place} />;
+  }
+  const selfMemberRef = useBudget()?.selfMemberRef;
+  const who = (memberRef: string) =>
+    memberLabel(memberRef, memberRefs, selfMemberRef);
+  function itemName(placeId: string, itemId: string) {
+    return (
+      details[placeId]?.menu.find((entry) => entry.id === itemId)?.name ??
+      'Chưa tải được tên món'
+    );
   }
   const shown = editing ?? draft.plan;
   const canEdit = !!session && !!onUpdated;
@@ -239,8 +250,7 @@ export default function SavedSchedule({
           .map((day, dayIndex) => (
             <section className="saved-day" key={dayIndex}>
               <h3>
-                {dayLabel(day.date)} · {formatTime(day.startMinute)}–
-                {formatTime(day.endMinute)}
+                Từ {formatTime(day.startMinute)} đến {formatTime(day.endMinute)}
               </h3>
               <ol className="saved-stops">
                 {day.stops.map((stop, stopIndex) => (
@@ -307,14 +317,28 @@ export default function SavedSchedule({
                       </div>
                       {stop.items.length > 0 && (
                         <ul>
-                          {stop.items.map((item, itemIndex) => (
-                            <li key={itemIndex}>
-                              {details[stop.placeId]?.menu.find(
-                                (entry) => entry.id === item.itemId,
-                              )?.name ?? 'Chưa tải được tên món'}{' '}
-                              × {item.quantity}
-                            </li>
-                          ))}
+                          {groupItems(stop.items).map((group) => {
+                            const line = `${itemName(stop.placeId, group.itemId)} × ${group.quantity}`;
+                            return (
+                              <li key={group.itemId}>
+                                {group.members.length === 1 ? (
+                                  `${line} · ${who(group.members[0].memberRef)}`
+                                ) : (
+                                  <details className="saved-item">
+                                    <summary>{line}</summary>
+                                    <ul>
+                                      {group.members.map((member) => (
+                                        <li key={member.memberRef}>
+                                          {who(member.memberRef)} ×{' '}
+                                          {member.quantity}
+                                        </li>
+                                      ))}
+                                    </ul>
+                                  </details>
+                                )}
+                              </li>
+                            );
+                          })}
                         </ul>
                       )}
                     </div>

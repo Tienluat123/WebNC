@@ -1,3 +1,5 @@
+import { problemMessage } from '../utils/problemMessage.ts';
+
 export interface AccountProfile {
   interests: string[];
 }
@@ -9,7 +11,7 @@ function bearer(token: string) {
 async function response<T>(res: Response): Promise<T> {
   if (res.ok) return res.json() as Promise<T>;
   const body = (await res.json().catch(() => ({}))) as { detail?: string };
-  throw new Error(body.detail ?? `Yêu cầu thất bại (${res.status}).`);
+  throw new Error(problemMessage(res.status, body.detail));
 }
 
 export async function getProfile(token: string): Promise<AccountProfile> {

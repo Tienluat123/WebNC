@@ -152,7 +152,7 @@ export default function PlannerMap({
         overlapCount: overlapping.length,
       });
       const tooltip = document.createElement('span');
-      tooltip.textContent = `${place.name} · ${typeLabel(place.type)}`;
+      tooltip.textContent = `${place.name} (${typeLabel(place.type)})`;
       const marker = L.marker(
         [place.location.latitude, place.location.longitude],
         {
@@ -173,7 +173,7 @@ export default function PlannerMap({
         .getElement()
         ?.setAttribute(
           'aria-label',
-          `Xem ${place.name} trên bản đồ · ${typeLabel(place.type)}${overlapping.length > 1 ? ` · ${overlapping.length} địa điểm cùng vị trí` : ''}`,
+          `Xem ${place.name} trên bản đồ, ${typeLabel(place.type)}${overlapping.length > 1 ? `, ${overlapping.length} địa điểm cùng vị trí` : ''}`,
         );
       marker.getElement()?.setAttribute('data-place-id', place.id);
       marker.getElement()?.setAttribute('data-place-type', place.type);

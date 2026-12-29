@@ -2,6 +2,8 @@ import { useEffect, useMemo, useState } from 'react';
 import { postsClient, type Feed, type PostView } from '../../api/posts';
 import './posts.css';
 
+const PAGE_SIZE = 10;
+
 type Client = ReturnType<typeof postsClient>;
 type Mutate = (
   work: () => Promise<unknown>,
@@ -88,11 +90,11 @@ function PostCard({
     <article className="post-card">
       <header className="post-row">
         <div className="post-badges">
-          <strong>
+          <strong className={`post-kind post-kind-${post.kind}`}>
             {post.kind === 'moment' ? 'Khoảnh khắc' : 'Quảng cáo'}
           </strong>
-          {post.mine && <small>Của bạn</small>}
-          {pending && <span>Chờ duyệt</span>}
+          {post.mine && <span>Của bạn</span>}
+          {pending && <span className="post-pending">Chờ duyệt</span>}
         </div>
         <time dateTime={post.createdAt}>
           {dateFormat.format(new Date(post.createdAt))}
@@ -126,9 +128,15 @@ function PostCard({
               }
             >
               <span aria-hidden="true">{post.liked ? '♥' : '♡'}</span>{' '}
-              {post.liked ? 'Đã thích' : 'Thích'} · {post.likeCount}
+              {post.liked ? 'Đã thích' : 'Thích'}{' '}
+              <strong className="post-count">{post.likeCount}</strong>
             </button>
-            <small>{post.comments.length} bình luận</small>
+            {post.comments.length > 0 && (
+              <small>
+                <strong className="post-count">{post.comments.length}</strong>{' '}
+                bình luận
+              </small>
+            )}
           </div>
           {post.comments.length > 0 && (
             <ol className="post-comments">
@@ -171,6 +179,7 @@ function PostCard({
 function FeedView({ token }: Readonly<{ token: string }>) {
   const client = useMemo(() => postsClient(token), [token]);
   const [data, setData] = useState<Feed>();
+  const [shown, setShown] = useState(PAGE_SIZE);
   const [busy, setBusy] = useState(true);
   const [message, setMessage] = useState('');
   const [error, setError] = useState('');
@@ -251,7 +260,10 @@ function FeedView({ token }: Readonly<{ token: string }>) {
             )}
             {(admin || pending.length > 0) && (
               <section>
-                <h2>Quảng cáo chờ duyệt · {pending.length}</h2>
+                <h2>
+                  Quảng cáo chờ duyệt{' '}
+                  <span className="post-count">{pending.length}</span>
+                </h2>
                 {pending.map((post) => (
                   <PostCard
                     key={post.id}
@@ -266,9 +278,17 @@ function FeedView({ token }: Readonly<{ token: string }>) {
           <section>
             <h2>Bảng tin cộng đồng</h2>
             {!published.length && <p>Chưa có bài đăng nào.</p>}
-            {published.map((post) => (
+            {published.slice(0, shown).map((post) => (
               <PostCard key={post.id} post={post} admin={admin} {...controls} />
             ))}
+            {published.length > shown && (
+              <button
+                type="button"
+                onClick={() => setShown((count) => count + PAGE_SIZE)}
+              >
+                Xem thêm {Math.min(PAGE_SIZE, published.length - shown)} bài
+              </button>
+            )}
           </section>
         </div>
       )}

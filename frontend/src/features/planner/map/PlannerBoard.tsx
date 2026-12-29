@@ -21,6 +21,8 @@ interface Props {
   /** Which half a phone shows first. */
   initialView?: 'map' | 'list';
   listLabel?: string;
+  /** Stays in view under the board; the argument opens the list on a phone. */
+  footer?: (showList: () => void) => ReactNode;
 }
 
 export default function PlannerBoard({
@@ -37,6 +39,7 @@ export default function PlannerBoard({
   hint,
   initialView = 'list',
   listLabel = 'Lịch trình',
+  footer,
 }: Props) {
   const { panel, expanded, setExpanded } = useMapExpansion();
   const [view, setView] = useState<'map' | 'list'>(initialView);
@@ -185,14 +188,15 @@ export default function PlannerBoard({
               />
             )}
           </PlannerMap>
-          <div className="map-caption">
-            {visiblePlaces.filter((place) => place.location).length} điểm trên
-            bản đồ ·{' '}
+          <div className="tags map-caption">
+            <span>
+              {visiblePlaces.filter((place) => place.location).length} điểm trên
+              bản đồ
+            </span>
             {routeIds?.length
-              ? 'Đường nối thể hiện thứ tự ghé, không phải chỉ đường.'
-              : 'Chọn một điểm để khám phá.'}
+              ? 'Đường nối là thứ tự ghé, không phải chỉ đường.'
+              : (!focused && hint) || 'Chọn một điểm để khám phá.'}
           </div>
-          {!focused && hint && <p className="map-hint">{hint}</p>}
           {expanded && selectedIds.length > 0 && (
             <details className="map-selection">
               <summary>Điểm đã chọn ({selectedIds.length})</summary>
@@ -224,6 +228,7 @@ export default function PlannerBoard({
           {children}
         </section>
       </div>
+      {footer?.(() => setView('list'))}
     </>
   );
 }
