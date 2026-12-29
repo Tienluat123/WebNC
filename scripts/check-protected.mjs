@@ -6,7 +6,7 @@
 // lets old tests change. Nothing lets the published files change.
 import { execFileSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
-import { readFileSync, readdirSync } from 'node:fs';
+import { existsSync, readFileSync, readdirSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { parseArgs } from 'node:util';
@@ -14,6 +14,10 @@ import { parseArgs } from 'node:util';
 export const APPROVAL_LABEL = 'test-change-approved';
 // A fixed list, so an argument can never reach Git as an option.
 const BASES = ['HEAD^1', 'origin/main'];
+// Fixed places, so another program named git on PATH is never run.
+const GIT = ['/usr/bin/git', 'C:/Program Files/Git/cmd/git.exe'].find((path) =>
+  existsSync(path),
+);
 const HASH_LIST = 'scripts/protected-files.json';
 const PUBLISHED = ['travel-eval/', 'backend/data/class/'];
 // This script is guarded like a test, so a pull request cannot quietly relax it.
@@ -74,8 +78,9 @@ function weakens(diff) {
 
 /** @param {string} root @param {string} base */
 export function checkDiff(root, base) {
+  if (!GIT) throw new Error('Git was not found in its usual place.');
   const git = (...args) =>
-    execFileSync('git', ['-c', 'core.quotepath=off', ...args], {
+    execFileSync(GIT, ['-c', 'core.quotepath=off', ...args], {
       cwd: root,
       encoding: 'utf8',
       maxBuffer: 64 * 1024 * 1024,
@@ -138,6 +143,28 @@ export async function findApprover({ repo, number, token, fetchImpl = fetch }) {
   return approver && approver !== pull.user.login ? approver : null;
 }
 
+/** @param {string} root @param {string} requested */
+async function diffFailures(root, requested) {
+  const base = BASES.find((ref) => ref === requested);
+  if (!base) throw new Error(`--base must be ${BASES.join(' or ')}.`);
+  const { published, tests } = checkDiff(root, base);
+  if (!tests.length) return published;
+  const { GITHUB_REPOSITORY: repo, PR_NUMBER: number } = process.env;
+  const token = process.env.GITHUB_TOKEN;
+  const approver =
+    repo && number ? await findApprover({ repo, number, token }) : null;
+  if (approver) {
+    console.log(`Approved by ${approver}:\n  ${tests.join('\n  ')}`);
+    return published;
+  }
+  return [
+    ...published,
+    ...tests,
+    `If these test changes are right, a member other than the author adds ` +
+      `the label "${APPROVAL_LABEL}" and re-runs this job.`,
+  ];
+}
+
 async function main() {
   const { values } = parseArgs({
     options: { base: { type: 'string' }, write: { type: 'boolean' } },
@@ -149,31 +176,8 @@ async function main() {
     JSON.parse(readFileSync(join(root, HASH_LIST), 'utf8')),
     actual,
   );
-  if (values.base !== undefined) {
-    const base = BASES.find((ref) => ref === values.base);
-    if (!base) throw new Error(`--base must be ${BASES.join(' or ')}.`);
-    const { published, tests } = checkDiff(root, base);
-    failures.push(...published);
-    if (tests.length) {
-      const { GITHUB_REPOSITORY: repo, PR_NUMBER: number } = process.env;
-      const approver =
-        repo && number
-          ? await findApprover({
-              repo,
-              number,
-              token: process.env.GITHUB_TOKEN,
-            })
-          : null;
-      if (approver)
-        console.log(`Approved by ${approver}:\n  ${tests.join('\n  ')}`);
-      else
-        failures.push(
-          ...tests,
-          `If these test changes are right, a member other than the author adds ` +
-            `the label "${APPROVAL_LABEL}" and re-runs this job.`,
-        );
-    }
-  }
+  if (values.base !== undefined)
+    failures.push(...(await diffFailures(root, values.base)));
   if (failures.length) {
     console.error(`Protected files check FAILED:\n  ${failures.join('\n  ')}`);
     process.exitCode = 1;
