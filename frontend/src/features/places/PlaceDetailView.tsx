@@ -208,7 +208,7 @@ export default function PlaceDetailView({
                             .join(', ')}
                     </span>
                     {day.weekday === weekdayAt() && (
-                      <span className="today-badge">✓ Hôm nay</span>
+                      <span className="today-badge">Hôm nay</span>
                     )}
                   </td>
                 </tr>
