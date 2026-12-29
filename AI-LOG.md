@@ -5,6 +5,21 @@ Earlier history: [PA3](docs/pa3/AI-LOG.md), [PA2](docs/pa2/AI-LOG.md).
 Each entry names the tool, the part it was used for, what changed, what the team
 rejected and why, and what was verified. Leave out Rejected when nothing was.
 
+## 2026-12-29 — Header stays still, account menu (#125, Luật)
+
+**Header, sign-out and Nhóm page · Claude Code**
+
+- Changed: the header shows an initial and a short name. A click opens the full email, group,
+  Admin label and Đăng xuất, which moved here from the Nhóm page. Signing out closes the open plan.
+- Changed: short and loading pages keep the scrollbar's room and the footer below the window.
+- Rejected: a "Đổi nhóm" button in the menu. Clearing the group from the header would close an
+  unsaved plan, so the button only opens the Nhóm page.
+- Verified in Chrome with synthetic data, visible scrollbars: opening Lập lịch first moved the menu
+  from 517 to 524 px before; now it stays at 517, and also stays still at 820 and 390 px. Sign-out
+  works from four pages and a failed one keeps the plan open. The next account sees no old plan.
+- Wrong assistant output: the first version put the account button over the menu at 721, 820 and
+  1081 px for an admin account. The measurement showed it; the name now hides or shortens there.
+
 ## 2026-12-29 — CI stops edits to the eval files and old tests (#98, Nghi Văn)
 
 **Guard script, its tests and the CI step · Claude Code**

@@ -1,6 +1,7 @@
 import { useState, useEffect, useCallback, useRef } from 'react';
-import { createClient, type Session } from '@supabase/supabase-js';
+import type { Session } from '@supabase/supabase-js';
 import type { PlannerSession } from '../../api/plans';
+import { supabase } from '../../api/supabase';
 import './groups.css';
 import {
   createGroup,
@@ -17,17 +18,6 @@ import InterestsForm from './InterestsForm';
 import SharedPlans from './SharedPlans';
 import { getProfile, updateProfile } from '../../api/profile';
 import Companions from './Companions';
-
-// --- Supabase client ---
-
-const SUPABASE_URL = import.meta.env.VITE_SUPABASE_URL as string | undefined;
-const SUPABASE_ANON_KEY = import.meta.env.VITE_SUPABASE_ANON_KEY as
-  string | undefined;
-
-const supabase =
-  SUPABASE_URL && SUPABASE_ANON_KEY
-    ? createClient(SUPABASE_URL, SUPABASE_ANON_KEY)
-    : null;
 
 // --- Helpers ---
 
@@ -654,6 +644,13 @@ export default function GroupsPage({
     });
     const { data: listener } = supabase.auth.onAuthStateChange((_event, s) => {
       setSession(s);
+      // The next account must not see this one's groups.
+      if (!s) {
+        setSelection(null);
+        setMyGroups(null);
+        setGroupError('');
+        setCompanionsOpen(false);
+      }
     });
     return () => listener.subscription.unsubscribe();
   }, []);
@@ -791,13 +788,6 @@ export default function GroupsPage({
     });
   }
 
-  async function handleLogout() {
-    await supabase!.auth.signOut();
-    setSession(null);
-    setSelection(null);
-    setMyGroups(null);
-  }
-
   function choose(next: GroupView) {
     if (next.id === urlGroupId && link.token)
       window.history.replaceState(
@@ -820,9 +810,6 @@ export default function GroupsPage({
           <div className="groups-topbar-actions">
             <button type="button" onClick={showCompanions}>
               Tìm bạn đồng hành
-            </button>
-            <button type="button" onClick={handleLogout}>
-              Đăng xuất
             </button>
           </div>
         </div>
