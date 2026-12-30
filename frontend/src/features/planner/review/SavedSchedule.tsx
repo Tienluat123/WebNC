@@ -22,6 +22,7 @@ import PlannerBoard from '../map/PlannerBoard';
 import CopyButton from '../../../utils/CopyButton';
 import PlacePhoto from '../../../utils/PlacePhoto';
 import { dayLabel } from '../../../utils/labels';
+import DayWeather from '../schedule/DayWeather';
 
 export default function SavedSchedule({
   reports,
@@ -249,6 +250,7 @@ export default function SavedSchedule({
           .filter((_, index) => index === activeDay)
           .map((day, dayIndex) => (
             <section className="saved-day" key={dayIndex}>
+              <DayWeather date={day.date} />
               <h3>
                 Từ {formatTime(day.startMinute)} đến {formatTime(day.endMinute)}
               </h3>

@@ -148,6 +148,7 @@ export function createBackend({
   const app = createApp({
     runtimeCommit: env.RENDER_GIT_COMMIT || 'unknown',
     loadCatalogue: () => reader.listPlaces(),
+    weatherReader: reader,
     loadPlaceDescription: (id) => catalogue.getPlaceDescription?.(id),
     placeImages: dataReader
       ? undefined
