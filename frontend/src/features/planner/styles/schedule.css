@@ -564,3 +564,11 @@
 #spending-heading {
   scroll-margin-top: calc(var(--header-height) + 16px);
 }
+.day-weather {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 16px;
+  margin: 12px 0;
+  color: var(--muted, #5f6b76);
+  font-size: 0.92rem;
+}

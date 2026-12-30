@@ -1182,3 +1182,9 @@ access tokens expire normally. ACCESS.md remains mode 0600 and untracked.
 - Verified: holiday/date filtering and a model-turn handoff test pass; `npm run check` passed
   (protected files, lint, format, typecheck, 438 tests and build). Environment used Node 24.12.0 /
   npm 11.6.2; repository-pinned Node 22.23.2 / npm 10.9.8 were unavailable.
+
+## 2026-12-30 — Calendar weather and holidays (#105)
+
+- Changed: added the public `GET /weather?date=YYYY-MM-DD` contract, strict query/error handling,
+  frontend validation, and a shared calendar banner showing maximum rain probability and holiday names.
+- Verified: `npm run check` passes (protected files, lint, format, typecheck, 442 tests and build).
