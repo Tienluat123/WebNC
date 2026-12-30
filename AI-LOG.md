@@ -1188,3 +1188,9 @@ access tokens expire normally. ACCESS.md remains mode 0600 and untracked.
 - Changed: added the public `GET /weather?date=YYYY-MM-DD` contract, strict query/error handling,
   frontend validation, and a shared calendar banner showing maximum rain probability and holiday names.
 - Verified: `npm run check` passes (protected files, lint, format, typecheck, 442 tests and build).
+
+## 2026-12-30 — Canonical Git identities (#99)
+
+- Changed: added the root `.mailmap` to merge the three contributors' alternate names and emails,
+  including the approved Nghi Văn Gmail alias, without rewriting history.
+- Verified: `git shortlog -sn --all` now reports exactly three canonical names.
