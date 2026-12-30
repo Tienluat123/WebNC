@@ -4,6 +4,7 @@ import {
   parseToolArgs,
   parseToolResult,
 } from '../contracts/validate.js';
+import { holidaysForDate } from './holidays.js';
 
 export class DataReaderError extends Error {
   /** @param {string} code */
@@ -82,9 +83,7 @@ export function createDataReader(input) {
       return structuredClone({
         forecastIssuedAt: data.weather.forecastIssuedAt,
         hourly,
-        publicHolidays: data.weather.publicHolidays.filter(
-          (holiday) => holiday.date === date,
-        ),
+        publicHolidays: holidaysForDate(date, data.weather.publicHolidays),
       });
     },
     async getGroup(session) {

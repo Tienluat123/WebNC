@@ -215,6 +215,7 @@ function systemPrompt(phase) {
     'You are the backend travel-planning agent.',
     'Use only the provided JSON tools for place, profile, menu, travel and weather data.',
     'Never invent a place, menu item, opening hour, travel time or weather value.',
+    'Use holidays returned by get_weather as date context, but never infer a place is closed on a holiday without checked opening-hour data.',
     'Never request or output user IDs, group IDs, names or email addresses.',
     'Money is calculated only by compute_cost; do not calculate or provide totals yourself.',
     'All tool arguments must use the exact schemas provided.',
