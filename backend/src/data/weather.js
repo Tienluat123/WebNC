@@ -1,6 +1,7 @@
 import Ajv from 'ajv';
 import { parseToolArgs, parseToolResult } from '../contracts/validate.js';
 import { DataReaderError } from './reader.js';
+import { holidaysForDate } from './holidays.js';
 
 const endpoint =
   'https://api.open-meteo.com/v1/forecast?latitude=10.7769&longitude=106.7009&hourly=precipitation_probability&forecast_days=7&timezone=Asia%2FHo_Chi_Minh';
@@ -108,9 +109,7 @@ export function withLiveWeather(
       return structuredClone({
         ...cached,
         hourly,
-        publicHolidays: cached.publicHolidays.filter(
-          (holiday) => holiday.date === date,
-        ),
+        publicHolidays: holidaysForDate(date, cached.publicHolidays),
       });
     },
   };

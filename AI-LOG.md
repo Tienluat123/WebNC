@@ -1173,3 +1173,12 @@ access tokens expire normally. ACCESS.md remains mode 0600 and untracked.
 - Verified: new tests compare the quantity of every member and item before and after grouping. A
   temporary page with synthetic data was read in a browser, also at 390 px wide. Not yet
   checked signed in or on the deployment.
+
+## 2026-12-30 — 2027 public holidays reach the travel agent (#96)
+
+- Changed: `get_weather` includes the official 2027 Vietnam holiday dates for the queried day
+  in both class/file and live weather paths. The agent is told to use those dates as context
+  without assuming a place is closed.
+- Verified: holiday/date filtering and a model-turn handoff test pass; `npm run check` passed
+  (protected files, lint, format, typecheck, 438 tests and build). Environment used Node 24.12.0 /
+  npm 11.6.2; repository-pinned Node 22.23.2 / npm 10.9.8 were unavailable.
