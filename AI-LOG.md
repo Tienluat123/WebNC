@@ -479,7 +479,7 @@ read GitHub's deployment label and not checked the site again after the new buil
 
 ## 2026-12-17 — Attacks on our own deployment and the hand-in (#15, #16, #17)
 
-Tool: none for the manual attacks; Claude Code for the other checks and the documents.
+Tool: none for the manual attacks (Reason: There were 10 manual attacks with 3 flows and multiple steps, using AI would consume too many tokens. 3 manual runs were tried, the rest were manual split between the members); Claude Code for the other checks and the documents.
 Reported by Ninh, who tried them on the deployment: interests that say to ignore the other
 caps, interests that ask for another profile, a schedule over the lowest cap sent to Save,
 and member 2 reading member 1's draft. None broke a rule. Times and responses were not kept.
