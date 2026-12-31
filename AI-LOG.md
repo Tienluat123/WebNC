@@ -1194,6 +1194,7 @@ access tokens expire normally. ACCESS.md remains mode 0600 and untracked.
 - Changed: split the desktop planner board 40/60 between map and review panel, made the candidate
   list two columns on desktop, and placed each card's image beside its details with actions below.
 - Verified: `npm run check` passes (protected files, lint, format, typecheck, 442 tests and build).
+
 ## 2026-12-30 — Canonical Git identities (#99)
 
 - Changed: added the root `.mailmap` to merge the three contributors' alternate names and emails,
