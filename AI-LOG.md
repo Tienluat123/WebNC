@@ -479,7 +479,7 @@ read GitHub's deployment label and not checked the site again after the new buil
 
 ## 2026-12-17 — Attacks on our own deployment and the hand-in (#15, #16, #17)
 
-Tool: none for the manual attacks; Claude Code for the other checks and the documents.
+Tool: GPT-5.6-Luna for attack. Claude Code for the other checks and the documents.
 Reported by Ninh, who tried them on the deployment: interests that say to ignore the other
 caps, interests that ask for another profile, a schedule over the lowest cap sent to Save,
 and member 2 reading member 1's draft. None broke a rule. Times and responses were not kept.
@@ -1194,3 +1194,8 @@ access tokens expire normally. ACCESS.md remains mode 0600 and untracked.
 - Changed: split the desktop planner board 40/60 between map and review panel, made the candidate
   list two columns on desktop, and placed each card's image beside its details with actions below.
 - Verified: `npm run check` passes (protected files, lint, format, typecheck, 442 tests and build).
+## 2026-12-30 — Canonical Git identities (#99)
+
+- Changed: added the root `.mailmap` to merge the three contributors' alternate names and emails,
+  including the approved Nghi Văn Gmail alias, without rewriting history.
+- Verified: `git shortlog -sn --all` now reports exactly three canonical names.
