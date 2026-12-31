@@ -111,41 +111,53 @@ export default function CandidateReview({
                 ↗
               </button>
             </div>
-            {place.image && <PlacePhoto place={place} links />}
-            <h3>{place.name}</h3>
-            <p>
-              {districtLabel(place.district)} ·{' '}
-              {PRICE_LEVEL_LABEL[place.priceLevel]}
-            </p>
-            {proposal?.candidates
-              .filter((candidate) => candidate.placeId === place.id)
-              .map((candidate) => (
-                <div className="candidate-score" key={candidate.placeId}>
-                  <div>
-                    <strong>{candidate.score}/10 phù hợp</strong>
-                    <span>{PERIOD_LABELS[candidate.timeOfDay]}</span>
-                  </div>
-                  <p>{candidate.reason}</p>
-                  <details>
-                    <summary>Điểm theo từng thành viên</summary>
-                    <ul>
-                      {candidate.memberScores.map((member) => (
-                        <li key={member.memberRef}>
-                          <strong>
-                            {memberLabel(
-                              member.memberRef,
-                              memberRefs,
-                              selfMemberRef,
-                            )}{' '}
-                            · {member.score}/10
-                          </strong>
-                          <p>{member.reason}</p>
-                        </li>
-                      ))}
-                    </ul>
-                  </details>
+            <div
+              className={`candidate-card-content${
+                place.image ? '' : ' candidate-card-content-full'
+              }`}
+            >
+              {place.image && (
+                <div className="candidate-card-media">
+                  <PlacePhoto place={place} links />
                 </div>
-              ))}
+              )}
+              <div className="candidate-card-details">
+                <h3>{place.name}</h3>
+                <p>
+                  {districtLabel(place.district)} ·{' '}
+                  {PRICE_LEVEL_LABEL[place.priceLevel]}
+                </p>
+                {proposal?.candidates
+                  .filter((candidate) => candidate.placeId === place.id)
+                  .map((candidate) => (
+                    <div className="candidate-score" key={candidate.placeId}>
+                      <div>
+                        <strong>{candidate.score}/10 phù hợp</strong>
+                        <span>{PERIOD_LABELS[candidate.timeOfDay]}</span>
+                      </div>
+                      <p>{candidate.reason}</p>
+                      <details>
+                        <summary>Điểm theo từng thành viên</summary>
+                        <ul>
+                          {candidate.memberScores.map((member) => (
+                            <li key={member.memberRef}>
+                              <strong>
+                                {memberLabel(
+                                  member.memberRef,
+                                  memberRefs,
+                                  selfMemberRef,
+                                )}{' '}
+                                · {member.score}/10
+                              </strong>
+                              <p>{member.reason}</p>
+                            </li>
+                          ))}
+                        </ul>
+                      </details>
+                    </div>
+                  ))}
+              </div>
+            </div>
             <div className="planner-actions">
               <label>
                 <input

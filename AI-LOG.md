@@ -1188,3 +1188,9 @@ access tokens expire normally. ACCESS.md remains mode 0600 and untracked.
 - Changed: added the public `GET /weather?date=YYYY-MM-DD` contract, strict query/error handling,
   frontend validation, and a shared calendar banner showing maximum rain probability and holiday names.
 - Verified: `npm run check` passes (protected files, lint, format, typecheck, 442 tests and build).
+
+## 2026-12-31 - Compact candidate review cards (#103)
+
+- Changed: split the desktop planner board 40/60 between map and review panel, made the candidate
+  list two columns on desktop, and placed each card's image beside its details with actions below.
+- Verified: `npm run check` passes (protected files, lint, format, typecheck, 442 tests and build).

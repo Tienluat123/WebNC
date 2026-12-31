@@ -16,8 +16,31 @@
 .planner-side-panel .candidate-grid li {
   padding: 16px;
 }
+.planner-side-panel .candidate-card-content {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+  min-width: 0;
+}
+.planner-side-panel .candidate-card-media {
+  min-width: 0;
+}
+.planner-side-panel .candidate-card-media .place-photo {
+  margin-bottom: 0;
+}
+.planner-side-panel .candidate-card-details {
+  min-width: 0;
+}
+.planner-side-panel .candidate-card-content-full .candidate-card-details {
+  grid-column: 1 / -1;
+}
 .planner-side-panel .candidate-card-top {
   margin-bottom: 10px;
+}
+@media (min-width: 801px) {
+  .planner-side-panel .candidate-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
 }
 .planner-side-panel .candidate-card-top .place-type {
   margin-right: auto;
