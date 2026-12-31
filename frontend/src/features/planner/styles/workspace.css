@@ -88,9 +88,9 @@
 .planner-view-switch {
   display: none;
 }
-@media (max-width: 1050px) {
+@media (min-width: 801px) and (max-width: 1050px) {
   .planner-board {
-    grid-template-columns: minmax(0, 1fr) minmax(340px, 1fr);
+    grid-template-columns: 40% 60%;
   }
 }
 @media (max-width: 800px) {
@@ -143,6 +143,17 @@
   }
 }
 @media (min-width: 801px) {
+  .map-planner-page {
+    max-width: none;
+  }
+  .planner-frame {
+    width: 90vw;
+    max-width: none;
+    margin-inline: auto;
+  }
+  .planner-board {
+    grid-template-columns: 40% 60%;
+  }
   /* The board fills the window under the header, bar and action row. */
   .planner-board {
     height: max(520px, calc(100dvh - var(--header-height) - 118px));
@@ -171,5 +182,10 @@
     padding: 16px var(--inset) 24px;
     background: #f8fafb;
     border-radius: 0 0 13px;
+  }
+}
+@media (min-width: 1600px) {
+  .planner-frame {
+    width: 80vw;
   }
 }

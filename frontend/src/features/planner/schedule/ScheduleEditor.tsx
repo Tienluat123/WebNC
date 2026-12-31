@@ -16,6 +16,7 @@ import { useTravelTimes } from './useTravelTimes';
 import { openingOnDate, retimeDay } from './retime';
 import UnscheduledPlaces from './UnscheduledPlaces';
 import StartPlaceField from './StartPlaceField';
+import DayWeather from './DayWeather';
 
 interface Props {
   draft: PrivateDraft;
@@ -297,6 +298,7 @@ export default function ScheduleEditor({
             + Thêm ngày
           </button>
         </div>
+        <DayWeather date={day?.date} />
         {onGenerate && (
           <div className="generate-schedule">
             <button

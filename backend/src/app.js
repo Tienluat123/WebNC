@@ -5,7 +5,12 @@ import { createPlacesService, createGetPlace, Problem } from './places.js';
 import { createAuthMiddleware } from './auth/middleware.js';
 import { createGroupsService } from './groups/service.js';
 import { createPlacesActivityService } from './places/activity-service.js';
-import { parseToolArgs, SchemaValidationError } from './contracts/validate.js';
+import {
+  parseToolArgs,
+  parseToolResult,
+  SchemaValidationError,
+} from './contracts/validate.js';
+import { DataReaderError } from './data/reader.js';
 import { createProfilesService } from './profile/service.js';
 import { createObservabilityRouter } from './observability/routes.js';
 import { createCompanionsRouter } from './companions/routes.js';
@@ -55,6 +60,68 @@ export function createApp(options) {
   app.get('/health', (_req, res) =>
     res.set('Cache-Control', 'no-store').json({ status: 'ok' }),
   );
+  app.get('/weather', async (req, res) => {
+    const query = new URL(req.originalUrl, 'http://localhost').searchParams;
+    const keys = [...new Set(query.keys())];
+    const errors = [];
+    for (const key of keys) {
+      if (key !== 'date')
+        errors.push({ parameter: key, detail: 'is not supported' });
+      else if (query.getAll(key).length !== 1)
+        errors.push({ parameter: key, detail: 'must occur exactly once' });
+    }
+    const date = query.get('date');
+    if (keys.length === 0)
+      errors.push({ parameter: 'date', detail: 'is required' });
+    else if (date === null)
+      errors.push({ parameter: 'date', detail: 'is required' });
+    if (date !== null) {
+      try {
+        parseToolArgs('get_weather', { date });
+      } catch (error) {
+        if (error instanceof SchemaValidationError)
+          errors.push({
+            parameter: 'date',
+            detail: 'must be a real YYYY-MM-DD date',
+          });
+        else throw error;
+      }
+    }
+    if (errors.length)
+      throw new Problem(
+        400,
+        'validation',
+        'Invalid request',
+        'The weather date is invalid.',
+        errors,
+      );
+    const reader = options.weatherReader;
+    if (!reader)
+      throw new Problem(
+        503,
+        'unavailable',
+        'Unavailable',
+        'Weather data is unavailable.',
+      );
+    try {
+      const weather = await reader.getWeather(date);
+      res
+        .set('Cache-Control', 'no-store')
+        .json(parseToolResult('get_weather', weather));
+    } catch (error) {
+      if (
+        error instanceof DataReaderError &&
+        error.code === 'WEATHER_NOT_FOUND'
+      )
+        throw new Problem(
+          404,
+          'not-found',
+          'Not found',
+          'Weather data is unavailable for this date.',
+        );
+      throw error;
+    }
+  });
   app.get('/version', (req, res) => {
     const params = new URL(req.originalUrl, 'http://localhost').searchParams;
     if ([...params.keys()].length)
