@@ -131,8 +131,12 @@
   }
 }
 @media (min-width: 801px) {
+  .map-planner-page {
+    max-width: none;
+  }
   .planner-frame {
-    max-width: 640px;
+    width: 90vw;
+    max-width: none;
     margin-inline: auto;
   }
   .planner-board {
@@ -166,5 +170,10 @@
     padding: 16px var(--inset) 24px;
     background: #f8fafb;
     border-radius: 0 0 13px;
+  }
+}
+@media (min-width: 1600px) {
+  .planner-frame {
+    width: 80vw;
   }
 }

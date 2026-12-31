@@ -1200,3 +1200,9 @@ access tokens expire normally. ACCESS.md remains mode 0600 and untracked.
 - Changed: added the root `.mailmap` to merge the three contributors' alternate names and emails,
   including the approved Nghi Văn Gmail alias, without rewriting history.
 - Verified: `git shortlog -sn --all` now reports exactly three canonical names.
+
+## 2026-12-31 - Viewport-based planner margins
+
+- Changed: made the desktop planner frame use 90vw (5% side margins at 1366px) and 80vw (10%
+  side margins at 1920px), while leaving mobile layout behavior unchanged.
+- Verified: `npm run check` passes (protected files, lint, format, typecheck, 442 tests and build).
