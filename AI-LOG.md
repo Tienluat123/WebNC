@@ -5,6 +5,19 @@ Earlier history: [PA3](docs/pa3/AI-LOG.md), [PA2](docs/pa2/AI-LOG.md).
 Each entry names the tool, the part it was used for, what changed, what the team
 rejected and why, and what was verified. Leave out Rejected when nothing was.
 
+## 2026-12-31 — Integrate the Open Sans PR with current main (#126)
+
+Tool: Codex.
+
+- Merged main `a8dbce9` into PR #128 without conflicts; kept the existing font,
+  short display code and full-ID clipboard behavior. No validator, data or API
+  identity was changed.
+- `npm ci --offline` succeeded. One `npm run check` passed: 443/443 tests,
+  protected-file verification (20 published files), lint, format, types and build.
+  The build retained the existing large-chunk warning. No local model call was made.
+- Reused the recorded Chrome checks from the feature implementation; did not claim
+  a new browser run or a deployment. Updated-head CI is required before merge.
+
 ## 2026-12-29 — Open Sans and a short run code (#126, Luật)
 
 **Font and Lập lịch header · Claude Code**
