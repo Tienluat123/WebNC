@@ -14,6 +14,7 @@ import {
   stepLabels,
   type StepKind,
 } from '../../utils/traceSteps';
+import { runCode } from '../../utils/labels';
 import TraceSteps, {
   duration,
   format,
@@ -429,7 +430,7 @@ function ObservabilityWorkspace({ token }: Readonly<{ token: string | null }>) {
                     aria-current={run.runId === runId ? 'true' : undefined}
                     onClick={() => chooseListedRun(run.runId)}
                   >
-                    <code>{run.runId.slice(0, 8)}</code>
+                    <code>{runCode(run.runId)}</code>
                     <span className={`obs-badge obs-mode-${run.mode}`}>
                       {modeLabel(run.mode)}
                     </span>

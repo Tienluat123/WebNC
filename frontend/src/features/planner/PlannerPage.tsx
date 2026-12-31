@@ -20,6 +20,8 @@ import WaitStatus from './WaitStatus';
 import { usePlanner, type PlannerAction } from './usePlanner';
 import './styles/index.css';
 import { BudgetContext } from './budget';
+import CopyButton from '../../utils/CopyButton';
+import { runCode } from '../../utils/labels';
 import { planUrl } from '../../utils/links';
 
 export interface PlannerPageProps {
@@ -201,9 +203,11 @@ function PlannerWorkspace({
         <header className="planner-bar">
           <h1>Lập lịch cùng nhóm</h1>
           {workflow.runId && (
-            <p className="planner-run">
-              Mã lần lập lịch: <code>{workflow.runId}</code>
-            </p>
+            <div className="planner-run">
+              Mã lần lập lịch
+              <code title={workflow.runId}>{runCode(workflow.runId)}</code>
+              <CopyButton text={workflow.runId} label="Sao chép mã" />
+            </div>
           )}
           <ol className="planner-steps" aria-label="Các bước lập lịch">
             <li

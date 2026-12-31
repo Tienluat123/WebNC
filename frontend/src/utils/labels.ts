@@ -77,3 +77,4 @@ export function accountInitial(email: string | null): string {
 
 /** The short group code shown in the group list and the header. */
 export const groupCode = (groupId: string) => groupId.slice(0, 8);
+export const runCode = (runId: string) => runId.slice(0, 8);

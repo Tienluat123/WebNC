@@ -7,6 +7,7 @@ import {
   type RunEvent,
 } from '../../../api/reports';
 import type { PlannerSession } from '../../../api/plans';
+import { runCode } from '../../../utils/labels';
 import { longestStep } from '../../../utils/traceSteps';
 import TraceSteps from '../../observability/TraceSteps';
 import './reports.css';
@@ -212,10 +213,10 @@ export function ReportListPanel({
           {r.note && <p>{r.note}</p>}
           {data.canTrace ? (
             <a href={'#trace-' + r.runId} onClick={() => setTrace(true)}>
-              Xem nhật ký {r.runId}
+              Xem nhật ký {runCode(r.runId)}
             </a>
           ) : (
-            <small>Mã lần lập lịch: {r.runId}</small>
+            <small>Mã lần lập lịch: {runCode(r.runId)}</small>
           )}
         </article>
       ))}
